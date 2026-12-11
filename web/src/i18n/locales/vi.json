@@ -182,6 +182,71 @@
     "successTitle": "Đặt lại mật khẩu thành công",
     "successDesc": "Bạn đã có thể đăng nhập với mật khẩu mới."
   },
+  "shell": {
+    "profile": "Hồ sơ",
+    "collapse": "Thu gọn",
+    "expand": "Mở rộng thanh bên",
+    "openMenu": "Mở menu",
+    "signedInAs": "Đăng nhập với"
+  },
+  "overview": {
+    "tabOverview": "Tổng quan",
+    "tabProfile": "Hồ sơ & tài khoản",
+    "heroSubtitle": "Tình hình phòng lab của bạn hôm nay.",
+    "heroSubtitleStudent": "Thực hành chẩn đoán CAN với ứng dụng BK Diagnostic và sơ đồ điện.",
+    "quickActions": "Thao tác nhanh",
+    "viewAll": "Xem tất cả",
+    "qa": {
+      "sessions": "Mở buổi học",
+      "sessionsDesc": "Bắt đầu buổi thực hành cho một lớp",
+      "classes": "Lớp & danh sách",
+      "classesDesc": "Quản lý lớp, nhóm và sinh viên",
+      "grading": "Chấm điểm",
+      "gradingDesc": "Xem kết quả và xuất Excel",
+      "admin": "Trang quản trị",
+      "adminDesc": "Người dùng, nhật ký hoạt động và dữ liệu xuất",
+      "wiring": "Sơ đồ điện",
+      "wiringDesc": "Tra cứu mạch điện trên xe",
+      "profile": "Hồ sơ của tôi",
+      "profileDesc": "Thông tin tài khoản và mật khẩu"
+    },
+    "stat": {
+      "labs": "Bài lab",
+      "exports": "File CAN đã xuất",
+      "frames": "Frame đã ghi",
+      "lastExport": "Lần xuất gần nhất",
+      "profile": "Hồ sơ",
+      "failedLogins": "Đăng nhập lỗi hôm nay"
+    },
+    "profileComplete": "Đầy đủ",
+    "profileIncomplete": "Thiếu {{count}} mục",
+    "completeProfile": "Hoàn thiện hồ sơ",
+    "completeProfileDesc": "Bổ sung họ tên và MSSV để giảng viên đối chiếu với danh sách lớp.",
+    "completeProfileBtn": "Cập nhật ngay",
+    "openSessions": "Buổi học đang mở",
+    "noOpenSessions": "Hiện không có buổi học nào đang mở",
+    "openedAgo": "mở {{time}}",
+    "preQuizOpen": "Đang mở quiz đầu giờ",
+    "postQuizOpen": "Đang mở quiz cuối giờ",
+    "closed": "Đã đóng",
+    "recentSessions": "Buổi học gần đây",
+    "recentActivity": "Hoạt động gần đây",
+    "noActivity": "Chưa có hoạt động",
+    "myClasses": "Lớp của tôi",
+    "noClasses": "Chưa có lớp nào",
+    "groupsFmt": "{{count}} nhóm",
+    "loadError": "Không tải được một phần dữ liệu",
+    "recentExports": "File CAN xuất gần đây",
+    "noExports": "Chưa có file: hãy xuất log CAN từ ứng dụng",
+    "app": {
+      "title": "Bắt đầu với ứng dụng Android",
+      "desc": "Phần thực hành chạy trên ứng dụng BK Diagnostic (máy tính bảng), kết nối với xe qua bộ chuyển đổi USB-CAN.",
+      "step1": "Cài BK Diagnostic trên máy tính bảng của phòng lab (xin file APK từ giảng viên)",
+      "step2": "Đăng nhập bằng chính tài khoản này",
+      "step3": "Cắm bộ chuyển đổi USB-CAN và chọn hãng, dòng xe",
+      "step4": "Đọc dữ liệu trực tiếp, chạy kiểm tra chủ động và xuất log CAN; file xuất sẽ hiện ở đây"
+    }
+  },
   "dashboardPage": {
     "updateSuccess": "Cập nhật thành công",
     "errMssvLocked": "MSSV đã được khóa, không thể thay đổi.",
@@ -727,7 +792,7 @@
         "year": "2019 (PXIII)",
         "tags": [
           "14 đèn cảnh báo",
-          "RPM 0x201 · Speed 0x202",
+          "RPM 0x204 · Speed 0x202",
           "Wake-up 0x3B3",
           "UDS Mode 22"
         ]
@@ -804,7 +869,21 @@
       "advisorAffiliation": "Bộ môn Kỹ thuật Ô tô · Khoa Kỹ thuật Giao thông · Trường Đại học Bách khoa, ĐHQG-HCM"
     },
     "pipeline": {
-      "caption": ""
+      "caption": "",
+      "ariaLabel": "Đường dữ liệu hệ thống: CAN bus trên xe, MCP2515, STM32, CP2102, ứng dụng Android, đám mây",
+      "eyebrow": "Đường dữ liệu hệ thống",
+      "legendRx": "RX · bus → cloud",
+      "legendTx": "TX · app → bus",
+      "board": "Bo mạch giao tiếp BK",
+      "frameLabel": "Khung UART:",
+      "nodes": {
+        "vehicle": { "name": "ECU trên xe", "role": "Ford Ranger (PX III)", "desc": "Cụm đồng hồ (IPC, 0x720) và hộp điều khiển thân xe (BCM, 0x7A0) trao đổi khung dữ liệu trên CAN bus tốc độ cao 500 kbps của xe." },
+        "can": { "name": "MCP2515", "role": "Bộ điều khiển CAN", "desc": "TJA1050 chuyển CAN_H/CAN_L sang mức logic; MCP2515 xử lý định thời bit (thạch anh 8 MHz), mask/filter và bộ đệm RX/TX." },
+        "mcu": { "name": "STM32F103", "role": "Vi điều khiển gateway", "desc": "Đọc MCP2515 qua SPI, đóng gói mỗi khung CAN thành khung nối tiếp có checksum và thực thi lệnh từ app (gửi khung, đổi tốc độ, đặt bộ lọc)." },
+        "bridge": { "name": "CP2102", "role": "Cầu USB-UART", "desc": "Chuyển luồng UART của STM32 (460800 baud, 8N1) thành thiết bị USB serial để máy tính bảng mở được." },
+        "app": { "name": "Ứng dụng tablet", "role": "Android · USB OTG", "desc": "Giải mã khung theo thời gian thực: bảng đồng hồ live, đọc DTC, giám sát raw và gửi khung kiểm tra ngược xuống bus." },
+        "cloud": { "name": "Cloud & Web", "role": "Supabase · cổng web", "desc": "Auth và Postgres lưu lớp học, lượt chạy bài lab và minh chứng; giảng viên xem kết quả trên cổng web qua HTTPS." }
+      }
     },
     "footer": {
       "description": "Hệ thống chẩn đoán xe và đào tạo CAN bus.\nĐồ án tốt nghiệp ngành Kỹ thuật Ô tô.",
@@ -1079,5 +1158,153 @@
     "device": "Thiết bị",
     "errorStack": "Lỗi / stack trace",
     "totalRows": "Tổng {{n}} dòng"
+  },
+  "wiring3d": {
+    "mode3d": "3D tương tác",
+    "mode2d": "Sơ đồ 2D",
+    "subtitle3d": "Bench Ford Ranger: IPC + BCM + khóa điện trên CAN 500 kbps → VCI (MCP2515 · STM32 · CP2102) → tablet Android → Supabase",
+    "subtitle2d": "Sơ đồ gốc (OBD-II · MCP2515 · STM32 · CP2102 · Android)",
+    "loading": "Đang tải cảnh 3D…",
+    "noWebgl": "Chế độ 3D cần WebGL",
+    "noWebglHint": "Trình duyệt hoặc GPU không hiển thị được cảnh 3D. Hãy dùng sơ đồ 2D.",
+    "crashed": "Không khởi động được chế độ 3D",
+    "open2d": "Mở sơ đồ 2D",
+    "view": "Góc nhìn",
+    "views": {
+      "overview": "Tổng quan",
+      "ipc": "Đồng hồ & khóa",
+      "can": "CAN bus",
+      "vci": "Hộp VCI",
+      "tablet": "Tablet"
+    },
+    "signalFlow": "Luồng tín hiệu",
+    "autoRotate": "Tự xoay",
+    "labels": "Nhãn",
+    "layersTitle": "Lớp dây",
+    "layers": {
+      "power": "Nguồn 12V/GND",
+      "can": "CAN",
+      "spi": "SPI",
+      "uart": "UART",
+      "usb": "USB"
+    },
+    "layerDesc": {
+      "power": "Nguồn bàn 12 V cấp cho IPC, BCM và khóa điện; 3.3 V logic từ Blue Pill sang MCP2515; mass chung.",
+      "can": "Cặp dây xoắn CAN (500 kbps) (CAN_H vàng, CAN_L cam) nối IPC, BCM và VCI, có điện trở kết cuối 120 Ω ở hai đầu.",
+      "spi": "SPI1 của STM32 nối với bộ điều khiển CAN MCP2515, kèm chân INT kích EXTI0 khi có frame mới.",
+      "uart": "USART1 giữa STM32 và CP2102. TX và RX nối chéo.",
+      "usb": "Cáp USB từ CP2102 qua đầu OTG vào tablet Android (cổng COM ảo)."
+    },
+    "cableNote": "Cặp dây xoắn cam + nâu vào cầu đấu của hộp VCI (như hộp thật).",
+    "ignNote": "Dây nguồn sau khóa điện: repo chưa mô tả mạch/chân nên chỉ vẽ tượng trưng.",
+    "component": "Linh kiện",
+    "close": "Đóng",
+    "keyPosition": "Chìa khóa",
+    "keyHint": "Bấm vào chìa khóa trong cảnh để vặn. RUN đánh thức đồng hồ (đèn nền + quét kim); START tự nhả về RUN.",
+    "hint": "Kéo để xoay · cuộn để zoom · kéo chuột phải để di chuyển · bấm vào linh kiện hoặc dây",
+    "rows": {
+      "output": "Đầu ra",
+      "feeds": "Cấp cho",
+      "note": "Lưu ý",
+      "positions": "Vị trí",
+      "pins": "Chân",
+      "bus": "Bus",
+      "ids": "CAN ID",
+      "formula": "Công thức",
+      "timing": "Chu kỳ",
+      "power": "Nguồn",
+      "dids": "DID",
+      "value": "Giá trị",
+      "placement": "Vị trí lắp",
+      "contents": "Bên trong",
+      "frame": "Frame UART",
+      "types": "Loại frame",
+      "chip": "Chip",
+      "clock": "Xung nhịp",
+      "spi": "SPI",
+      "can": "CAN",
+      "memory": "Bộ nhớ",
+      "irq": "Ngắt",
+      "uart": "UART",
+      "led": "LED",
+      "debug": "Debug",
+      "usb": "USB",
+      "speed": "Tốc độ",
+      "app": "Ứng dụng",
+      "cloud": "Cloud",
+      "service": "Dịch vụ",
+      "data": "Dữ liệu",
+      "transport": "Giao thức",
+      "voltage": "Điện áp",
+      "standard": "Chuẩn",
+      "levels": "Mức điện áp",
+      "termination": "Kết cuối",
+      "mode": "Chế độ",
+      "cs": "Chip select",
+      "port": "Cổng",
+      "class": "Lớp USB"
+    },
+    "parts": {
+      "psu": {
+        "short": "Nguồn 12V",
+        "name": "Nguồn bàn 12 V",
+        "role": "Cấp nguồn cho đồng hồ táp-lô, BCM và khóa điện Ford Ranger trên bench."
+      },
+      "ignition": {
+        "short": "Khóa điện",
+        "name": "Cụm khóa điện & chìa khóa Ford Ranger",
+        "role": "Ổ khóa trên trụ lái kèm chìa: LOCK / ACC / RUN / START. Nguồn sau khóa đánh thức BCM và đồng hồ."
+      },
+      "ipc": {
+        "short": "Đồng hồ IPC",
+        "name": "Cụm đồng hồ táp-lô Ford Ranger (IPC)",
+        "role": "Đồng hồ vòng tua và tốc độ, màn TFT ở giữa. Nghe trên CAN: frame từ tablet điều khiển kim RPM."
+      },
+      "bcm": {
+        "short": "BCM",
+        "name": "Hộp điều khiển thân xe Ford Ranger (BCM)",
+        "role": "Module thân xe trên CAN. Trả lời yêu cầu UDS (Active Test / đọc DID) từ app."
+      },
+      "term1": {
+        "short": "120 Ω",
+        "name": "Điện trở kết cuối R1 (120 Ω)",
+        "role": "Kết cuối một đầu CAN bus để chống phản xạ tín hiệu."
+      },
+      "term2": {
+        "short": "120 Ω",
+        "name": "Điện trở kết cuối R2 (120 Ω)",
+        "role": "Kết cuối đầu còn lại của CAN bus, cạnh VCI."
+      },
+      "vci": {
+        "short": "Hộp VCI",
+        "name": "BK VCI (bộ giao tiếp xe)",
+        "role": "Hộp gateway nối CAN bus sang USB cho tablet."
+      },
+      "mcp2515": {
+        "short": "MCP2515",
+        "name": "Module CAN MCP2515 + TJA1050",
+        "role": "Bộ điều khiển và thu phát CAN: chuyển tín hiệu bus thành frame để STM32 đọc qua SPI."
+      },
+      "stm32": {
+        "short": "STM32 Blue Pill",
+        "name": "STM32F103C8T6 \"Blue Pill\"",
+        "role": "Firmware gateway: đọc frame CAN qua SPI rồi đóng gói theo giao thức frame UART gửi lên app."
+      },
+      "cp2102": {
+        "short": "CP2102",
+        "name": "Mạch chuyển USB-UART CP2102",
+        "role": "Biến UART của STM32 thành cổng COM ảo qua USB cho Android."
+      },
+      "tablet": {
+        "short": "Tablet Android",
+        "name": "Tablet Android: app BKDiagnostic",
+        "role": "USB OTG host chạy các bài lab (raw monitor, active test, dashboard) và đồng bộ kết quả lên cloud."
+      },
+      "cloud": {
+        "short": "Supabase",
+        "name": "Cloud Supabase",
+        "role": "Lưu tài khoản, dữ liệu lab và log hoạt động từ app, được hiển thị trên web này."
+      }
+    }
   }
 }

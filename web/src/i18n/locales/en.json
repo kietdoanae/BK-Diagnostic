@@ -182,6 +182,71 @@
     "successTitle": "Password reset successful",
     "successDesc": "You can now sign in with your new password."
   },
+  "shell": {
+    "profile": "Profile",
+    "collapse": "Collapse",
+    "expand": "Expand sidebar",
+    "openMenu": "Open menu",
+    "signedInAs": "Signed in as"
+  },
+  "overview": {
+    "tabOverview": "Overview",
+    "tabProfile": "Profile & account",
+    "heroSubtitle": "Here is what is happening in your lab today.",
+    "heroSubtitleStudent": "Practise CAN diagnostics with the BK Diagnostic app and the wiring diagrams.",
+    "quickActions": "Quick actions",
+    "viewAll": "View all",
+    "qa": {
+      "sessions": "Open a session",
+      "sessionsDesc": "Start a lab session for a class",
+      "classes": "Classes & rosters",
+      "classesDesc": "Manage classes, groups and students",
+      "grading": "Grading",
+      "gradingDesc": "Review results and export Excel",
+      "admin": "Admin panel",
+      "adminDesc": "Users, activity log and exports",
+      "wiring": "Wiring diagram",
+      "wiringDesc": "Explore the vehicle circuits",
+      "profile": "My profile",
+      "profileDesc": "Account details and password"
+    },
+    "stat": {
+      "labs": "Labs",
+      "exports": "CAN exports",
+      "frames": "Frames captured",
+      "lastExport": "Last export",
+      "profile": "Profile",
+      "failedLogins": "Failed logins today"
+    },
+    "profileComplete": "Complete",
+    "profileIncomplete": "{{count}} missing",
+    "completeProfile": "Complete your profile",
+    "completeProfileDesc": "Add your full name and student ID so instructors can match you to the class roster.",
+    "completeProfileBtn": "Update now",
+    "openSessions": "Open sessions",
+    "noOpenSessions": "No open sessions right now",
+    "openedAgo": "opened {{time}}",
+    "preQuizOpen": "Pre-quiz open",
+    "postQuizOpen": "Post-quiz open",
+    "closed": "Closed",
+    "recentSessions": "Recent sessions",
+    "recentActivity": "Recent activity",
+    "noActivity": "No activity yet",
+    "myClasses": "My classes",
+    "noClasses": "No classes yet",
+    "groupsFmt": "{{count}} groups",
+    "loadError": "Some data could not be loaded",
+    "recentExports": "Recent CAN exports",
+    "noExports": "No exports yet: export a CAN log from the app",
+    "app": {
+      "title": "Get started with the Android app",
+      "desc": "Lab practice runs on the BK Diagnostic tablet app, connected to the vehicle through the USB-CAN adapter.",
+      "step1": "Install BK Diagnostic on the lab tablet (ask your instructor for the APK)",
+      "step2": "Sign in with this same account",
+      "step3": "Plug in the USB-CAN adapter and pick the vehicle brand and model",
+      "step4": "Read live data, run active tests and export CAN logs; your exports show up here"
+    }
+  },
   "dashboardPage": {
     "updateSuccess": "Updated successfully",
     "errMssvLocked": "Student ID is locked and cannot be changed.",
@@ -727,7 +792,7 @@
         "year": "2019 (PXIII)",
         "tags": [
           "14 warning lamps",
-          "RPM 0x201 · Speed 0x202",
+          "RPM 0x204 · Speed 0x202",
           "Wake-up 0x3B3",
           "UDS Mode 22"
         ]
@@ -804,7 +869,21 @@
       "advisorAffiliation": "Dept. of Automotive Engineering · Faculty of Transportation Engineering · Ho Chi Minh City University of Technology, VNU-HCM"
     },
     "pipeline": {
-      "caption": ""
+      "caption": "",
+      "ariaLabel": "System data path: vehicle CAN bus, MCP2515, STM32, CP2102, Android app, cloud",
+      "eyebrow": "System data path",
+      "legendRx": "RX · bus → cloud",
+      "legendTx": "TX · app → bus",
+      "board": "BK interface board",
+      "frameLabel": "UART frame:",
+      "nodes": {
+        "vehicle": { "name": "Vehicle ECUs", "role": "Ford Ranger (PX III)", "desc": "The instrument cluster (IPC, 0x720) and body control module (BCM, 0x7A0) exchange frames on the vehicle's high-speed CAN bus at 500 kbps." },
+        "can": { "name": "MCP2515", "role": "CAN controller", "desc": "TJA1050 transceiver converts CAN_H/CAN_L to logic levels; the MCP2515 handles bit timing (8 MHz crystal), mask/filter and RX/TX buffers." },
+        "mcu": { "name": "STM32F103", "role": "Gateway MCU", "desc": "Polls the MCP2515 over SPI, wraps each CAN frame into a checksummed serial frame and executes commands from the app (send frame, set bit rate, set filter)." },
+        "bridge": { "name": "CP2102", "role": "USB-UART bridge", "desc": "Converts the STM32 UART stream (460800 baud, 8N1) into a USB serial device the tablet can open." },
+        "app": { "name": "Tablet app", "role": "Android · USB OTG", "desc": "Decodes frames in real time: live dashboard, DTC reading, raw monitor, and sending test frames back onto the bus." },
+        "cloud": { "name": "Cloud & Web", "role": "Supabase · web portal", "desc": "Auth and Postgres store classes, lab runs and evidence; instructors review results on the web portal over HTTPS." }
+      }
     },
     "footer": {
       "description": "Vehicle diagnostics system and CAN bus training.\nAutomotive Engineering graduation project.",
@@ -1079,5 +1158,153 @@
     "device": "Device",
     "errorStack": "Error / stack trace",
     "totalRows": "{{n}} rows total"
+  },
+  "wiring3d": {
+    "mode3d": "3D interactive",
+    "mode2d": "2D diagram",
+    "subtitle3d": "Ford Ranger bench: IPC + BCM + ignition on CAN 500 kbps → VCI (MCP2515 · STM32 · CP2102) → Android tablet → Supabase",
+    "subtitle2d": "Original schematic (OBD-II · MCP2515 · STM32 · CP2102 · Android)",
+    "loading": "Loading 3D scene…",
+    "noWebgl": "3D view needs WebGL",
+    "noWebglHint": "Your browser or GPU cannot render the 3D scene. Use the 2D diagram instead.",
+    "crashed": "The 3D view could not start",
+    "open2d": "Open 2D diagram",
+    "view": "View",
+    "views": {
+      "overview": "Overview",
+      "ipc": "Cluster & key",
+      "can": "CAN bus",
+      "vci": "VCI box",
+      "tablet": "Tablet"
+    },
+    "signalFlow": "Signal flow",
+    "autoRotate": "Auto-rotate",
+    "labels": "Labels",
+    "layersTitle": "Layers",
+    "layers": {
+      "power": "Power 12V/GND",
+      "can": "CAN",
+      "spi": "SPI",
+      "uart": "UART",
+      "usb": "USB"
+    },
+    "layerDesc": {
+      "power": "12 V bench supply to IPC, BCM and ignition switch; 3.3 V logic from the Blue Pill to the MCP2515; common ground.",
+      "can": "CAN twisted pair (500 kbps) (CAN_H yellow, CAN_L orange) linking IPC, BCM and the VCI, terminated with 120 Ω at both ends.",
+      "spi": "STM32 SPI1 to the MCP2515 CAN controller, plus the INT line that raises EXTI0 when a frame arrives.",
+      "uart": "USART1 between STM32 and CP2102. TX and RX are crossed.",
+      "usb": "USB cable from the CP2102 through an OTG adapter into the Android tablet (virtual COM port)."
+    },
+    "cableNote": "Orange + brown twisted pair into the VCI terminal block (as on the real box).",
+    "ignNote": "Switched ignition feed: the repo does not document its circuit or pins, so it is drawn generically.",
+    "component": "Component",
+    "close": "Close",
+    "keyPosition": "Key",
+    "keyHint": "Click the key in the scene to turn it. RUN wakes the cluster (backlight + needle sweep); START springs back to RUN.",
+    "hint": "Drag to rotate · scroll to zoom · right-drag to pan · click a part or wire",
+    "rows": {
+      "output": "Output",
+      "feeds": "Feeds",
+      "note": "Note",
+      "positions": "Positions",
+      "pins": "Pins",
+      "bus": "Bus",
+      "ids": "CAN IDs",
+      "formula": "Formula",
+      "timing": "Timing",
+      "power": "Power",
+      "dids": "DIDs",
+      "value": "Value",
+      "placement": "Placement",
+      "contents": "Contents",
+      "frame": "UART frame",
+      "types": "Frame types",
+      "chip": "Chip",
+      "clock": "Clock",
+      "spi": "SPI",
+      "can": "CAN",
+      "memory": "Memory",
+      "irq": "Interrupt",
+      "uart": "UART",
+      "led": "LED",
+      "debug": "Debug",
+      "usb": "USB",
+      "speed": "Speed",
+      "app": "App",
+      "cloud": "Cloud",
+      "service": "Service",
+      "data": "Data",
+      "transport": "Transport",
+      "voltage": "Voltage",
+      "standard": "Standard",
+      "levels": "Levels",
+      "termination": "Termination",
+      "mode": "Mode",
+      "cs": "Chip select",
+      "port": "Port",
+      "class": "Class"
+    },
+    "parts": {
+      "psu": {
+        "short": "12V supply",
+        "name": "Bench power supply 12 V",
+        "role": "Powers the Ford Ranger cluster, BCM and ignition switch on the bench."
+      },
+      "ignition": {
+        "short": "Ignition key",
+        "name": "Ford Ranger ignition lock & key",
+        "role": "Steering-column lock cylinder with key: LOCK / ACC / RUN / START. Switched ignition wakes the BCM and cluster."
+      },
+      "ipc": {
+        "short": "IPC cluster",
+        "name": "Ford Ranger instrument cluster (IPC)",
+        "role": "Tachometer and speedometer with a centre TFT. Listens on CAN: tablet frames move the RPM needle."
+      },
+      "bcm": {
+        "short": "BCM",
+        "name": "Ford Ranger Body Control Module (BCM)",
+        "role": "Body module on CAN. Answers UDS requests (Active Test / DID reads) from the app."
+      },
+      "term1": {
+        "short": "120 Ω",
+        "name": "Termination resistor R1 (120 Ω)",
+        "role": "Terminates one end of the CAN bus to stop reflections."
+      },
+      "term2": {
+        "short": "120 Ω",
+        "name": "Termination resistor R2 (120 Ω)",
+        "role": "Terminates the other end of the CAN bus, next to the VCI."
+      },
+      "vci": {
+        "short": "VCI box",
+        "name": "BK VCI (vehicle communication interface)",
+        "role": "Gateway box that bridges the CAN bus to USB for the tablet."
+      },
+      "mcp2515": {
+        "short": "MCP2515",
+        "name": "MCP2515 + TJA1050 CAN module",
+        "role": "CAN controller and transceiver: turns the bus signals into frames the STM32 reads over SPI."
+      },
+      "stm32": {
+        "short": "STM32 Blue Pill",
+        "name": "STM32F103C8T6 \"Blue Pill\"",
+        "role": "Firmware gateway: reads CAN frames over SPI and wraps them in the UART frame protocol for the app."
+      },
+      "cp2102": {
+        "short": "CP2102",
+        "name": "CP2102 USB-UART bridge",
+        "role": "Turns the STM32 UART into a USB virtual COM port for Android."
+      },
+      "tablet": {
+        "short": "Android tablet",
+        "name": "Android tablet: BKDiagnostic app",
+        "role": "USB OTG host that runs the labs (raw monitor, active tests, dashboard) and syncs results to the cloud."
+      },
+      "cloud": {
+        "short": "Supabase",
+        "name": "Supabase cloud",
+        "role": "Stores accounts, lab data and activity logs from the app, which this web portal shows."
+      }
+    }
   }
 }

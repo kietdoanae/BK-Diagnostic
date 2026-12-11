@@ -1,7 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Tabs, Table, Tag, Button, Input, Select, Space, Typography, Row, Col, Card, Modal, Alert } from 'antd'
-import { SearchOutlined, ReloadOutlined, ExportOutlined, DownloadOutlined, FileTextOutlined } from '@ant-design/icons'
+import {
+  SearchOutlined, ReloadOutlined, ExportOutlined, DownloadOutlined, FileTextOutlined,
+  TeamOutlined, ExperimentOutlined, PlayCircleOutlined, FileDoneOutlined, UserOutlined,
+  ProfileOutlined, FolderOpenOutlined, ApartmentOutlined, CrownOutlined,
+  StarOutlined, CheckCircleOutlined, StopOutlined,
+} from '@ant-design/icons'
+import { useSearchParams } from 'react-router-dom'
+import { PageHero, StatTile } from '../components/shell/ShellParts'
 import AppLayout from '../components/AppLayout'
 import { useUsers } from '../hooks/useUsers'
 import ActivityLogTab from './admin/ActivityLogTab'
@@ -11,7 +18,7 @@ import ClassesTab from './teach/ClassesTab'
 import SessionsTab from './teach/SessionsTab'
 import GradingTab from './teach/GradingTab'
 
-const { Text, Title } = Typography
+const { Text } = Typography
 const { Option } = Select
 
 const STATUS_COLOR = { active: 'success', inactive: 'default', banned: 'error', suspended: 'warning', pending: 'processing' }
@@ -28,10 +35,10 @@ function UsersTab() {
   const [editModal, setEditModal] = useState(null)
 
   const statsCards = [
-    { label: 'Total Users', value: stats.total, color: '#1f2937' },
-    { label: 'Admins', value: stats.admins, color: '#d97706' },
-    { label: 'Active', value: stats.active, color: '#16a34a' },
-    { label: 'Banned / Suspended', value: stats.banned, color: '#dc2626' },
+    { label: 'Total Users', value: stats.total, color: '#1565C0', icon: <TeamOutlined /> },
+    { label: 'Admins', value: stats.admins, color: '#d97706', icon: <StarOutlined /> },
+    { label: 'Active', value: stats.active, color: '#16a34a', icon: <CheckCircleOutlined /> },
+    { label: 'Banned / Suspended', value: stats.banned, color: '#dc2626', icon: <StopOutlined /> },
   ]
 
   const columns = [
@@ -107,19 +114,17 @@ function UsersTab() {
 
   return (
     <>
-      <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
-        {statsCards.map(({ label, value, color }) => (
-          <Col span={6} key={label}>
-            <Card size="small" style={{ borderRadius: 12 }}>
-              <Text style={{ fontSize: 11, color: '#9ca3af', textTransform: 'uppercase', fontWeight: 600, letterSpacing: 0.8 }}>{label}</Text>
-              <div style={{ fontSize: 28, fontWeight: 900, color, marginTop: 4 }}>{value}</div>
-            </Card>
+      <Row gutter={[12, 12]} style={{ marginBottom: 16 }}>
+        {statsCards.map(({ label, value, color, icon }) => (
+          <Col xs={12} lg={6} key={label}>
+            <StatTile variant="light" accent={color} icon={icon} label={label}
+              value={<span style={{ color }}>{value}</span>} />
           </Col>
         ))}
       </Row>
 
-      <Card style={{ borderRadius: 16 }} styles={{ body: { padding: 0 } }}>
-        <div style={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+      <Card styles={{ body: { padding: 0 } }}>
+        <div style={{ padding: '12px 16px', borderBottom: '1px solid #EEF2F7', display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
           <Input prefix={<SearchOutlined />} placeholder="Search name, email or username…" value={search} onChange={e => setSearch(e.target.value)} style={{ width: 260 }} />
           <Select value={filterRole || undefined} onChange={v => setFilterRole(v ?? '')} placeholder="All Roles" allowClear style={{ width: 140 }}>
             {['admin','moderator','instructor','student','user','guest'].map(r => <Option key={r} value={r}>{r.charAt(0).toUpperCase() + r.slice(1)}</Option>)}
@@ -263,8 +268,8 @@ function ExportsTab() {
   ]
 
   return (
-    <Card style={{ borderRadius: 16 }} styles={{ body: { padding: 0 } }}>
-      <div style={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+    <Card styles={{ body: { padding: 0 } }}>
+      <div style={{ padding: '12px 16px', borderBottom: '1px solid #EEF2F7', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
         <Input
           prefix={<SearchOutlined />}
           placeholder="Lọc theo username…"
@@ -305,18 +310,22 @@ function ExportsTab() {
   )
 }
 
+const ADMIN_TAB_KEYS = ['classes', 'labs', 'sessions', 'grading', 'users', 'logs', 'exports', 'wiring']
+
 export default function AdminPage() {
   const { t } = useTranslation()
+  const [params] = useSearchParams()
+  const [activeKey, setActiveKey] = useState(() => (ADMIN_TAB_KEYS.includes(params.get('tab')) ? params.get('tab') : 'classes'))
   const items = [
-    { key: 'classes', label: '👥 Lớp học', children: <ClassesTab /> },
-    { key: 'labs', label: '🧪 Nội dung lab', children: <LabsAdminTab /> },
-    { key: 'sessions', label: '🎯 Buổi học', children: <SessionsTab /> },
-    { key: 'grading', label: '📝 Chấm điểm', children: <GradingTab /> },
-    { key: 'users', label: 'Users', children: <UsersTab /> },
-    { key: 'logs', label: `📋 ${t('activityLog.tab')}`, children: <ActivityLogTab /> },
-    { key: 'exports', label: '📁 Exports', children: <ExportsTab /> },
-    { key: 'wiring', label: 'Wiring Diagram', children: (
-      <Card style={{ borderRadius: 16 }}>
+    { key: 'classes', icon: <TeamOutlined />, label: t('lab3.tab.classes'), children: <ClassesTab /> },
+    { key: 'labs', icon: <ExperimentOutlined />, label: t('lab3.tab.labs'), children: <LabsAdminTab /> },
+    { key: 'sessions', icon: <PlayCircleOutlined />, label: t('lab3.tab.sessions'), children: <SessionsTab /> },
+    { key: 'grading', icon: <FileDoneOutlined />, label: t('lab3.tab.grading'), children: <GradingTab /> },
+    { key: 'users', icon: <UserOutlined />, label: t('admin.tab.users'), children: <UsersTab /> },
+    { key: 'logs', icon: <ProfileOutlined />, label: t('activityLog.tab'), children: <ActivityLogTab /> },
+    { key: 'exports', icon: <FolderOpenOutlined />, label: t('admin.tab.exports'), children: <ExportsTab /> },
+    { key: 'wiring', icon: <ApartmentOutlined />, label: t('admin.tab.wiring'), children: (
+      <Card styles={{ body: { padding: 8 } }}>
         <iframe
           src="/wiring_diagram.html"
           style={{ width: '100%', height: 600, border: 'none', borderRadius: 8 }}
@@ -328,10 +337,15 @@ export default function AdminPage() {
 
   return (
     <AppLayout>
-      <div style={{ marginBottom: 24 }}>
-        <Title level={3} style={{ margin: 0 }}>Admin Panel</Title>
+      <div style={{ maxWidth: 1400, margin: '0 auto', width: '100%' }}>
+        <PageHero
+          eyebrow={t('nav.section.admin')}
+          title={t('admin.title')}
+          subtitle={t('admin.subtitle')}
+          icon={<CrownOutlined />}
+        />
+        <Tabs className="bk-page-tabs" activeKey={activeKey} onChange={setActiveKey} items={items} />
       </div>
-      <Tabs items={items} size="large" />
     </AppLayout>
   )
 }
