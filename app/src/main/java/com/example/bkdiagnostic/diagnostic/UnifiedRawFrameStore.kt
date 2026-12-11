@@ -1,9 +1,7 @@
 package com.example.bkdiagnostic.diagnostic
 
 import com.example.bkdiagnostic.communication.CanFrame
-import com.example.bkdiagnostic.lab.LabEvidenceRepository
-import com.example.bkdiagnostic.lab.LabModeManager
-import com.example.bkdiagnostic.lab.LabModeState
+import com.example.bkdiagnostic.lab.LabFrameTap
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -187,12 +185,8 @@ object UnifiedRawFrameStore {
             _flow.value = deque.toList()
         }
 
-        // Forward to Supabase (Lab evidence) if session is active.
-        // LabEvidenceRepository tự batch ở mức 100 frame để giảm số insert.
-        val labState = LabModeManager.state.value
-        if (labState is LabModeState.Active) {
-            LabEvidenceRepository.enqueueEntry(labState.sessionId, entry)
-        }
+        // Lab v3: chỉ thu frame khi trạm Lab đang "Ghi N giây" (không stream lên DB).
+        LabFrameTap.onEntry(entry)
     }
 
     /** Force emit snapshot — dùng khi UI cần fresh data ngay (vd: trước export). */

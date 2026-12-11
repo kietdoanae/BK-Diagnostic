@@ -2,16 +2,19 @@ package com.example.bkdiagnostic.ui.screens
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -20,18 +23,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import coil3.compose.AsyncImage
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import com.example.bkdiagnostic.ActivityLogger
 import com.example.bkdiagnostic.R
-import com.example.bkdiagnostic.ui.components.AppTopBar
-import com.example.bkdiagnostic.ui.components.AppTopBarChip
+import com.example.bkdiagnostic.ui.components.TechColors
+import com.example.bkdiagnostic.ui.components.TechHeader
+import com.example.bkdiagnostic.ui.components.TechStatusChip
+import com.example.bkdiagnostic.ui.components.hudCorners
+import com.example.bkdiagnostic.ui.theme.LocalAppColors
 
 data class CarModel(
     val id: String,
@@ -75,6 +83,7 @@ fun ModelSelectionScreen(
 
     var comingSoonModel by remember { mutableStateOf<CarModel?>(null) }
     val brandColor = brand?.primaryColor ?: Color(0xFF003087)
+    val appColors = LocalAppColors.current
 
     // ── Coming Soon dialog ────────────────────────────────────────────────────
     comingSoonModel?.let { model ->
@@ -138,7 +147,7 @@ fun ModelSelectionScreen(
                         text = "${model.name} ${stringResource(R.string.model_coming_soon_message)}",
                         color = Color(0xFF6B6B80),
                         fontSize = 14.sp,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        textAlign = TextAlign.Center
                     )
                 }
             },
@@ -157,65 +166,43 @@ fun ModelSelectionScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFEEF2F7))
+            .background(appColors.screenBackground)
     ) {
-        // ─── Top bar ─────────────────────────────────────────────────────────
-        AppTopBar(
+        // ─── Header ──────────────────────────────────────────────────────────
+        val readyCount = models.count { it.id in availableModelIds }
+        TechHeader(
             title = stringResource(R.string.model_selection_title),
             subtitle = stringResource(R.string.model_selection_subtitle),
+            code = "STEP 2/2",
             onBack = onBack,
-            trailingContent = {
-                AppTopBarChip {
-                    Icon(
-                        imageVector = Icons.Filled.Build,
-                        contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.7f),
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Icon(
-                        imageVector = Icons.Filled.ChevronRight,
-                        contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.45f),
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Text(
-                        text = brand?.name ?: brandId,
-                        color = Color.White.copy(alpha = 0.75f),
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 12.sp
-                    )
-                    Icon(
-                        imageVector = Icons.Filled.ChevronRight,
-                        contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.45f),
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.model_selection_breadcrumb),
-                        color = Color.White,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 12.sp
-                    )
-                }
+            trailing = {
+                TechStatusChip(
+                    label = "${brand?.name ?: brandId} ›",
+                    value = stringResource(R.string.model_selection_breadcrumb)
+                )
+                TechStatusChip(
+                    label = stringResource(R.string.dash_status_ready),
+                    value = "$readyCount/${models.size}",
+                    led = TechColors.LedGreen
+                )
+                Spacer(Modifier.width(56.dp)) // chừa chỗ nút trợ năng nổi ở mép phải
             }
         )
 
         // ─── Model grid (LazyVerticalGrid 4 cols) ────────────────────────────
         LazyVerticalGrid(
             columns = GridCells.Fixed(4),
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            contentPadding = PaddingValues(bottom = 8.dp)
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+            contentPadding = PaddingValues(20.dp)
         ) {
-            items(models) { model ->
+            itemsIndexed(models) { index, model ->
                 val categoryLabel = stringResource(model.categoryRes)
                 ModelCard(
                     model = model,
+                    code = "M-%02d".format(index + 1),
                     categoryLabel = categoryLabel,
-                    brandColor = brandColor,
                     isAvailable = model.id in availableModelIds,
                     onClick = {
                         if (model.id in availableModelIds) {
@@ -239,157 +226,144 @@ fun ModelSelectionScreen(
 @Composable
 private fun ModelCard(
     model: CarModel,
+    code: String,
     categoryLabel: String,
-    brandColor: Color,
     isAvailable: Boolean = true,
     onClick: () -> Unit
 ) {
-    val cardColor = if (isAvailable) brandColor else Color(0xFF9E9E9E)
-
-    // Memoize brushes — tránh tạo mới shader mỗi recomposition
-    val imageBgBrush = remember(cardColor, isAvailable) {
-        Brush.radialGradient(
-            colors = listOf(
-                cardColor.copy(alpha = if (isAvailable) 0.08f else 0.04f),
-                Color(0xFFF0F4FF)
-            )
-        )
-    }
-    val accentLineBrush = remember(cardColor) {
-        Brush.horizontalGradient(
-            colors = listOf(cardColor, cardColor.copy(alpha = 0.2f))
-        )
-    }
+    val appColors = LocalAppColors.current
+    val tone = if (isAvailable) TechColors.Blue else TechColors.LockGrey
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isAvailable) Color.White else Color(0xFFF5F5F5)
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isAvailable) 4.dp else 1.dp)
+            .clickable(
+                interactionSource = interaction,
+                indication = ripple(),
+                onClick = onClick
+            )
+            .hudCorners(if (pressed) TechColors.Cyan else tone),
+        shape = RoundedCornerShape(6.dp),
+        colors = CardDefaults.cardColors(containerColor = appColors.cardSurface),
+        border = BorderStroke(1.dp, if (pressed) TechColors.Cyan else appColors.dividerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isAvailable) 3.dp else 0.dp)
     ) {
-        Column {
-            // ── Car image (16:9 ratio) ──────────────────────────────────────
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+            // ── Mã + năm + đèn trạng thái ────────────────────────────────────
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    code,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = tone
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    model.years.replace(" ", ""),
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 15.sp,
+                    maxLines = 1,
+                    color = appColors.secondaryText
+                )
+                Spacer(Modifier.weight(1f))
+                Box(
+                    Modifier
+                        .size(11.dp)
+                        .clip(CircleShape)
+                        .background(if (isAvailable) TechColors.LedGreen else TechColors.LockGrey)
+                )
+                if (!isAvailable) {
+                    Spacer(Modifier.width(6.dp))
+                    Icon(Icons.Filled.Lock, null, tint = TechColors.LockGrey, modifier = Modifier.size(16.dp))
+                }
+            }
+
+            // ── Ảnh xe (16:9) ────────────────────────────────────────────────
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
-                    .background(imageBgBrush)
+                    .padding(vertical = 6.dp),
+                contentAlignment = Alignment.Center
             ) {
                 AsyncImage(
                     model = model.imageRes,
                     contentDescription = model.name,
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(8.dp)
-                        .then(if (!isAvailable) Modifier.alpha(0.45f) else Modifier),
-                    contentScale = ContentScale.Fit
+                        .then(if (!isAvailable) Modifier.alpha(0.70f) else Modifier),
+                    contentScale = ContentScale.Fit,
+                    colorFilter = com.example.bkdiagnostic.ui.theme.imageColorFilter()
                 )
-
-                // Year badge — top right
-                Surface(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(8.dp),
-                    shape = RoundedCornerShape(6.dp),
-                    color = cardColor.copy(alpha = 0.88f)
-                ) {
-                    Text(
-                        text = model.years,
-                        color = Color.White,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
-                    )
-                }
-
-                // Coming soon overlay badge — top left
-                if (!isAvailable) {
-                    Surface(
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(8.dp),
-                        shape = RoundedCornerShape(6.dp),
-                        color = Color(0xFFFFF3CD)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Construction,
-                                contentDescription = null,
-                                tint = Color(0xFF856404),
-                                modifier = Modifier.size(10.dp)
-                            )
-                            Text(
-                                text = stringResource(R.string.label_coming_soon),
-                                color = Color(0xFF856404),
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-                }
             }
 
-            // ── Top accent line ─────────────────────────────────────────────
+            // ── Vạch phân cách ──────────────────────────────────────────────
             Box(
-                modifier = Modifier
+                Modifier
                     .fillMaxWidth()
                     .height(2.dp)
-                    .background(accentLineBrush)
-            )
-
-            // ── Info section ────────────────────────────────────────────────
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .background(appColors.dividerColor)
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                Box(
+                    Modifier
+                        .fillMaxWidth(0.35f)
+                        .fillMaxHeight()
+                        .background(tone)
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+
+            // ── Tên + loại xe/trạng thái + nút mũi tên ─────────────────────
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
                     Text(
                         text = model.name,
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 14.sp,
-                        color = if (isAvailable) Color(0xFF1A1A2E) else Color(0xFF9E9E9E),
-                        maxLines = 1
+                        fontSize = 22.sp,
+                        lineHeight = 26.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = if (isAvailable) appColors.primaryText else appColors.secondaryText
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    // Category chip
-                    Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = cardColor.copy(alpha = 0.10f)
-                    ) {
-                        Text(
-                            text = categoryLabel,
-                            color = cardColor,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
-                        )
-                    }
+                    Text(
+                        text = categoryLabel,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 15.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = appColors.secondaryText
+                    )
+                    Text(
+                        text = if (isAvailable) stringResource(R.string.dash_status_ready)
+                               else stringResource(R.string.label_coming_soon).uppercase(),
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = if (isAvailable) TechColors.LedGreen else TechColors.LockGrey
+                    )
                 }
-
-                // Arrow
+                Spacer(Modifier.width(10.dp))
                 Box(
                     modifier = Modifier
-                        .size(30.dp)
-                        .clip(CircleShape)
-                        .background(cardColor.copy(alpha = 0.09f)),
+                        .size(52.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .then(
+                            if (isAvailable) Modifier.background(tone)
+                            else Modifier.border(1.5.dp, TechColors.LockGrey.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = if (isAvailable) Icons.AutoMirrored.Filled.ArrowForward
                                       else Icons.Filled.Lock,
                         contentDescription = null,
-                        tint = cardColor,
-                        modifier = Modifier.size(16.dp)
+                        tint = if (isAvailable) Color.White else TechColors.LockGrey,
+                        modifier = Modifier.size(if (isAvailable) 30.dp else 24.dp)
                     )
                 }
             }

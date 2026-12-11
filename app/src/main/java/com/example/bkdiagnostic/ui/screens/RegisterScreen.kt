@@ -92,7 +92,8 @@ fun RegisterScreen(
             Image(
                 painter = painterResource(id = R.drawable.logo),
                 contentDescription = stringResource(R.string.cd_bk_logo),
-                modifier = Modifier.size(80.dp)
+                modifier = Modifier.size(80.dp),
+                colorFilter = com.example.bkdiagnostic.ui.theme.imageColorFilter()
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -263,7 +264,8 @@ fun RegisterScreen(
                 painter = painterResource(id = R.drawable.campus),
                 contentDescription = stringResource(R.string.cd_campus_bg),
                 modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
+                contentScale = ContentScale.Crop,
+                colorFilter = com.example.bkdiagnostic.ui.theme.imageColorFilter()
             )
         }
     }

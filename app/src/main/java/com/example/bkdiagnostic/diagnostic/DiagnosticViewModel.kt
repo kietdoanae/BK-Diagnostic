@@ -6,10 +6,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.bkdiagnostic.ActivityLogger
 import com.example.bkdiagnostic.BKDiagnosticApp
-import com.example.bkdiagnostic.lab.LabEvidenceRepository
-import com.example.bkdiagnostic.lab.LabModeManager
-import com.example.bkdiagnostic.lab.LabModeState
+import com.example.bkdiagnostic.lab.LabStation
 import com.example.bkdiagnostic.DiagnosticsSettings
+import com.example.bkdiagnostic.communication.ActiveTransmitters
 import com.example.bkdiagnostic.communication.CanFrame
 import com.example.bkdiagnostic.communication.UsbSerialManager
 import com.example.bkdiagnostic.protocol.DashboardCanConfig
@@ -123,8 +122,7 @@ class DiagnosticViewModel(
 
     init {
         // Lắng nghe CAN frames đến từ STM32. addToRawLog() ghi vào
-        // UnifiedRawFrameStore, store sẽ tự forward sang LabEvidence khi
-        // có lab session active.
+        // UnifiedRawFrameStore (trạm Lab v3 chỉ thu khi đang "Ghi N giây").
         viewModelScope.launch {
             usbManager.canFrames.collect { frame ->
                 dispatchFrame(frame)
@@ -225,7 +223,12 @@ class DiagnosticViewModel(
             if (response != null) {
                 val dtcs = OBD2Protocol.decodeDtcResponse(response, config.responseCanId)
                 _dtcList.value = dtcs ?: emptyList()
-                ActivityLogger.dtcRead(brandId, modelId, dtcs?.size ?: 0)
+                ActivityLogger.event("diagnostic", ActivityLogger.DTC_READ, mapOf(
+                    "brand" to brandId, "model" to modelId,
+                    "dtc_count" to (dtcs?.size ?: 0),
+                    "codes" to dtcs?.map { it.code }?.take(50),
+                    "auto_clear" to diagSettings.autoClearDtc,
+                ))
                 if (dtcs.isNullOrEmpty()) {
                     _message.value = "There is no error code."
                 } else {
@@ -236,6 +239,8 @@ class DiagnosticViewModel(
                     }
                 }
             } else {
+                ActivityLogger.event("diagnostic", "DTC_READ_TIMEOUT",
+                    mapOf("brand" to brandId, "model" to modelId), ActivityLogger.Level.WARN)
                 _message.value = "No response from the ECU."
             }
 
@@ -273,11 +278,12 @@ class DiagnosticViewModel(
             logTxFrame(frame, source = "active_test",
                 decoded = "Active Test: CAN 0x%03X".format(canId))
             usbManager.sendFrame(frame)
-            // Lab: push active_test evidence when session is active
-            val labState = LabModeManager.state.value
-            if (labState is LabModeState.Active) {
-                LabEvidenceRepository.pushActiveTest(labState.sessionId, canId, data)
-            }
+            ActivityLogger.event("active_test", "ACTIVE_TEST_SEND", mapOf(
+                "brand" to brandId, "model" to modelId,
+                "can_id" to "0x%03X".format(canId), "data" to data,
+            ))
+            // Lab v3: ghi bằng chứng active_test nếu có lượt nhóm đang chạy
+            LabStation.onActiveTestCommand(canId, data)
         }
     }
 
@@ -288,58 +294,125 @@ class DiagnosticViewModel(
     // ════════════════════════════════════════════════════════════════════════
 
     /** ID của icon đang streaming (nếu có). null = không có icon nào đang stream. */
-    private val _streamingIconId = MutableStateFlow<String?>(null)
-    val streamingIconId: StateFlow<String?> = _streamingIconId.asStateFlow()
+    // ── Quản lý trạng thái Active Test Icons ──────────────────────────────────
+    // Lưu danh sách ID các icon đang được bật
+    private val _activeIcons = MutableStateFlow<Set<String>>(emptySet())
+    val activeIcons: StateFlow<Set<String>> = _activeIcons.asStateFlow()
 
-    private var iconStreamJob: Job? = null
+    // ── Gộp nhiều icon trên cùng 1 CAN ID ─────────────────────────────────────
+    // Nhiều đèn báo dùng chung 1 CAN ID (vd ESP + ABS + Traction cùng 0x416).
+    // Mỗi CAN ID chỉ có 1 luồng gửi, nhưng frame của luồng đó là frame GỘP
+    // của tất cả icon đang bật trên CAN ID ấy:
+    //   • Frame nền   = frame OFF của icon được bật sớm nhất (khi chỉ bật 1 icon,
+    //                   frame gửi ra giống hệt frame ON/OFF đã đo của icon đó).
+    //   • Mỗi icon    = "sở hữu" các bit khác nhau giữa ON và OFF của nó
+    //                   (mask = ON xor OFF) → ghi bit ON của nó vào frame nền.
+    //   • Icon nháy   = chỉ ghi bit ON trong nửa chu kỳ sáng.
+    //   • Tắt hết     = tiếp tục gửi frame OFF của icon vừa tắt (giữ đèn tắt).
+    // Vd: ESP ON (B5=50) + ABS ON (B6=80) → 40 00 02 12 00 50 80 02.
+
+    private class ActiveIcon(
+        val iconId: String,
+        val canId: Int,
+        val on: ByteArray,
+        val off: ByteArray?,
+        val blinkMs: Long?,        // null = sáng liên tục
+        val order: Long,           // thứ tự bật (sớm nhất = frame nền)
+        val startedAt: Long,
+    )
+
+    /** Các icon đang bật, key = iconId. */
+    private val activeIconSpecs = ConcurrentHashMap<String, ActiveIcon>()
+    /** Frame OFF cuối cùng của mỗi CAN ID — gửi khi không còn icon nào bật. */
+    private val idleFrames = ConcurrentHashMap<Int, ByteArray>()
+    private val iconOrder = java.util.concurrent.atomic.AtomicLong(0)
+
+    // Map quản lý các Job gửi CAN theo canId — 1 luồng / CAN ID
+    private val activeStreamJobs = ConcurrentHashMap<Int, Job>()
 
     /**
-     * Bắt đầu stream toggle ON↔OFF cho 1 icon.
-     *
-     * Loop:  ON → delay(intervalMs) → OFF → delay(intervalMs) → ON → ...
-     * Khi gọi [stopIconStream], gửi 1 frame OFF cuối để cluster tắt sạch.
-     *
-     * Chỉ cho phép 1 icon streaming tại 1 thời điểm — gọi khi đã có icon
-     * đang stream sẽ no-op.
+     * Xử lý bật/tắt (toggle) icon. Icon bật thêm trên cùng CAN ID được gộp vào
+     * frame đang gửi, không thay thế icon trước đó.
      */
-    fun startIconStream(
+    fun toggleIconState(
         iconId: String,
         canId: Int,
         onData: ByteArray,
-        offData: ByteArray,
-        intervalMs: Long = 500L,
+        offData: ByteArray?,
+        streamMode: String?,
+        streamIntervalMs: Long
     ) {
-        if (_streamingIconId.value != null) return
-        _streamingIconId.value = iconId
-        iconStreamJob = viewModelScope.launch(Dispatchers.IO) {
-            try {
-                var on = true
-                while (isActive) {
-                    val data = if (on) onData else offData
-                    val frame = CanFrame(id = canId, dlc = 8, data = data.copyOf())
-                    logTxFrame(frame, source = "active_test",
-                        decoded = "Icon stream [$iconId ${if (on) "ON" else "OFF"}]: CAN 0x%03X".format(canId))
-                    usbManager.sendFrame(frame)
-                    delay(intervalMs)
-                    on = !on
-                }
-            } finally {
-                // Gửi frame OFF cuối khi dừng để cluster tắt ngay
-                val stopFrame = CanFrame(id = canId, dlc = 8, data = offData.copyOf())
-                logTxFrame(stopFrame, source = "active_test",
-                    decoded = "Icon stream STOP [$iconId]: CAN 0x%03X".format(canId))
-                runCatching { usbManager.sendFrame(stopFrame) }
-                _streamingIconId.value = null
-            }
+        val isCurrentlyOn = _activeIcons.value.contains(iconId)
+        if (isCurrentlyOn) {
+            _activeIcons.update { it - iconId }
+            activeIconSpecs.remove(iconId)
+            if (offData != null) idleFrames[canId] = offData.copyOf()
+        } else {
+            _activeIcons.update { it + iconId }
+            LabStation.onActiveTestCommand(canId, onData, iconId)   // Lab v3 evidence hook
+            activeIconSpecs[iconId] = ActiveIcon(
+                iconId    = iconId,
+                canId     = canId,
+                on        = onData.copyOf(),
+                off       = offData?.copyOf(),
+                blinkMs   = if (streamMode == "blink_toggle")
+                                (if (streamIntervalMs > 0) streamIntervalMs else 500L) else null,
+                order     = iconOrder.incrementAndGet(),
+                startedAt = System.currentTimeMillis(),
+            )
         }
+        ensureCanStream(canId)
+        ActivityLogger.event("active_test", if (isCurrentlyOn) "ICON_OFF" else "ICON_ON", mapOf(
+            "brand" to brandId, "model" to modelId,
+            "icon" to iconId, "can_id" to "0x%03X".format(canId),
+            "mode" to (streamMode ?: "steady"),
+            "active_icons" to _activeIcons.value.size,
+        ))
     }
 
-    /**
-     * Dừng icon stream hiện tại. No-op nếu không có icon nào đang stream.
-     */
-    fun stopIconStream() {
-        iconStreamJob?.cancel()
-        iconStreamJob = null
+    /** Tính frame gộp cho [canId] tại thời điểm [now]. null = không có gì để gửi. */
+    private fun composeCanFrame(canId: Int, now: Long): Pair<ByteArray, List<String>>? {
+        val actives = activeIconSpecs.values.filter { it.canId == canId }.sortedBy { it.order }
+        if (actives.isEmpty()) {
+            val idle = idleFrames[canId] ?: return null
+            return idle.copyOf() to emptyList()
+        }
+        val out = (actives.first().off ?: idleFrames[canId] ?: ByteArray(8)).copyOf()
+        val lit = mutableListOf<String>()
+        for (a in actives) {
+            if (a.blinkMs != null && ((now - a.startedAt) / a.blinkMs) % 2L == 1L) continue
+            val ref = a.off ?: out
+            for (i in 0 until 8) {
+                val mask = (a.on[i].toInt() xor ref[i].toInt()) and 0xFF
+                out[i] = ((out[i].toInt() and mask.inv()) or (a.on[i].toInt() and mask)).toByte()
+            }
+            lit += a.iconId
+        }
+        return out to lit
+    }
+
+    /** Đảm bảo có đúng 1 luồng gửi cho [canId]; luồng tự đọc trạng thái mới nhất mỗi 10 ms. */
+    private fun ensureCanStream(canId: Int) {
+        if (activeStreamJobs[canId]?.isActive == true) return
+        activeStreamJobs[canId] = viewModelScope.launch(Dispatchers.IO) {
+            var lastSent: ByteArray? = null
+            while (isActive) {
+                val composed = composeCanFrame(canId, System.currentTimeMillis())
+                if (composed != null) {
+                    val (data, lit) = composed
+                    val frame = CanFrame(canId, 8, data)
+                    // Chỉ ghi log khi nội dung frame thay đổi (bật/tắt/nháy)
+                    if (lastSent == null || !lastSent.contentEquals(data)) {
+                        val desc = if (lit.isEmpty()) "Icon OFF (0x%03X)".format(canId)
+                                   else "Icon ON (0x%03X): %s".format(canId, lit.joinToString(" + "))
+                        logTxFrame(frame, "active_test", desc)
+                        lastSent = data
+                    }
+                    usbManager.sendFrame(frame)
+                }
+                delay(10L)
+            }
+        }
     }
 
     /**
@@ -371,6 +444,9 @@ class DiagnosticViewModel(
                 if (idx < sequence.frames.lastIndex) delay(sequence.intervalMs)
             }
             _message.value = "Đồng hồ đã được đánh thức!"
+            ActivityLogger.event("active_test", "CLUSTER_WAKE_UP", mapOf(
+                "brand" to brandId, "model" to modelId, "frames" to sequence.frames.size,
+            ))
         }
     }
 
@@ -420,6 +496,13 @@ class DiagnosticViewModel(
         }
         _gaugeStreamActive.value = true
         _gaugeFrameCount.value = 0
+        gaugeStartedAt = System.currentTimeMillis()
+        gaugeMax = intArrayOf(gaugeRpm.value, gaugeSpeed.value, gaugeCoolant.value)
+        ActivityLogger.event("active_test", "GAUGE_STREAM_START", mapOf(
+            "brand" to brandId, "model" to modelId,
+            "rpm" to (rpm != null), "speed" to (speed != null), "coolant" to (coolant != null),
+            "interval_ms" to intervalMs,
+        ))
         // Reset delta tracking — START event sẽ được log như force-event
         UnifiedRawFrameStore.resetGaugeDelta()
         gaugeStreamJob = viewModelScope.launch(Dispatchers.IO) {
@@ -454,7 +537,7 @@ class DiagnosticViewModel(
                         usbManager.sendFrame(speedFrame)
                     }
 
-                    // ── Coolant frame ─ piecewise transform, single byte 4 ──
+                    // ── Coolant frame ─ piecewise transform, 1 byte tại tempByteIndex (byte 0) ──
                     if (coolant != null) {
                         val coolantFrame = CanFrame(
                             id = coolant.canId, dlc = 8, data = coolant.encode(coolantVal)
@@ -494,6 +577,16 @@ class DiagnosticViewModel(
         coolantCanId: Int? = null,
         coolantSafe: ByteArray? = null,
     ) {
+        if (_gaugeStreamActive.value || gaugeStreamJob != null) {
+            ActivityLogger.event("active_test", "GAUGE_STREAM_STOP", mapOf(
+                "brand" to brandId, "model" to modelId,
+                "frames_sent" to _gaugeFrameCount.value,
+                "duration_ms" to (System.currentTimeMillis() - gaugeStartedAt),
+                "last_rpm" to gaugeRpm.value, "last_speed" to gaugeSpeed.value,
+                "last_coolant" to gaugeCoolant.value,
+                "max_rpm" to gaugeMax[0], "max_speed" to gaugeMax[1], "max_coolant" to gaugeMax[2],
+            ))
+        }
         gaugeStreamJob?.cancel()
         gaugeStreamJob = null
         _gaugeStreamActive.value = false
@@ -510,7 +603,7 @@ class DiagnosticViewModel(
                 usbManager.sendFrame(zero)
             }
             if (coolantCanId != null) {
-                // Frame "an toàn" cho coolant: byte 4 = 110 (chốt cold-end để kim không
+                // Frame "an toàn" cho coolant: byte nhiệt độ (byte 0) = 110 (chốt cold-end để kim không
                 // văng cơ). Caller truyền coolantSafe = coolant.encode(60).
                 val data = coolantSafe ?: ByteArray(8)
                 val stop = CanFrame(id = coolantCanId, dlc = 8, data = data)
@@ -524,9 +617,14 @@ class DiagnosticViewModel(
         UnifiedRawFrameStore.resetGaugeDelta()
     }
 
-    fun updateGaugeRpm(value: Int) { gaugeRpm.value = value.coerceAtLeast(0) }
-    fun updateGaugeSpeed(value: Int) { gaugeSpeed.value = value.coerceAtLeast(0) }
-    fun updateGaugeCoolant(value: Int) { gaugeCoolant.value = value.coerceIn(60, 120) }
+    fun updateGaugeRpm(value: Int) { gaugeRpm.value = value.coerceAtLeast(0); trackGaugeMax(0, gaugeRpm.value) }
+    fun updateGaugeSpeed(value: Int) { gaugeSpeed.value = value.coerceAtLeast(0); trackGaugeMax(1, gaugeSpeed.value) }
+    fun updateGaugeCoolant(value: Int) { gaugeCoolant.value = value.coerceIn(60, 120); trackGaugeMax(2, gaugeCoolant.value) }
+
+    // Activity log: tóm tắt giá trị gauge của phiên stream (chỉ đếm, không ảnh hưởng frame gửi)
+    private var gaugeStartedAt = 0L
+    private var gaugeMax = intArrayOf(0, 0, 60)
+    private fun trackGaugeMax(i: Int, v: Int) { if (v > gaugeMax[i]) gaugeMax[i] = v }
 
     fun clearRawLog() {
         UnifiedRawFrameStore.clear()
@@ -609,11 +707,87 @@ class DiagnosticViewModel(
         _updateRate.value = rateTimestamps.size / 3f
     }
 
-    override fun onCleared() {
-        super.onCleared()
-        stopLiveData()
+    /**
+     * Dừng MỌI luồng phát CAN của ViewModel này (icon Active Test, gauge, gear,
+     * live data). Gọi bởi [ActiveTransmitters.stopAll] khi vào màn OBD.
+     * Không gửi frame OFF/zero — mục tiêu là để bus im lặng cho phiên chẩn đoán.
+     */
+    fun stopAllTransmissions() {
+        val activeCount = activeStreamJobs.size + (if (gaugeStreamJob != null) 1 else 0) +
+            (if (gearJob != null) 1 else 0) + (if (_isLiveDataRunning.value) 1 else 0)
+        if (activeCount > 0) {
+            ActivityLogger.event("active_test", "TRANSMISSIONS_STOPPED", mapOf(
+                "brand" to brandId, "model" to modelId,
+                "can_streams" to activeStreamJobs.size, "icons_on" to _activeIcons.value.size,
+                "gauge" to (gaugeStreamJob != null), "gear" to (gearJob != null),
+                "live_data" to _isLiveDataRunning.value,
+            ))
+        }
+        activeStreamJobs.values.forEach { it.cancel() }
+        activeStreamJobs.clear()
+        activeIconSpecs.clear()
+        idleFrames.clear()
+        _activeIcons.value = emptySet()
         gaugeStreamJob?.cancel()
         gaugeStreamJob = null
+        _gaugeStreamActive.value = false
+        gearJob?.cancel()
+        gearJob = null
+        stopLiveData()
+    }
+
+    private val transmitterHandle = ActiveTransmitters.register("Active Test ($brandId/$modelId)") {
+        stopAllTransmissions()
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        ActiveTransmitters.unregister(transmitterHandle)
+        stopAllTransmissions()
+    }
+
+    private var gearJob: Job? = null
+    fun sendGearCommand(gear: String) {
+        gearJob?.cancel()
+        gearJob = viewModelScope.launch(Dispatchers.IO) {
+            val payload = com.example.bkdiagnostic.protocol.ford.FordRangerActiveTests.buildGearPayload(gear)
+            val gearCanId = 0x171
+            logTxFrame(
+                frame = CanFrame(gearCanId, 8, payload),
+                source = "active_test",
+                decoded = "Gear command: $gear"
+            )
+            LabStation.onActiveTestCommand(gearCanId, payload, "Gear $gear")   // Lab v3 evidence hook
+            ActivityLogger.event("active_test", "GEAR_COMMAND",
+                mapOf("brand" to brandId, "model" to modelId, "gear" to gear))
+            while (isActive) {
+                usbManager.sendFrame(CanFrame(gearCanId, 8, payload))
+                delay(100L) // Bơm liên tục mỗi 100ms
+            }
+        }
+    }
+    fun sendNavCommand(direction: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val navCanId = 0x081
+            val pressPayload = com.example.bkdiagnostic.protocol.ford.FordRangerActiveTests.buildNavPayload(direction)
+            logTxFrame(
+                frame = CanFrame(navCanId, 8, pressPayload),
+                source = "active_test",
+                decoded = "Nav PRESS: $direction"
+            )
+            LabStation.onActiveTestCommand(navCanId, pressPayload, "Nav $direction")   // Lab v3 evidence hook
+            ActivityLogger.event("active_test", "NAV_COMMAND",
+                mapOf("brand" to brandId, "model" to modelId, "direction" to direction))
+            usbManager.sendFrame(CanFrame(navCanId, 8, pressPayload))
+            delay(100)
+            val releasePayload = com.example.bkdiagnostic.protocol.ford.FordRangerActiveTests.buildNavPayload("RELEASE")
+            logTxFrame(
+                frame = CanFrame(navCanId, 8, releasePayload),
+                source = "active_test",
+                decoded = "Nav RELEASE"
+            )
+            usbManager.sendFrame(CanFrame(navCanId, 8, releasePayload))
+        }
     }
 
     // ════════════════════════════════════════════════════════════════════════

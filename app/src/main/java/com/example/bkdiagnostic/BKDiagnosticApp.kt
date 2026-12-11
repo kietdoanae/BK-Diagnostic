@@ -18,6 +18,8 @@ class BKDiagnosticApp : Application() {
     @OptIn(DelicateCoroutinesApi::class)
     override fun onCreate() {
         super.onCreate()
+        // Nhật ký hoạt động: hàng đợi offline + crash handler (cài sớm nhất có thể)
+        ActivityLogger.init(this)
         FordRangerActiveTests.register()
         // Khởi tạo supabaseClient sớm trên IO thread → tránh block Main Thread khi SplashScreen start
         GlobalScope.launch(Dispatchers.IO) {

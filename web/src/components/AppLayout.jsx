@@ -8,7 +8,6 @@ import {
   MenuUnfoldOutlined,
   ApartmentOutlined,
   ExperimentOutlined,
-  HistoryOutlined,
   ReadOutlined,
   SafetyCertificateOutlined,
   UserOutlined,
@@ -64,7 +63,6 @@ export default function AppLayout({ children }) {
   const bg = avatarColor(username)
   const badge = roleBadge(role)
 
-  const STUDENT_PLUS = ['student', 'instructor', 'moderator', 'admin']
   const TEACH_PLUS = ['instructor', 'moderator', 'admin']
   const ADMIN_PLUS = ['moderator', 'admin']
 
@@ -86,8 +84,6 @@ export default function AppLayout({ children }) {
       { key: '/dashboard', icon: <DashboardOutlined />, label: t('nav.dashboard'), show: true },
     ]) ?? []),
     ...(makeGroup(t('nav.section.practice'), [
-      { key: '/labs',       icon: <ExperimentOutlined />, label: t('nav.labs'),          show: STUDENT_PLUS.includes(role) },
-      { key: '/my-reports', icon: <HistoryOutlined />,    label: t('nav.myReports'),     show: STUDENT_PLUS.includes(role) },
       { key: '/wiring',     icon: <ApartmentOutlined />,  label: t('nav.wiringDiagram'), show: true },
     ]) ?? []),
     ...(makeGroup(t('nav.section.admin'), [

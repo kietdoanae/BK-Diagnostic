@@ -251,3 +251,52 @@ uint8_t MCP2515_ReadRegister(uint8_t addr)
 {
     return reg_read(addr);
 }
+
+/* ── Acceptance filter (lệnh 0x21 SET_FILTER) ────────────────────────────── */
+/* Ghi 4 byte SIDH/SIDL/EID8/EID0 của 1 thanh ghi mask hoặc filter 11-bit.
+ * SIDL bit3 = EXIDE = 0 → filter chỉ khớp frame chuẩn 11-bit.               */
+static void write_std_id_reg(uint8_t base, uint16_t id11)
+{
+    reg_write(base,     (uint8_t)((id11 >> 3) & 0xFF));   /* SIDH = SID10..3  */
+    reg_write(base + 1, (uint8_t)((id11 & 0x07) << 5));   /* SIDL = SID2..0   */
+    reg_write(base + 2, 0x00);                            /* EID8             */
+    reg_write(base + 3, 0x00);                            /* EID0             */
+}
+
+MCP2515_Status_t MCP2515_SetAcceptanceFilter(uint16_t id, uint16_t mask)
+{
+    id   &= 0x7FF;
+    mask &= 0x7FF;
+
+    /* Mask/filter chỉ ghi được ở CONFIG mode */
+    if (MCP2515_SetMode(MCP2515_MODE_CONFIG) != MCP2515_OK) {
+        return MCP2515_TIMEOUT;
+    }
+
+    if (mask == 0) {
+        /* Tắt lọc: trả về đúng cấu hình của MCP2515_Init() */
+        write_std_id_reg(MCP2515_REG_RXM0SIDH, 0x000);
+        write_std_id_reg(MCP2515_REG_RXM1SIDH, 0x000);
+        reg_write(MCP2515_REG_RXB0CTRL, MCP2515_RXB0CTRL_ACCEPT_ALL);
+        reg_write(MCP2515_REG_RXB1CTRL, MCP2515_RXB1CTRL_ACCEPT_ALL);
+    } else {
+        /* RXB0 dùng RXM0 + RXF0/RXF1; RXB1 dùng RXM1 + RXF2..RXF5.
+         * Đặt tất cả cùng 1 mask/filter để cả 2 buffer (kể cả khi tràn BUKT)
+         * đều chỉ nhận dải mong muốn.                                       */
+        write_std_id_reg(MCP2515_REG_RXM0SIDH, mask);
+        write_std_id_reg(MCP2515_REG_RXM1SIDH, mask);
+        write_std_id_reg(MCP2515_REG_RXF0SIDH, id);
+        write_std_id_reg(MCP2515_REG_RXF1SIDH, id);
+        write_std_id_reg(MCP2515_REG_RXF2SIDH, id);
+        write_std_id_reg(MCP2515_REG_RXF3SIDH, id);
+        write_std_id_reg(MCP2515_REG_RXF4SIDH, id);
+        write_std_id_reg(MCP2515_REG_RXF5SIDH, id);
+        reg_write(MCP2515_REG_RXB0CTRL, MCP2515_RXB0CTRL_FILTERED);
+        reg_write(MCP2515_REG_RXB1CTRL, MCP2515_RXB1CTRL_FILTERED);
+    }
+
+    /* Bỏ các frame cũ (không khớp lọc) đang nằm trong RX buffer */
+    reg_bit_modify(MCP2515_REG_CANINTF, MCP2515_INTF_RX0IF | MCP2515_INTF_RX1IF, 0x00);
+
+    return MCP2515_SetMode(MCP2515_MODE_NORMAL);
+}

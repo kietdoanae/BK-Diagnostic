@@ -1,24 +1,21 @@
 import { useState } from 'react'
-import { Tabs, Table, Tag, Button, Input, Select, Space, Typography, Row, Col, Card, Modal, Badge, Alert, Tooltip } from 'antd'
+import { useTranslation } from 'react-i18next'
+import { Tabs, Table, Tag, Button, Input, Select, Space, Typography, Row, Col, Card, Modal, Alert } from 'antd'
 import { SearchOutlined, ReloadOutlined, ExportOutlined, DownloadOutlined, FileTextOutlined } from '@ant-design/icons'
 import AppLayout from '../components/AppLayout'
 import { useUsers } from '../hooks/useUsers'
-import { useLogs } from '../hooks/useLogs'
+import ActivityLogTab from './admin/ActivityLogTab'
 import { useAllExports } from '../hooks/useExports'
 import LabsAdminTab from './admin/LabsAdminTab'
-import GroupsAdminTab from './admin/GroupsAdminTab'
-import SessionsAdminTab from './admin/SessionsAdminTab'
-import SubmissionsAdminTab from './admin/SubmissionsAdminTab'
+import ClassesTab from './teach/ClassesTab'
+import SessionsTab from './teach/SessionsTab'
+import GradingTab from './teach/GradingTab'
 
 const { Text, Title } = Typography
 const { Option } = Select
 
 const STATUS_COLOR = { active: 'success', inactive: 'default', banned: 'error', suspended: 'warning', pending: 'processing' }
 const ROLE_COLOR   = { admin: 'purple', moderator: 'blue', instructor: 'cyan', student: 'green', user: 'default', guest: 'default' }
-const ACTION_COLOR = {
-  LOGIN: 'green', LOGIN_FAILED: 'red', LOGOUT: 'orange', REGISTER: 'blue',
-  DIAGNOSTIC_START: 'cyan', DIAGNOSTIC_STOP: 'orange', ACTIVE_TEST_RUN: 'purple', RAW_EXPORT: 'geekblue',
-}
 
 function UsersTab() {
   const {
@@ -160,76 +157,6 @@ function UsersTab() {
           </Space>
         )}
       </Modal>
-    </>
-  )
-}
-
-function LogsTab() {
-  const { logs, stats, loading, isLive, filterPlatform, setFilterPlatform, filterAction, setFilterAction, filterUser, setFilterUser, reload } = useLogs()
-
-  const statsCards = stats ? [
-    { label: "Today's Events", value: stats.today ?? 0, color: '#1f2937', accent: '#9ca3af' },
-    { label: 'Logins Today', value: stats.logins_today ?? 0, color: '#16a34a', accent: '#10b981' },
-    { label: 'App Events', value: stats.app_events ?? 0, color: '#1565C0', accent: '#3b82f6' },
-    { label: 'Web Events', value: stats.web_events ?? 0, color: '#7c3aed', accent: '#8b5cf6' },
-    { label: 'Failed Logins', value: stats.failed_logins ?? 0, color: '#dc2626', accent: '#ef4444' },
-  ] : []
-
-  const columns = [
-    { title: 'Time', dataIndex: 'created_at', key: 'time', width: 180,
-      render: v => {
-        if (!v) return '—'
-        const d = new Date(v.endsWith('Z') || v.includes('+') ? v : v + 'Z')
-        return d.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false,
-          year: 'numeric', month: '2-digit', day: '2-digit',
-          hour: '2-digit', minute: '2-digit', second: '2-digit' })
-      }
-    },
-    { title: 'User', dataIndex: 'username', key: 'user', render: v => <Text code>{v}</Text> },
-    { title: 'Action', dataIndex: 'action', key: 'action',
-      render: v => <Tag color={ACTION_COLOR[v] || 'default'} style={{ fontWeight: 600 }}>{v}</Tag>
-    },
-    { title: 'Platform', dataIndex: 'platform', key: 'platform',
-      render: v => <Tag color={v === 'web' ? 'blue' : 'green'}>{v}</Tag>
-    },
-    { title: 'Details', dataIndex: 'details', key: 'details',
-      render: v => v ? <Text type="secondary" style={{ fontSize: 12 }}>{JSON.stringify(v)}</Text> : '—'
-    },
-  ]
-
-  return (
-    <>
-      {stats && (
-        <Row gutter={[12, 12]} style={{ marginBottom: 20 }}>
-          {statsCards.map(({ label, value, color, accent }) => (
-            <Col span={5} key={label}>
-              <Card size="small" style={{ borderRadius: 12, borderLeft: `4px solid ${accent}` }}>
-                <Text style={{ fontSize: 10, color: '#9ca3af', textTransform: 'uppercase', fontWeight: 700, letterSpacing: 0.8 }}>{label}</Text>
-                <div style={{ fontSize: 32, fontWeight: 900, color, marginTop: 4, lineHeight: 1 }}>{value}</div>
-              </Card>
-            </Col>
-          ))}
-        </Row>
-      )}
-
-      <Card style={{ borderRadius: 16 }} styles={{ body: { padding: 0 } }}>
-        <div style={{ padding: '10px 16px', borderBottom: '1px solid #f0f0f0', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-          <Badge status={isLive ? 'success' : 'default'} text={<Text style={{ fontSize: 12, fontWeight: 600, color: isLive ? '#16a34a' : '#9ca3af' }}>{isLive ? 'Live' : 'Connecting…'}</Text>} />
-          <div style={{ width: 1, height: 16, background: '#e5e7eb' }} />
-          <Select value={filterPlatform || undefined} onChange={v => setFilterPlatform(v ?? '')} placeholder="All Platforms" allowClear style={{ width: 140 }}>
-            <Option value="app">App</Option>
-            <Option value="web">Web</Option>
-          </Select>
-          <Select value={filterAction || undefined} onChange={v => setFilterAction(v ?? '')} placeholder="All Actions" allowClear style={{ width: 180 }}>
-            {['LOGIN','LOGIN_FAILED','LOGOUT','REGISTER','PASSWORD_RESET','DIAGNOSTIC_START','DIAGNOSTIC_STOP','ACTIVE_TEST_RUN','RAW_EXPORT','USER_STATUS_CHANGED'].map(a => (
-              <Option key={a} value={a}>{a}</Option>
-            ))}
-          </Select>
-          <Input placeholder="Filter by username…" value={filterUser} onChange={e => setFilterUser(e.target.value)} style={{ width: 180 }} />
-          <Button icon={<ReloadOutlined />} onClick={reload} style={{ marginLeft: 'auto' }}>Refresh</Button>
-        </div>
-        <Table columns={columns} dataSource={logs} rowKey="id" loading={loading} size="small" pagination={{ pageSize: 50, showSizeChanger: false }} />
-      </Card>
     </>
   )
 }
@@ -379,13 +306,14 @@ function ExportsTab() {
 }
 
 export default function AdminPage() {
+  const { t } = useTranslation()
   const items = [
-    { key: 'labs', label: '🧪 Labs', children: <LabsAdminTab /> },
-    { key: 'groups', label: '👥 Groups', children: <GroupsAdminTab /> },
-    { key: 'sessions', label: '🎯 Sessions', children: <SessionsAdminTab /> },
-    { key: 'submissions', label: '📝 Submissions', children: <SubmissionsAdminTab /> },
+    { key: 'classes', label: '👥 Lớp học', children: <ClassesTab /> },
+    { key: 'labs', label: '🧪 Nội dung lab', children: <LabsAdminTab /> },
+    { key: 'sessions', label: '🎯 Buổi học', children: <SessionsTab /> },
+    { key: 'grading', label: '📝 Chấm điểm', children: <GradingTab /> },
     { key: 'users', label: 'Users', children: <UsersTab /> },
-    { key: 'logs', label: 'Activity Logs', children: <LogsTab /> },
+    { key: 'logs', label: `📋 ${t('activityLog.tab')}`, children: <ActivityLogTab /> },
     { key: 'exports', label: '📁 Exports', children: <ExportsTab /> },
     { key: 'wiring', label: 'Wiring Diagram', children: (
       <Card style={{ borderRadius: 16 }}>

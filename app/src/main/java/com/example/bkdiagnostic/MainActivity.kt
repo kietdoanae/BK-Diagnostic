@@ -37,10 +37,17 @@ import com.example.bkdiagnostic.ui.screens.ResetPasswordScreen
 import com.example.bkdiagnostic.ui.screens.SplashScreen
 import com.example.bkdiagnostic.SettingsViewModel
 import com.example.bkdiagnostic.ui.screens.SettingsScreen
-import com.example.bkdiagnostic.ui.screens.LabModeScreen
+import com.example.bkdiagnostic.ui.screens.ObdScreen
 import com.example.bkdiagnostic.ui.theme.BKDiagnosticTheme
-import com.example.bkdiagnostic.lab.LabModeManager
-import com.example.bkdiagnostic.ui.components.LabModeBanner
+import com.example.bkdiagnostic.lab.LabStation
+import com.example.bkdiagnostic.lab.LabToolNavigator
+import com.example.bkdiagnostic.kiosk.KioskManager
+import com.example.bkdiagnostic.ui.screens.lab.LabCheckInScreen
+import com.example.bkdiagnostic.ui.screens.lab.LabHomeScreen
+import com.example.bkdiagnostic.ui.screens.lab.LabQuizScreen
+import com.example.bkdiagnostic.ui.screens.lab.LabReportScreen
+import com.example.bkdiagnostic.ui.screens.lab.LabSessionScreen
+import com.example.bkdiagnostic.ui.screens.lab.LabStepPanelHost
 import io.github.jan.supabase.auth.auth
 import kotlinx.coroutines.launch
 
@@ -61,6 +68,7 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        LabStation.init(applicationContext)   // Lab v3: hàng đợi offline + trạm thực hành
 
         // Xử lý deep link khi app được mở từ email
         handleAuthDeeplink(intent)
@@ -96,7 +104,16 @@ class MainActivity : ComponentActivity() {
                 val canViewRawFrame = userProfile?.canViewRawFrame == true
 
                 val navController = rememberNavController()
-                val labModeState by LabModeManager.state.collectAsStateWithLifecycle()
+                val isTeacher = userProfile?.let { it.isAdmin || it.isModerator || it.isInstructor } == true
+
+                // Activity log: theo dõi màn hình hiện tại (route pattern — không chứa id/PII)
+                androidx.compose.runtime.DisposableEffect(navController) {
+                    val screenListener = androidx.navigation.NavController.OnDestinationChangedListener { _, dest, _ ->
+                        ActivityLogger.setScreen(dest.route)
+                    }
+                    navController.addOnDestinationChangedListener(screenListener)
+                    onDispose { navController.removeOnDestinationChangedListener(screenListener) }
+                }
 
                 // Lắng nghe navigation event từ deep link handler
                 LaunchedEffect(Unit) {
@@ -189,13 +206,19 @@ class MainActivity : ComponentActivity() {
                                     navController.navigate("brand_selection")
                                 },
                                 onLabModeClick = {
-                                    // Lab Mode flow: chọn brand → chọn model → vào lab
-                                    navController.navigate("lab_brand_selection")
+                                    // Lab v3: vào thẳng trạm thực hành (không chọn hãng/xe)
+                                    navController.navigate("lab_home")
                                 },
                                 onSettingsClick = {
                                     navController.navigate("settings")
+                                },
+                                onObdClick = {
+                                    navController.navigate("obd")
                                 }
                             )
+                        }
+                        composable("obd") {
+                            ObdScreen(onBack = { navController.popBackStack() })
                         }
                         composable("settings") {
                             SettingsScreen(
@@ -245,40 +268,71 @@ class MainActivity : ComponentActivity() {
                                 diagSettings = diagSettings
                             )
                         }
-                        // ── Lab Mode flow: brand → model → lab session ──────────
-                        composable("lab_brand_selection") {
-                            BrandSelectionScreen(
-                                onBrandSelected = { brand ->
-                                    navController.navigate("lab_model_selection/${brand.id}")
-                                },
-                                onBack = { navController.popBackStack() }
+                        // ── Lab v3: trạm thực hành ──────────────────────────────
+                        composable("lab_home") {
+                            LabHomeScreen(
+                                isTeacher = isTeacher,
+                                onBack = { navController.popBackStack() },
+                                onOpenSession = { sid -> navController.navigate("lab_session/$sid") }
                             )
                         }
-                        composable("lab_model_selection/{brandId}") { backStack ->
-                            val brandId = backStack.arguments?.getString("brandId") ?: "ford"
-                            ModelSelectionScreen(
-                                brandId = brandId,
-                                onModelSelected = { model ->
-                                    navController.navigate("lab_mode_session/$brandId/${model.id}")
-                                },
-                                onBack = { navController.popBackStack() }
+                        composable("lab_session/{sessionId}") { backStack ->
+                            val sid = backStack.arguments?.getString("sessionId") ?: ""
+                            LabSessionScreen(
+                                sessionId = sid,
+                                onBack = { navController.popBackStack() },
+                                onQuiz = { phase -> navController.navigate("lab_quiz/$sid/$phase") },
+                                onGroup = { g -> navController.navigate("lab_checkin/$sid/$g") },
+                                onReport = { navController.navigate("lab_report") },
+                                onClosed = { navController.popBackStack() }
                             )
                         }
-                        composable("lab_mode_session/{brandId}/{modelId}") { backStack ->
-                            val brandId = backStack.arguments?.getString("brandId") ?: "ford"
-                            val modelId = backStack.arguments?.getString("modelId") ?: "ranger"
-                            LabModeScreen(
-                                brandId = brandId,
-                                modelId = modelId,
-                                onBack  = { navController.popBackStack() }
+                        composable("lab_quiz/{sessionId}/{phase}") { backStack ->
+                            LabQuizScreen(
+                                sessionId = backStack.arguments?.getString("sessionId") ?: "",
+                                phase = backStack.arguments?.getString("phase") ?: "pre",
+                                onExit = { navController.popBackStack() }
+                            )
+                        }
+                        composable("lab_checkin/{sessionId}/{groupNo}") { backStack ->
+                            LabCheckInScreen(
+                                sessionId = backStack.arguments?.getString("sessionId") ?: "",
+                                groupNo = backStack.arguments?.getString("groupNo")?.toIntOrNull() ?: 1,
+                                onBack = { navController.popBackStack() },
+                                onStarted = {
+                                    navController.navigate("lab_tool/${LabToolNavigator.HUB}") {
+                                        popUpTo("lab_checkin/{sessionId}/{groupNo}") { inclusive = true }
+                                    }
+                                }
+                            )
+                        }
+                        composable("lab_tool/{view}") { backStack ->
+                            val diagSettings by settingsViewModel.diagnosticsSettings
+                                .collectAsStateWithLifecycle()
+                            DiagnosticScreen(
+                                brandId      = LabToolNavigator.BRAND,
+                                modelId      = LabToolNavigator.MODEL,
+                                onBack       = { navController.popBackStack() },
+                                application  = application,
+                                isAdmin      = canViewRawFrame,
+                                diagSettings = diagSettings,
+                                initialView  = backStack.arguments?.getString("view")
+                            )
+                        }
+                        composable("lab_report") {
+                            LabReportScreen(
+                                onBackToTools = { navController.popBackStack() },
+                                onDone = { sid ->
+                                    if (!navController.popBackStack("lab_session/{sessionId}", inclusive = false)) {
+                                        navController.navigate("lab_session/$sid")
+                                    }
+                                }
                             )
                         }
                     }
                 }
-                LabModeBanner(
-                    state    = labModeState,
-                    onManage = { navController.navigate("lab_brand_selection") }
-                )
+                // Lab v3: panel bước nổi khi có lượt nhóm đang chạy
+                LabStepPanelHost(navController)
                 }  // end Box
                 }  // end Surface
             }
@@ -291,6 +345,11 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    override fun onResume() {
+        super.onResume()
+        KioskManager.onResume(this)   // chế độ trạm: chỉ khoá khi là device owner + đã bật
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleAuthDeeplink(intent)
@@ -299,6 +358,7 @@ class MainActivity : ComponentActivity() {
     private fun handleAuthDeeplink(intent: Intent?) {
         val uri = intent?.data ?: return
         if (uri.scheme != "bkdiagnostic") return
+        ActivityLogger.event("auth", "DEEP_LINK_OPENED", mapOf("host" to uri.host))
 
         lifecycleScope.launch {
             runCatching {

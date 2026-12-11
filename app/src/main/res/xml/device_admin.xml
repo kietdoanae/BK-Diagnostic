@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Device admin cho chế độ trạm (kiosk) Lab v3. Lock Task chỉ cần quyền chủ thiết bị, không cần policy riêng. -->
+<device-admin>
+    <uses-policies />
+</device-admin>

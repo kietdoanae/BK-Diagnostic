@@ -57,6 +57,8 @@ class AuthViewModel : ViewModel() {
                 // Block non-active accounts
                 val profile = _userProfile.value
                 if (profile != null && profile.isBlocked) {
+                    ActivityLogger.event("auth", "LOGIN_BLOCKED",
+                        mapOf("status" to profile.status), ActivityLogger.Level.WARN)
                     runCatching { supabaseClient.auth.signOut() }
                     _userProfile.value = null
                     _uiState.value = AuthUiState.Error(profile.blockedMessage)
@@ -73,7 +75,12 @@ class AuthViewModel : ViewModel() {
             } catch (e: Exception) {
                 // Login failed = không có session → dùng logAnonymous
                 ActivityLogger.logAnonymous(ActivityLogger.LOGIN_FAILED,
-                    buildJsonObject { put("reason", mapErrorMessage(e.message)) })
+                    buildJsonObject {
+                        put("reason", mapErrorMessage(e.message))
+                        put("method", if (emailOrUsername.contains("@")) "email" else "username")
+                        put("identifier", maskIdentifier(emailOrUsername))
+                        put("exception", e.javaClass.simpleName)
+                    })
                 _uiState.value = AuthUiState.Error(mapErrorMessage(e.message))
             }
         }
@@ -96,6 +103,8 @@ class AuthViewModel : ViewModel() {
                     buildJsonObject { put("username", username) })
                 _uiState.value = AuthUiState.RegisterSuccess
             } catch (e: Exception) {
+                ActivityLogger.event("auth", "REGISTER_FAILED",
+                    mapOf("reason" to mapErrorMessage(e.message)), ActivityLogger.Level.WARN)
                 _uiState.value = AuthUiState.Error(mapErrorMessage(e.message))
             }
         }
@@ -111,9 +120,11 @@ class AuthViewModel : ViewModel() {
                 )
                 // Password reset = user chưa đăng nhập → dùng logAnonymous
                 ActivityLogger.logAnonymous(ActivityLogger.PASSWORD_RESET,
-                    buildJsonObject { put("email", email) })
+                    buildJsonObject { put("email", maskIdentifier(email)) })
                 _uiState.value = AuthUiState.EmailSent
             } catch (e: Exception) {
+                ActivityLogger.event("auth", "PASSWORD_RESET_FAILED",
+                    mapOf("reason" to mapErrorMessage(e.message)), ActivityLogger.Level.WARN)
                 _uiState.value = AuthUiState.Error(mapErrorMessage(e.message))
             }
         }
@@ -126,8 +137,11 @@ class AuthViewModel : ViewModel() {
                 supabaseClient.auth.updateUser {
                     password = newPassword
                 }
+                ActivityLogger.event("auth", "PASSWORD_UPDATED")
                 _uiState.value = AuthUiState.PasswordUpdated
             } catch (e: Exception) {
+                ActivityLogger.event("auth", "PASSWORD_UPDATE_FAILED",
+                    mapOf("reason" to mapErrorMessage(e.message)), ActivityLogger.Level.WARN)
                 _uiState.value = AuthUiState.Error(mapErrorMessage(e.message))
             }
         }
@@ -140,6 +154,8 @@ class AuthViewModel : ViewModel() {
             _userProfile.value?.let { p ->
                 ActivityLogger.log(p.id, p.username, ActivityLogger.LOGOUT)
             }
+            // Gửi hết log còn chờ trước khi mất session (tối đa 3 s)
+            runCatching { ActivityLogger.flushNow() }
             runCatching { supabaseClient.auth.signOut() }
             _userProfile.value = null
             _uiState.value = AuthUiState.LoggedOut
@@ -156,6 +172,7 @@ class AuthViewModel : ViewModel() {
                         filter { eq("id", userId) }
                     }
                 loadUserProfile()
+                ActivityLogger.event("auth", "USERNAME_CHANGED", mapOf("new_username" to newUsername))
                 _uiState.value = AuthUiState.ProfileUpdated
             } catch (e: Exception) {
                 _uiState.value = AuthUiState.Error(mapErrorMessage(e.message))
@@ -204,15 +221,24 @@ class AuthViewModel : ViewModel() {
 
     // ── Tra email từ username nếu input không chứa @ ──────────────────────────
     private suspend fun resolveEmail(input: String): String? {
-        if (input.contains("@")) return input
-        return runCatching {
-            // Gọi Postgres function SECURITY DEFINER để lấy email từ username
-            val raw = supabaseClient.postgrest
-                .rpc("get_email_by_username", buildJsonObject { put("p_username", input) })
-                .data
-            // Postgres trả về JSON string có dấu ngoặc kép: "\"user@example.com\""
-            raw.trim().removeSurrounding("\"")
-        }.getOrNull()
+        val trimmed = input.trim()
+        if (trimmed.contains("@")) return trimmed
+        // Gọi Postgres function SECURITY DEFINER để lấy email từ username.
+        // Lỗi mạng/server được ném ra ngoài (để báo đúng "không kết nối được"),
+        // chỉ trả null khi server xác nhận không có username này.
+        val raw = supabaseClient.postgrest
+            .rpc("get_email_by_username", buildJsonObject { put("p_username", trimmed) })
+            .data
+        // Postgres trả về JSON string có dấu ngoặc kép: "\"user@example.com\"", hoặc null
+        val email = raw.trim().removeSurrounding("\"")
+        return email.takeIf { it.isNotEmpty() && it != "null" }
+    }
+
+    /** "abc@gmail.com" → "ab***@gmail.com"; username giữ nguyên (không phải bí mật). */
+    private fun maskIdentifier(input: String): String {
+        val t = input.trim().take(80)
+        val at = t.indexOf('@')
+        return if (at < 0) t else t.take(minOf(2, at)) + "***" + t.substring(at)
     }
 
     private fun mapErrorMessage(rawMessage: String?): String {
@@ -235,7 +261,11 @@ class AuthViewModel : ViewModel() {
             rawMessage.contains("No account found", ignoreCase = true) ->
                 rawMessage
             rawMessage.contains("network", ignoreCase = true) ||
-            rawMessage.contains("connect", ignoreCase = true) ->
+            rawMessage.contains("connect", ignoreCase = true) ||
+            rawMessage.contains("resolve host", ignoreCase = true) ||
+            rawMessage.contains("UnknownHost", ignoreCase = true) ||
+            rawMessage.contains("timeout", ignoreCase = true) ||
+            rawMessage.contains("timed out", ignoreCase = true) ->
                 "Unable to connect to the network. Check your connection."
             else -> rawMessage
         }

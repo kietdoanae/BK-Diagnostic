@@ -20,7 +20,8 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { reorderQuestions, deleteQuestion } from '../../services/labApi'
+import { useTranslation } from 'react-i18next'
+import { reorderQuestions, deleteQuestion } from '../../services/labV3Api'
 import QuestionForm from './QuestionForm'
 
 const { Text } = Typography
@@ -86,6 +87,7 @@ function SortableRow({ q, onEdit, onDelete }) {
 }
 
 export default function QuestionList({ labId, phase, questions, onChanged }) {
+  const { t } = useTranslation()
   const [formOpen, setFormOpen] = useState(false)
   const [editingQ, setEditingQ] = useState(null)
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }))
@@ -129,7 +131,14 @@ export default function QuestionList({ labId, phase, questions, onChanged }) {
   return (
     <Card
       size="small"
-      title={`Questions — ${phase}`}
+      title={
+        <span>
+          {t(`lab3.phase.${phase}`)}
+          <Text type="secondary" style={{ fontSize: 12, fontWeight: 400, marginLeft: 8 }}>
+            {t(`lab3.phaseHint.${phase}`)}
+          </Text>
+        </span>
+      }
       styles={{ body: { padding: 0 } }}
       extra={
         <Button

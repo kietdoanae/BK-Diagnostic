@@ -211,6 +211,21 @@
 
     <!-- Fault History -->
     <string name="feature_fault_history">Lịch sử lỗi</string>
+    <string name="feature_obd">Chẩn đoán OBD</string>
+    <string name="feature_obd_desc">J1979 · VIN · Mã lỗi · Live data</string>
+    <string name="feature_diagnostics_desc">Giám sát CAN · Active test</string>
+    <string name="feature_lab_mode_desc">Bài thực hành có hướng dẫn</string>
+    <string name="feature_data_manager_desc">Log · Phiên đo · Xuất file</string>
+    <string name="feature_settings_desc">VCI · CAN · Hiển thị</string>
+    <string name="feature_update_desc">Ứng dụng &amp; firmware</string>
+    <string name="feature_remote_desktop_desc">Hỗ trợ từ xa</string>
+    <string name="feature_support_desc">Trợ giúp &amp; liên hệ</string>
+    <string name="dash_status_vci">VCI</string>
+    <string name="dash_status_online">ĐÃ KẾT NỐI</string>
+    <string name="dash_status_offline">CHƯA KẾT NỐI</string>
+    <string name="dash_status_ready">SẴN SÀNG</string>
+    <string name="dash_status_locked">ĐANG KHOÁ</string>
+    <string name="dash_modules">CHỨC NĂNG</string>
 
     <!-- Raw Monitor -->
     <string name="raw_monitor_title">Màn hình CAN thô</string>

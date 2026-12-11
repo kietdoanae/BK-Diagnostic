@@ -8,6 +8,7 @@
  * Command dispatch:
  *   FRAME_SEND_CAN (0x10) → MCP2515_SendFrame() → CAN bus
  *   FRAME_SET_BAUD (0x20) → MCP2515 re-init with new bit-rate
+ *   FRAME_SET_FILTER (0x21) → MCP2515 RX mask/filter (0 = accept all), kept across BUS-OFF
  *   FRAME_PING     (0x30) → Comm_SendAck()
  *
  * CAN RX forwarding (interrupt-driven via MCP2515 INT pin PB0):

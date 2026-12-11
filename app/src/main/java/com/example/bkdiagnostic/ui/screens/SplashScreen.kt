@@ -74,7 +74,8 @@ fun SplashScreen(
             contentDescription = "BK Logo",
             modifier = Modifier
                 .size(200.dp)
-                .scale(scale.value)
+                .scale(scale.value),
+            colorFilter = com.example.bkdiagnostic.ui.theme.imageColorFilter()
         )
     }
 }

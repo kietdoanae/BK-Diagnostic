@@ -1,13 +1,19 @@
 package com.example.bkdiagnostic.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,26 +23,21 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.BrokenImage
-import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Cable
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.FindReplace
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LinkOff
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.SaveAlt
+import androidx.compose.material.icons.filled.ShowChart
+import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,22 +47,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.bkdiagnostic.DiagnosticsSettings
 import com.example.bkdiagnostic.R
 import com.example.bkdiagnostic.communication.UsbSerialManager
-import com.example.bkdiagnostic.DiagnosticsSettings
 import com.example.bkdiagnostic.diagnostic.DiagnosticViewModel
-import com.example.bkdiagnostic.ui.components.AppTopBar
-import androidx.compose.material.icons.filled.Science
+import com.example.bkdiagnostic.ui.components.TechColors
+import com.example.bkdiagnostic.ui.components.TechGaugeRing
+import com.example.bkdiagnostic.ui.components.TechHeader
+import com.example.bkdiagnostic.ui.components.TechStatusChip
+import com.example.bkdiagnostic.ui.components.hudCorners
+import com.example.bkdiagnostic.ui.theme.LocalAppColors
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Màn hình Hub Chẩn đoán — quản lý sub-screens bằng internal state
@@ -77,13 +84,44 @@ fun DiagnosticScreen(
     onBack: () -> Unit,
     application: android.app.Application,
     isAdmin: Boolean = false,
-    diagSettings: DiagnosticsSettings = DiagnosticsSettings()
+    diagSettings: DiagnosticsSettings = DiagnosticsSettings(),
+    /** Lab v3: mở thẳng sub-view ("RAW_MONITOR" | "ACTIVE_TEST"); null = hub. */
+    initialView: String? = null
 ) {
     val viewModel: DiagnosticViewModel = viewModel(
         factory = DiagnosticViewModel.Factory(application, brandId, modelId, diagSettings)
     )
 
-    var currentView by remember { mutableStateOf(DiagView.HUB) }
+    var currentView by remember {
+        mutableStateOf(initialView?.let { v -> DiagView.entries.firstOrNull { it.name == v } } ?: DiagView.HUB)
+    }
+    // Lab v3: panel bước yêu cầu chuyển sub-view khi hub đang mở
+    LaunchedEffect(Unit) {
+        com.example.bkdiagnostic.lab.LabToolNavigator.requests.collect { v ->
+            DiagView.entries.firstOrNull { it.name == v }?.let { currentView = it }
+        }
+    }
+
+    // Activity log: phiên chẩn đoán (vào/ra màn hình) + sub-view đang mở
+    androidx.compose.runtime.DisposableEffect(brandId, modelId) {
+        val enteredAt = System.currentTimeMillis()
+        com.example.bkdiagnostic.ActivityLogger.event("diagnostic",
+            com.example.bkdiagnostic.ActivityLogger.DIAGNOSTIC_START,
+            mapOf("brand" to brandId, "model" to modelId, "initial_view" to initialView))
+        onDispose {
+            com.example.bkdiagnostic.ActivityLogger.event("diagnostic",
+                com.example.bkdiagnostic.ActivityLogger.DIAGNOSTIC_STOP,
+                mapOf("brand" to brandId, "model" to modelId,
+                      "duration_ms" to (System.currentTimeMillis() - enteredAt)))
+        }
+    }
+    LaunchedEffect(currentView) {
+        com.example.bkdiagnostic.ActivityLogger.setScreen(
+            "diagnostic/{brandId}/{modelId}" + if (currentView == DiagView.HUB) "" else "#${currentView.name}",
+            log = false)
+        com.example.bkdiagnostic.ActivityLogger.event("diagnostic", "DIAG_VIEW_OPEN",
+            mapOf("view" to currentView.name, "brand" to brandId, "model" to modelId))
+    }
 
     // Nút back hệ thống → về hub (nếu đang ở sub-view) hoặc ra ngoài (từ hub)
     BackHandler(enabled = currentView != DiagView.HUB) {
@@ -122,7 +160,7 @@ fun DiagnosticScreen(
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-//  Hub — màn hình menu chọn chức năng
+//  Hub — bảng chức năng kiểu máy chẩn đoán (tech / mechanic)
 // ════════════════════════════════════════════════════════════════════════════
 
 @Composable
@@ -133,12 +171,12 @@ private fun DiagnosticHub(
     onNavigate: (DiagView) -> Unit,
     @Suppress("UNUSED_PARAMETER") isAdmin: Boolean = false
 ) {
-    // Active Test hiện chỉ hỗ trợ Ford (CAN frame map đầy đủ trong
-    // ford_ranger_dashboard.json). Các brand khác sẽ thấy nút Active Test
-    // bị disable.
+    // Active Test hiện chỉ hỗ trợ Ford (CAN frame map trong ford_ranger_dashboard.json).
     val isFord = brandId.equals("ford", ignoreCase = true)
     val connectionState by viewModel.connectionState.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
+    val appColors = LocalAppColors.current
+    val config = viewModel.protocolConfig
 
     val snackbarHost = remember { SnackbarHostState() }
     LaunchedEffect(message) {
@@ -148,112 +186,92 @@ private fun DiagnosticHub(
         }
     }
 
-    Scaffold(snackbarHost = { SnackbarHost(snackbarHost) }) { padding ->
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHost) },
+        containerColor = appColors.screenBackground
+    ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0xFFF1F4F9))
+                .padding(bottom = padding.calculateBottomPadding())
         ) {
-            // TopBar nằm ngoài padding của Scaffold để không bị đẩy xuống bởi status bar inset
-            DiagnosticTopBar(config = viewModel.protocolConfig, onBack = onBack)
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(bottom = padding.calculateBottomPadding())
-            ) {
-
-            ConnectionStatusBar(
-                state = connectionState,
-                onConnect = { viewModel.connectUsb() },
-                onDisconnect = { viewModel.disconnectUsb() }
+            TechHeader(
+                title = config?.displayName ?: stringResource(R.string.diagnostic_hub_title),
+                subtitle = stringResource(R.string.diagnostic_hub_subtitle),
+                code = "DIAG",
+                onBack = onBack,
+                bottomContent = {
+                    VciStatusStrip(
+                        state = connectionState,
+                        onConnect = { viewModel.connectUsb() },
+                        onDisconnect = { viewModel.disconnectUsb() }
+                    )
+                    config?.let {
+                        TechStatusChip("REQ", "0x%03X".format(it.requestCanId))
+                        TechStatusChip("RSP", "0x%03X".format(it.responseCanId))
+                    }
+                    Spacer(Modifier.width(56.dp)) // chừa chỗ nút trợ năng nổi ở mép phải
+                }
             )
 
-            Spacer(Modifier.height(12.dp))
-
-            val isConnected = connectionState is UsbSerialManager.ConnectionState.Connected
-
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
-                // CAN Monitor — đọc/gửi raw frames, mở cho mọi user
-                DiagnosticFunctionCard(
-                    icon = Icons.Default.BugReport,
-                    title = stringResource(R.string.diagnostic_raw_monitor_title),
-                    description = stringResource(R.string.diagnostic_raw_monitor_desc),
-                    accentColor = Color(0xFF37474F),
-                    enabled = true,
-                    actionIcon = Icons.Default.BugReport,
-                    actionLabel = stringResource(R.string.diagnostic_btn_open),
-                    onClick = { onNavigate(DiagView.RAW_MONITOR) }
-                )
-
-                // Live Data — đã ẩn theo yêu cầu. Khi cần bật lại, uncomment block
-                // dưới đây (LiveDataScreen + navigation branch vẫn còn nguyên).
-                /*
-                DiagnosticFunctionCard(
-                    icon = Icons.Default.Speed,
-                    title = stringResource(R.string.diagnostic_live_data_title),
-                    description = stringResource(R.string.diagnostic_live_data_desc),
-                    accentColor = Color(0xFF1E88E5),
-                    enabled = true,
-                    actionIcon = Icons.Default.Speed,
-                    actionLabel = stringResource(R.string.diagnostic_btn_open),
-                    onClick = { onNavigate(DiagView.LIVE_DATA) }
-                )
-                */
-
-                // Active Test — Kích hoạt cơ cấu chấp hành. Chỉ hỗ trợ Ford
-                // (frame map riêng cho Ford cluster); brand khác bị disable.
-                DiagnosticFunctionCard(
-                    icon = Icons.Default.DirectionsCar,
-                    title = stringResource(R.string.diagnostic_active_test_title),
-                    description = stringResource(R.string.diagnostic_active_test_desc) +
-                        if (!isFord) " — chỉ hỗ trợ Ford" else "",
-                    accentColor = Color(0xFF7C3AED),
-                    enabled = isFord,
-                    actionIcon = Icons.Default.DirectionsCar,
-                    actionLabel = stringResource(R.string.diagnostic_btn_open),
-                    onClick = { if (isFord) onNavigate(DiagView.ACTIVE_TEST) }
-                )
-                // Lưu ý: Lab Mode đã được tách ra dashboard chính (top-level),
-                // không còn nằm trong Diagnostic Hub.
-
-                // 5–7. Placeholder (sắp có)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ComingSoonCard(Modifier.weight(1f), Icons.Default.Info, stringResource(R.string.diagnostic_coming_soon_ecu))
-                    ComingSoonCard(Modifier.weight(1f), Icons.Default.BrokenImage, stringResource(R.string.diagnostic_coming_soon_graph))
+                // ── 2 chức năng chính ──────────────────────────────────────
+                Row(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(18.dp)
+                ) {
+                    HubFunctionCard(
+                        code = "D-01",
+                        icon = Icons.Filled.Terminal,
+                        title = stringResource(R.string.diagnostic_raw_monitor_title),
+                        description = stringResource(R.string.diagnostic_raw_monitor_desc),
+                        specs = listOf("CAN 2.0A · 11-bit", "TX / RX · HEX", "DECODE · CSV"),
+                        accent = TechColors.Blue,
+                        enabled = true,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        onClick = { onNavigate(DiagView.RAW_MONITOR) }
+                    )
+                    HubFunctionCard(
+                        code = "D-02",
+                        icon = Icons.Filled.Bolt,
+                        title = stringResource(R.string.diagnostic_active_test_title),
+                        description = stringResource(R.string.diagnostic_active_test_desc) +
+                            if (!isFord) " — chỉ hỗ trợ Ford" else "",
+                        specs = listOf("BCM / IPC", "LAMPS · GAUGES", "GEAR · DOORS"),
+                        accent = TechColors.Violet,
+                        enabled = isFord,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        onClick = { if (isFord) onNavigate(DiagView.ACTIVE_TEST) }
+                    )
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ComingSoonCard(Modifier.weight(1f), Icons.Default.Cable, stringResource(R.string.diagnostic_coming_soon_sensor))
-                    ComingSoonCard(Modifier.weight(1f), Icons.Default.BrokenImage, stringResource(R.string.diagnostic_coming_soon_logger))
+
+                // ── Sắp có ────────────────────────────────────────────────
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(132.dp),
+                    horizontalArrangement = Arrangement.spacedBy(18.dp)
+                ) {
+                    ComingSoonTile(Modifier.weight(1f), "D-03", Icons.Filled.Info, stringResource(R.string.diagnostic_coming_soon_ecu))
+                    ComingSoonTile(Modifier.weight(1f), "D-04", Icons.Filled.ShowChart, stringResource(R.string.diagnostic_coming_soon_graph))
+                    ComingSoonTile(Modifier.weight(1f), "D-05", Icons.Filled.Cable, stringResource(R.string.diagnostic_coming_soon_sensor))
+                    ComingSoonTile(Modifier.weight(1f), "D-06", Icons.Filled.SaveAlt, stringResource(R.string.diagnostic_coming_soon_logger))
                 }
             }
-        }   // end inner Column (bottom padding)
-    }       // end outer Column
-    }       // end Scaffold
+        }
+    }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-//  Sub-composables (dùng trong Hub)
+//  Sub-composables
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Trạng thái VCI + nút Connect/Disconnect, đặt trong header. */
 @Composable
-private fun DiagnosticTopBar(
-    config: com.example.bkdiagnostic.protocol.ProtocolConfig?,
-    onBack: () -> Unit
-) {
-    AppTopBar(
-        title = config?.displayName ?: stringResource(R.string.diagnostic_hub_title),
-        subtitle = stringResource(R.string.diagnostic_hub_subtitle),
-        onBack = onBack
-    )
-}
-
-@Composable
-private fun ConnectionStatusBar(
+private fun VciStatusStrip(
     state: UsbSerialManager.ConnectionState,
     onConnect: () -> Unit,
     onDisconnect: () -> Unit
@@ -262,127 +280,223 @@ private fun ConnectionStatusBar(
     val strSearching  = stringResource(R.string.diagnostic_status_searching)
     val strNoDevice   = stringResource(R.string.diagnostic_status_no_device)
     val strError      = stringResource(R.string.diagnostic_status_error)
-    val strConnect    = stringResource(R.string.diagnostic_btn_connect)
-    val strDisconnect = stringResource(R.string.diagnostic_btn_disconnect)
 
-    val (icon, label, bgColor, textColor) = when (state) {
+    val (led, text) = when (state) {
         is UsbSerialManager.ConnectionState.Connected ->
-            Quadruple(Icons.Default.CheckCircle, "$strConnected ${state.deviceName}",
-                Color(0xFFE8F5E9), Color(0xFF2E7D32))
+            TechColors.LedGreen to "$strConnected ${state.deviceName}"
         is UsbSerialManager.ConnectionState.Searching,
         is UsbSerialManager.ConnectionState.AwaitingPermission ->
-            Quadruple(Icons.Default.FindReplace, strSearching,
-                Color(0xFFFFF8E1), Color(0xFFF57F17))
+            TechColors.LedAmber to strSearching
         is UsbSerialManager.ConnectionState.Error ->
-            Quadruple(Icons.Default.Error, "$strError ${state.message}",
-                Color(0xFFFFEBEE), Color(0xFFC62828))
+            TechColors.LedRed to "$strError ${state.message}"
         UsbSerialManager.ConnectionState.Disconnected ->
-            Quadruple(Icons.Default.LinkOff, strNoDevice,
-                Color(0xFFF5F5F5), Color(0xFF757575))
+            TechColors.LockGrey to strNoDevice
     }
+
     Row(
         modifier = Modifier
-            .fillMaxWidth()
-            .background(bgColor)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .clip(RoundedCornerShape(4.dp))
+            .background(Color.Black.copy(alpha = 0.22f))
+            .border(1.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
+            .padding(start = 12.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Icon(icon, contentDescription = null, tint = textColor, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(label, color = textColor, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        Box(Modifier.size(10.dp).clip(CircleShape).background(led))
+        Text("VCI", color = Color.White.copy(alpha = 0.6f), fontSize = 14.sp, fontFamily = FontFamily.Monospace)
+        Text(
+            text,
+            color = Color.White,
+            fontSize = 14.sp,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
+        )
         when (state) {
             is UsbSerialManager.ConnectionState.Disconnected,
-            is UsbSerialManager.ConnectionState.Error -> {
-                Button(
-                    onClick = onConnect,
-                    shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1565C0)),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                ) { Text(strConnect, fontSize = 12.sp, color = Color.White) }
-            }
-            is UsbSerialManager.ConnectionState.Connected -> {
-                Button(
-                    onClick = onDisconnect,
-                    shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB71C1C)),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                ) { Text(strDisconnect, fontSize = 12.sp, color = Color.White) }
-            }
+            is UsbSerialManager.ConnectionState.Error ->
+                HeaderActionButton(stringResource(R.string.diagnostic_btn_connect), TechColors.Cyan, onConnect)
+            is UsbSerialManager.ConnectionState.Connected ->
+                HeaderActionButton(stringResource(R.string.diagnostic_btn_disconnect), TechColors.LedRed, onDisconnect)
             else -> {}
         }
     }
 }
 
 @Composable
-private fun DiagnosticFunctionCard(
+private fun HeaderActionButton(label: String, color: Color, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(4.dp),
+        color = color.copy(alpha = 0.22f),
+        border = BorderStroke(1.dp, color)
+    ) {
+        Text(
+            label.uppercase(),
+            color = Color.White,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.Monospace,
+            letterSpacing = 1.sp,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+        )
+    }
+}
+
+/** Thẻ chức năng lớn: mặt đồng hồ + icon bên trái, tên/mô tả/thông số bên phải. */
+@Composable
+private fun HubFunctionCard(
+    code: String,
     icon: ImageVector,
     title: String,
     description: String,
-    accentColor: Color,
+    specs: List<String>,
+    accent: Color,
     enabled: Boolean,
-    actionIcon: ImageVector,
-    actionLabel: String,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val appColors = LocalAppColors.current
+    val tone = if (enabled) accent else TechColors.LockGrey
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(2.dp)
-    ) {
-        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(accentColor.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(icon, null, tint = accentColor, modifier = Modifier.size(26.dp))
-            }
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = Color(0xFF1A1A2E))
-                Spacer(Modifier.height(3.dp))
-                Text(description, fontSize = 12.sp, color = Color(0xFF666680), lineHeight = 16.sp)
-            }
-            Spacer(Modifier.width(8.dp))
-            Button(
-                onClick = onClick,
+        modifier = modifier
+            .alpha(if (enabled) 1f else 0.55f)
+            .clickable(
                 enabled = enabled,
-                shape = RoundedCornerShape(8.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = accentColor),
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                interactionSource = interaction,
+                indication = androidx.compose.material3.ripple(),
+                onClick = onClick
+            )
+            .hudCorners(if (pressed) TechColors.Cyan else tone),
+        shape = RoundedCornerShape(6.dp),
+        colors = CardDefaults.cardColors(containerColor = appColors.cardSurface),
+        border = BorderStroke(1.dp, if (pressed) TechColors.Cyan else appColors.dividerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (enabled) 3.dp else 0.dp)
+    ) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 18.dp)) {
+            // Mã + đèn trạng thái
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(code, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = tone)
+                Spacer(Modifier.weight(1f))
+                Box(Modifier.size(12.dp).clip(CircleShape).background(if (enabled) TechColors.LedGreen else TechColors.LockGrey))
+                Spacer(Modifier.width(8.dp))
+                if (!enabled) {
+                    Icon(Icons.Filled.Lock, null, tint = TechColors.LockGrey, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                }
+                Text(
+                    stringResource(if (enabled) R.string.dash_status_ready else R.string.dash_status_locked),
+                    fontFamily = FontFamily.Monospace, fontSize = 15.sp, color = appColors.secondaryText
+                )
+            }
+
+            Row(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-                Icon(actionIcon, null, modifier = Modifier.size(16.dp), tint = Color.White)
-                Spacer(Modifier.width(4.dp))
-                Text(actionLabel, fontSize = 12.sp, color = Color.White)
+                BoxWithConstraints(
+                    modifier = Modifier.fillMaxHeight().weight(0.42f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    val dial = minOf(maxWidth, maxHeight, 220.dp)
+                    Box(Modifier.size(dial), contentAlignment = Alignment.Center) {
+                        TechGaugeRing(tone, Modifier.fillMaxSize())
+                        Icon(icon, contentDescription = title, tint = tone, modifier = Modifier.size(dial * 0.48f))
+                    }
+                }
+                Column(Modifier.weight(0.58f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        title,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 30.sp,
+                        lineHeight = 34.sp,
+                        color = appColors.primaryText
+                    )
+                    Text(
+                        description,
+                        fontSize = 17.sp,
+                        lineHeight = 23.sp,
+                        color = appColors.secondaryText
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        specs.forEach { spec ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(width = 10.dp, height = 3.dp).background(tone))
+                                Spacer(Modifier.width(10.dp))
+                                Text(spec, fontFamily = FontFamily.Monospace, fontSize = 15.sp, color = appColors.primaryText.copy(alpha = 0.8f))
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Nút mở lớn
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(58.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(if (enabled) tone else TechColors.LockGrey.copy(alpha = 0.4f))
+                    .padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    stringResource(R.string.diagnostic_btn_open).uppercase(),
+                    color = Color.White,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 20.sp,
+                    letterSpacing = 2.sp,
+                    fontFamily = FontFamily.Monospace
+                )
+                Spacer(Modifier.weight(1f))
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = Color.White, modifier = Modifier.size(30.dp))
             }
         }
     }
 }
 
 @Composable
-private fun ComingSoonCard(modifier: Modifier, icon: ImageVector, title: String) {
+private fun ComingSoonTile(modifier: Modifier, code: String, icon: ImageVector, title: String) {
+    val appColors = LocalAppColors.current
     Card(
-        modifier = modifier.height(80.dp),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF0F4FF)),
+        modifier = modifier.fillMaxHeight().alpha(0.6f),
+        shape = RoundedCornerShape(6.dp),
+        colors = CardDefaults.cardColors(containerColor = appColors.cardSurface),
+        border = BorderStroke(1.dp, appColors.dividerColor),
         elevation = CardDefaults.cardElevation(0.dp)
     ) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+        Row(
+            Modifier.fillMaxSize().padding(horizontal = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Icon(icon, null, tint = Color(0xFF9E9EC8), modifier = Modifier.size(22.dp))
-            Spacer(Modifier.height(4.dp))
-            Text(title, fontSize = 10.sp, color = Color(0xFF9E9EC8), lineHeight = 12.sp,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
+                TechGaugeRing(TechColors.LockGrey, Modifier.fillMaxSize())
+                Icon(icon, null, tint = TechColors.LockGrey, modifier = Modifier.size(34.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(code, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TechColors.LockGrey)
+                    Spacer(Modifier.width(8.dp))
+                    Icon(Icons.Filled.Lock, null, tint = TechColors.LockGrey, modifier = Modifier.size(14.dp))
+                    Spacer(Modifier.width(3.dp))
+                    Text(stringResource(R.string.dash_status_locked), fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = TechColors.LockGrey)
+                }
+                Text(
+                    title,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 19.sp,
+                    color = appColors.primaryText,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }
-
-private data class Quadruple<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)

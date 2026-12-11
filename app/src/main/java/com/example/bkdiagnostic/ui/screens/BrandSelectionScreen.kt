@@ -2,38 +2,41 @@ package com.example.bkdiagnostic.ui.screens
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import coil3.compose.AsyncImage
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.draw.alpha
+import coil3.compose.AsyncImage
 import com.example.bkdiagnostic.ActivityLogger
 import com.example.bkdiagnostic.R
-import androidx.compose.ui.text.style.TextAlign
-import com.example.bkdiagnostic.ui.components.AppTopBar
-import com.example.bkdiagnostic.ui.components.AppTopBarChip
+import com.example.bkdiagnostic.ui.components.TechColors
+import com.example.bkdiagnostic.ui.components.TechHeader
+import com.example.bkdiagnostic.ui.components.TechStatusChip
+import com.example.bkdiagnostic.ui.components.hudCorners
+import com.example.bkdiagnostic.ui.theme.LocalAppColors
 
 data class CarBrand(
     val id: String,
@@ -58,12 +61,21 @@ val carBrands = listOf(
     CarBrand("ford",       "Ford",       R.string.brand_origin_usa,         Color(0xFF003087), Color(0xFF0055C8), R.drawable.brand_ford),
 )
 
+/** Mã quốc gia 2 ký tự cho nhãn monospace trên thẻ. */
+private fun countryCode(@StringRes originRes: Int): String = when (originRes) {
+    R.string.brand_origin_japan       -> "JP"
+    R.string.brand_origin_south_korea -> "KR"
+    R.string.brand_origin_usa         -> "US"
+    else                              -> "--"
+}
+
 @Composable
 fun BrandSelectionScreen(
     onBrandSelected: (CarBrand) -> Unit,
     onBack: () -> Unit
 ) {
     var comingSoonBrand by remember { mutableStateOf<CarBrand?>(null) }
+    val appColors = LocalAppColors.current
 
     // ── Coming Soon dialog ────────────────────────────────────────────────────
     comingSoonBrand?.let { brand ->
@@ -127,7 +139,7 @@ fun BrandSelectionScreen(
                         text = "${brand.name} ${stringResource(R.string.brand_coming_soon_message)}",
                         color = Color(0xFF6B6B80),
                         fontSize = 14.sp,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        textAlign = TextAlign.Center
                     )
                 }
             },
@@ -146,34 +158,26 @@ fun BrandSelectionScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFEEF2F7))
+            .background(appColors.screenBackground)
     ) {
-        // ─── Top bar ─────────────────────────────────────────────────────────
-        AppTopBar(
+        // ─── Header ──────────────────────────────────────────────────────────
+        val readyCount = carBrands.count { it.id in availableBrandIds }
+        TechHeader(
             title = stringResource(R.string.brand_selection_title),
             subtitle = stringResource(R.string.brand_selection_subtitle),
+            code = "STEP 1/2",
             onBack = onBack,
-            trailingContent = {
-                AppTopBarChip {
-                    Icon(
-                        imageVector = Icons.Filled.Build,
-                        contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.8f),
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Icon(
-                        imageVector = Icons.Filled.ChevronRight,
-                        contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.5f),
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.brand_selection_breadcrumb),
-                        color = Color.White,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 12.sp
-                    )
-                }
+            trailing = {
+                TechStatusChip(
+                    label = stringResource(R.string.brand_selection_breadcrumb).uppercase(),
+                    value = "${carBrands.size}"
+                )
+                TechStatusChip(
+                    label = stringResource(R.string.dash_status_ready),
+                    value = "$readyCount/${carBrands.size}",
+                    led = TechColors.LedGreen
+                )
+                Spacer(Modifier.width(56.dp)) // chừa chỗ nút trợ năng nổi ở mép phải
             }
         )
 
@@ -182,19 +186,20 @@ fun BrandSelectionScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            brandRows.forEach { rowBrands ->
+            brandRows.forEachIndexed { rowIndex, rowBrands ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    horizontalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
-                    rowBrands.forEach { brand ->
+                    rowBrands.forEachIndexed { colIndex, brand ->
                         BrandCard(
                             brand = brand,
+                            code = "B-%02d".format(rowIndex * 4 + colIndex + 1),
                             isAvailable = brand.id in availableBrandIds,
                             modifier = Modifier
                                 .weight(1f)
@@ -223,167 +228,135 @@ fun BrandSelectionScreen(
 @Composable
 private fun BrandCard(
     brand: CarBrand,
+    code: String,
     isAvailable: Boolean = true,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val accentColor = if (isAvailable) brand.primaryColor else Color(0xFF9E9E9E)
-    val accentSecondary = if (isAvailable) brand.secondaryColor else Color(0xFFBDBDBD)
-
-    // Memoize brushes — shader compilation khá tốn kém nếu tạo mới mỗi recomposition
-    val topBarBrush = remember(accentColor, accentSecondary) {
-        Brush.horizontalGradient(colors = listOf(accentColor, accentSecondary))
-    }
-    val logoBgBrush = remember(accentColor, isAvailable) {
-        Brush.radialGradient(
-            colors = listOf(
-                accentColor.copy(alpha = if (isAvailable) 0.07f else 0.03f),
-                Color(0xFFF8FAFF)
-            )
-        )
-    }
-    val separatorBrush = remember(accentColor, accentSecondary) {
-        Brush.horizontalGradient(
-            colors = listOf(accentColor.copy(alpha = 0.4f), accentSecondary.copy(alpha = 0.1f))
-        )
-    }
-    val leftBarBrush = remember(accentColor, accentSecondary) {
-        Brush.verticalGradient(colors = listOf(accentColor, accentSecondary))
-    }
+    val appColors = LocalAppColors.current
+    val tone = if (isAvailable) TechColors.Blue else TechColors.LockGrey
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
 
     Card(
-        modifier = modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isAvailable) Color.White else Color(0xFFF5F5F5)
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isAvailable) 5.dp else 1.dp)
-    ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-
-            // ── Top gradient accent bar ───────────────────────────────────────
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(10.dp)
-                    .background(topBarBrush)
+        modifier = modifier
+            .clickable(
+                interactionSource = interaction,
+                indication = ripple(),
+                onClick = onClick
             )
+            .hudCorners(if (pressed) TechColors.Cyan else tone),
+        shape = RoundedCornerShape(6.dp),
+        colors = CardDefaults.cardColors(containerColor = appColors.cardSurface),
+        border = BorderStroke(1.dp, if (pressed) TechColors.Cyan else appColors.dividerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isAvailable) 3.dp else 0.dp)
+    ) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
+            // ── Mã + đèn trạng thái ──────────────────────────────────────────
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    code,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 17.sp,
+                    color = tone
+                )
+                Spacer(Modifier.weight(1f))
+                Box(
+                    Modifier
+                        .size(11.dp)
+                        .clip(CircleShape)
+                        .background(if (isAvailable) TechColors.LedGreen else TechColors.LockGrey)
+                )
+                Spacer(Modifier.width(7.dp))
+                if (!isAvailable) {
+                    Icon(Icons.Filled.Lock, null, tint = TechColors.LockGrey, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                }
+                Text(
+                    if (isAvailable) stringResource(R.string.dash_status_ready)
+                    else stringResource(R.string.label_coming_soon).uppercase(),
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = appColors.secondaryText
+                )
+            }
 
-            // ── Logo section ──────────────────────────────────────────────────
+            // ── Logo ─────────────────────────────────────────────────────────
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .background(logoBgBrush),
+                    .padding(vertical = 8.dp),
                 contentAlignment = Alignment.Center
             ) {
                 AsyncImage(
                     model = brand.logoRes,
                     contentDescription = "${brand.name} logo",
                     modifier = Modifier
-                        .fillMaxSize(0.72f)
-                        .padding(12.dp)
-                        .then(if (!isAvailable) Modifier.alpha(0.40f) else Modifier),
-                    contentScale = ContentScale.Fit
+                        .fillMaxSize(0.82f)
+                        .then(if (!isAvailable) Modifier.alpha(0.70f) else Modifier),
+                    contentScale = ContentScale.Fit,
+                    colorFilter = com.example.bkdiagnostic.ui.theme.imageColorFilter()
                 )
-
-                // Coming soon badge — top left
-                if (!isAvailable) {
-                    Surface(
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(10.dp),
-                        shape = RoundedCornerShape(6.dp),
-                        color = Color(0xFFFFF3CD)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Construction,
-                                contentDescription = null,
-                                tint = Color(0xFF856404),
-                                modifier = Modifier.size(11.dp)
-                            )
-                            Text(
-                                text = stringResource(R.string.label_coming_soon),
-                                color = Color(0xFF856404),
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-                }
             }
 
-            // ── Bottom gradient separator ─────────────────────────────────────
+            // ── Vạch phân cách màu thương hiệu ──────────────────────────────
             Box(
-                modifier = Modifier
+                Modifier
                     .fillMaxWidth()
                     .height(2.dp)
-                    .background(separatorBrush)
-            )
-
-            // ── Bottom info row ───────────────────────────────────────────────
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(if (isAvailable) Color.White else Color(0xFFF5F5F5))
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .background(appColors.dividerColor)
             ) {
-                // Left accent bar
                 Box(
-                    modifier = Modifier
-                        .width(3.dp)
-                        .height(32.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(leftBarBrush)
+                    Modifier
+                        .fillMaxWidth(0.35f)
+                        .fillMaxHeight()
+                        .background(tone)
                 )
+            }
+            Spacer(Modifier.height(10.dp))
 
-                Spacer(modifier = Modifier.width(10.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
+            // ── Tên + xuất xứ + nút mũi tên ─────────────────────────────────
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
                     Text(
                         text = brand.name,
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 16.sp,
-                        color = if (isAvailable) Color(0xFF1A1A2E) else Color(0xFF9E9E9E)
+                        fontSize = 26.sp,
+                        lineHeight = 30.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = if (isAvailable) appColors.primaryText else appColors.secondaryText
                     )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(3.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.LocationOn,
-                            contentDescription = null,
-                            tint = Color(0xFF9A9AB0),
-                            modifier = Modifier.size(11.dp)
-                        )
-                        Text(
-                            text = stringResource(brand.originRes),
-                            fontSize = 11.sp,
-                            color = Color(0xFF9A9AB0)
-                        )
-                    }
+                    Text(
+                        text = "${countryCode(brand.originRes)} · ${stringResource(brand.originRes)}",
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 15.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = appColors.secondaryText
+                    )
                 }
-
-                // Arrow / Lock button
+                Spacer(Modifier.width(12.dp))
                 Box(
                     modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(accentColor.copy(alpha = 0.10f)),
+                        .size(54.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .then(
+                            if (isAvailable) Modifier.background(tone)
+                            else Modifier.border(1.5.dp, TechColors.LockGrey.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = if (isAvailable) Icons.AutoMirrored.Filled.ArrowForward
                                       else Icons.Filled.Lock,
                         contentDescription = null,
-                        tint = accentColor,
-                        modifier = Modifier.size(18.dp)
+                        tint = if (isAvailable) Color.White else TechColors.LockGrey,
+                        modifier = Modifier.size(if (isAvailable) 30.dp else 24.dp)
                     )
                 }
             }

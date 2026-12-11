@@ -25,7 +25,7 @@ import {
   deleteLab,
   listSteps,
   listQuestions,
-} from '../../services/labApi'
+} from '../../services/labV3Api'
 import LabForm from '../../components/admin/LabForm'
 import StepList from '../../components/admin/StepList'
 import QuestionList from '../../components/admin/QuestionList'
@@ -43,6 +43,7 @@ export default function LabsAdminTab() {
   const [steps, setSteps] = useState([])
   const [preQs, setPreQs] = useState([])
   const [postQs, setPostQs] = useState([])
+  const [reportQs, setReportQs] = useState([])
 
   async function reload() {
     setLoading(true)
@@ -58,14 +59,16 @@ export default function LabsAdminTab() {
   }, [])
 
   async function reloadDrawer(labId) {
-    const [{ data: s }, { data: pre }, { data: post }] = await Promise.all([
+    const [{ data: s }, { data: pre }, { data: post }, { data: rep }] = await Promise.all([
       listSteps(labId),
       listQuestions(labId, 'pre_lab'),
       listQuestions(labId, 'post_lab'),
+      listQuestions(labId, 'report'),
     ])
     setSteps(s || [])
     setPreQs(pre || [])
     setPostQs(post || [])
+    setReportQs(rep || [])
   }
 
   async function openDrawer(lab) {
@@ -106,6 +109,22 @@ export default function LabsAdminTab() {
       title: t('admin.labsTab.passPct'),
       dataIndex: 'pre_quiz_pass_threshold',
       width: 90,
+    },
+    {
+      title: t('lab3.rubric.title'),
+      dataIndex: 'rubric',
+      render: (r) =>
+        r ? (
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            {r.pre_quiz}/{r.practice}/{r.post_quiz}/{r.report}
+          </Text>
+        ) : '—',
+    },
+    {
+      title: t('lab3.rubric.maxAttemptsShort'),
+      dataIndex: 'max_quiz_attempts',
+      width: 90,
+      align: 'center',
     },
     {
       title: t('common.status'),
@@ -211,7 +230,7 @@ export default function LabsAdminTab() {
             : ''
         }
         width={960}
-        destroyOnClose
+        destroyOnHidden
       >
         {drawerLab && (
           <Tabs
@@ -229,7 +248,7 @@ export default function LabsAdminTab() {
               },
               {
                 key: 'pre',
-                label: `${t('admin.lab.preTab')} (${preQs.length})`,
+                label: `${t('lab3.phase.pre_lab')} (${preQs.length})`,
                 children: (
                   <QuestionList
                     labId={drawerLab.id}
@@ -241,12 +260,24 @@ export default function LabsAdminTab() {
               },
               {
                 key: 'post',
-                label: `${t('admin.lab.postTab')} (${postQs.length})`,
+                label: `${t('lab3.phase.post_lab')} (${postQs.length})`,
                 children: (
                   <QuestionList
                     labId={drawerLab.id}
                     phase="post_lab"
                     questions={postQs}
+                    onChanged={() => reloadDrawer(drawerLab.id)}
+                  />
+                ),
+              },
+              {
+                key: 'report',
+                label: `${t('lab3.phase.report')} (${reportQs.length})`,
+                children: (
+                  <QuestionList
+                    labId={drawerLab.id}
+                    phase="report"
+                    questions={reportQs}
                     onChanged={() => reloadDrawer(drawerLab.id)}
                   />
                 ),
