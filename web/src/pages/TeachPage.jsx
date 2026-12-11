@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Tabs, Card, Typography, Space, Statistic, Row, Col } from 'antd'
+import { Tabs, Row, Col } from 'antd'
 import {
   ReadOutlined,
   FileDoneOutlined,
@@ -15,15 +15,15 @@ import ClassesTab from './teach/ClassesTab'
 import SessionsTab from './teach/SessionsTab'
 import GradingTab from './teach/GradingTab'
 import { useAuth } from '../hooks/useAuth'
+import { useSearchParams } from 'react-router-dom'
+import { PageHero, StatTile } from '../components/shell/ShellParts'
 import { listLabs, listClasses, listSessions } from '../services/labV3Api'
-
-const { Title, Text } = Typography
 
 /**
  * Hero stats — số liệu tổng quan ở đầu trang
  * Mục đích: cho giảng viên thấy ngay quy mô đang quản lý.
  */
-function TeachStatsHero({ profile }) {
+function TeachStatsHero({ profile, onJump }) {
   const { t } = useTranslation()
   const [stats, setStats] = useState({
     labs: null,
@@ -54,86 +54,37 @@ function TeachStatsHero({ profile }) {
   }, [])
 
   const items = [
-    { label: t('lab3.stats.classes'),      value: stats.classes,      icon: <TeamOutlined /> },
-    { label: t('lab3.stats.students'),     value: stats.students,     icon: <UserOutlined /> },
-    { label: t('teach.stats.labs'),        value: stats.labs,         icon: <ExperimentOutlined /> },
-    { label: t('lab3.stats.openSessions'), value: stats.openSessions, icon: <PlayCircleOutlined /> },
+    { label: t('lab3.stats.classes'),      value: stats.classes,      icon: <TeamOutlined />,       tab: 'classes' },
+    { label: t('lab3.stats.students'),     value: stats.students,     icon: <UserOutlined />,       tab: 'classes' },
+    { label: t('teach.stats.labs'),        value: stats.labs,         icon: <ExperimentOutlined />, tab: 'labs' },
+    { label: t('lab3.stats.openSessions'), value: stats.openSessions, icon: <PlayCircleOutlined />, tab: 'sessions' },
   ]
 
   return (
-    <Card
-      style={{
-        background: 'linear-gradient(135deg, #0A1E6E 0%, #1565C0 50%, #1E88E5 100%)',
-        border: 'none',
-        borderRadius: 20,
-        marginBottom: 24,
-      }}
-      styles={{ body: { padding: '24px 28px' } }}
+    <PageHero
+      eyebrow={<>{t('teach.instructorRole')} · <span style={{ fontWeight: 600 }}>{profile?.full_name || profile?.username || 'Instructor'}</span></>}
+      title={t('teach.title')}
+      subtitle={t('teach.subtitle')}
+      icon={<ReadOutlined />}
     >
-      <Space direction="vertical" size={4} style={{ marginBottom: 18 }}>
-        <Text style={{ color: 'rgba(255,255,255,0.65)', fontSize: 12, letterSpacing: 1 }}>
-          {t('teach.instructorRole')} ·{' '}
-          <span style={{ fontWeight: 600 }}>
-            {profile?.full_name || profile?.username || 'Instructor'}
-          </span>
-        </Text>
-        <Title level={2} style={{ color: 'white', margin: 0, fontWeight: 800 }}>
-          {t('teach.title')}
-        </Title>
-        <Text style={{ color: 'rgba(255,255,255,0.78)' }}>
-          {t('teach.subtitle')}
-        </Text>
-      </Space>
-
-      <Row gutter={[16, 16]}>
+      <Row gutter={[12, 12]}>
         {items.map((it) => (
-          <Col xs={12} sm={12} md={6} key={it.label}>
-            <div
-              style={{
-                background: 'rgba(255,255,255,0.10)',
-                border: '1px solid rgba(255,255,255,0.18)',
-                borderRadius: 14,
-                padding: '14px 16px',
-                backdropFilter: 'blur(8px)',
-              }}
-            >
-              <Space size={10} style={{ width: '100%' }}>
-                <div
-                  style={{
-                    width: 38,
-                    height: 38,
-                    borderRadius: 10,
-                    background: 'rgba(255,255,255,0.18)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: 'white',
-                    fontSize: 18,
-                  }}
-                >
-                  {it.icon}
-                </div>
-                <div>
-                  <div style={{ color: 'rgba(255,255,255,0.65)', fontSize: 11, letterSpacing: 0.5 }}>
-                    {it.label.toUpperCase()}
-                  </div>
-                  <div style={{ color: 'white', fontSize: 22, fontWeight: 800, lineHeight: 1.1 }}>
-                    {it.value === null ? '…' : it.value}
-                  </div>
-                </div>
-              </Space>
-            </div>
+          <Col xs={12} md={6} key={it.label}>
+            <StatTile variant="dark" icon={it.icon} label={it.label} value={it.value} onClick={() => onJump(it.tab)} />
           </Col>
         ))}
       </Row>
-    </Card>
+    </PageHero>
   )
 }
+
+const TAB_KEYS = ['classes', 'labs', 'sessions', 'grading']
 
 export default function TeachPage() {
   const { profile } = useAuth()
   const { t } = useTranslation()
-  const [activeKey, setActiveKey] = useState('classes')
+  const [params] = useSearchParams()
+  const [activeKey, setActiveKey] = useState(() => (TAB_KEYS.includes(params.get('tab')) ? params.get('tab') : 'classes'))
   const [gradingSessionId, setGradingSessionId] = useState(null)
 
   function goGrading(sessionId) {
@@ -144,39 +95,39 @@ export default function TeachPage() {
   const items = [
     {
       key: 'classes',
-      label: <Space><TeamOutlined /> {t('lab3.tab.classes')}</Space>,
+      icon: <TeamOutlined />,
+      label: t('lab3.tab.classes'),
       children: <ClassesTab />,
     },
     {
       key: 'labs',
-      label: <Space><ReadOutlined /> {t('lab3.tab.labs')}</Space>,
+      icon: <ReadOutlined />,
+      label: t('lab3.tab.labs'),
       children: <LabsAdminTab />,
     },
     {
       key: 'sessions',
-      label: <Space><PlayCircleOutlined /> {t('lab3.tab.sessions')}</Space>,
+      icon: <PlayCircleOutlined />,
+      label: t('lab3.tab.sessions'),
       children: <SessionsTab onGoGrading={goGrading} />,
     },
     {
       key: 'grading',
-      label: <Space><FileDoneOutlined /> {t('lab3.tab.grading')}</Space>,
+      icon: <FileDoneOutlined />,
+      label: t('lab3.tab.grading'),
       children: <GradingTab initialSessionId={gradingSessionId} />,
     },
   ]
 
   return (
     <AppLayout>
-      <div style={{ maxWidth: 1400, margin: '0 auto', padding: '20px 24px' }}>
-        <TeachStatsHero profile={profile} />
+      <div style={{ maxWidth: 1400, margin: '0 auto', width: '100%' }}>
+        <TeachStatsHero profile={profile} onJump={setActiveKey} />
         <Tabs
+          className="bk-page-tabs"
           activeKey={activeKey}
           onChange={setActiveKey}
           items={items}
-          size="large"
-          tabBarStyle={{
-            marginBottom: 16,
-            paddingLeft: 4,
-          }}
         />
       </div>
     </AppLayout>

@@ -6,6 +6,7 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(undefined) // undefined = loading
   const [profile, setProfile] = useState(null)
   const [profileError, setProfileError] = useState(null)
+  const [profileUserId, setProfileUserId] = useState(null) // user id mà profile đã tải xong
 
   async function loadProfile(userId) {
     setProfileError(null)
@@ -16,6 +17,7 @@ export function AuthProvider({ children }) {
     } else {
       setProfile(data ?? null)
     }
+    setProfileUserId(userId)
   }
 
   useEffect(() => {
@@ -23,6 +25,7 @@ export function AuthProvider({ children }) {
       if (event === 'PASSWORD_RECOVERY') {
         // Don't treat recovery as a normal login — just hold the session
         setSession(s)
+        if (s?.user) loadProfile(s.user.id) // chỉ để cờ loading kết thúc; không điều hướng
         return
       }
       setSession(s)
@@ -47,7 +50,9 @@ export function AuthProvider({ children }) {
     session,
     profile,
     role: profile?.role ?? 'user',
-    loading: session === undefined,
+    // Còn đang tải nếu chưa biết session, hoặc đã đăng nhập nhưng profile (role) chưa về —
+    // tránh TeachRoute/AdminRoute đá về /dashboard khi mở thẳng /teach, /admin.
+    loading: session === undefined || (!!session?.user && profileUserId !== session.user.id),
     profileError,
     logout,
   }
