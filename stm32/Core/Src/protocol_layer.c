@@ -30,6 +30,11 @@ static uint8_t  s_last_eflg          = 0x00;
 static uint32_t s_last_health_tick   = 0;
 #define HEALTH_CHECK_INTERVAL_MS  200U
 
+/* Bộ lọc RX hiện tại (lệnh 0x21) — cần áp lại sau BUS-OFF recovery vì
+ * MCP2515_Init() đưa về accept-all. mask = 0 → không lọc (mặc định).        */
+static uint16_t s_filter_id   = 0x000U;
+static uint16_t s_filter_mask = 0x000U;
+
 /* When in BUS-OFF, wait this long before attempting recovery                */
 #define BUS_OFF_RECOVERY_DELAY_MS 100U
 
@@ -145,6 +150,27 @@ void Protocol_DispatchFrame(const CommFrame_t *frame)
             break;
         }
 
+        /* ── 0x21: SET_FILTER (2026-12-11) ─────────────────────────────── */
+        /* payload: [ID_HI][ID_LO][MASK_HI][MASK_LO]; MASK = 0 → nhận tất cả */
+        case FRAME_SET_FILTER: {
+            if (frame->len != 4U) {
+                Comm_SendError(ERR_BAD_LENGTH);
+                return;
+            }
+            uint16_t id   = (((uint16_t)frame->payload[0] << 8)
+                            | (uint16_t)frame->payload[1]) & 0x7FFU;
+            uint16_t mask = (((uint16_t)frame->payload[2] << 8)
+                            | (uint16_t)frame->payload[3]) & 0x7FFU;
+            if (MCP2515_SetAcceptanceFilter(id, mask) == MCP2515_OK) {
+                s_filter_id   = id;
+                s_filter_mask = mask;
+                Comm_SendAck(FRAME_SET_FILTER);
+            } else {
+                Comm_SendError(ERR_FILTER_FAIL);
+            }
+            break;
+        }
+
         /* ── 0x30: PING ────────────────────────────────────────────────── */
         case FRAME_PING:
             Comm_SendAck(FRAME_PING);
@@ -205,6 +231,11 @@ static bool recover_from_bus_off(void)
         if (MCP2515_SetMode(MCP2515_MODE_CONFIG) != MCP2515_OK) return false;
         MCP2515_ApplyTiming(t->cnf1, t->cnf2, t->cnf3);
         if (MCP2515_SetMode(MCP2515_MODE_NORMAL) != MCP2515_OK) return false;
+    }
+
+    /* MCP2515_Init đưa bộ lọc về accept-all — áp lại nếu đang lọc (OBD) */
+    if (s_filter_mask != 0U) {
+        if (MCP2515_SetAcceptanceFilter(s_filter_id, s_filter_mask) != MCP2515_OK) return false;
     }
     return true;
 }

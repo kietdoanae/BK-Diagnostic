@@ -89,7 +89,8 @@ fun LoginScreen(
             Image(
                 painter = painterResource(id = R.drawable.logo),
                 contentDescription = stringResource(R.string.cd_bk_logo),
-                modifier = Modifier.size(100.dp)
+                modifier = Modifier.size(100.dp),
+                colorFilter = com.example.bkdiagnostic.ui.theme.imageColorFilter()
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -242,7 +243,8 @@ fun LoginScreen(
                 painter = painterResource(id = R.drawable.loginscreenbackground),
                 contentDescription = stringResource(R.string.cd_campus_bg),
                 modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
+                contentScale = ContentScale.Crop,
+                colorFilter = com.example.bkdiagnostic.ui.theme.imageColorFilter()
             )
         }
     }

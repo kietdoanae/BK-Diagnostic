@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Lab v3: hàng đợi offline gửi lại khi có mạng (ConnectivityManager callback) -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Export CSV to Downloads (Android < 10 only; Android 10+ dùng MediaStore không cần quyền này) -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
@@ -63,6 +65,36 @@
                 android:resource="@xml/usb_device_filter" />
 
         </activity>
+
+        <!-- Chế độ trạm (kiosk): app làm Home. Mặc định TẮT để máy thường không bị hỏi chọn launcher;
+             KioskManager bật alias này khi GV bật kiosk (cần quyền chủ thiết bị). -->
+        <activity-alias
+            android:name=".kiosk.KioskHomeAlias"
+            android:targetActivity=".MainActivity"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Device admin cho kiosk:
+             adb shell dpm set-device-owner com.example.bkdiagnostic/.kiosk.KioskAdminReceiver -->
+        <receiver
+            android:name=".kiosk.KioskAdminReceiver"
+            android:description="@string/kiosk_admin_description"
+            android:exported="true"
+            android:label="@string/kiosk_admin_label"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

@@ -34,6 +34,7 @@
 /* Matches FrameProtocol.kt TYPE constants */
 #define FRAME_SEND_CAN    0x10U  /* payload: [CAN_ID:4B BE][DLC:1B][DATA:8B] */
 #define FRAME_SET_BAUD    0x20U  /* payload: [BAUD_KBPS:2B BE]               */
+#define FRAME_SET_FILTER  0x21U  /* payload: [ID:2B BE][MASK:2B BE]; MASK=0 → nhận tất cả (2026-12-11) */
 #define FRAME_PING        0x30U  /* payload: none                            */
 
 /* ── Frame types: STM32 → Android ───────────────────────────────────────── */
@@ -55,6 +56,7 @@
 #define ERR_BUS_OFF          0x22U  /* CAN bus off (EFLG.TXBO) — auto-recovery  */
 #define ERR_RX_BUF_OVERFLOW  0x23U  /* MCP2515 RXB0/RXB1 overflow (frames lost) */
 #define ERR_BUS_RECOVERED    0x24U  /* Auto-recovery from BUS-OFF succeeded     */
+#define ERR_FILTER_FAIL      0x25U  /* SET_FILTER: MCP2515 không vào/ra CONFIG  */
 
 /* ── Status flags ────────────────────────────────────────────────────────── */
 #define STATUS_CAN_OK        0x01U

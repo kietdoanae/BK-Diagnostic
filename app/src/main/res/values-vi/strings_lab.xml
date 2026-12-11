@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lab v3 (trạm thực hành) + Chế độ trạm (Kiosk) — tiếng Việt -->
+<resources>
+    <!-- Chung -->
+    <string name="lab_ok">Đồng ý</string>
+    <string name="lab_cancel">Huỷ</string>
+    <string name="lab_back">Quay lại</string>
+    <string name="lab_retry">Thử lại</string>
+    <string name="lab_refresh">Làm mới</string>
+    <string name="lab_next">Câu sau</string>
+    <string name="lab_prev">Câu trước</string>
+    <string name="lab_start">Bắt đầu</string>
+    <string name="lab_resume">Tiếp tục</string>
+    <string name="lab_empty_list">Danh sách trống</string>
+    <string name="lab_class_label">Lớp</string>
+    <string name="lab_group_n">Nhóm %1$d</string>
+    <string name="lab_ungrouped">Chưa xếp nhóm</string>
+    <string name="lab_n_students">%1$d sinh viên</string>
+    <string name="lab_pre_quiz">Quiz đầu buổi</string>
+    <string name="lab_post_quiz">Quiz cuối buổi</string>
+
+    <!-- Chip -->
+    <string name="lab_chip_open">ĐANG MỞ</string>
+    <string name="lab_chip_status">TRẠNG THÁI</string>
+    <string name="lab_chip_threshold">NGƯỠNG</string>
+    <string name="lab_chip_students">SV</string>
+    <string name="lab_chip_steps">BƯỚC</string>
+    <string name="lab_chip_student">SV</string>
+    <string name="lab_chip_answered">ĐÃ LÀM</string>
+
+    <!-- Lỗi -->
+    <string name="lab_err_no_attempts">Hết lượt làm</string>
+    <string name="lab_err_quiz_not_open">Quiz chưa mở</string>
+    <string name="lab_err_no_pre_questions">Bài lab chưa có câu hỏi quiz đầu buổi</string>
+    <string name="lab_err_no_post_questions">Bài lab chưa có câu hỏi quiz cuối buổi</string>
+    <string name="lab_err_session_closed">Buổi học đã đóng</string>
+    <string name="lab_err_not_allowed">Tài khoản này không có quyền với lớp / buổi học này</string>
+    <string name="lab_err_student_not_in_class">Sinh viên không thuộc lớp này</string>
+    <string name="lab_err_class_already_open">Lớp này đang có một buổi học mở — đóng buổi cũ trước</string>
+    <string name="lab_err_network">Mất kết nối mạng — kiểm tra Wi-Fi rồi thử lại</string>
+    <string name="lab_err_unknown">Có lỗi xảy ra — thử lại hoặc báo giảng viên</string>
+
+    <!-- Trang chủ Lab -->
+    <string name="lab_home_title">Trạm thực hành</string>
+    <string name="lab_home_subtitle">Chọn buổi học đang mở</string>
+    <string name="lab_need_teacher_title">Cần tài khoản giảng viên</string>
+    <string name="lab_need_teacher_body">Trạm thực hành phải đăng nhập bằng tài khoản giảng viên (hoặc tài khoản trạm). Sinh viên không cần đăng nhập.</string>
+    <string name="lab_no_open_session">Chưa có buổi học nào đang mở</string>
+    <string name="lab_no_open_session_body">Mở buổi mới ngay trên tablet hoặc trên web giảng viên, rồi bấm Làm mới.</string>
+    <string name="lab_open_session">Mở buổi</string>
+    <string name="lab_open_session_confirm">Mở buổi học</string>
+    <string name="lab_pick_class">CHỌN LỚP</string>
+    <string name="lab_pick_lab">CHỌN BÀI LAB</string>
+    <string name="lab_tag_pre_open">QUIZ ĐẦU BUỔI MỞ</string>
+    <string name="lab_tag_post_open">QUIZ CUỐI BUỔI MỞ</string>
+
+    <!-- Buổi học -->
+    <string name="lab_session_title">Buổi học</string>
+    <string name="lab_session_not_found">Không tải được buổi học</string>
+    <string name="lab_take_pre_quiz">Làm quiz đầu buổi</string>
+    <string name="lab_take_post_quiz">Làm quiz cuối buổi</string>
+    <string name="lab_quiz_closed_hint">Quiz đang đóng — giảng viên bật quiz ở mục bên dưới.</string>
+    <string name="lab_teacher_controls">Điều khiển của giảng viên</string>
+    <string name="lab_toggle_pre">Mở quiz đầu buổi</string>
+    <string name="lab_toggle_post">Mở quiz cuối buổi</string>
+    <string name="lab_toggle_confirm_open">Mở quiz cho sinh viên làm trên tablet?</string>
+    <string name="lab_toggle_confirm_close">Đóng quiz? Sinh viên sẽ không nộp bài được nữa.</string>
+    <string name="lab_close_session">Đóng buổi học</string>
+    <string name="lab_close_session_confirm">Đóng buổi học này? Quiz và thực hành sẽ khoá lại; giảng viên chấm báo cáo trên web.</string>
+    <string name="lab_ungrouped_warning">%1$d sinh viên chưa được xếp nhóm — xếp nhóm trên web.</string>
+    <string name="lab_group_summary">Quiz đạt %1$d/%2$d · Bước %3$d/%4$d</string>
+    <string name="lab_group_empty">Nhóm chưa có sinh viên</string>
+    <string name="lab_group_start_hint">Chạm để điểm danh và bắt đầu</string>
+    <string name="lab_group_resume_hint">Chạm để làm tiếp</string>
+    <string name="lab_group_running_hint">Đang thực hành trên trạm</string>
+    <string name="lab_group_done_hint">Nhóm đã hoàn thành thực hành và báo cáo</string>
+    <string name="lab_group_already_done">Nhóm đã hoàn thành</string>
+    <string name="lab_run_not_started">CHƯA BẮT ĐẦU</string>
+    <string name="lab_run_running">ĐANG LÀM</string>
+    <string name="lab_run_paused">TẠM DỪNG</string>
+    <string name="lab_run_done">HOÀN THÀNH</string>
+    <string name="lab_no_steps">Bài lab chưa có bước thực hành</string>
+
+    <!-- Quiz kiosk -->
+    <string name="lab_quiz_pick_group">Chọn nhóm của bạn</string>
+    <string name="lab_quiz_pick_name">Chạm vào tên của bạn</string>
+    <string name="lab_quiz_confirm_mssv">Nhập 3 số cuối MSSV để xác nhận</string>
+    <string name="lab_quiz_confirm_wrong">Sai 3 số cuối MSSV — kiểm tra lại tên của bạn</string>
+    <string name="lab_quiz_start">Bắt đầu làm bài</string>
+    <string name="lab_quiz_already_passed">Đã đạt</string>
+    <string name="lab_quiz_not_passed">Chưa đạt</string>
+    <string name="lab_quiz_not_passed_short">Chưa đạt quiz</string>
+    <string name="lab_quiz_not_taken">Chưa làm</string>
+    <string name="lab_quiz_done_post">Đã nộp</string>
+    <string name="lab_quiz_attempts_fmt">Lượt %1$d/%2$d</string>
+    <string name="lab_quiz_question_n">CÂU %1$d / %2$d</string>
+    <string name="lab_quiz_submit">Nộp bài</string>
+    <string name="lab_quiz_submit_confirm">Nộp bài? Sau khi nộp không sửa được.</string>
+    <string name="lab_quiz_submit_missing">Còn %1$d câu chưa trả lời. Vẫn nộp bài?</string>
+    <string name="lab_quiz_leave_title">Bỏ bài đang làm?</string>
+    <string name="lab_quiz_leave_body">Các câu trả lời chưa nộp sẽ bị xoá và không tính lượt.</string>
+    <string name="lab_quiz_leave_confirm">Bỏ bài</string>
+    <string name="lab_quiz_passed">ĐẠT</string>
+    <string name="lab_quiz_failed">CHƯA ĐẠT</string>
+    <string name="lab_quiz_submitted">ĐÃ NỘP BÀI</string>
+    <string name="lab_quiz_threshold">Ngưỡng đạt: %1$d%%</string>
+    <string name="lab_quiz_attempts_left">Còn %1$d lượt làm</string>
+    <string name="lab_quiz_retry_hint">Ôn lại rồi làm lại khi tới lượt — cần đạt mới được thực hành.</string>
+    <string name="lab_quiz_next_student">Xong — chuyển máy cho bạn tiếp theo</string>
+
+    <!-- Điểm danh nhóm -->
+    <string name="lab_checkin_title">Tick các bạn có mặt</string>
+    <string name="lab_checkin_rule">Chỉ sinh viên đã đạt quiz đầu buổi mới được tham gia thực hành.</string>
+    <string name="lab_checkin_other_active">Nhóm %1$d đang thực hành — bắt đầu nhóm này sẽ tạm dừng nhóm kia.</string>
+    <string name="lab_checkin_count">Có mặt: %1$d</string>
+    <string name="lab_teacher_allow_all">GV cho phép tất cả</string>
+    <string name="lab_teacher_allow_all_confirm">Cho phép cả sinh viên chưa đạt quiz tham gia thực hành nhóm này? (Ghi vào nhật ký)</string>
+
+    <!-- Panel bước -->
+    <string name="lab_panel_step_k_n">Bước %1$d/%2$d</string>
+    <string name="lab_panel_all_done_short">Đã xong các bước</string>
+    <string name="lab_panel_all_done">Nhóm đã làm xong tất cả các bước. Trả lời câu hỏi báo cáo để hoàn thành.</string>
+    <string name="lab_panel_go_report">Báo cáo nhóm</string>
+    <string name="lab_panel_collapse">Thu gọn</string>
+    <string name="lab_panel_tools">CÔNG CỤ</string>
+    <string name="lab_panel_open_raw">Mở Raw Monitor</string>
+    <string name="lab_panel_open_active">Mở Active Test</string>
+    <string name="lab_panel_open_obd">Mở OBD</string>
+    <string name="lab_panel_step_done">Xong bước</string>
+    <string name="lab_panel_finish">Hoàn thành</string>
+    <string name="lab_panel_pause">Tạm dừng</string>
+    <string name="lab_panel_pause_confirm">Tạm dừng nhóm này? Nhóm khác có thể vào; lần sau làm tiếp đúng bước đang dở.</string>
+    <string name="lab_panel_teacher_override">GV cho qua</string>
+    <string name="lab_panel_override_confirm">Bước này chưa đủ bằng chứng. Giảng viên xác nhận cho qua? (Ghi vào nhật ký)</string>
+    <string name="lab_panel_not_enough">Chưa đủ bằng chứng — ghi thêm, hoặc nhờ giảng viên giữ nút để cho qua</string>
+    <string name="lab_panel_record_n">Ghi %1$d giây</string>
+    <string name="lab_panel_recording">Đang ghi… còn %1$d giây</string>
+    <string name="lab_panel_record_hint">Mở Raw Monitor / Active Test và kết nối box CAN trước khi ghi.</string>
+    <string name="lab_panel_frames_recorded">Đã ghi %1$d frame</string>
+    <string name="lab_panel_no_frames">Không thu được frame nào — kiểm tra kết nối box CAN và mở Raw Monitor</string>
+    <string name="lab_panel_active_hint">Mỗi lệnh Active Test gửi trong lúc bước này mở sẽ tự được ghi làm bằng chứng.</string>
+    <string name="lab_panel_screenshot">Chụp màn hình</string>
+    <string name="lab_panel_screenshot_saved">Đã lưu ảnh chụp</string>
+    <string name="lab_panel_screenshot_failed">Chụp màn hình thất bại — thử lại</string>
+    <string name="lab_ev_raw_frames">Bằng chứng: ghi raw frame — cần ≥ %1$d frame</string>
+    <string name="lab_ev_active_test">Bằng chứng: gửi lệnh Active Test — cần ≥ %1$d lệnh</string>
+    <string name="lab_ev_screenshot">Bằng chứng: chụp màn hình — cần %1$d ảnh</string>
+    <string name="lab_ev_none">Không cần bằng chứng — làm xong thì bấm Xong bước</string>
+    <string name="lab_unit_frames">frame</string>
+    <string name="lab_unit_commands">lệnh</string>
+    <string name="lab_unit_images">ảnh</string>
+
+    <!-- Báo cáo nhóm -->
+    <string name="lab_report_title">Báo cáo nhóm</string>
+    <string name="lab_report_no_run">Không có lượt thực hành nào đang mở</string>
+    <string name="lab_report_saved">Đã lưu báo cáo nhóm</string>
+    <string name="lab_back_to_session">Về buổi học</string>
+    <string name="lab_report_load_error">Không tải được câu hỏi báo cáo (mất mạng?) — vẫn có thể hoàn thành</string>
+    <string name="lab_report_no_questions">Bài lab không có câu hỏi báo cáo — bấm Hoàn thành.</string>
+    <string name="lab_report_image_hint">Chạm vào ảnh đã chụp trong lượt này để chọn.</string>
+    <string name="lab_report_no_screenshots">Chưa có ảnh chụp nào — quay lại công cụ và dùng nút Chụp màn hình trong panel.</string>
+    <string name="lab_report_answer_placeholder">Nhập câu trả lời của nhóm…</string>
+    <string name="lab_report_back_tools">Quay lại thực hành</string>
+    <string name="lab_report_answered">Đã trả lời %1$d/%2$d</string>
+    <string name="lab_report_finish">Hoàn thành</string>
+    <string name="lab_report_finish_confirm">Lưu báo cáo và kết thúc lượt thực hành của nhóm?</string>
+    <string name="lab_report_finish_missing">Còn %1$d câu chưa trả lời. Vẫn hoàn thành?</string>
+
+    <!-- Kiosk -->
+    <string name="kiosk_admin_label">BK Diagnostic — Chế độ trạm</string>
+    <string name="kiosk_admin_description">Khoá tablet vào ứng dụng BK Diagnostic khi dùng làm trạm thực hành.</string>
+    <string name="kiosk_section_title">Chế độ trạm (Kiosk)</string>
+    <string name="kiosk_device_owner">Quyền chủ thiết bị</string>
+    <string name="kiosk_owner_yes">ĐÃ CẤP</string>
+    <string name="kiosk_owner_no">CHƯA CẤP</string>
+    <string name="kiosk_provision_hint">Cấp quyền một lần từ máy tính (tablet chưa có tài khoản Google, bật gỡ lỗi USB):</string>
+    <string name="kiosk_provision_note">Gỡ quyền bất cứ lúc nào bằng nút \"Gỡ quyền chủ thiết bị\" ở đây — không cần reset máy.</string>
+    <string name="kiosk_toggle">Khoá tablet vào app</string>
+    <string name="kiosk_state_locked">Đang khoá (kiosk)</string>
+    <string name="kiosk_state_unlocked">Không khoá</string>
+    <string name="kiosk_exit_temp">Thoát kiosk tạm thời</string>
+    <string name="kiosk_remove_owner">Gỡ quyền chủ thiết bị</string>
+    <string name="kiosk_remove_owner_btn">Gỡ quyền</string>
+    <string name="kiosk_remove_owner_confirm">Tắt kiosk và gỡ quyền chủ thiết bị của app? Tablet trở lại bình thường; muốn bật lại phải cấp quyền bằng adb.</string>
+    <string name="kiosk_removed">Đã gỡ quyền chủ thiết bị</string>
+    <string name="kiosk_remove_failed">Gỡ quyền thất bại</string>
+    <string name="kiosk_pin_create">Đặt PIN giảng viên</string>
+    <string name="kiosk_pin_enter">Nhập PIN giảng viên</string>
+    <string name="kiosk_pin_label">PIN (4–8 số)</string>
+    <string name="kiosk_pin_repeat">Nhập lại PIN</string>
+    <string name="kiosk_pin_wrong">Sai PIN</string>
+    <string name="kiosk_pin_mismatch">Hai lần nhập PIN không khớp</string>
+    <string name="kiosk_pin_format">PIN phải gồm 4–8 chữ số</string>
+</resources>

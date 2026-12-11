@@ -1,13 +1,13 @@
 import { useEffect } from 'react'
 import { Modal, Form, Input, InputNumber, Select, message } from 'antd'
 import MarkdownEditor from './MarkdownEditor'
-import { createStep, updateStep } from '../../services/labApi'
+import { createStep, updateStep } from '../../services/labV3Api'
 
 const EVIDENCE_TYPES = [
-  { value: 'raw_frames', label: 'raw_frames (CAN frames từ app)' },
-  { value: 'active_test', label: 'active_test (lệnh actuator)' },
-  { value: 'screenshot', label: 'screenshot (ảnh upload từ web)' },
-  { value: 'none', label: 'none (mốc xác nhận, không cần evidence)' },
+  { value: 'raw_frames', label: 'raw_frames — ghi snapshot Raw Monitor trên tablet (CSV)' },
+  { value: 'active_test', label: 'active_test — lệnh Active Test gửi trong lúc làm bước' },
+  { value: 'screenshot', label: 'screenshot — chụp màn hình ngay trong app' },
+  { value: 'none', label: 'none — chỉ cần bấm "Xong bước"' },
 ]
 
 export default function StepForm({ open, labId, step, nextOrder, onClose, onSaved }) {
@@ -94,7 +94,7 @@ export default function StepForm({ open, labId, step, nextOrder, onClose, onSave
         <Form.Item
           name="required_count"
           label="Số lượng tối thiểu (required_count)"
-          tooltip="Đặt 0 cho evidence_type = none"
+          tooltip="raw_frames: số frame tối thiểu; active_test / screenshot: số lần tối thiểu; đặt 0 cho none"
         >
           <InputNumber min={0} style={{ width: 140 }} />
         </Form.Item>

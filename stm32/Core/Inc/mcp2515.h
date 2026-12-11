@@ -154,4 +154,31 @@ void MCP2515_ClearEflgBits(uint8_t bits);
 /** @brief Read a register directly (debugging). */
 uint8_t MCP2515_ReadRegister(uint8_t addr);
 
+/* ── Acceptance filter (2026-12-11, lệnh UART 0x21 SET_FILTER) ──────────── */
+/* Thanh ghi mask/filter (datasheet MCP2515, bảng 4-1). Chỉ ghi được ở CONFIG. */
+#define MCP2515_REG_RXF1SIDH  0x04
+#define MCP2515_REG_RXF2SIDH  0x08
+#define MCP2515_REG_RXF3SIDH  0x10
+#define MCP2515_REG_RXF4SIDH  0x14
+#define MCP2515_REG_RXF5SIDH  0x18
+#define MCP2515_REG_RXM1SIDH  0x24
+
+/* RXBnCTRL: RXM[1:0] (bit 6..5) = 11 → tắt lọc, nhận mọi frame;
+ *           RXM[1:0] = 00       → chỉ nhận frame khớp mask/filter.
+ *           BUKT (bit 2, chỉ RXB0) = cho tràn sang RXB1.                    */
+#define MCP2515_RXB0CTRL_ACCEPT_ALL  0x64
+#define MCP2515_RXB1CTRL_ACCEPT_ALL  0x60
+#define MCP2515_RXB0CTRL_FILTERED    0x04
+#define MCP2515_RXB1CTRL_FILTERED    0x00
+
+/**
+ * @brief  Đặt bộ lọc phần cứng cho frame CAN 11-bit.
+ *         Frame được nhận khi (rx_id & mask) == (id & mask).
+ *         mask = 0 → tắt lọc, nhận mọi frame (giống trạng thái sau MCP2515_Init).
+ *         Vd OBD-II: id = 0x7E8, mask = 0x7F8 → chỉ nhận 0x7E8…0x7EF.
+ *         Hàm tự chuyển CONFIG → ghi → NORMAL. Frame 29-bit bị loại khi đang lọc.
+ * @return MCP2515_OK hoặc MCP2515_TIMEOUT nếu không đổi được mode.
+ */
+MCP2515_Status_t MCP2515_SetAcceptanceFilter(uint16_t id, uint16_t mask);
+
 #endif /* MCP2515_H */

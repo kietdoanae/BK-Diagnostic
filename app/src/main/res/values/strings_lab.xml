@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lab v3 (practice station) + Station (kiosk) mode — English defaults -->
+<resources>
+    <!-- Common -->
+    <string name="lab_ok">OK</string>
+    <string name="lab_cancel">Cancel</string>
+    <string name="lab_back">Back</string>
+    <string name="lab_retry">Retry</string>
+    <string name="lab_refresh">Refresh</string>
+    <string name="lab_next">Next</string>
+    <string name="lab_prev">Previous</string>
+    <string name="lab_start">Start</string>
+    <string name="lab_resume">Resume</string>
+    <string name="lab_empty_list">Nothing here</string>
+    <string name="lab_class_label">Class</string>
+    <string name="lab_group_n">Group %1$d</string>
+    <string name="lab_ungrouped">No group</string>
+    <string name="lab_n_students">%1$d students</string>
+    <string name="lab_pre_quiz">Pre-lab quiz</string>
+    <string name="lab_post_quiz">Post-lab quiz</string>
+
+    <!-- Chips -->
+    <string name="lab_chip_open">OPEN</string>
+    <string name="lab_chip_status">STATUS</string>
+    <string name="lab_chip_threshold">PASS</string>
+    <string name="lab_chip_students">STUDENTS</string>
+    <string name="lab_chip_steps">STEPS</string>
+    <string name="lab_chip_student">STUDENT</string>
+    <string name="lab_chip_answered">ANSWERED</string>
+
+    <!-- Errors -->
+    <string name="lab_err_no_attempts">No attempts left</string>
+    <string name="lab_err_quiz_not_open">Quiz is not open</string>
+    <string name="lab_err_no_pre_questions">This lab has no pre-lab quiz questions</string>
+    <string name="lab_err_no_post_questions">This lab has no post-lab quiz questions</string>
+    <string name="lab_err_session_closed">The session is closed</string>
+    <string name="lab_err_not_allowed">This account has no access to this class / session</string>
+    <string name="lab_err_student_not_in_class">Student is not in this class</string>
+    <string name="lab_err_class_already_open">This class already has an open session — close it first</string>
+    <string name="lab_err_network">No network connection — check Wi-Fi and retry</string>
+    <string name="lab_err_unknown">Something went wrong — retry or ask the instructor</string>
+
+    <!-- Lab home -->
+    <string name="lab_home_title">Lab station</string>
+    <string name="lab_home_subtitle">Choose an open class session</string>
+    <string name="lab_need_teacher_title">Instructor account required</string>
+    <string name="lab_need_teacher_body">The lab station must be signed in with an instructor (or station) account. Students do not need accounts.</string>
+    <string name="lab_no_open_session">No open session yet</string>
+    <string name="lab_no_open_session_body">Open a session here or on the instructor web, then tap Refresh.</string>
+    <string name="lab_open_session">Open session</string>
+    <string name="lab_open_session_confirm">Open session</string>
+    <string name="lab_pick_class">CLASS</string>
+    <string name="lab_pick_lab">LAB</string>
+    <string name="lab_tag_pre_open">PRE-QUIZ OPEN</string>
+    <string name="lab_tag_post_open">POST-QUIZ OPEN</string>
+
+    <!-- Session -->
+    <string name="lab_session_title">Session</string>
+    <string name="lab_session_not_found">Could not load the session</string>
+    <string name="lab_take_pre_quiz">Take pre-lab quiz</string>
+    <string name="lab_take_post_quiz">Take post-lab quiz</string>
+    <string name="lab_quiz_closed_hint">Quizzes are closed — the instructor opens them below.</string>
+    <string name="lab_teacher_controls">Instructor controls</string>
+    <string name="lab_toggle_pre">Pre-lab quiz open</string>
+    <string name="lab_toggle_post">Post-lab quiz open</string>
+    <string name="lab_toggle_confirm_open">Open the quiz for students on this tablet?</string>
+    <string name="lab_toggle_confirm_close">Close the quiz? Students will no longer be able to submit.</string>
+    <string name="lab_close_session">Close session</string>
+    <string name="lab_close_session_confirm">Close this session? Quizzes and practice will be locked; reports are graded on the web.</string>
+    <string name="lab_ungrouped_warning">%1$d students have no group — assign groups on the web.</string>
+    <string name="lab_group_summary">Quiz passed %1$d/%2$d · Step %3$d/%4$d</string>
+    <string name="lab_group_empty">No students in this group</string>
+    <string name="lab_group_start_hint">Tap to check in and start</string>
+    <string name="lab_group_resume_hint">Tap to resume</string>
+    <string name="lab_group_running_hint">Practising on this station</string>
+    <string name="lab_group_done_hint">Group finished practice and report</string>
+    <string name="lab_group_already_done">Group already finished</string>
+    <string name="lab_run_not_started">NOT STARTED</string>
+    <string name="lab_run_running">RUNNING</string>
+    <string name="lab_run_paused">PAUSED</string>
+    <string name="lab_run_done">DONE</string>
+    <string name="lab_no_steps">This lab has no practice steps</string>
+
+    <!-- Quiz kiosk -->
+    <string name="lab_quiz_pick_group">Choose your group</string>
+    <string name="lab_quiz_pick_name">Tap your name</string>
+    <string name="lab_quiz_confirm_mssv">Enter the last 3 digits of your student ID</string>
+    <string name="lab_quiz_confirm_wrong">Wrong last 3 digits — check that you picked your own name</string>
+    <string name="lab_quiz_start">Start quiz</string>
+    <string name="lab_quiz_already_passed">Passed</string>
+    <string name="lab_quiz_not_passed">Not passed</string>
+    <string name="lab_quiz_not_passed_short">Quiz not passed</string>
+    <string name="lab_quiz_not_taken">Not taken</string>
+    <string name="lab_quiz_done_post">Submitted</string>
+    <string name="lab_quiz_attempts_fmt">Attempt %1$d/%2$d</string>
+    <string name="lab_quiz_question_n">QUESTION %1$d / %2$d</string>
+    <string name="lab_quiz_submit">Submit</string>
+    <string name="lab_quiz_submit_confirm">Submit? Answers cannot be changed afterwards.</string>
+    <string name="lab_quiz_submit_missing">%1$d questions are unanswered. Submit anyway?</string>
+    <string name="lab_quiz_leave_title">Discard this attempt?</string>
+    <string name="lab_quiz_leave_body">Unsubmitted answers will be lost and no attempt is counted.</string>
+    <string name="lab_quiz_leave_confirm">Discard</string>
+    <string name="lab_quiz_passed">PASSED</string>
+    <string name="lab_quiz_failed">NOT PASSED</string>
+    <string name="lab_quiz_submitted">SUBMITTED</string>
+    <string name="lab_quiz_threshold">Pass mark: %1$d%%</string>
+    <string name="lab_quiz_attempts_left">%1$d attempts left</string>
+    <string name="lab_quiz_retry_hint">Review and retry on your next turn — you must pass to join the practice.</string>
+    <string name="lab_quiz_next_student">Done — hand the tablet to the next student</string>
+
+    <!-- Group check-in -->
+    <string name="lab_checkin_title">Tick the members who are present</string>
+    <string name="lab_checkin_rule">Only students who passed the pre-lab quiz can join the practice.</string>
+    <string name="lab_checkin_other_active">Group %1$d is practising — starting this group will pause it.</string>
+    <string name="lab_checkin_count">Present: %1$d</string>
+    <string name="lab_teacher_allow_all">Instructor: allow all</string>
+    <string name="lab_teacher_allow_all_confirm">Allow students who have not passed the quiz to join this group\'s practice? (Logged)</string>
+
+    <!-- Step panel -->
+    <string name="lab_panel_step_k_n">Step %1$d/%2$d</string>
+    <string name="lab_panel_all_done_short">All steps done</string>
+    <string name="lab_panel_all_done">The group finished all steps. Answer the report questions to complete.</string>
+    <string name="lab_panel_go_report">Group report</string>
+    <string name="lab_panel_collapse">Collapse</string>
+    <string name="lab_panel_tools">TOOLS</string>
+    <string name="lab_panel_open_raw">Open Raw Monitor</string>
+    <string name="lab_panel_open_active">Open Active Test</string>
+    <string name="lab_panel_open_obd">Open OBD</string>
+    <string name="lab_panel_step_done">Step done</string>
+    <string name="lab_panel_finish">Finish</string>
+    <string name="lab_panel_pause">Pause</string>
+    <string name="lab_panel_pause_confirm">Pause this group? Another group can start; next time it resumes at the current step.</string>
+    <string name="lab_panel_teacher_override">Instructor override</string>
+    <string name="lab_panel_override_confirm">This step does not have enough evidence yet. Instructor confirms skipping it? (Logged)</string>
+    <string name="lab_panel_not_enough">Not enough evidence — capture more, or ask the instructor to long-press to override</string>
+    <string name="lab_panel_record_n">Record %1$d s</string>
+    <string name="lab_panel_recording">Recording… %1$d s left</string>
+    <string name="lab_panel_record_hint">Open Raw Monitor / Active Test and connect the CAN box before recording.</string>
+    <string name="lab_panel_frames_recorded">Recorded %1$d frames</string>
+    <string name="lab_panel_no_frames">No frames captured — check the CAN box connection and open Raw Monitor</string>
+    <string name="lab_panel_active_hint">Every Active Test command sent while this step is open is recorded as evidence automatically.</string>
+    <string name="lab_panel_screenshot">Take screenshot</string>
+    <string name="lab_panel_screenshot_saved">Screenshot saved</string>
+    <string name="lab_panel_screenshot_failed">Screenshot failed — try again</string>
+    <string name="lab_ev_raw_frames">Evidence: raw frame recording — at least %1$d frames</string>
+    <string name="lab_ev_active_test">Evidence: Active Test commands — at least %1$d</string>
+    <string name="lab_ev_screenshot">Evidence: screenshots — %1$d needed</string>
+    <string name="lab_ev_none">No evidence needed — tap Step done when finished</string>
+    <string name="lab_unit_frames">frames</string>
+    <string name="lab_unit_commands">commands</string>
+    <string name="lab_unit_images">images</string>
+
+    <!-- Group report -->
+    <string name="lab_report_title">Group report</string>
+    <string name="lab_report_no_run">No practice run is active</string>
+    <string name="lab_report_saved">Group report saved</string>
+    <string name="lab_back_to_session">Back to session</string>
+    <string name="lab_report_load_error">Could not load report questions (offline?) — you can still finish</string>
+    <string name="lab_report_no_questions">This lab has no report questions — tap Finish.</string>
+    <string name="lab_report_image_hint">Tap a screenshot taken during this run to select it.</string>
+    <string name="lab_report_no_screenshots">No screenshots yet — go back to the tools and use Take screenshot in the panel.</string>
+    <string name="lab_report_answer_placeholder">Type the group\'s answer…</string>
+    <string name="lab_report_back_tools">Back to practice</string>
+    <string name="lab_report_answered">Answered %1$d/%2$d</string>
+    <string name="lab_report_finish">Finish</string>
+    <string name="lab_report_finish_confirm">Save the report and finish this group\'s practice run?</string>
+    <string name="lab_report_finish_missing">%1$d questions are unanswered. Finish anyway?</string>
+
+    <!-- Kiosk -->
+    <string name="kiosk_admin_label">BK Diagnostic — Station mode</string>
+    <string name="kiosk_admin_description">Locks the tablet to the BK Diagnostic app when used as a lab station.</string>
+    <string name="kiosk_section_title">Station mode (Kiosk)</string>
+    <string name="kiosk_device_owner">Device owner</string>
+    <string name="kiosk_owner_yes">GRANTED</string>
+    <string name="kiosk_owner_no">NOT GRANTED</string>
+    <string name="kiosk_provision_hint">Grant once from a computer (tablet without Google accounts, USB debugging on):</string>
+    <string name="kiosk_provision_note">You can remove it at any time with \"Remove device owner\" here — no factory reset needed.</string>
+    <string name="kiosk_toggle">Lock tablet to this app</string>
+    <string name="kiosk_state_locked">Locked (kiosk)</string>
+    <string name="kiosk_state_unlocked">Not locked</string>
+    <string name="kiosk_exit_temp">Exit kiosk temporarily</string>
+    <string name="kiosk_remove_owner">Remove device owner</string>
+    <string name="kiosk_remove_owner_btn">Remove</string>
+    <string name="kiosk_remove_owner_confirm">Turn kiosk off and remove this app as device owner? The tablet returns to normal; re-enabling needs adb again.</string>
+    <string name="kiosk_removed">Device owner removed</string>
+    <string name="kiosk_remove_failed">Could not remove device owner</string>
+    <string name="kiosk_pin_create">Set instructor PIN</string>
+    <string name="kiosk_pin_enter">Enter instructor PIN</string>
+    <string name="kiosk_pin_label">PIN (4–8 digits)</string>
+    <string name="kiosk_pin_repeat">Repeat PIN</string>
+    <string name="kiosk_pin_wrong">Wrong PIN</string>
+    <string name="kiosk_pin_mismatch">PINs do not match</string>
+    <string name="kiosk_pin_format">PIN must be 4–8 digits</string>
+</resources>

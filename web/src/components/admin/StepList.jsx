@@ -20,7 +20,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { reorderSteps, deleteStep } from '../../services/labApi'
+import { reorderSteps, deleteStep } from '../../services/labV3Api'
 import StepForm from './StepForm'
 
 const { Text } = Typography

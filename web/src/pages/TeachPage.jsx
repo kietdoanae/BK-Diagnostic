@@ -2,25 +2,20 @@ import { useEffect, useState } from 'react'
 import { Tabs, Card, Typography, Space, Statistic, Row, Col } from 'antd'
 import {
   ReadOutlined,
-  FileTextOutlined,
+  FileDoneOutlined,
   TeamOutlined,
   ExperimentOutlined,
   PlayCircleOutlined,
-  CheckCircleOutlined,
+  UserOutlined,
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import AppLayout from '../components/AppLayout'
 import LabsAdminTab from './admin/LabsAdminTab'
-import GroupsAdminTab from './admin/GroupsAdminTab'
-import SessionsAdminTab from './admin/SessionsAdminTab'
-import SubmissionsAdminTab from './admin/SubmissionsAdminTab'
+import ClassesTab from './teach/ClassesTab'
+import SessionsTab from './teach/SessionsTab'
+import GradingTab from './teach/GradingTab'
 import { useAuth } from '../hooks/useAuth'
-import {
-  listLabs,
-  listGroups,
-  listSessions,
-  listPostSubmissions,
-} from '../services/labApi'
+import { listLabs, listClasses, listSessions } from '../services/labV3Api'
 
 const { Title, Text } = Typography
 
@@ -32,26 +27,26 @@ function TeachStatsHero({ profile }) {
   const { t } = useTranslation()
   const [stats, setStats] = useState({
     labs: null,
-    groups: null,
-    activeSessions: null,
-    submissions: null,
+    classes: null,
+    students: null,
+    openSessions: null,
   })
 
   useEffect(() => {
     let cancelled = false
     async function load() {
-      const [labsRes, groupsRes, sessionsRes, subsRes] = await Promise.all([
+      const [labsRes, classesRes, sessionsRes] = await Promise.all([
         listLabs(),
-        listGroups(null),
-        listSessions({ status: 'ACTIVE' }),
-        listPostSubmissions({}),
+        listClasses(),
+        listSessions({ status: 'OPEN' }),
       ])
       if (cancelled) return
+      const classes = classesRes.data || []
       setStats({
-        labs:           labsRes.data?.length ?? 0,
-        groups:         groupsRes.data?.length ?? 0,
-        activeSessions: sessionsRes.data?.length ?? 0,
-        submissions:    subsRes.data?.length ?? 0,
+        labs:         labsRes.data?.length ?? 0,
+        classes:      classes.length,
+        students:     classes.reduce((acc, c) => acc + (c.class_students?.[0]?.count || 0), 0),
+        openSessions: sessionsRes.data?.length ?? 0,
       })
     }
     load()
@@ -59,10 +54,10 @@ function TeachStatsHero({ profile }) {
   }, [])
 
   const items = [
-    { label: t('teach.stats.labs'),           value: stats.labs,           icon: <ExperimentOutlined />, color: '#1565C0' },
-    { label: t('teach.stats.groups'),         value: stats.groups,         icon: <TeamOutlined />,       color: '#0097A7' },
-    { label: t('teach.stats.activeSessions'), value: stats.activeSessions, icon: <PlayCircleOutlined />, color: '#2E7D32' },
-    { label: t('teach.stats.submissions'),    value: stats.submissions,    icon: <CheckCircleOutlined />, color: '#6A1B9A' },
+    { label: t('lab3.stats.classes'),      value: stats.classes,      icon: <TeamOutlined /> },
+    { label: t('lab3.stats.students'),     value: stats.students,     icon: <UserOutlined /> },
+    { label: t('teach.stats.labs'),        value: stats.labs,         icon: <ExperimentOutlined /> },
+    { label: t('lab3.stats.openSessions'), value: stats.openSessions, icon: <PlayCircleOutlined /> },
   ]
 
   return (
@@ -138,43 +133,34 @@ function TeachStatsHero({ profile }) {
 export default function TeachPage() {
   const { profile } = useAuth()
   const { t } = useTranslation()
+  const [activeKey, setActiveKey] = useState('classes')
+  const [gradingSessionId, setGradingSessionId] = useState(null)
+
+  function goGrading(sessionId) {
+    setGradingSessionId(sessionId)
+    setActiveKey('grading')
+  }
 
   const items = [
     {
+      key: 'classes',
+      label: <Space><TeamOutlined /> {t('lab3.tab.classes')}</Space>,
+      children: <ClassesTab />,
+    },
+    {
       key: 'labs',
-      label: (
-        <Space>
-          <ReadOutlined /> {t('teach.tab.labs')}
-        </Space>
-      ),
+      label: <Space><ReadOutlined /> {t('lab3.tab.labs')}</Space>,
       children: <LabsAdminTab />,
     },
     {
-      key: 'groups',
-      label: (
-        <Space>
-          <TeamOutlined /> {t('teach.tab.groups')}
-        </Space>
-      ),
-      children: <GroupsAdminTab />,
-    },
-    {
       key: 'sessions',
-      label: (
-        <Space>
-          <PlayCircleOutlined /> {t('teach.tab.sessions')}
-        </Space>
-      ),
-      children: <SessionsAdminTab />,
+      label: <Space><PlayCircleOutlined /> {t('lab3.tab.sessions')}</Space>,
+      children: <SessionsTab onGoGrading={goGrading} />,
     },
     {
-      key: 'reports',
-      label: (
-        <Space>
-          <FileTextOutlined /> {t('teach.tab.reports')}
-        </Space>
-      ),
-      children: <SubmissionsAdminTab />,
+      key: 'grading',
+      label: <Space><FileDoneOutlined /> {t('lab3.tab.grading')}</Space>,
+      children: <GradingTab initialSessionId={gradingSessionId} />,
     },
   ]
 
@@ -183,7 +169,8 @@ export default function TeachPage() {
       <div style={{ maxWidth: 1400, margin: '0 auto', padding: '20px 24px' }}>
         <TeachStatsHero profile={profile} />
         <Tabs
-          defaultActiveKey="labs"
+          activeKey={activeKey}
+          onChange={setActiveKey}
           items={items}
           size="large"
           tabBarStyle={{

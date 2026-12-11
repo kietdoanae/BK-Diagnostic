@@ -4,7 +4,9 @@ import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.bkdiagnostic.ActivityLogger
 import com.example.bkdiagnostic.BKDiagnosticApp
+import com.example.bkdiagnostic.communication.ActiveTransmitters
 import com.example.bkdiagnostic.communication.CanFrame
 import com.example.bkdiagnostic.communication.FrameProtocol
 import com.example.bkdiagnostic.communication.UsbSerialManager
@@ -156,6 +158,7 @@ class CanSenderViewModel(
                     updateEntry(s) { it.copy(status = SendStatus.TIMEOUT) }
                     pendingState.compareAndSet(state, null)
                 }
+                recordSendResult(canId, bytes, _sendLog.value.firstOrNull { it.seq == s })
             }
         }
     }
@@ -164,10 +167,18 @@ class CanSenderViewModel(
         if (isRepeating.value) {
             repeatJob?.cancel()
             isRepeating.value = false
+            logRepeatStop("user")
         } else {
             if (validateInputs(_canIdInput.value, _dataBytesInput.value) != null) return
             val interval = _intervalMs.value.toLongOrNull()?.coerceAtLeast(50L) ?: 500L
             isRepeating.value = true
+            repeatStats.fill(0)
+            repeatStartedAt = System.currentTimeMillis()
+            ActivityLogger.event("raw_monitor", "CAN_SEND_REPEAT_START", mapOf(
+                "can_id" to _canIdInput.value.trim().uppercase(),
+                "data" to _dataBytesInput.value.trim().uppercase(),
+                "interval_ms" to interval,
+            ))
             repeatJob = viewModelScope.launch {
                 while (isActive) {
                     sendOnce()
@@ -179,9 +190,56 @@ class CanSenderViewModel(
 
     fun clearLog() { _sendLog.value = emptyList() }
 
+    private val transmitterHandle = ActiveTransmitters.register("CAN Sender (lặp)") {
+        repeatJob?.cancel()
+        if (isRepeating.value) logRepeatStop("stop_all")
+        isRepeating.value = false
+    }
+
     override fun onCleared() {
+        if (isRepeating.value) logRepeatStop("screen_closed")
+        ActiveTransmitters.unregister(transmitterHandle)
         repeatJob?.cancel()
         super.onCleared()
+    }
+
+    // ── Activity log ───────────────────────────────────────────────────────────
+    // Gửi 1 lần → 1 dòng log kèm kết quả. Chế độ lặp → chỉ đếm, ghi tóm tắt khi dừng.
+    private val repeatStats = IntArray(4)   // sent, ack, error, timeout
+    @Volatile private var repeatStartedAt = 0L
+
+    private fun recordSendResult(canId: Int, bytes: ByteArray, entry: CanSendEntry?) {
+        val status = entry?.status
+        if (isRepeating.value) {
+            synchronized(repeatStats) {
+                repeatStats[0]++
+                when (status) {
+                    SendStatus.ACK -> repeatStats[1]++
+                    SendStatus.ERROR -> repeatStats[2]++
+                    SendStatus.TIMEOUT -> repeatStats[3]++
+                    else -> {}
+                }
+            }
+            return
+        }
+        ActivityLogger.event("raw_monitor", "CAN_SEND_ONCE", mapOf(
+            "can_id" to "0x%03X".format(canId),
+            "data" to bytes,
+            "result" to (status?.name ?: "UNKNOWN"),
+            "rtt_ms" to entry?.roundTripMs,
+            "error" to entry?.errorMsg,
+            "responses" to (entry?.responses?.size ?: 0),
+            "usb_connected" to usbConnected.value,
+        ), if (status == SendStatus.ACK) ActivityLogger.Level.INFO else ActivityLogger.Level.WARN)
+    }
+
+    private fun logRepeatStop(reason: String) {
+        val stats = synchronized(repeatStats) { repeatStats.copyOf() }
+        ActivityLogger.event("raw_monitor", "CAN_SEND_REPEAT_STOP", mapOf(
+            "reason" to reason,
+            "duration_ms" to (System.currentTimeMillis() - repeatStartedAt),
+            "sent" to stats[0], "ack" to stats[1], "error" to stats[2], "timeout" to stats[3],
+        ), if (stats[2] + stats[3] > 0) ActivityLogger.Level.WARN else ActivityLogger.Level.INFO)
     }
 
     // ── Private helpers ────────────────────────────────────────────────────────

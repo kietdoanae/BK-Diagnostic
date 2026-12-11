@@ -414,6 +414,14 @@ fun SettingsScreen(
                 Spacer(Modifier.height(28.dp))
             }
 
+            // ── Section: Station mode (Kiosk) — Lab v3, chỉ GV / admin ──────
+            if (isAdmin || isModerator || isInstructor) {
+                item {
+                    com.example.bkdiagnostic.ui.screens.lab.KioskSettingsSection()
+                    Spacer(Modifier.height(28.dp))
+                }
+            }
+
             // ── Section: Session ─────────────────────────────────────────────
             item {
                 SectionLabel(strSession)

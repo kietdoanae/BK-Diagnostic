@@ -8,8 +8,10 @@ import android.content.IntentFilter
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
 import android.os.Build
+import com.example.bkdiagnostic.ActivityLogger
 import com.hoho.android.usbserial.driver.UsbSerialPort
 import com.hoho.android.usbserial.driver.UsbSerialProber
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -21,12 +23,16 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.async
 
 /**
  * Quản lý kết nối USB Serial với module CP2102 (STM32 → CP2102 → USB → Android).
@@ -119,6 +125,8 @@ class UsbSerialManager private constructor(private val context: Context) {
             if (granted && device != null) {
                 openPort(device)
             } else {
+                ActivityLogger.event("usb", "USB_PERMISSION_DENIED",
+                    mapOf("vid" to device?.vendorId, "pid" to device?.productId), ActivityLogger.Level.WARN)
                 _state.value = ConnectionState.Error("Quyền truy cập USB bị từ chối.")
             }
         }
@@ -136,6 +144,7 @@ class UsbSerialManager private constructor(private val context: Context) {
 
         val drivers = UsbSerialProber.getDefaultProber().findAllDrivers(usbManager)
         if (drivers.isEmpty()) {
+            ActivityLogger.event("usb", "USB_NOT_FOUND", level = ActivityLogger.Level.WARN)
             _state.value = ConnectionState.Error("Không tìm thấy thiết bị USB Serial (CP2102).")
             return
         }
@@ -149,6 +158,8 @@ class UsbSerialManager private constructor(private val context: Context) {
             openPort(device, baudRate, canBaudKbps)
         } else {
             _state.value = ConnectionState.AwaitingPermission(device)
+            ActivityLogger.event("usb", "USB_PERMISSION_REQUEST",
+                mapOf("vid" to device.vendorId, "pid" to device.productId))
             val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
                 PendingIntent.FLAG_MUTABLE else 0
             val pi = PendingIntent.getBroadcast(context, 0,
@@ -159,6 +170,7 @@ class UsbSerialManager private constructor(private val context: Context) {
 
     /** Ngắt kết nối và dọn dẹp */
     fun disconnect() {
+        ActivityLogger.event("usb", "USB_DISCONNECT", mapOf("was_connected" to isConnected))
         runCatching { serialPort?.close() }
         serialPort = null
         parser.reset()
@@ -188,8 +200,83 @@ class UsbSerialManager private constructor(private val context: Context) {
         val bytes = FrameProtocol.encodeSetBaud(baudKbps)
         writeMutex.withLock {
             runCatching { serialPort?.write(bytes, 200) }
+        }.also { r ->
+            ActivityLogger.event("usb", "USB_SET_CAN_BAUD", mapOf(
+                "kbps" to baudKbps,
+                "connected" to (serialPort != null),
+                "ok" to r.isSuccess,
+                "error" to r.exceptionOrNull()?.message,
+            ), if (r.isSuccess) ActivityLogger.Level.INFO else ActivityLogger.Level.WARN)
         }
     }
+
+    // ── Bộ lọc RX phần cứng (lệnh 0x21, firmware 2026-12-11+) ───────────────
+
+    enum class FilterResult {
+        /** Firmware xác nhận ACK — bộ lọc đã áp dụng. */
+        APPLIED,
+        /** Firmware cũ không biết lệnh 0x21 (ERROR UNKNOWN_TYPE) — vẫn nhận tất cả. */
+        UNSUPPORTED,
+        /** Firmware báo lỗi khi đổi mode MCP2515. */
+        FAILED,
+        /** Không có phản hồi (mất kết nối / firmware treo). */
+        TIMEOUT,
+        NOT_CONNECTED,
+    }
+
+    /** Bộ lọc đang bật trên VCI (null = nhận tất cả / không rõ). Raw Monitor có thể hiển thị. */
+    private val _canFilter = MutableStateFlow<Pair<Int, Int>?>(null)
+    val canFilter: StateFlow<Pair<Int, Int>?> = _canFilter.asStateFlow()
+
+    /**
+     * Đặt bộ lọc RX của MCP2515 và CHỜ phản hồi (ACK 0x21 hoặc ERROR).
+     * mask = 0 → tắt lọc. An toàn với firmware cũ: trả [FilterResult.UNSUPPORTED].
+     */
+    suspend fun setCanFilter(id: Int, mask: Int, timeoutMs: Long = 500): FilterResult =
+        withContext(Dispatchers.IO) {
+            val port = serialPort ?: return@withContext FilterResult.NOT_CONNECTED
+            val bytes = FrameProtocol.encodeSetFilter(id, mask)
+            val result = withTimeoutOrNull(timeoutMs) {
+                // Subscribe TRƯỚC khi gửi để không lỡ phản hồi nhanh
+                val ready = CompletableDeferred<Unit>()
+                val answer = async {
+                    rawFrames
+                        .onSubscription { ready.complete(Unit) }
+                        .first { pf ->
+                            (pf.type == FrameProtocol.TYPE_ACK &&
+                                pf.payload.firstOrNull() == FrameProtocol.CMD_SET_FILTER) ||
+                            (pf.type == FrameProtocol.TYPE_ERROR &&
+                                pf.payload.firstOrNull()?.toInt()?.and(0xFF).let {
+                                    it == FrameProtocol.ErrorCode.UNKNOWN_TYPE ||
+                                    it == FrameProtocol.ErrorCode.FILTER_FAIL ||
+                                    it == FrameProtocol.ErrorCode.BAD_LENGTH
+                                })
+                        }
+                }
+                ready.await()
+                writeMutex.withLock { runCatching { port.write(bytes, 200) } }
+                val pf = answer.await()
+                when {
+                    pf.type == FrameProtocol.TYPE_ACK -> FilterResult.APPLIED
+                    (pf.payload[0].toInt() and 0xFF) == FrameProtocol.ErrorCode.UNKNOWN_TYPE ->
+                        FilterResult.UNSUPPORTED
+                    else -> FilterResult.FAILED
+                }
+            } ?: FilterResult.TIMEOUT
+            if (result == FilterResult.APPLIED) {
+                _canFilter.value = if ((mask and 0x7FF) == 0) null else (id and 0x7FF) to (mask and 0x7FF)
+            }
+            ActivityLogger.event("usb", "USB_SET_FILTER", mapOf(
+                "id" to "0x%03X".format(id and 0x7FF),
+                "mask" to "0x%03X".format(mask and 0x7FF),
+                "result" to result.name,
+            ), if (result == FilterResult.FAILED || result == FilterResult.TIMEOUT)
+                ActivityLogger.Level.WARN else ActivityLogger.Level.INFO)
+            result
+        }
+
+    /** Tắt lọc (nhận tất cả) — gọi khi rời màn OBD. */
+    suspend fun clearCanFilter(): FilterResult = setCanFilter(0, 0)
 
     // ── Nội bộ ──────────────────────────────────────────────────────────────
 
@@ -218,10 +305,26 @@ class UsbSerialManager private constructor(private val context: Context) {
                 delay(200)
                 val baudCmd = FrameProtocol.encodeSetBaud(canBaudKbps)
                 port.write(baudCmd, 500)
+                // VCI có thể còn giữ bộ lọc OBD từ phiên trước (app bị kill giữa
+                // chừng) → luôn đưa về "nhận tất cả" cho Raw Monitor/Active Test.
+                // Firmware cũ trả ERROR 0x04 — vô hại, không ai đang chờ.
+                delay(20)
+                port.write(FrameProtocol.encodeSetFilter(0, 0), 500)
+                _canFilter.value = null
+
+                ActivityLogger.event("usb", "USB_CONNECTED", mapOf(
+                    "device" to (device.productName ?: "CP2102"),
+                    "vid" to device.vendorId,
+                    "pid" to device.productId,
+                    "uart_baud" to baudRate,
+                    "can_kbps" to canBaudKbps,
+                ))
 
                 // Bắt đầu vòng lặp đọc
                 startReadLoop(port)
             }.onFailure { e ->
+                ActivityLogger.error("usb", "USB_CONNECT_FAILED", e,
+                    mapOf("vid" to device.vendorId, "pid" to device.productId))
                 _state.value = ConnectionState.Error(e.message ?: "Lỗi kết nối USB.")
             }
         }
@@ -240,7 +343,11 @@ class UsbSerialManager private constructor(private val context: Context) {
                         val frames = parser.feed(buf, len.coerceAtMost(buf.size))
                         frames.forEach { pf -> handleParsedFrame(pf) }
                     }
-                }.onFailure {
+                }.onFailure { e ->
+                    ActivityLogger.event("usb", "USB_LINK_LOST", mapOf(
+                        "error" to (e.message ?: e.javaClass.simpleName),
+                        "auto_reconnect" to autoReconnect,
+                    ), ActivityLogger.Level.WARN)
                     serialPort = null
                     _state.value = ConnectionState.Disconnected
                     if (autoReconnect) {
@@ -262,8 +369,42 @@ class UsbSerialManager private constructor(private val context: Context) {
             }
             FrameProtocol.TYPE_ERROR -> {
                 // Handled by rawFrames subscribers (e.g. CanSenderViewModel)
+                logFirmwareError(pf.payload.firstOrNull()?.toInt()?.and(0xFF) ?: -1)
             }
             // ACK and STATUS: handled by rawFrames subscribers
+        }
+    }
+
+    // ── Activity log: lỗi firmware ──────────────────────────────────────────
+    // Chuyển trạng thái bus (warning/passive/off/recovered) → ghi ngay.
+    // Lỗi lặp lại (send fail, bad frame, overflow…) → gộp, tối đa 1 dòng / 10 s.
+    private val fwErrorCounts = HashMap<Int, Int>()
+    private var fwErrorWindowStart = 0L
+
+    private fun logFirmwareError(code: Int) {
+        val busEvent = when (code) {
+            FrameProtocol.ErrorCode.BUS_OFF       -> "CAN_BUS_OFF"
+            FrameProtocol.ErrorCode.BUS_RECOVERED -> "CAN_BUS_RECOVERED"
+            FrameProtocol.ErrorCode.BUS_PASSIVE   -> "CAN_BUS_PASSIVE"
+            FrameProtocol.ErrorCode.BUS_WARNING   -> "CAN_BUS_WARNING"
+            else -> null
+        }
+        if (busEvent != null) {
+            ActivityLogger.event("usb", busEvent, mapOf("code" to "0x%02X".format(code)),
+                if (code == FrameProtocol.ErrorCode.BUS_RECOVERED) ActivityLogger.Level.INFO
+                else ActivityLogger.Level.WARN)
+            return
+        }
+        val now = System.currentTimeMillis()
+        fwErrorCounts[code] = (fwErrorCounts[code] ?: 0) + 1
+        // Lỗi đầu tiên sau ≥10 s yên tĩnh → ghi ngay (kèm số lỗi tích luỹ từ cửa sổ trước)
+        if (now - fwErrorWindowStart >= 10_000) {
+            ActivityLogger.event("usb", "USB_FW_ERRORS", mapOf(
+                "window_ms" to if (fwErrorWindowStart == 0L) 0 else (now - fwErrorWindowStart),
+                "counts" to fwErrorCounts.entries.associate { "0x%02X".format(it.key) to it.value },
+            ), ActivityLogger.Level.WARN)
+            fwErrorCounts.clear()
+            fwErrorWindowStart = now
         }
     }
 

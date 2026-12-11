@@ -12,31 +12,32 @@
     "canId và canData cần tra cứu từ tài liệu kỹ thuật (workshop manual) hoặc FORScan DID list."
   ],
 
-  "_missing_icons_todo": [
-    "Còn thiếu SVG (user chưa cung cấp) — cần bổ sung sau:",
-    "  • hand_brake     (Phanh tay)               CAN 0x3C3  ON: 4C 48 10 01 10 00 00 02  OFF: 4C 48 00 01 10 00 00 02",
-    "  • hill_descent   (Cảnh báo trơn trượt + Hill descent) CAN 0x416  ON: 40 00 02 12 00 E3 80 02",
-    "  • door_rear_l    (Cửa sau trái mở)         CAN 0x3B3  ON: 44 88 C0 0C E6 00 01 01",
-    "  • door_rear_r    (Cửa sau phải mở)         CAN 0x3B3  ON: 44 88 C0 0C E6 00 02 01",
-    "  • door_rear_lr   (Cả 2 cửa sau)            CAN 0x3B3  ON: 44 88 C0 0C E6 00 03 01",
-    "  • door_driver    (Cửa tài mở)              CAN 0x3B3  ON: 44 88 C0 0C E6 00 00 11",
-    "  • door_passenger (Cửa phụ mở)              CAN 0x3B3  ON: 44 88 C0 0C E6 00 00 21",
-    "  • door_front_lr  (Cả 2 cửa trước)          CAN 0x3B3  ON: 44 88 C0 0C E6 00 00 31",
-    "  • gear_d         (Chỉnh số D)              CAN 0x171  ON: 34 60 00 00 00 00 00 00",
-    "Đã bổ sung (2026-05-19): fog_lamp, turn_left, turn_right, hazard, esp, on_off."
+  "_merge_rule": [
+    "Nhiều icon cùng CAN ID được GỘP vào 1 frame (DiagnosticViewModel.composeCanFrame):",
+    "  mỗi icon sở hữu các bit khác nhau giữa canData (ON) và canDataOff (OFF);",
+    "  frame nền = canDataOff của icon bật sớm nhất; icon nháy chỉ ghi bit trong nửa chu kỳ sáng.",
+    "  Vd 0x416: ESP (B5=50) + ABS (B6=80) → 40 00 02 12 00 50 80 02.",
+    "  Vd 0x3B3: cửa tài (B7=11) + cửa phụ (B7=21) → B7=31 = 'cả 2 cửa trước' — đúng với frame đo được.",
+    "Icon có canId 0x000 = đã define nhưng CHƯA có dữ liệu CAN → app báo 'chưa có dữ liệu' khi bấm. Bổ sung canId/canData/canDataOff là chạy, không cần sửa code."
+  ],
+
+  "_door_frames_note": [
+    "Frame cửa (2026-12-11): lấy theo bảng đo cũ trong JSON (bit-field nhất quán):",
+    "  B6 bit0 = cửa sau trái, B6 bit1 = cửa sau phải, B7 bit4 (0x10) = cửa tài, B7 bit5 (0x20) = cửa phụ, B7 bit0 = cờ 'có cửa mở'.",
+    "  Cả 2 cửa trước (00 31) và cả 2 cửa sau (03 01) không cần entry riêng — bật 2 icon là app tự gộp ra đúng frame này.",
+    "Bản trong FordRangerActiveTests.kt (cửa tài = 31, cửa phụ = 11) KHÔNG được gửi tới VCI và không nhất quán nên không dùng."
   ],
 
   "wakeUpSequence": {
     "_doc": "Danh sách CAN frame gửi MỘT LẦN ngay sau khi USB-CAN connect, để đánh thức cụm đồng hồ và đưa nó vào trạng thái 'động cơ nổ, số D, mạng sống'.",
     "_format": "Mỗi frame có canId + canData (8 byte hex). Gửi tuần tự, cách nhau intervalMs.",
     "_howto": "Bổ sung frame mới: copy 1 entry trong frames[], điền canId + canData. Không cần build lại app — chỉ cần đóng/mở app.",
-    "_source": "Wake-up base 0x3B3 + 4 keep-alive frames trích từ code STM32 hazard test (2026-05-19).",
-    "intervalMs": 30,
+    "intervalMs": 20,
     "frames": [
       {
-        "_label": "Wake-up cụm đồng hồ (Cluster bus)",
+        "_label": "wakeup_taplo",
         "canId":   "0x3B3",
-        "canData": "44 88 C0 0C E6 00 03 3A"
+        "canData": "40 88 00 12 E6 00 03 3A"
       },
       {
         "_label": "Network heartbeat",
@@ -51,12 +52,80 @@
       {
         "_label": "Engine running flag",
         "canId":   "0x167",
-        "canData": "72 00 00 00 00 00 00 00"
+        "canData": "72 08 64 00 00 00 00 00"
       },
       {
         "_label": "Gear D + RPM info",
+        "canId":   "0x171",
+        "canData": "36 60 00 00 00 00 00 00"
+      },
+      {
+        "canId":   "0x083",
+        "canData": "10 00 00 00 00 00 00 00"
+      },
+      {
+        "canId":   "0x084",
+        "canData": "00 00 00 00 07 00 0C 00"
+      },
+      {
+        "canId":   "0x108",
+        "canData": "60 00 00 00 00 00 00 00"
+      },
+      {
         "canId":   "0x109",
         "canData": "0E 10 31 00 00 00 00 00"
+      },
+      {
+        "canId":   "0x076",
+        "canData": "00 00 00 00 00 00 00 00"
+      },
+      {
+        "canId":   "0x242",
+        "canData": "00 00 00 00 00 00 00 00"
+      },
+      {
+        "canId":   "0x43C",
+        "canData": "B2 00 4B 6B 3C 99 88 14"
+      },
+      {
+        "canId":   "0x430",
+        "canData": "09 00 8C 32 80 00 24 01"
+      },
+      {
+        "canId":   "0x3EB",
+        "canData": "00 04 14 00 00 00 00 00"
+      },
+      {
+        "canId":   "0x346",
+        "canData": "00 00 00 03 03 00 C0 00"
+      },
+      {
+        "canId":   "0x3AA",
+        "canData": "00 20 00 00 00 00 00 00"
+      },
+      {
+        "canId":   "0x3AB",
+        "canData": "10 00 00 00 00 00 00 00"
+      },
+      {
+        "canId":   "0x3A8",
+        "canData": "00 00 27 10 00 00 00 00"
+      },
+      {
+        "canId":   "0x3B5",
+        "canData": "00 D0 00 D0 00 D0 00 D0"
+      },
+      {
+        "canId":   "0x3B8",
+        "canData": "10 00 00 00 00 00 00 00"
+      },
+      {
+        "canId":   "0x3C7",
+        "canData": "10 00 00 00 00 00 00 00"
+      },
+      {
+        "canId":   "0x3E0",
+        "canData": "10 00 00 00 00 00 00 00"
       }
     ]
   },
@@ -77,7 +146,7 @@
       "_formula": "RPM/2 → 0x0xxx → bytes 3,4. Vd: 7000 rpm → 3500 → 0x0DAC → byte3=0x0D, byte4=0xAC.",
       "_note": "CAN ID cập nhật 0x201 → 0x204 theo sửa đổi mới (2026-05-19).",
       "canId": "0x204",
-      "maxValue": 8000,
+      "maxValue": 7000,
       "scaleFactor": 0.5,
       "template":      "00 00 00 00 00 00 00 00",
       "highByteIndex": 3,
@@ -89,7 +158,7 @@
       "_formula": "Frame: 00 00 00 00 F0 00 XX YY. raw = speed*100; byte6=hi, byte7=lo. Vd: 100km/h → 10000 = 0x2710 → byte6=0x27, byte7=0x10.",
       "_optimization": "Bảng gốc đề xuất byte7=0xFF cố định ⇒ độ phân giải 2.56 km/h + sai số rounding. Dùng byte7 = LSB(raw) thay vì cố định 0xFF giúp đạt độ phân giải 0.01 km/h.",
       "canId": "0x202",
-      "maxValue": 240,
+      "maxValue": 220,
       "scaleFactor": 100,
       "template":      "00 00 00 00 F0 00 00 00",
       "highByteIndex": 6,
@@ -98,111 +167,110 @@
 
     "coolant": {
       "_label": "Nhiệt độ nước làm mát (Coolant Temperature) — Ford Ranger",
-      "_formula": "Piecewise linear (kim không văng cơ):\n  T ≤ 60°C  → byte = 110\n  T ≥ 120°C → byte = 182\n  60 < T ≤ 90  → byte = (T * 7 / 6) + 40\n  90 < T < 120 → byte = (T * 2 / 5) + 134",
-      "_frame": "Frame: BB 00 00 00 TT 00 00 00. BB = byte0, TT = byte4 = Calculate_Temperature(temp_c).",
-      "_note": "Encoding KHÁC RPM/Speed: không phải big-endian 16-bit mà là single-byte qua công thức piecewise. ViewModel xử lý riêng.",
       "canId": "0x156",
       "minValue": 60,
       "maxValue": 120,
-      "byte0":         "0x00",
-      "tempByteIndex": 4,
-      "transform":     "ford_coolant_piecewise"
-    },
-
-    "intervalMs": 100
+      "template": "00 00 00 00 07 00 00 00",
+      "tempByteIndex": 0,
+      "transform": "ford_coolant_piecewise",
+      "intervalMs": 100
+    }
   },
 
   "icons": {
 
-    "high_beam": {
-      "_label": "Đèn pha (High Beam)",
-      "_note": "Bảng v2 (broadcast injection trên 0x3C3) — thay cho UDS 0x7A0 trước đây.",
-      "canId": "0x3C3",
-      "canData":    "01 48 10 01 10 00 00 02",
-      "canDataOff": "00 48 00 01 10 00 00 02"
+    "wakeup_taplo": {
+      "_label": "wakeup_taplo",
+      "canId": "0x3B3",
+      "canData": "40 88 00 12 E6 00 03 3A",
+      "canDataOff": "10 88 00 00 E6 00 03 38",
+      "intervalMs": 20
     },
 
-    "lamp_on": {
-      "_label": "Đèn cos / Đèn bật (Low Beam / Lamp On)",
-      "_note": "Chưa có trong bảng v2 — giữ UDS cũ làm fallback.",
-      "canId": "0x7A0",
-      "canData":    "06 2F D0 20 03 01 00 00",
-      "canDataOff": "05 2F D0 20 00 00 00 00"
+    "high_beam": {
+      "_label": "high_beam",
+      "canId": "0x3C3",
+      "canData":    "0F 48 00 01 10 00 00 02",
+      "canDataOff": "00 48 00 01 10 00 00 02",
+      "intervalMs": 100
+    },
+
+    "LampOnLight": {
+      "_label": "LampOnLight",
+      "canId": "0x3B3",
+      "canData":    "44 88 C0 0C 88 50 40 C0",
+      "canDataOff": "40 88 00 12 E6 00 03 3A",
+      "intervalMs": 100
     },
 
     "seat_belt": {
-      "_label": "Dây an toàn (Seatbelt Warning)",
-      "_note": "Chưa có dữ liệu CAN — bổ sung sau.",
+      "_label": "Dây an toàn (Seatbelt)",
+      "_todo": "CHƯA có dữ liệu CAN — bổ sung canId + canData (ON) + canDataOff (OFF) sau khi đo trên xe.",
       "canId": "0x000",
       "canData":    "00 00 00 00 00 00 00 00",
       "canDataOff": "00 00 00 00 00 00 00 00"
     },
 
-    "tire": {
-      "_label": "Áp suất lốp (TPMS)",
+    "TirePressure_warning": {
+      "_label": "TirePressure_warning",
       "canId": "0x3B4",
       "canData":    "88 07 00 00 00 00 00 00",
-      "canDataOff": "00 07 00 00 00 00 00 00"
+      "canDataOff": "00 07 00 00 00 00 00 00",
+      "intervalMs": 20
     },
 
     "battery": {
       "_label": "Ắc quy / Alternator",
-      "_note": "Chưa có dữ liệu CAN — bổ sung sau.",
       "canId": "0x000",
       "canData":    "00 00 00 00 00 00 00 00",
       "canDataOff": "00 00 00 00 00 00 00 00"
     },
 
-    "engine_chk": {
-      "_label": "Check Engine (MIL)",
+    "MIL_warning": {
+      "_label": "MIL_warning",
       "canId": "0x421",
       "canData":    "0C 4A 06 12 00 50 00 02",
-      "canDataOff": "00 4A 06 12 00 50 00 02"
+      "canDataOff": "00 4A 06 12 00 50 00 02",
+      "intervalMs": 20
     },
 
-    "airbag": {
-      "_label": "Túi khí (Airbag / SRS)",
+    "Airbag_warning": {
+      "_label": "Airbag_warning",
       "canId": "0x04C",
       "canData":    "40 AF FF 12 00 50 00 02",
-      "canDataOff": "00 AF FF 12 00 50 00 02"
-    },
-
-    "engine": {
-      "_label": "Lỗi động cơ (Engine Malfunction)",
-      "_note": "Trùng chức năng với engine_chk — chưa có dữ liệu riêng, dùng tạm OFF frame của MIL.",
-      "canId": "0x000",
-      "canData":    "00 00 00 00 00 00 00 00",
-      "canDataOff": "00 00 00 00 00 00 00 00"
+      "canDataOff": "00 AF FF 12 00 50 00 02",
+      "intervalMs": 20
     },
 
     "overheat": {
       "_label": "Quá nhiệt động cơ (Engine Overheat)",
-      "_note": "Chưa có dữ liệu CAN — bổ sung sau.",
       "canId": "0x000",
       "canData":    "00 00 00 00 00 00 00 00",
       "canDataOff": "00 00 00 00 00 00 00 00"
     },
 
-    "abs": {
-      "_label": "ABS (Anti-lock Braking System)",
+    "ABS_warning": {
+      "_label": "ABS_warning",
       "canId": "0x416",
-      "canData":    "40 00 02 12 00 50 80 02",
-      "canDataOff": "40 00 02 12 00 00 00 02"
+      "canData":    "40 00 02 12 00 00 80 02",
+      "canDataOff": "40 00 02 12 00 00 00 02",
+      "intervalMs": 20
     },
 
-    "brake": {
-      "_label": "Cảnh báo phanh (Brake Warning)",
-      "_note": "Chưa có dữ liệu CAN — bổ sung sau (xem hand_brake trong _missing_icons_todo).",
-      "canId": "0x000",
-      "canData":    "00 00 00 00 00 00 00 00",
-      "canDataOff": "00 00 00 00 00 00 00 00"
+    "ParkingBrake_warning": {
+      "_label": "ParkingBrake_warning",
+      "canId": "0x3C3",
+      "canData":    "4C 48 10 01 10 00 00 02",
+      "canDataOff": "4C 48 00 01 10 00 00 02",
+      "intervalMs": 20
     },
 
-    "stability": {
-      "_label": "Cân bằng điện tử (ESC / Traction Control)",
+    "ESP_warning": {
+      "_label": "ESP_warning",
       "canId": "0x416",
       "canData":    "40 00 02 12 00 50 00 02",
-      "canDataOff": "40 00 02 12 00 00 00 02"
+      "canDataOff": "40 00 02 12 00 00 00 02",
+      "intervalMs": 20
     },
 
     "oil": {
@@ -221,46 +289,90 @@
       "canDataOff": "00 00 00 00 00 00 00 00"
     },
 
-    "fog_lamp": {
-      "_label": "Đèn sương mù (Fog Lamp)",
-      "_note": "Frame base 0x3B3 với byte 4 = 0xE6 (bật fog). OFF = byte 4 = 0x00.",
-      "canId": "0x3B3",
-      "canData":    "44 88 C0 0C E6 00 00 02",
-      "canDataOff": "44 88 C0 0C 00 00 00 02"
+    "FogLamp_warning": {
+      "_label": "FogLamp_warning",
+      "canId": "0x3B2",
+      "canData":    "00 00 00 00 00 00 00 01",
+      "canDataOff": "00 00 00 00 00 00 00 00",
+      "intervalMs": 20
     },
 
-    "turn_left": {
-      "_label": "Đèn xi nhan trái (Left Turn Signal)",
-      "canId": "0x3B3",
-      "canData":    "44 88 C0 0C 18 50 00 C2",
-      "canDataOff": "44 88 C0 0C E6 00 00 02"
+    "RearFogLamp_warning": {
+      "_label": "RearFogLamp_warning",
+      "canId": "0x3B2",
+      "canData":    "02 00 00 00 00 00 00 00",
+      "canDataOff": "00 00 00 00 00 00 00 00",
+      "intervalMs": 20
     },
 
-    "turn_right": {
-      "_label": "Đèn xi nhan phải (Right Turn Signal)",
-      "canId": "0x3B3",
-      "canData":    "44 88 C0 0C 10 50 40 02",
-      "canDataOff": "44 88 C0 0C E6 00 00 02"
+    "left_turn": {
+      "_label": "left_turn",
+      "canId": "0x3B2",
+      "canData":    "44 88 C0 0C 10 50 40 C0",
+      "canDataOff": "00 00 00 00 00 00 00 00",
+      "streamMode": "blink_toggle",
+      "streamIntervalMs": 500
+    },
+
+    "right_turn": {
+      "_label": "right_turn",
+      "canId": "0x3B2",
+      "canData":    "44 88 C0 0C 18 50 00 00",
+      "canDataOff": "00 00 00 00 00 00 00 00",
+      "streamMode": "blink_toggle",
+      "streamIntervalMs": 500
     },
 
     "hazard": {
-      "_label": "Đèn cảnh báo (Hazard Flashers)",
-      "_source": "Phân tích từ code STM32 do user cung cấp (2026-05-19).",
-      "_pattern": "ON  : 44 88 C0 0C 18 00 40 3A  (byte4=0x18 turn-request, byte6=0x40 arrow on)\nOFF : 44 88 C0 0C 10 00 00 3A  (byte4=0x10 idle, byte6=0x00 arrow off)",
-      "_streamingNote": "streamMode=blink_toggle: bấm icon hazard sẽ START loop toggle ON↔OFF mỗi 500ms. Bấm lần 2 → STOP, app gửi 1 frame OFF cuối để cluster tắt sạch. Keep-alive frames trong wakeUpSequence giữ cluster sống nền.",
-      "canId": "0x3B3",
-      "canData":    "44 88 C0 0C 18 00 40 3A",
-      "canDataOff": "44 88 C0 0C 10 00 00 3A",
-      "streamMode":        "blink_toggle",
+      "_label": "hazard",
+      "canId": "0x3B2",
+      "canData": "00 00 00 00 18 00 40 00",
+      "canDataOff": "00 00 00 00 00 00 00 00",
+      "streamMode": "blink_toggle",
       "streamIntervalMs":  500
     },
 
-    "esp_alt": {
-      "_label": "ESP (Electronic Stability Program) — SVG riêng",
-      "_note": "Dùng ESP.svg do user cung cấp. Trùng chức năng với stability — placeholder để bổ sung sau nếu muốn icon riêng.",
-      "canId": "0x000",
-      "canData":    "00 00 00 00 00 00 00 00",
-      "canDataOff": "00 00 00 00 00 00 00 00"
+    "Traction_warning": {
+      "_label": "Cảnh báo chống trơn trượt",
+      "canId": "0x416",
+      "canData":    "40 00 02 12 00 E3 00 02",
+      "canDataOff": "40 00 02 12 00 00 00 02"
+    },
+
+    "hill_descent": {
+      "_label": "Cảnh báo trơn trượt + Hill descent",
+      "_note": "Frame đo được = Traction (B5=E3) + ABS (B6=80) cùng lúc.",
+      "canId": "0x416",
+      "canData":    "40 00 02 12 00 E3 80 02",
+      "canDataOff": "40 00 02 12 00 00 00 02"
+    },
+
+    "door_driver": {
+      "_label": "Cửa tài mở",
+      "canId": "0x3B3",
+      "canData":    "44 88 C0 0C E6 00 00 11",
+      "canDataOff": "44 88 C0 0C E6 00 00 00"
+    },
+
+    "door_passenger": {
+      "_label": "Cửa phụ mở",
+      "canId": "0x3B3",
+      "canData":    "44 88 C0 0C E6 00 00 21",
+      "canDataOff": "44 88 C0 0C E6 00 00 00"
+    },
+
+    "door_rear_l": {
+      "_label": "Cửa sau trái mở",
+      "canId": "0x3B3",
+      "canData":    "44 88 C0 0C E6 00 01 01",
+      "canDataOff": "44 88 C0 0C E6 00 00 00"
+    },
+
+    "door_rear_r": {
+      "_label": "Cửa sau phải mở",
+      "canId": "0x3B3",
+      "canData":    "44 88 C0 0C E6 00 02 01",
+      "canDataOff": "44 88 C0 0C E6 00 00 00"
     }
   }
 }

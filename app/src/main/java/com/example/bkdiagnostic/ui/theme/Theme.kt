@@ -96,9 +96,12 @@ fun BKDiagnosticTheme(
     val colorScheme = if (useDarkTheme) AppDarkColorScheme else AppLightColorScheme
     val appColors   = if (useDarkTheme) DarkAppColors else LightAppColors
 
+    val colorInversion = rememberSystemColorInversion()
+
     CompositionLocalProvider(
-        LocalAppDisplaySettings provides displaySettings,
-        LocalAppColors          provides appColors
+        LocalAppDisplaySettings   provides displaySettings,
+        LocalAppColors            provides appColors,
+        LocalSystemColorInversion provides colorInversion
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

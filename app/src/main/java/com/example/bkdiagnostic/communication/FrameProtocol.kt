@@ -19,6 +19,9 @@ package com.example.bkdiagnostic.communication
  *                           PAYLOAD = [CAN_ID:4BE][DLC:1][DATA:8]  (13 bytes)
  *    0x20  SET_CAN_BAUD     Đặt tốc độ CAN bus
  *                           PAYLOAD = [BAUD_KBPS:2BE]               (2 bytes)
+ *    0x21  SET_FILTER       Bộ lọc RX phần cứng MCP2515 (firmware 2026-12-11+)
+ *                           PAYLOAD = [ID:2BE][MASK:2BE]  MASK=0 → nhận tất cả
+ *                           Firmware cũ trả ERROR 0x04 (UNKNOWN_TYPE).
  *    0x30  PING             Kiểm tra kết nối
  *                           PAYLOAD = []                             (0 bytes)
  *
@@ -44,6 +47,7 @@ package com.example.bkdiagnostic.communication
  *    0x22 BUS_OFF          BUS-OFF detected — auto-recovery đang chạy
  *    0x23 RX_BUF_OVERFLOW  MCP2515 RX buffer tràn — frame mất trên bus
  *    0x24 BUS_RECOVERED    Phục hồi BUS-OFF thành công
+ *    0x25 FILTER_FAIL      SET_FILTER thất bại (MCP2515 không vào CONFIG)
  * ══════════════════════════════════════════════════════════════════════════════
  *  STM32 firmware note: MCP2515 đặt ở chế độ Normal/Listen-only mode
  *  CAN_ID big-endian → byte[0] MSB, byte[3] LSB
@@ -58,6 +62,7 @@ object FrameProtocol {
     // TYPE — Android → STM32
     const val CMD_SEND_CAN: Byte = 0x10.toByte()
     const val CMD_SET_BAUD: Byte = 0x20.toByte()
+    const val CMD_SET_FILTER: Byte = 0x21.toByte()
     const val CMD_PING: Byte = 0x30.toByte()
 
     // TYPE — STM32 → Android
@@ -82,6 +87,7 @@ object FrameProtocol {
         const val BUS_OFF          = 0x22
         const val RX_BUF_OVERFLOW  = 0x23
         const val BUS_RECOVERED    = 0x24
+        const val FILTER_FAIL      = 0x25
 
         /** Map error code → human-readable Vietnamese message */
         fun describe(code: Int): String = when (code) {
@@ -96,6 +102,7 @@ object FrameProtocol {
             BUS_OFF          -> "CAN BUS-OFF — đang phục hồi tự động"
             RX_BUF_OVERFLOW  -> "MCP2515 RX buffer tràn — frame mất trên bus"
             BUS_RECOVERED    -> "Phục hồi BUS-OFF thành công"
+            FILTER_FAIL      -> "Đặt bộ lọc CAN thất bại"
             else             -> "Lỗi không xác định (0x${code.toString(16).uppercase()})"
         }
 
@@ -121,6 +128,21 @@ object FrameProtocol {
             (baudKbps and 0xFF).toByte()
         )
         return buildFrame(CMD_SET_BAUD, payload)
+    }
+
+    /**
+     * Đóng gói lệnh đặt bộ lọc RX (11-bit). Frame được nhận khi
+     * (rxId and mask) == (id and mask). mask = 0 → tắt lọc (nhận tất cả).
+     * Vd OBD: id = 0x7E8, mask = 0x7F8 → chỉ nhận 0x7E8..0x7EF.
+     */
+    fun encodeSetFilter(id: Int, mask: Int): ByteArray {
+        val i = id and 0x7FF
+        val m = mask and 0x7FF
+        val payload = byteArrayOf(
+            ((i shr 8) and 0xFF).toByte(), (i and 0xFF).toByte(),
+            ((m shr 8) and 0xFF).toByte(), (m and 0xFF).toByte(),
+        )
+        return buildFrame(CMD_SET_FILTER, payload)
     }
 
     /** Đóng gói lệnh ping */

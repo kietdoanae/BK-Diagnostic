@@ -45,6 +45,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -79,10 +80,18 @@ import com.example.bkdiagnostic.diagnostic.Direction
 import com.example.bkdiagnostic.diagnostic.RawFrameEntry
 import com.example.bkdiagnostic.diagnostic.SendStatus
 import com.example.bkdiagnostic.supabaseClient
-import com.example.bkdiagnostic.ui.components.AppTopBar
-import com.example.bkdiagnostic.lab.LabEvidenceRepository
-import com.example.bkdiagnostic.lab.LabModeManager
-import com.example.bkdiagnostic.lab.LabModeState
+import com.example.bkdiagnostic.ui.components.TechColors
+import com.example.bkdiagnostic.ui.components.TechGaugeRing
+import com.example.bkdiagnostic.ui.components.TechHeader
+import com.example.bkdiagnostic.ui.components.TechStatusChip
+import com.example.bkdiagnostic.ui.components.keepColorsUnderInversion
+import com.example.bkdiagnostic.communication.UsbSerialManager
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.text.TextStyle
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.storage.storage
@@ -115,10 +124,10 @@ private val ColorMuted  = Color(0xFF37474F)
 private val ColorAccent = Color(0xFF5BC8F5)   // accent cho selected tab + stat values
 
 // ── Column widths (chia sẻ giữa header và data rows) ────────────────────────
-private val W_SEQ     = 48.dp
-private val W_ADDR    = 78.dp
-private val W_DELAY   = 86.dp
-private val W_DECODED = 210.dp
+private val W_SEQ     = 76.dp
+private val W_ADDR    = 112.dp
+private val W_DELAY   = 110.dp
+private val W_DECODED = 300.dp
 
 // ════════════════════════════════════════════════════════════════════════════
 //  RawMonitorScreen
@@ -132,25 +141,38 @@ fun RawMonitorScreen(
     val canSenderVm: CanSenderViewModel = viewModel(
         factory = CanSenderViewModelFactory(LocalContext.current.applicationContext as Application)
     )
+    val connectionState by viewModel.connectionState.collectAsStateWithLifecycle()
+    val online = connectionState is UsbSerialManager.ConnectionState.Connected
 
     var selectedTab by remember { mutableIntStateOf(0) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .keepColorsUnderInversion()   // màn hình terminal tối giữ nguyên khi bật Đảo màu
             .background(BgTerminal)
     ) {
-        // ── Top bar ──────────────────────────────────────────────────────────
-        AppTopBar(
+        // ── Header kiểu máy chẩn đoán + tab chuyển chế độ ─────────────────────
+        TechHeader(
             title = stringResource(R.string.raw_monitor_title),
-            subtitle = null,
-            onBack = onBack
-        )
-
-        // ── Modern segmented tab row ────────────────────────────────────────
-        ModernTabRow(
-            selectedTab = selectedTab,
-            onTabSelected = { selectedTab = it }
+            subtitle = (viewModel.protocolConfig?.displayName ?: "${viewModel.brandId} ${viewModel.modelId}") +
+                "  ·  CAN BUS",
+            code = "D-01",
+            onBack = onBack,
+            trailing = {
+                TechStatusChip(
+                    label = "VCI",
+                    value = if (online) "ONLINE" else "OFFLINE",
+                    led = if (online) TechColors.LedGreen else TechColors.LedRed,
+                    fontSize = 16
+                )
+                ModernTabRow(selectedTab = selectedTab, onTabSelected = {
+                    if (it != selectedTab) com.example.bkdiagnostic.ActivityLogger.event("raw_monitor", "RAW_TAB_OPEN",
+                        mapOf("tab" to if (it == 0) "monitor" else "can_send"))
+                    selectedTab = it
+                })
+                Spacer(Modifier.width(48.dp)) // chừa chỗ nút trợ năng nổi
+            }
         )
 
         // ── Tab content ───────────────────────────────────────────────────────
@@ -161,7 +183,7 @@ fun RawMonitorScreen(
     }
 }
 
-// ── Tab segmented control ───────────────────────────────────────────────────
+// ── Tab segmented control (nằm trong header) ────────────────────────────────
 
 @Composable
 private fun ModernTabRow(
@@ -169,48 +191,45 @@ private fun ModernTabRow(
     onTabSelected: (Int) -> Unit
 ) {
     val tabs = listOf(
-        Triple("Monitor",  Icons.Filled.Visibility, 0),
-        Triple("Gửi CAN",  Icons.AutoMirrored.Filled.Send, 1)
+        Triple("MONITOR",  Icons.Filled.Visibility, 0),
+        Triple("GỬI CAN",  Icons.AutoMirrored.Filled.Send, 1)
     )
     Row(
         modifier = Modifier
-            .fillMaxWidth()
-            .background(BgHeader)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(Color.Black.copy(alpha = 0.28f))
+            .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(6.dp))
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         tabs.forEach { (label, icon, idx) ->
             val selected = selectedTab == idx
             Surface(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(40.dp)
-                    .clip(RoundedCornerShape(10.dp)),
-                color = if (selected) ColorAccent.copy(alpha = 0.18f) else BgChrome,
-                shape = RoundedCornerShape(10.dp),
-                border = if (selected)
-                    androidx.compose.foundation.BorderStroke(1.dp, ColorAccent.copy(alpha = 0.5f))
-                else null,
+                modifier = Modifier.height(48.dp),
+                color = if (selected) TechColors.Cyan.copy(alpha = 0.28f) else Color.Transparent,
+                shape = RoundedCornerShape(4.dp),
+                border = if (selected) BorderStroke(1.5.dp, TechColors.Cyan) else null,
                 onClick = { onTabSelected(idx) }
             ) {
                 Row(
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp),
+                    modifier = Modifier.fillMaxHeight().padding(horizontal = 22.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        tint = if (selected) ColorAccent else ColorGray,
-                        modifier = Modifier.size(16.dp)
+                        tint = if (selected) Color.White else Color.White.copy(alpha = 0.6f),
+                        modifier = Modifier.size(24.dp)
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(10.dp))
                     Text(
                         text = label,
-                        color = if (selected) ColorAccent else ColorGray,
-                        fontSize = 13.sp,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                        letterSpacing = 0.4.sp
+                        color = if (selected) Color.White else Color.White.copy(alpha = 0.6f),
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.Monospace,
+                        letterSpacing = 1.sp
                     )
                 }
             }
@@ -299,7 +318,11 @@ private fun MonitorTabContent(viewModel: DiagnosticViewModel) {
             current  = dirFilter,
             txCount  = txCount,
             rxCount  = rxCount,
-            onChange = { dirFilter = it }
+            onChange = {
+                if (it != dirFilter) com.example.bkdiagnostic.ActivityLogger.event("raw_monitor", "RAW_FILTER_CHANGE",
+                    mapOf("direction" to it.name, "frames" to sourceLog.size))
+                dirFilter = it
+            }
         )
 
         // ── Header cột cố định ───────────────────────────────────────────────
@@ -346,9 +369,9 @@ private fun MonitorTabContent(viewModel: DiagnosticViewModel) {
                     Text(
                         text = msg,
                         color = Color.White,
-                        fontSize = 13.sp,
+                        fontSize = 17.sp,
                         fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 11.dp)
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 14.dp)
                     )
                 }
             }
@@ -361,22 +384,26 @@ private fun MonitorTabContent(viewModel: DiagnosticViewModel) {
             onTogglePause = {
                 if (!paused) frozenLog = rawLog
                 paused = !paused
+                com.example.bkdiagnostic.ActivityLogger.event("raw_monitor", if (paused) "RAW_PAUSE" else "RAW_RESUME",
+                    mapOf("frames" to rawLog.size))
             },
             onClear = {
+                com.example.bkdiagnostic.ActivityLogger.event("raw_monitor", "RAW_CLEAR", mapOf("frames_cleared" to rawLog.size))
                 viewModel.clearRawLog()
                 if (paused) frozenLog = emptyList()
             },
             onExport = {
                 val result = exportToCsv(context, displayLog, viewModel.brandId, viewModel.modelId)
                 if (result == null) {
+                    com.example.bkdiagnostic.ActivityLogger.event("raw_monitor", "RAW_EXPORT_FAILED", mapOf(
+                        "frames" to displayLog.size, "direction" to dirFilter.name,
+                    ), com.example.bkdiagnostic.ActivityLogger.Level.WARN)
                     exportMessage = strExportError
                 } else {
                     // Bước 1: báo lưu cục bộ thành công, đang tải lên
                     exportMessage = "$strExportSuccess ${result.filename} · Đang tải lên…"
                     // Upload lên Supabase Storage + ghi record — cập nhật toast sau khi xong
                     CoroutineScope(Dispatchers.IO).launch {
-                        val labState     = LabModeManager.state.value
-                        val labSessionId = (labState as? LabModeState.Active)?.sessionId
                         val uploaded = uploadExportToStorage(
                             filename     = result.filename,
                             bytes        = result.bytes,
@@ -384,18 +411,20 @@ private fun MonitorTabContent(viewModel: DiagnosticViewModel) {
                             modelId      = viewModel.modelId,
                             displayName  = viewModel.protocolConfig?.displayName
                                            ?: "${viewModel.brandId} ${viewModel.modelId}",
-                            frameCount   = displayLog.size,
-                            labSessionId = labSessionId
+                            frameCount   = displayLog.size
                         )
                         // Cập nhật toast từ background thread (Compose State là thread-safe)
+                        com.example.bkdiagnostic.ActivityLogger.event("raw_monitor", com.example.bkdiagnostic.ActivityLogger.RAW_EXPORT, mapOf(
+                            "brand" to viewModel.brandId, "model" to viewModel.modelId,
+                            "frames" to displayLog.size, "direction" to dirFilter.name,
+                            "filename" to result.filename, "bytes" to result.bytes.size,
+                            "uploaded" to uploaded,
+                        ), if (uploaded) com.example.bkdiagnostic.ActivityLogger.Level.INFO else com.example.bkdiagnostic.ActivityLogger.Level.WARN)
                         exportMessage = if (uploaded)
                             "☁ ${result.filename} · Đã đồng bộ"
                         else
                             "⚠ Lưu OK · Tải lên thất bại (xem Logcat)"
-                        // Also push the exported frames as lab evidence batch
-                        if (labSessionId != null) {
-                            LabEvidenceRepository.pushRawFrameBatch(labSessionId, displayLog)
-                        }
+                        // Lab v3: bằng chứng raw_frames ghi qua panel Lab ("Ghi N giây"), không qua export.
                     }
                 }
             }
@@ -415,25 +444,25 @@ private fun DirectionFilterBar(
     onChange: (DirFilter) -> Unit,
 ) {
     val options = listOf(
-        Triple(DirFilter.BOTH, "Both",          txCount + rxCount),
-        Triple(DirFilter.TX,   "▲ Request",     txCount),
-        Triple(DirFilter.RX,   "▼ Response",    rxCount),
+        Triple(DirFilter.BOTH, "ALL",           txCount + rxCount),
+        Triple(DirFilter.TX,   "▲ REQUEST",     txCount),
+        Triple(DirFilter.RX,   "▼ RESPONSE",    rxCount),
     )
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(BgChrome)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = "FILTER",
-            color = ColorMuted,
-            fontSize = 9.sp,
+            color = ColorGray,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = FontFamily.Monospace,
-            letterSpacing = 1.2.sp,
+            letterSpacing = 1.5.sp,
         )
         Spacer(Modifier.width(4.dp))
         options.forEach { (value, label, count) ->
@@ -444,36 +473,50 @@ private fun DirectionFilterBar(
                 DirFilter.BOTH -> ColorAccent
             }
             Surface(
-                modifier = Modifier.height(28.dp),
+                modifier = Modifier.height(44.dp),
                 color = if (selected) accent.copy(alpha = 0.20f) else BgRow,
-                shape = RoundedCornerShape(7.dp),
-                border = if (selected)
-                    androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.6f))
-                else null,
+                shape = RoundedCornerShape(4.dp),
+                border = BorderStroke(1.dp, if (selected) accent else ColorMuted),
                 onClick = { onChange(value) }
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 9.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
                         text = label,
-                        color = if (selected) accent else ColorGray,
-                        fontSize = 10.sp,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (selected) accent else ColorTeal.copy(alpha = 0.8f),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace,
                     )
                     Text(
                         text = "$count",
-                        color = if (selected) accent.copy(alpha = 0.9f) else ColorMuted,
-                        fontSize = 9.sp,
+                        color = if (selected) Color.White else ColorGray,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace,
+                        modifier = Modifier
+                            .background(Color.Black.copy(alpha = 0.3f), RoundedCornerShape(3.dp))
+                            .padding(horizontal = 6.dp, vertical = 1.dp)
                     )
                 }
             }
         }
+        Spacer(Modifier.weight(1f))
+        // Chú giải màu
+        LegendDot(ColorBlue, "TX")
+        LegendDot(ColorGreen, "DECODED")
+        LegendDot(ColorYellow, "ECU RSP")
+    }
+}
+
+@Composable
+private fun LegendDot(color: Color, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.size(10.dp).clip(CircleShape).background(color))
+        Text(label, color = ColorGray, fontSize = 13.sp, fontFamily = FontFamily.Monospace)
     }
 }
 
@@ -492,225 +535,193 @@ fun CanSendTab(vm: CanSenderViewModel) {
     val usbConnected by vm.usbConnected.collectAsState()
     val sendLog by vm.sendLog.collectAsState()
 
-    Column(
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = Color.White,
+        unfocusedTextColor = Color.White,
+        focusedBorderColor = ColorAccent,
+        unfocusedBorderColor = ColorGray,
+        focusedLabelColor = ColorAccent,
+        unfocusedLabelColor = ColorGray,
+        cursorColor = ColorAccent
+    )
+    val fieldText = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+
+    Row(
         modifier = Modifier
             .fillMaxSize()
             .background(BgTerminal)
     ) {
-        // USB connection indicator (compact strip ngay sau tabs)
-        Row(
+        // ── Cột trái: soạn frame ──────────────────────────────────────────────
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .background(BgChrome)
-                .padding(horizontal = 14.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .weight(0.42f)
+                .fillMaxHeight()
+                .background(BgHeader)
+                .verticalScroll(rememberScrollState())
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Icon(
-                imageVector = Icons.Filled.FiberManualRecord,
-                contentDescription = null,
-                tint = if (usbConnected) ColorGreen else ColorRed,
-                modifier = Modifier.size(10.dp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SectionLabel(text = "FRAME COMPOSER")
+                Spacer(Modifier.weight(1f))
+                Icon(
+                    imageVector = Icons.Filled.FiberManualRecord,
+                    contentDescription = null,
+                    tint = if (usbConnected) ColorGreen else ColorRed,
+                    modifier = Modifier.size(12.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = if (usbConnected) "USB CONNECTED" else "USB DISCONNECTED",
+                    color = if (usbConnected) ColorGreen else ColorRed,
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp
+                )
+            }
+
+            OutlinedTextField(
+                value = canIdInput,
+                onValueChange = { vm.onCanIdChanged(it.uppercase()) },
+                label = { Text("CAN ID (hex)", fontSize = 15.sp) },
+                trailingIcon = { Text("/ 7FF", fontSize = 16.sp, color = ColorGray, fontFamily = FontFamily.Monospace) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                singleLine = true,
+                textStyle = fieldText,
+                shape = RoundedCornerShape(4.dp),
+                modifier = Modifier.fillMaxWidth(),
+                colors = fieldColors
             )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = if (usbConnected) "USB CONNECTED" else "USB DISCONNECTED",
-                color = if (usbConnected) ColorGreen else ColorRed,
-                fontSize = 11.sp,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp
+
+            OutlinedTextField(
+                value = dataBytesInput,
+                onValueChange = { vm.onDataBytesChanged(it) },
+                label = { Text("Data (hex, cách nhau bởi dấu cách)", fontSize = 15.sp) },
+                placeholder = { Text("02 01 0C", color = ColorGray, style = fieldText) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                singleLine = true,
+                textStyle = fieldText,
+                shape = RoundedCornerShape(4.dp),
+                modifier = Modifier.fillMaxWidth(),
+                colors = fieldColors
             )
-            Spacer(Modifier.weight(1f))
-            if (isRepeating) {
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = ColorOrange.copy(alpha = 0.18f)
-                ) {
+
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = "DLC  $dlcPreview",
+                    color = ColorTeal,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.Monospace,
+                    modifier = Modifier
+                        .border(1.dp, ColorTeal.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+                if (isRepeating) {
                     Text(
                         text = "REPEATING @ ${intervalMs}ms",
                         color = ColorOrange,
-                        fontSize = 10.sp,
+                        fontSize = 15.sp,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        modifier = Modifier
+                            .background(ColorOrange.copy(alpha = 0.18f), RoundedCornerShape(4.dp))
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
                     )
                 }
             }
-        }
 
-        // ── Input fields section ──────────────────────────────────────────────
-        SectionLabel(text = "FRAME COMPOSER")
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp),
-            colors = CardDefaults.cardColors(containerColor = BgRow),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                // CAN ID field
-                OutlinedTextField(
-                    value = canIdInput,
-                    onValueChange = { vm.onCanIdChanged(it) },
-                    label = { Text("CAN ID (hex)") },
-                    trailingIcon = { Text("/ 7FF", fontSize = 12.sp, color = ColorGray) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                // Data bytes field
-                OutlinedTextField(
-                    value = dataBytesInput,
-                    onValueChange = { vm.onDataBytesChanged(it) },
-                    label = { Text("Data (hex, cách nhau bởi dấu cách)") },
-                    placeholder = { Text("02 01 0C", color = ColorGray) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                // DLC preview
+            if (inputError != null) {
                 Text(
-                    text = "DLC: $dlcPreview",
-                    color = ColorTeal,
-                    fontSize = 12.sp,
-                    fontFamily = FontFamily.Monospace
+                    text = inputError!!,
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 15.sp
                 )
+            }
 
-                // Error message
-                if (inputError != null) {
-                    Text(
-                        text = inputError!!,
-                        color = MaterialTheme.colorScheme.error,
-                        fontSize = 12.sp
-                    )
-                }
-
-                // Buttons row
-                Row(
+            if (!isRepeating) {
+                OutlinedTextField(
+                    value = intervalMs,
+                    onValueChange = { vm.onIntervalChanged(it) },
+                    label = { Text("Interval (ms)", fontSize = 15.sp) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    textStyle = fieldText,
+                    shape = RoundedCornerShape(4.dp),
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    // Gửi 1 lần
-                    Button(
-                        onClick = { vm.sendOnce() },
-                        enabled = inputError == null && usbConnected,
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = ColorBlue.copy(alpha = 0.15f),
-                            contentColor = ColorBlue,
-                            disabledContainerColor = Color.White.copy(alpha = 0.04f),
-                            disabledContentColor = ColorGray
-                        ),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text("Gửi 1 lần", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    }
+                    colors = fieldColors
+                )
+            }
 
-                    // Toggle repeat
-                    val repeatEnabled = isRepeating || (inputError == null && usbConnected)
-                    Button(
-                        onClick = { vm.toggleRepeat() },
-                        enabled = repeatEnabled,
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isRepeating) ColorRed.copy(alpha = 0.15f) else ColorGreen.copy(alpha = 0.15f),
-                            contentColor = if (isRepeating) ColorRed else ColorGreen,
-                            disabledContainerColor = Color.White.copy(alpha = 0.04f),
-                            disabledContentColor = ColorGray
-                        ),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text(
-                            text = if (isRepeating) "Dừng" else "Lặp lại",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    // Xóa log
-                    Button(
-                        onClick = { vm.clearLog() },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = ColorOrange.copy(alpha = 0.15f),
-                            contentColor = ColorOrange
-                        ),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text("Xóa log", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-
-                // Interval field (shown only when not repeating)
-                if (!isRepeating) {
-                    OutlinedTextField(
-                        value = intervalMs,
-                        onValueChange = { vm.onIntervalChanged(it) },
-                        label = { Text("Interval (ms)") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+            ActionButton(
+                label = "GỬI 1 LẦN",
+                icon = Icons.AutoMirrored.Filled.Send,
+                color = ColorBlue,
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { vm.sendOnce() },
+                enabled = inputError == null && usbConnected
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ActionButton(
+                    label = if (isRepeating) "DỪNG" else "LẶP LẠI",
+                    icon = if (isRepeating) Icons.Filled.Stop else Icons.Filled.PlayArrow,
+                    color = if (isRepeating) ColorRed else ColorGreen,
+                    modifier = Modifier.weight(1f),
+                    onClick = { vm.toggleRepeat() },
+                    enabled = isRepeating || (inputError == null && usbConnected)
+                )
+                ActionButton(
+                    label = "XÓA LOG",
+                    icon = Icons.Filled.Delete,
+                    color = ColorOrange,
+                    modifier = Modifier.weight(1f),
+                    onClick = { vm.clearLog() }
+                )
             }
         }
 
-        // ── Send log section ──────────────────────────────────────────────────
-        Spacer(Modifier.height(6.dp))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "SEND LOG",
-                color = ColorAccent,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Monospace,
-                letterSpacing = 1.2.sp
-            )
-            Spacer(Modifier.width(8.dp))
-            Surface(
-                shape = RoundedCornerShape(4.dp),
-                color = ColorAccent.copy(alpha = 0.14f)
+        // ── Cột phải: nhật ký gửi ─────────────────────────────────────────────
+        Column(Modifier.weight(0.58f).fillMaxHeight()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(BgChrome)
+                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                SectionLabel(text = "SEND LOG")
+                Spacer(Modifier.width(10.dp))
                 Text(
                     text = sendLog.size.toString(),
                     color = ColorAccent,
-                    fontSize = 10.sp,
+                    fontSize = 15.sp,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    modifier = Modifier
+                        .background(ColorAccent.copy(alpha = 0.14f), RoundedCornerShape(4.dp))
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
                 )
             }
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(ColorMuted.copy(alpha = 0.30f))
-        )
-
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 8.dp),
-            contentPadding = PaddingValues(bottom = 8.dp)
-        ) {
-            items(
-                items = sendLog,
-                key = { it.seq }
-            ) { entry ->
-                CanSendEntryRow(entry = entry)
-                Spacer(Modifier.height(4.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(ColorMuted.copy(alpha = 0.30f))
+            )
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 10.dp),
+                contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp)
+            ) {
+                items(
+                    items = sendLog,
+                    key = { it.seq }
+                ) { entry ->
+                    CanSendEntryRow(entry = entry)
+                    Spacer(Modifier.height(6.dp))
+                }
             }
         }
     }
@@ -725,11 +736,10 @@ private fun SectionLabel(text: String) {
     Text(
         text = text,
         color = ColorAccent,
-        fontSize = 10.sp,
+        fontSize = 16.sp,
         fontWeight = FontWeight.Bold,
         fontFamily = FontFamily.Monospace,
-        letterSpacing = 1.2.sp,
-        modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 6.dp)
+        letterSpacing = 1.8.sp
     )
 }
 
@@ -755,7 +765,7 @@ fun CanSendEntryRow(entry: CanSendEntry) {
         modifier = Modifier
             .fillMaxWidth()
             .background(BgRow, shape = RoundedCornerShape(6.dp))
-            .padding(horizontal = 10.dp, vertical = 6.dp)
+            .padding(horizontal = 14.dp, vertical = 10.dp)
     ) {
         // Main send row
         Row(
@@ -765,20 +775,20 @@ fun CanSendEntryRow(entry: CanSendEntry) {
         ) {
             Text(
                 text = timeStr,
-                color = ColorMuted,
-                fontSize = 10.sp,
+                color = ColorGray,
+                fontSize = 15.sp,
                 fontFamily = FontFamily.Monospace
             )
             Text(
                 text = idStr,
                 color = ColorTeal,
-                fontSize = 10.sp,
+                fontSize = 15.sp,
                 fontFamily = FontFamily.Monospace
             )
             Text(
                 text = dataStr,
-                color = Color(0xFF78909C),
-                fontSize = 10.sp,
+                color = Color(0xFFCFD8DC),
+                fontSize = 15.sp,
                 fontFamily = FontFamily.Monospace,
                 modifier = Modifier.weight(1f)
             )
@@ -789,7 +799,7 @@ fun CanSendEntryRow(entry: CanSendEntry) {
                 Text(
                     text = statusText,
                     color = statusColor,
-                    fontSize = 10.sp,
+                    fontSize = 15.sp,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -811,7 +821,7 @@ fun CanSendEntryRow(entry: CanSendEntry) {
                 Text(
                     text = "↳ RESPONSE ID: $respIdHex [${resp.dataBytes.size}] $respDataStr (+${resp.receivedAfterMs}ms)",
                     color = ColorYellow,
-                    fontSize = 10.sp,
+                    fontSize = 15.sp,
                     fontFamily = FontFamily.Monospace,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                 )
@@ -835,9 +845,9 @@ private fun StatsStrip(
         modifier = Modifier
             .fillMaxWidth()
             .background(BgChrome)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         StatPill(
             icon  = Icons.Filled.History,
@@ -855,41 +865,39 @@ private fun StatsStrip(
         )
         StatPill(
             icon  = Icons.Filled.Cable,
-            label = "IDs",
+            label = "UNIQUE IDs",
             value = uniqueIds.toString(),
             color = ColorTeal,
             modifier = Modifier.weight(1f)
         )
         // Live/Paused indicator
+        val stateColor = if (paused) ColorOrange else ColorGreen
         Surface(
             modifier = Modifier
-                .weight(0.9f)
-                .height(48.dp),
-            shape = RoundedCornerShape(8.dp),
-            color = if (paused) ColorOrange.copy(alpha = 0.16f) else ColorGreen.copy(alpha = 0.14f),
-            border = androidx.compose.foundation.BorderStroke(
-                1.dp,
-                (if (paused) ColorOrange else ColorGreen).copy(alpha = 0.4f)
-            )
+                .weight(0.8f)
+                .height(76.dp),
+            shape = RoundedCornerShape(4.dp),
+            color = stateColor.copy(alpha = 0.14f),
+            border = BorderStroke(1.5.dp, stateColor.copy(alpha = 0.7f))
         ) {
             Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp),
+                modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
                 Icon(
                     imageVector = Icons.Filled.FiberManualRecord,
                     contentDescription = null,
-                    tint = if (paused) ColorOrange else ColorGreen,
-                    modifier = Modifier.size(10.dp)
+                    tint = stateColor,
+                    modifier = Modifier.size(16.dp)
                 )
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(10.dp))
                 Text(
                     text = if (paused) "PAUSED" else "LIVE",
-                    color = if (paused) ColorOrange else ColorGreen,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp,
+                    color = stateColor,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 3.sp,
                     fontFamily = FontFamily.Monospace
                 )
             }
@@ -905,49 +913,40 @@ private fun StatPill(
     color: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier.height(48.dp),
-        shape = RoundedCornerShape(8.dp),
-        color = BgRow
+    Row(
+        modifier = modifier
+            .height(76.dp)
+            .clip(RoundedCornerShape(4.dp))
+            .background(BgRow)
+            .border(1.dp, ColorMuted.copy(alpha = 0.6f), RoundedCornerShape(4.dp)),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(color.copy(alpha = 0.18f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = color,
-                    modifier = Modifier.size(15.dp)
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-            Column {
-                Text(
-                    text = label,
-                    color = ColorGray,
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp,
-                    fontFamily = FontFamily.Monospace
-                )
-                Text(
-                    text = value,
-                    color = color,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace
-                )
-            }
+        // vạch màu bên trái như nhãn đồng hồ đo
+        Box(Modifier.width(5.dp).fillMaxHeight().background(color))
+        Spacer(Modifier.width(14.dp))
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier.size(32.dp)
+        )
+        Spacer(Modifier.width(14.dp))
+        Column {
+            Text(
+                text = label,
+                color = ColorGray,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.5.sp,
+                fontFamily = FontFamily.Monospace
+            )
+            Text(
+                text = value,
+                color = color,
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Black,
+                fontFamily = FontFamily.Monospace
+            )
         }
     }
 }
@@ -962,23 +961,22 @@ private fun FrameTableHeader() {
         modifier = Modifier
             .fillMaxWidth()
             .background(BgHeader)
-            .padding(horizontal = 12.dp, vertical = 7.dp),
+            .padding(start = 14.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // weight() phải gọi trong RowScope — truyền Modifier từ đây xuống HeaderCell
         HeaderCell(text = stringResource(R.string.raw_monitor_col_seq),       modifier = Modifier.width(W_SEQ),    align = TextAlign.End)
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(16.dp))
         HeaderCell(text = stringResource(R.string.raw_monitor_col_address),   modifier = Modifier.width(W_ADDR))
         HeaderCell(text = stringResource(R.string.raw_monitor_col_can_frame), modifier = Modifier.weight(1f))
         HeaderCell(text = stringResource(R.string.raw_monitor_col_delay),     modifier = Modifier.width(W_DELAY),  align = TextAlign.End)
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(18.dp))
         HeaderCell(text = stringResource(R.string.raw_monitor_col_decoded),   modifier = Modifier.width(W_DECODED))
     }
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(1.dp)
-            .background(ColorMuted.copy(alpha = 0.30f))
+            .height(2.dp)
+            .background(ColorAccent.copy(alpha = 0.35f))
     )
 }
 
@@ -990,11 +988,11 @@ private fun HeaderCell(
 ) {
     Text(
         text = text,
-        color = ColorGray,
-        fontSize = 9.sp,
+        color = ColorAccent.copy(alpha = 0.85f),
+        fontSize = 14.sp,
         fontWeight = FontWeight.Bold,
         fontFamily = FontFamily.Monospace,
-        letterSpacing = 1.2.sp,
+        letterSpacing = 1.5.sp,
         textAlign = align,
         modifier = modifier
     )
@@ -1015,9 +1013,8 @@ private fun RawFrameRow(
     val isEcuResponse = responseCanId != null && entry.canId == responseCanId && !isTx
     val isDecoded     = entry.decoded.isNotEmpty() && entry.decoded != "—"
 
-    // Màu chỉ thị direction + status
     val accentColor = when {
-        isTx          -> ColorBlue        // TX = xanh
+        isTx          -> ColorBlue
         isDecoded     -> ColorGreen
         isEcuResponse -> ColorYellow
         else          -> ColorGray
@@ -1033,78 +1030,75 @@ private fun RawFrameRow(
         modifier = Modifier
             .fillMaxWidth()
             .background(if (isEven) BgRow else BgRowAlt)
-            .padding(horizontal = 12.dp, vertical = 5.dp),
+            .padding(end = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Chỉ thị màu (direction)
+        // Vạch màu chỉ thị chiều / trạng thái
         Box(
-            modifier = Modifier
-                .size(5.dp)
-                .clip(CircleShape)
-                .background(accentColor.copy(alpha = if (isDecoded || isEcuResponse || isTx) 1f else 0.35f))
+            Modifier
+                .width(4.dp)
+                .height(34.dp)
+                .background(accentColor.copy(alpha = if (isDecoded || isEcuResponse || isTx) 1f else 0.3f))
         )
-        Spacer(Modifier.width(4.dp))
+        Spacer(Modifier.width(10.dp))
 
-        // TX/RX badge
         Text(
             text = if (isTx) "▲" else "▼",
             color = accentColor,
-            fontSize = 9.sp,
+            fontSize = 14.sp,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.width(10.dp)
+            modifier = Modifier.width(16.dp)
         )
 
-        // # seq
         Text(
             text = entry.seq.toString(),
-            color = ColorMuted,
-            fontSize = 10.sp,
+            color = ColorGray,
+            fontSize = 14.sp,
             fontFamily = FontFamily.Monospace,
             textAlign = TextAlign.End,
-            modifier = Modifier.width(W_SEQ - 21.dp)   // trừ dot + spacer + badge
+            modifier = Modifier.width(W_SEQ - 30.dp)
         )
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(16.dp))
 
-        // ADDRESS
         Text(
             text = idStr,
-            color = if (isEcuResponse) ColorTeal else Color(0xFF607D8B),
-            fontSize = 10.sp,
+            color = if (isEcuResponse) ColorYellow else ColorTeal,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
             fontFamily = FontFamily.Monospace,
             modifier = Modifier.width(W_ADDR)
         )
 
-        // CAN FRAME
         Text(
             text = hexStr,
-            color = Color(0xFF78909C),
-            fontSize = 10.sp,
+            color = Color(0xFFE0E6EB),
+            fontSize = 16.sp,
             fontFamily = FontFamily.Monospace,
+            letterSpacing = 0.5.sp,
             modifier = Modifier.weight(1f)
         )
 
-        // DELAY
         Text(
             text = delayStr,
             color = when {
                 delayMs == 0L -> ColorMuted
-                delayMs > 500 -> ColorOrange.copy(alpha = 0.85f)
-                else          -> Color(0xFF455A64)
+                delayMs > 500 -> ColorOrange
+                else          -> ColorGray
             },
-            fontSize = 10.sp,
+            fontSize = 14.sp,
             fontFamily = FontFamily.Monospace,
             textAlign = TextAlign.End,
             modifier = Modifier.width(W_DELAY)
         )
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(18.dp))
 
-        // DECODED
         Text(
             text = if (isDecoded) entry.decoded else "",
             color = accentColor,
-            fontSize = 10.sp,
+            fontSize = 14.sp,
             fontFamily = FontFamily.Monospace,
+            maxLines = 1,
             modifier = Modifier.width(W_DECODED)
         )
     }
@@ -1125,44 +1119,32 @@ private fun EmptyState() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.padding(32.dp)
         ) {
-            // Icon with subtle glow ring
-            Box(contentAlignment = Alignment.Center) {
-                Box(
-                    modifier = Modifier
-                        .size(96.dp)
-                        .clip(CircleShape)
-                        .background(ColorAccent.copy(alpha = 0.06f))
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(150.dp)) {
+                TechGaugeRing(ColorAccent, Modifier.fillMaxSize())
+                Icon(
+                    imageVector = Icons.Filled.TableChart,
+                    contentDescription = null,
+                    tint = ColorAccent.copy(alpha = 0.8f),
+                    modifier = Modifier.size(64.dp)
                 )
-                Box(
-                    modifier = Modifier
-                        .size(72.dp)
-                        .clip(CircleShape)
-                        .background(ColorAccent.copy(alpha = 0.10f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.TableChart,
-                        contentDescription = null,
-                        tint = ColorAccent.copy(alpha = 0.65f),
-                        modifier = Modifier.size(36.dp)
-                    )
-                }
             }
             Text(
-                stringResource(R.string.raw_monitor_empty_title),
-                color = Color.White.copy(alpha = 0.85f),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold
+                stringResource(R.string.raw_monitor_empty_title).uppercase(),
+                color = Color.White.copy(alpha = 0.9f),
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.Monospace,
+                letterSpacing = 1.5.sp
             )
             Text(
                 stringResource(R.string.raw_monitor_empty_message),
                 color = ColorGray,
-                fontSize = 12.5.sp,
+                fontSize = 17.sp,
                 textAlign = TextAlign.Center,
-                lineHeight = 18.sp
+                lineHeight = 24.sp
             )
         }
     }
@@ -1184,7 +1166,7 @@ private fun BottomActionBar(
         modifier = Modifier
             .fillMaxWidth()
             .height(1.dp)
-            .background(ColorMuted.copy(alpha = 0.20f))
+            .background(ColorMuted.copy(alpha = 0.40f))
     )
     Row(
         modifier = Modifier
@@ -1192,9 +1174,8 @@ private fun BottomActionBar(
             .background(BgBottomBar)
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // ── STOP / RESUME ────────────────────────────────────────────────────
         ActionButton(
             label = if (paused) stringResource(R.string.raw_monitor_btn_resume) else stringResource(R.string.raw_monitor_btn_stop),
             icon = if (paused) Icons.Filled.PlayArrow else Icons.Filled.Stop,
@@ -1202,8 +1183,6 @@ private fun BottomActionBar(
             modifier = Modifier.weight(1.8f),
             onClick = onTogglePause
         )
-
-        // ── CLEAR ────────────────────────────────────────────────────────────
         ActionButton(
             label = stringResource(R.string.raw_monitor_btn_clear),
             icon = Icons.Filled.Delete,
@@ -1212,8 +1191,6 @@ private fun BottomActionBar(
             onClick = onClear,
             enabled = frameCount > 0
         )
-
-        // ── EXPORT ───────────────────────────────────────────────────────────
         ActionButton(
             label = stringResource(R.string.raw_monitor_btn_export),
             icon = Icons.Filled.FileDownload,
@@ -1237,22 +1214,24 @@ private fun ActionButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.height(44.dp),
-        shape = RoundedCornerShape(10.dp),
+        modifier = modifier.height(60.dp),
+        shape = RoundedCornerShape(4.dp),
+        border = BorderStroke(1.5.dp, if (enabled) color.copy(alpha = 0.8f) else ColorMuted),
         colors = ButtonDefaults.buttonColors(
-            containerColor = color.copy(alpha = 0.15f),
+            containerColor = color.copy(alpha = 0.16f),
             contentColor = color,
             disabledContainerColor = Color.White.copy(alpha = 0.04f),
             disabledContentColor = ColorGray
         )
     ) {
-        Icon(icon, null, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(7.dp))
+        Icon(icon, null, modifier = Modifier.size(26.dp))
+        Spacer(Modifier.width(10.dp))
         Text(
             text = label,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 0.8.sp
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Black,
+            fontFamily = FontFamily.Monospace,
+            letterSpacing = 1.5.sp
         )
     }
 }
@@ -1398,6 +1377,8 @@ private suspend fun uploadExportToStorage(
         throw e   // không nuốt CancellationException
     } catch (e: Exception) {
         android.util.Log.e("RawMonitor", "✗ Export upload/record failed: ${e.message}", e)
+        com.example.bkdiagnostic.ActivityLogger.error("raw_monitor", "RAW_EXPORT_UPLOAD_FAILED", e,
+            mapOf("filename" to filename, "bytes" to bytes.size))
         false
     }
 }

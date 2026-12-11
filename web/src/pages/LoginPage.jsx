@@ -45,7 +45,11 @@ export default function LoginPage() {
         : err.message.includes('rate limit') ? t('loginPage.errRateLimit')
         : err.message
       setError(msg)
-      logActivity('LOGIN_FAILED', { identifier })
+      logActivity('LOGIN_FAILED', {
+        identifier: identifier.includes('@') ? identifier.replace(/^(.{0,2}).*(@.*)$/, '$1***$2') : identifier,
+        method: identifier.includes('@') ? 'email' : 'username',
+        reason: err.message,
+      })
       return
     }
 

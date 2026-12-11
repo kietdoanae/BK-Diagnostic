@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
-import { Modal, Form, Input, InputNumber, Switch, message } from 'antd'
+import { Modal, Form, Input, InputNumber, Switch, Space, Typography, message } from 'antd'
+import { useTranslation } from 'react-i18next'
 import MarkdownEditor from './MarkdownEditor'
-import { createLab, updateLab } from '../../services/labApi'
+import { createLab, updateLab } from '../../services/labV3Api'
 
 /**
  * Modal form for creating/editing a Lab.
@@ -11,9 +12,15 @@ import { createLab, updateLab } from '../../services/labApi'
  *   onClose() — close without saving
  *   onSaved(lab) — called after successful create/update with the saved row
  */
+const DEFAULT_RUBRIC = { pre_quiz: 20, practice: 40, post_quiz: 25, report: 15 }
+const RUBRIC_KEYS = ['pre_quiz', 'practice', 'post_quiz', 'report']
+
 export default function LabForm({ open, lab, onClose, onSaved }) {
+  const { t } = useTranslation()
   const [form] = Form.useForm()
   const isEdit = !!lab
+  const rubricWatch = Form.useWatch('rubric', form)
+  const rubricSum = RUBRIC_KEYS.reduce((acc, k) => acc + (Number(rubricWatch?.[k]) || 0), 0)
 
   useEffect(() => {
     if (open) {
@@ -25,12 +32,16 @@ export default function LabForm({ open, lab, onClose, onSaved }) {
           description: lab.description || '',
           order_index: lab.order_index ?? 0,
           pre_quiz_pass_threshold: lab.pre_quiz_pass_threshold ?? 70,
+          max_quiz_attempts: lab.max_quiz_attempts ?? 3,
+          rubric: { ...DEFAULT_RUBRIC, ...(lab.rubric || {}) },
           is_published: !!lab.is_published,
         })
       } else {
         form.setFieldsValue({
           order_index: 0,
           pre_quiz_pass_threshold: 70,
+          max_quiz_attempts: 3,
+          rubric: { ...DEFAULT_RUBRIC },
           is_published: false,
         })
       }
@@ -39,6 +50,12 @@ export default function LabForm({ open, lab, onClose, onSaved }) {
 
   async function handleOk() {
     const values = await form.validateFields()
+    const sum = RUBRIC_KEYS.reduce((acc, k) => acc + (Number(values.rubric?.[k]) || 0), 0)
+    if (sum !== 100) {
+      message.error(t('lab3.rubric.sumError', { sum }))
+      return
+    }
+    values.rubric = Object.fromEntries(RUBRIC_KEYS.map((k) => [k, Number(values.rubric[k]) || 0]))
     const { data, error } = isEdit
       ? await updateLab(lab.id, values)
       : await createLab(values)
@@ -88,6 +105,30 @@ export default function LabForm({ open, lab, onClose, onSaved }) {
           rules={[{ required: true }]}
         >
           <InputNumber min={0} max={100} style={{ width: 140 }} />
+        </Form.Item>
+        <Form.Item
+          name="max_quiz_attempts"
+          label={t('lab3.rubric.maxAttempts')}
+          rules={[{ required: true }]}
+        >
+          <InputNumber min={1} max={20} style={{ width: 140 }} />
+        </Form.Item>
+        <Form.Item
+          label={t('lab3.rubric.title')}
+          required
+          help={
+            <Typography.Text type={rubricSum === 100 ? 'secondary' : 'danger'}>
+              {t('lab3.rubric.sumFmt', { sum: rubricSum })}
+            </Typography.Text>
+          }
+        >
+          <Space wrap>
+            {RUBRIC_KEYS.map((k) => (
+              <Form.Item key={k} name={['rubric', k]} label={t(`lab3.rubric.${k}`)} rules={[{ required: true }]} style={{ marginBottom: 0 }}>
+                <InputNumber min={0} max={100} addonAfter="%" style={{ width: 120 }} />
+              </Form.Item>
+            ))}
+          </Space>
         </Form.Item>
         <Form.Item name="is_published" label="Đã publish?" valuePropName="checked">
           <Switch />

@@ -48,7 +48,7 @@ object DashboardCanConfig {
      *   frame[lowByteIndex]       =  raw        and 0xFF              // byte thấp
      *
      * Vd Ford Ranger:
-     *   RPM   (0x201): scaleFactor=0.5, template="00 00 00 00 00 00 00 00", hi=3, lo=4
+     *   RPM   (0x204): scaleFactor=0.5, template="00 00 00 00 00 00 00 00", hi=3, lo=4
      *                 7000 rpm → raw=3500=0x0DAC → byte3=0x0D, byte4=0xAC
      *   Speed (0x202): scaleFactor=100, template="00 00 00 00 F0 00 00 00", hi=6, lo=7
      *                 100 km/h → raw=10000=0x2710 → byte6=0x27, byte7=0x10
@@ -92,8 +92,8 @@ object DashboardCanConfig {
         val canId: Int,
         val minValue: Int = 60,
         val maxValue: Int = 120,
-        val byte0: Byte = 0x00,
-        val tempByteIndex: Int = 4,
+        val template: ByteArray = ByteArray(8), // Đã thêm template
+        val tempByteIndex: Int = 0,             // Vị trí byte chứa nhiệt độ
         val label: String = ""
     ) {
         /**
@@ -101,19 +101,20 @@ object DashboardCanConfig {
          *
          *   T ≤ 60°C  → 110
          *   T ≥ 120°C → 182
-         *   60 < T ≤ 90  → (T * 7 / 6) + 40
-         *   90 < T < 120 → (T * 2 / 5) + 134
+         *   60 < T ≤ 90  → (T * 7 / 6) + 40              (90 °C → 145)
+         *   90 < T < 120 → ((T − 90) * 37 / 30) + 145    (nối liền 145 → 182)
+         * Byte kết quả được ghi vào frame[tempByteIndex] — Ford Ranger: byte 0
+         * (JSON gauges.coolant.tempByteIndex = 0).
          */
         fun calculateTempByte(tempC: Int): Int {
             if (tempC <= 60) return 110
             if (tempC >= 120) return 182
             return if (tempC <= 90) ((tempC * 7) / 6) + 40
-                   else            ((tempC * 2) / 5) + 134
+                   else             ((tempC - 90) * 37 / 30) + 145
         }
 
         fun encode(tempC: Int): ByteArray {
-            val data = ByteArray(8)
-            data[0] = byte0
+            val data = template.copyOf()
             if (tempByteIndex in 0..7) {
                 data[tempByteIndex] = (calculateTempByte(tempC) and 0xFF).toByte()
             }
@@ -248,11 +249,17 @@ object DashboardCanConfig {
         return try {
             val canId = parseHexInt(obj.getString("canId"))
             if (canId == 0) return null
+            val templateStr = obj.optString("template", "")
+            val template = if (templateStr.isBlank()) ByteArray(8) else parseHexBytes(templateStr)
+            val byte0Hex = obj.optString("byte0", "")
+            if (byte0Hex.isNotBlank()) {
+                template[0] = parseHexInt(byte0Hex).toByte()
+            }
             CoolantEntry(
                 canId         = canId,
                 minValue      = obj.optInt("minValue", 60),
                 maxValue      = obj.optInt("maxValue", 120),
-                byte0         = parseHexInt(obj.optString("byte0", "0x00")).toByte(),
+                template      = template,
                 tempByteIndex = obj.optInt("tempByteIndex", 4).coerceIn(0, 7),
                 label         = obj.optString("_label", "")
             )

@@ -11,15 +11,23 @@ import {
   message,
 } from 'antd'
 import { PlusOutlined, MinusCircleOutlined } from '@ant-design/icons'
-import { createQuestion, updateQuestion } from '../../services/labApi'
+import { useTranslation } from 'react-i18next'
+import { createQuestion, updateQuestion } from '../../services/labV3Api'
 
 const { Text } = Typography
 
 const QUESTION_TYPES = [
-  { value: 'multiple_choice', label: 'Multiple Choice' },
-  { value: 'free_text', label: 'Free Text' },
-  { value: 'image_upload', label: 'Image Upload' },
+  { value: 'multiple_choice', label: 'Trắc nghiệm (Multiple choice)' },
+  { value: 'free_text', label: 'Tự luận (Free text)' },
+  { value: 'image_upload', label: 'Nộp ảnh (Image upload)' },
 ]
+
+// Lab v3: quiz (pre/post) chấm tự động → chỉ trắc nghiệm; báo cáo nhóm → tự luận / ảnh
+const TYPES_BY_PHASE = {
+  pre_lab: ['multiple_choice'],
+  post_lab: ['multiple_choice'],
+  report: ['free_text', 'image_upload'],
+}
 
 export default function QuestionForm({
   open,
@@ -30,9 +38,17 @@ export default function QuestionForm({
   onClose,
   onSaved,
 }) {
+  const { t } = useTranslation()
   const [form] = Form.useForm()
   const isEdit = !!question
-  const qType = Form.useWatch('question_type', form) ?? 'multiple_choice'
+  const allowed = TYPES_BY_PHASE[phase] || TYPES_BY_PHASE.pre_lab
+  const defaultType = allowed[0]
+  const qType = Form.useWatch('question_type', form) ?? defaultType
+  // Keep a legacy type selectable when editing an old question
+  const typeOptions = QUESTION_TYPES.filter(
+    (o) => allowed.includes(o.value) || o.value === question?.question_type
+  )
+  const phaseLabel = t(`lab3.phase.${phase}`)
 
   useEffect(() => {
     if (open) {
@@ -52,7 +68,7 @@ export default function QuestionForm({
       } else {
         form.setFieldsValue({
           question_order: nextOrder,
-          question_type: 'multiple_choice',
+          question_type: defaultType,
           options: [
             { key: 'A', text: '' },
             { key: 'B', text: '' },
@@ -61,7 +77,7 @@ export default function QuestionForm({
         })
       }
     }
-  }, [open, question, nextOrder, form])
+  }, [open, question, nextOrder, form, defaultType])
 
   async function handleOk() {
     const values = await form.validateFields()
@@ -100,8 +116,8 @@ export default function QuestionForm({
       open={open}
       title={
         isEdit
-          ? `Chỉnh sửa câu hỏi #${question.question_order} (${phase})`
-          : `Thêm câu hỏi (${phase})`
+          ? `Chỉnh sửa câu hỏi #${question.question_order} — ${phaseLabel}`
+          : `Thêm câu hỏi — ${phaseLabel}`
       }
       onCancel={onClose}
       onOk={handleOk}
@@ -118,7 +134,7 @@ export default function QuestionForm({
           <Form.Item name="question_type" label="Loại câu hỏi" rules={[{ required: true }]}>
             <Select
               style={{ width: 220 }}
-              options={QUESTION_TYPES}
+              options={typeOptions}
             />
           </Form.Item>
           <Form.Item name="points" label="Điểm" rules={[{ required: true }]}>
