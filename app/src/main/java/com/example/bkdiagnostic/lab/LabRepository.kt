@@ -111,16 +111,26 @@ object LabRepository {
             filter {
                 eq("lab_id", labId)
                 eq("phase", phase)
+                neq("status", "archived")
             }
             order("question_order", Order.ASCENDING)
         }.decodeList()
 
-    suspend fun submitQuiz(sessionId: String, studentId: String, phase: String, answers: Map<String, String>): QuizAttempt =
+    /** Bốc đề ngẫu nhiên trên server (quiz_*_count câu active của lab). KHÔNG có đáp án. */
+    suspend fun startQuiz(sessionId: String, studentId: String, phase: String): QuizDraw =
+        db.rpc("start_quiz_attempt", buildJsonObject {
+            put("p_session_id", sessionId)
+            put("p_student_id", studentId)
+            put("p_phase", phase)
+        }).decodeAs()
+
+    suspend fun submitQuiz(sessionId: String, studentId: String, phase: String, answers: Map<String, String>, drawId: String): QuizAttempt =
         db.rpc("submit_quiz_attempt", buildJsonObject {
             put("p_session_id", sessionId)
             put("p_student_id", studentId)
             put("p_phase", phase)
             put("p_answers", buildJsonObject { answers.forEach { (k, v) -> put(k, v) } })
+            put("p_draw_id", drawId)
         }).decodeAs()
 
     // ── Bước / lượt nhóm / bằng chứng ────────────────────────────────────────

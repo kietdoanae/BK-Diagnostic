@@ -24,8 +24,12 @@ object RawFramesCsv {
         val sb = StringBuilder()
         sb.append('﻿')
         sb.append(HEADER).append('\n')
-        entries.forEachIndexed { i, e ->
-            val delay = if (i > 0) e.timestampMs - entries[i - 1].timestampMs else 0L
+        // DELAY_MS = khoảng cách tới frame trước cùng CAN ID + cùng chiều (chu kỳ gửi của ID)
+        val last = HashMap<Long, Long>(64)
+        entries.forEach { e ->
+            val key = (e.canId.toLong() shl 1) or (if (e.direction == Direction.TX) 1L else 0L)
+            val prev = last.put(key, e.timestampMs)
+            val delay = if (prev != null) e.timestampMs - prev else 0L
             sb.append(e.seq).append(',')
                 .append(e.timestampMs).append(',')
                 .append(e.direction.name).append(',')

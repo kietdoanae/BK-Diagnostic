@@ -86,6 +86,13 @@ data class LabQuestion(
     val points: Int = 1,
 )
 
+/** Đề đã bốc cho 1 lượt làm quiz (RPC start_quiz_attempt). */
+@Serializable
+data class QuizDraw(
+    @SerialName("draw_id") val drawId: String,
+    val questions: List<LabQuestion> = emptyList(),
+)
+
 @Serializable
 data class QuizAttempt(
     val id: String = "",

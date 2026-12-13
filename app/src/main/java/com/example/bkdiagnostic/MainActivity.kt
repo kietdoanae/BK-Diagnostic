@@ -205,6 +205,12 @@ class MainActivity : ComponentActivity() {
                                 onDiagnosticsClick = {
                                     navController.navigate("brand_selection")
                                 },
+                                onCanMonitorClick = {
+                                    navController.navigate("brand_selection?view=RAW_MONITOR")
+                                },
+                                onActiveTestClick = {
+                                    navController.navigate("brand_selection?view=ACTIVE_TEST")
+                                },
                                 onLabModeClick = {
                                     // Lab v3: vào thẳng trạm thực hành (không chọn hãng/xe)
                                     navController.navigate("lab_home")
@@ -232,29 +238,32 @@ class MainActivity : ComponentActivity() {
                                 settingsViewModel = settingsViewModel
                             )
                         }
-                        composable("brand_selection") {
+                        composable("brand_selection?view={view}") { backStack ->
+                            val view = backStack.arguments?.getString("view") ?: ""
                             BrandSelectionScreen(
                                 onBrandSelected = { brand ->
-                                    navController.navigate("model_selection/${brand.id}")
+                                    navController.navigate("model_selection/${brand.id}?view=$view")
                                 },
                                 onBack = {
                                     navController.popBackStack()
                                 }
                             )
                         }
-                        composable("model_selection/{brandId}") { backStack ->
+                        composable("model_selection/{brandId}?view={view}") { backStack ->
                             val brandId = backStack.arguments?.getString("brandId") ?: "ford"
+                            val view = backStack.arguments?.getString("view") ?: ""
                             ModelSelectionScreen(
                                 brandId = brandId,
                                 onModelSelected = { model ->
-                                    navController.navigate("diagnostic/$brandId/${model.id}")
+                                    navController.navigate("diagnostic/$brandId/${model.id}?view=$view")
                                 },
                                 onBack = {
                                     navController.popBackStack()
                                 }
                             )
                         }
-                        composable("diagnostic/{brandId}/{modelId}") { backStack ->
+                        composable("diagnostic/{brandId}/{modelId}?view={view}") { backStack ->
+                            val view = backStack.arguments?.getString("view")?.takeIf { it.isNotEmpty() }
                             val brandId = backStack.arguments?.getString("brandId") ?: "ford"
                             val modelId = backStack.arguments?.getString("modelId") ?: "ranger"
                             val diagSettings by settingsViewModel.diagnosticsSettings
@@ -265,7 +274,9 @@ class MainActivity : ComponentActivity() {
                                 onBack       = { navController.popBackStack() },
                                 application  = application,
                                 isAdmin      = canViewRawFrame,
-                                diagSettings = diagSettings
+                                diagSettings = diagSettings,
+                                initialView  = view,
+                                directView   = view != null
                             )
                         }
                         // ── Lab v3: trạm thực hành ──────────────────────────────

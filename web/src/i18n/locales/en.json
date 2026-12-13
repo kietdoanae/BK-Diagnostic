@@ -724,10 +724,22 @@
         "title": "Active Test — Drive a real Ford Ranger cluster",
         "desc": "Tap a warning lamp on a photoreal cluster image — the actual lamp lights up. Drag the RPM/Speed sliders — the real needles follow, with 0.01 km/h resolution.",
         "stats": [
-          { "value": "14", "label": "CAN warning lamps" },
-          { "value": "2", "label": "Live gauges" },
-          { "value": "0.01", "label": "km/h resolution" },
-          { "value": "100ms", "label": "Stream interval" }
+          {
+            "value": "14",
+            "label": "CAN warning lamps"
+          },
+          {
+            "value": "2",
+            "label": "Live gauges"
+          },
+          {
+            "value": "0.01",
+            "label": "km/h resolution"
+          },
+          {
+            "value": "100ms",
+            "label": "Stream interval"
+          }
         ],
         "highlights": [
           "Automatic wake-up sequence on USB connect (frame 0x3B3)",
@@ -737,18 +749,50 @@
       },
       "featuresTitle": "Key Features",
       "features": [
-        { "icon": "🎯", "title": "Active Test", "desc": "14 warning lamps + 2 live gauges on Ford Ranger. CAN frames sourced from a JSON map." },
-        { "icon": "📡", "title": "Raw CAN Monitor", "desc": "Unified TX + RX log with timestamps, hex bytes and OBD-II / UDS decoding. Filter + CSV export." },
-        { "icon": "📈", "title": "Data Logger", "desc": "Capture a CAN session to CSV for offline analysis after a test run." },
-        { "icon": "🔧", "title": "Actuator Test", "desc": "Activate actuators (EGR valve, fuel pump, electric fan…) via UDS Mode 31." }
+        {
+          "icon": "🎯",
+          "title": "Active Test",
+          "desc": "14 warning lamps + 2 live gauges on Ford Ranger. CAN frames sourced from a JSON map."
+        },
+        {
+          "icon": "📡",
+          "title": "Raw CAN Monitor",
+          "desc": "Unified TX + RX log with timestamps, hex bytes and OBD-II / UDS decoding. Filter + CSV export."
+        },
+        {
+          "icon": "📈",
+          "title": "Data Logger",
+          "desc": "Capture a CAN session to CSV for offline analysis after a test run."
+        },
+        {
+          "icon": "🔧",
+          "title": "Actuator Test",
+          "desc": "Activate actuators (EGR valve, fuel pump, electric fan…) via UDS Mode 31."
+        }
       ],
       "labTitle": "Lab Mode — Learning Mode",
       "labDesc": "When an instructor activates a session, the app automatically switches to Lab mode. Students\nlog in with their Student ID, take the pre-quiz, follow step-by-step instructions, then complete\nthe post-lab. All CAN operations are recorded as evidence and sent in real-time to the instructor\ndashboard. PDF reports are auto-generated at the end of the session.",
       "labSteps": [
-        { "num": "1", "label": "Pre-quiz", "sub": "10 questions, 5 min" },
-        { "num": "2", "label": "Practice", "sub": "15-30 min" },
-        { "num": "3", "label": "Post-lab", "sub": "5 questions, 3 min" },
-        { "num": "4", "label": "PDF Report", "sub": "auto-generated" }
+        {
+          "num": "1",
+          "label": "Pre-quiz",
+          "sub": "10 questions, 5 min"
+        },
+        {
+          "num": "2",
+          "label": "Practice",
+          "sub": "15-30 min"
+        },
+        {
+          "num": "3",
+          "label": "Post-lab",
+          "sub": "5 questions, 3 min"
+        },
+        {
+          "num": "4",
+          "label": "PDF Report",
+          "sub": "auto-generated"
+        }
       ],
       "screensCaption": ""
     },
@@ -772,11 +816,26 @@
         "Wiring diagram — Reference wiring schematic"
       ],
       "tabs": [
-        { "key": "labs", "label": "Labs" },
-        { "key": "groups", "label": "Groups" },
-        { "key": "sessions", "label": "Sessions" },
-        { "key": "exports", "label": "Exports" },
-        { "key": "logs", "label": "Logs" }
+        {
+          "key": "labs",
+          "label": "Labs"
+        },
+        {
+          "key": "groups",
+          "label": "Groups"
+        },
+        {
+          "key": "sessions",
+          "label": "Sessions"
+        },
+        {
+          "key": "exports",
+          "label": "Exports"
+        },
+        {
+          "key": "logs",
+          "label": "Logs"
+        }
       ],
       "imgAlt": "Admin Dashboard, session management tab",
       "imgCaption": ""
@@ -798,19 +857,44 @@
         ]
       },
       "roadmapLabel": "ROADMAP",
-      "roadmap": ["Toyota Vios", "Hyundai Accent", "VinFast Fadil", "Kia Cerato", "Mazda 3", "Honda City"]
+      "roadmap": [
+        "Toyota Vios",
+        "Hyundai Accent",
+        "VinFast Fadil",
+        "Kia Cerato",
+        "Mazda 3",
+        "Honda City"
+      ]
     },
     "labCatalog": {
       "eyebrow": "TR4021 CURRICULUM",
-      "title": "Six progressive labs",
+      "title": "Four 3–4 hour labs",
       "sub": "A standardized teaching path for TR4021 — Automotive Diagnostic Systems. Every lab ships with a pre-quiz, guided practice, post-lab, and an auto-generated PDF report.",
       "items": [
-        { "code": "LAB-01", "title": "CAN Bus Anatomy & Frame Inspection", "level": 1, "desc": "First contact with the bus. Read raw frames; understand Arbitration ID, DLC, Data, CRC." },
-        { "code": "LAB-02", "title": "OBD-II Live Data PIDs", "level": 2, "desc": "Decode standard PIDs (Mode 01): RPM, speed, coolant temperature, engine load." },
-        { "code": "LAB-03", "title": "Gauge Simulation & Transfer Functions", "level": 3, "desc": "FLAGSHIP. Analyse RPM/Speed transfer functions, big-endian encode, drive a real cluster." },
-        { "code": "LAB-04", "title": "Dashboard Warning System Mapping", "level": 3, "desc": "Map each CAN frame to its warning lamp, author the JSON config, validate with Active Test." },
-        { "code": "LAB-05", "title": "Bus Error Diagnostics & Recovery", "level": 4, "desc": "Inject errors (bit, stuff, off-bus), observe error counters, program automatic recovery." },
-        { "code": "LAB-06", "title": "Integrated Diagnostic Workflow", "level": 5, "desc": "Capstone. Handle one real case: scan DTC → analyse → Active Test → clear → report." }
+        {
+          "code": "LAB-01",
+          "title": "Diagnostic tools & CAN network",
+          "level": 1,
+          "desc": "Electrical safety, VCI connection, bus speed, frame period and ID count; telling TX from RX frames in Raw Monitor."
+        },
+        {
+          "code": "LAB-02",
+          "title": "Warning lamps & body signals",
+          "level": 2,
+          "desc": "Toggle warning lamps with Active Test, decode door, gear and navigation bits; measure turn-signal blink period; combined frames."
+        },
+        {
+          "code": "LAB-03",
+          "title": "Gauge testing & calibration",
+          "level": 3,
+          "desc": "FLAGSHIP. RPM / speed / temperature transfer functions, calibration tables, error analysis against UN ECE R39."
+        },
+        {
+          "code": "LAB-04",
+          "title": "Diagnostic procedure & fault finding",
+          "level": 4,
+          "desc": "Capstone. 5-step procedure, 3 guided faults and 2 drawn cases set by the instructor; diagnostic flowchart, baseline comparison."
+        }
       ],
       "levelLabel": "Difficulty"
     },
@@ -819,12 +903,42 @@
       "title": "How a Class Session Works",
       "sub": "A standardized 6-step process, from when the instructor opens a session to when the PDF report is saved in the system.",
       "steps": [
-        { "num": 1, "icon": "👨‍🏫", "title": "INSTRUCTOR CREATES SESSION", "desc": "Instructor selects a Lab, opens a new session, and the system generates a 6-character code." },
-        { "num": 2, "icon": "🎓", "title": "STUDENT JOINS", "desc": "Student enters the session code on the app/web using their Student ID account." },
-        { "num": 3, "icon": "📝", "title": "PRE-QUIZ", "desc": "10 multiple-choice questions testing prerequisite knowledge (5 minutes)." },
-        { "num": 4, "icon": "🔧", "title": "PRACTICE", "desc": "Connect USB cable → board → vehicle. Follow step-by-step instructions, evidence sent in real-time to dashboard." },
-        { "num": 5, "icon": "✅", "title": "POST-LAB", "desc": "5 review questions after the session (3 minutes)." },
-        { "num": 6, "icon": "📄", "title": "PDF REPORT", "desc": "System generates a report with pre/post scores, evidence, digital signature. Saved to \"My Reports\" and instructor's DB." }
+        {
+          "num": 1,
+          "icon": "👨‍🏫",
+          "title": "INSTRUCTOR CREATES SESSION",
+          "desc": "Instructor selects a Lab, opens a new session, and the system generates a 6-character code."
+        },
+        {
+          "num": 2,
+          "icon": "🎓",
+          "title": "STUDENT JOINS",
+          "desc": "Student enters the session code on the app/web using their Student ID account."
+        },
+        {
+          "num": 3,
+          "icon": "📝",
+          "title": "PRE-QUIZ",
+          "desc": "10 multiple-choice questions testing prerequisite knowledge (5 minutes)."
+        },
+        {
+          "num": 4,
+          "icon": "🔧",
+          "title": "PRACTICE",
+          "desc": "Connect USB cable → board → vehicle. Follow step-by-step instructions, evidence sent in real-time to dashboard."
+        },
+        {
+          "num": 5,
+          "icon": "✅",
+          "title": "POST-LAB",
+          "desc": "5 review questions after the session (3 minutes)."
+        },
+        {
+          "num": 6,
+          "icon": "📄",
+          "title": "PDF REPORT",
+          "desc": "System generates a report with pre/post scores, evidence, digital signature. Saved to \"My Reports\" and instructor's DB."
+        }
       ]
     },
     "techStack": {
@@ -835,22 +949,42 @@
         {
           "icon": "⚡",
           "title": "HARDWARE",
-          "items": ["STM32 HAL · C language", "MCP2515 CAN module", "CAN ISO 11898-1", "STM32CubeIDE"]
+          "items": [
+            "STM32 HAL · C language",
+            "MCP2515 CAN module",
+            "CAN ISO 11898-1",
+            "STM32CubeIDE"
+          ]
         },
         {
           "icon": "📱",
           "title": "MOBILE",
-          "items": ["Kotlin 2.2 · Coroutines", "Jetpack Compose · Material 3", "usb-serial-for-android", "Supabase Auth + Realtime"]
+          "items": [
+            "Kotlin 2.2 · Coroutines",
+            "Jetpack Compose · Material 3",
+            "usb-serial-for-android",
+            "Supabase Auth + Realtime"
+          ]
         },
         {
           "icon": "🌐",
           "title": "WEB",
-          "items": ["React 19 + Vite 8", "Ant Design 6", "Framer Motion 11", "React Router 7"]
+          "items": [
+            "React 19 + Vite 8",
+            "Ant Design 6",
+            "Framer Motion 11",
+            "React Router 7"
+          ]
         },
         {
           "icon": "☁️",
           "title": "BACKEND",
-          "items": ["Supabase Postgres", "Row-Level Security (RLS)", "Storage + Edge Functions", "PostgREST + Realtime"]
+          "items": [
+            "Supabase Postgres",
+            "Row-Level Security (RLS)",
+            "Storage + Edge Functions",
+            "PostgREST + Realtime"
+          ]
         }
       ]
     },
@@ -859,9 +993,24 @@
       "title": "Project Team",
       "sub": "Graduation project academic year 2025–2026, Department of Automotive Engineering, Faculty of Transportation Engineering, Ho Chi Minh City University of Technology.",
       "members": [
-        { "name": "Đoàn Anh Kiệt", "mssv": "2211716", "role": "Team Leader", "work": "Mobile App · UART Protocol" },
-        { "name": "Trần Phan Duy", "mssv": "22xxxxxx", "role": "Member", "work": "Hardware · STM32 Firmware" },
-        { "name": "Trương Việt Hoàng", "mssv": "22xxxxxx", "role": "Member", "work": "OBD2 Protocol · System Testing" }
+        {
+          "name": "Đoàn Anh Kiệt",
+          "mssv": "2211716",
+          "role": "Team Leader",
+          "work": "Mobile App · UART Protocol"
+        },
+        {
+          "name": "Trần Phan Duy",
+          "mssv": "22xxxxxx",
+          "role": "Member",
+          "work": "Hardware · STM32 Firmware"
+        },
+        {
+          "name": "Trương Việt Hoàng",
+          "mssv": "22xxxxxx",
+          "role": "Member",
+          "work": "OBD2 Protocol · System Testing"
+        }
       ],
       "mssvLabel": "Student ID",
       "advisorLabel": "🎓 Academic Advisor",
@@ -877,24 +1026,66 @@
       "board": "BK interface board",
       "frameLabel": "UART frame:",
       "nodes": {
-        "vehicle": { "name": "Vehicle ECUs", "role": "Ford Ranger (PX III)", "desc": "The instrument cluster (IPC, 0x720) and body control module (BCM, 0x7A0) exchange frames on the vehicle's high-speed CAN bus at 500 kbps." },
-        "can": { "name": "MCP2515", "role": "CAN controller", "desc": "TJA1050 transceiver converts CAN_H/CAN_L to logic levels; the MCP2515 handles bit timing (8 MHz crystal), mask/filter and RX/TX buffers." },
-        "mcu": { "name": "STM32F103", "role": "Gateway MCU", "desc": "Polls the MCP2515 over SPI, wraps each CAN frame into a checksummed serial frame and executes commands from the app (send frame, set bit rate, set filter)." },
-        "bridge": { "name": "CP2102", "role": "USB-UART bridge", "desc": "Converts the STM32 UART stream (460800 baud, 8N1) into a USB serial device the tablet can open." },
-        "app": { "name": "Tablet app", "role": "Android · USB OTG", "desc": "Decodes frames in real time: live dashboard, DTC reading, raw monitor, and sending test frames back onto the bus." },
-        "cloud": { "name": "Cloud & Web", "role": "Supabase · web portal", "desc": "Auth and Postgres store classes, lab runs and evidence; instructors review results on the web portal over HTTPS." }
+        "vehicle": {
+          "name": "Vehicle ECUs",
+          "role": "Ford Ranger (PX III)",
+          "desc": "The instrument cluster (IPC, 0x720) and body control module (BCM, 0x7A0) exchange frames on the vehicle's high-speed CAN bus at 500 kbps."
+        },
+        "can": {
+          "name": "MCP2515",
+          "role": "CAN controller",
+          "desc": "TJA1050 transceiver converts CAN_H/CAN_L to logic levels; the MCP2515 handles bit timing (8 MHz crystal), mask/filter and RX/TX buffers."
+        },
+        "mcu": {
+          "name": "STM32F103",
+          "role": "Gateway MCU",
+          "desc": "Polls the MCP2515 over SPI, wraps each CAN frame into a checksummed serial frame and executes commands from the app (send frame, set bit rate, set filter)."
+        },
+        "bridge": {
+          "name": "CP2102",
+          "role": "USB-UART bridge",
+          "desc": "Converts the STM32 UART stream (460800 baud, 8N1) into a USB serial device the tablet can open."
+        },
+        "app": {
+          "name": "Tablet app",
+          "role": "Android · USB OTG",
+          "desc": "Decodes frames in real time: live dashboard, DTC reading, raw monitor, and sending test frames back onto the bus."
+        },
+        "cloud": {
+          "name": "Cloud & Web",
+          "role": "Supabase · web portal",
+          "desc": "Auth and Postgres store classes, lab runs and evidence; instructors review results on the web portal over HTTPS."
+        }
       }
     },
     "footer": {
       "description": "Vehicle diagnostics system and CAN bus training.\nAutomotive Engineering graduation project.",
       "navLabel": "Navigation",
       "navLinks": [
-        { "href": "#tong-quan", "label": "Overview" },
-        { "href": "#kien-truc", "label": "Architecture" },
-        { "href": "#mobile", "label": "Mobile App" },
-        { "href": "#web", "label": "Web Platform" },
-        { "href": "#lab", "label": "Lab System" },
-        { "href": "#team", "label": "Team" }
+        {
+          "href": "#tong-quan",
+          "label": "Overview"
+        },
+        {
+          "href": "#kien-truc",
+          "label": "Architecture"
+        },
+        {
+          "href": "#mobile",
+          "label": "Mobile App"
+        },
+        {
+          "href": "#web",
+          "label": "Web Platform"
+        },
+        {
+          "href": "#lab",
+          "label": "Lab System"
+        },
+        {
+          "href": "#team",
+          "label": "Team"
+        }
       ],
       "linksLabel": "Links",
       "linkLogin": "Sign In",
@@ -1306,5 +1497,68 @@
         "role": "Stores accounts, lab data and activity logs from the app, which this web portal shows."
       }
     }
+  },
+  "qbank": {
+    "title": "Quiz question bank",
+    "drawHint": "Each quiz attempt, the tablet draws N random \"Active\" questions of the lab",
+    "summaryTip": "Each attempt draws {{pre}} pre-lab and {{post}} post-lab questions. Yellow = fewer questions than needed. Click to filter.",
+    "drawCount": "Questions per quiz attempt",
+    "drawCountHelp": "The tablet draws this many random questions from the lab's question bank.",
+    "phase": {
+      "pre": "Pre-lab",
+      "post": "Post-lab"
+    },
+    "status": {
+      "active": "Active",
+      "archived": "Archived"
+    },
+    "col": {
+      "code": "Code",
+      "phase": "Type",
+      "question": "Question",
+      "answer": "Answer",
+      "status": "Status"
+    },
+    "search": "Search code, question, option…",
+    "add": "Add question",
+    "import": "Import Excel",
+    "export": "Export Excel ({{n}})",
+    "exportSelected": "Export {{n}} selected",
+    "template": "Download template",
+    "selected": "{{n}} selected",
+    "move": "Move lab/type",
+    "archive": "Archive",
+    "restore": "Restore",
+    "clearSel": "Clear selection",
+    "deleteConfirm": "Delete {{n}} selected questions?",
+    "deleteNote": "Questions students have already answered are archived instead of deleted.",
+    "total": "{{n}} questions",
+    "editTitle": "Edit {{code}}",
+    "option": "Option",
+    "explain": "Explanation (instructors only)",
+    "dupError": "A question with the same text exists in this lab/type ({{code}})",
+    "moveTitle": "Move {{n}} questions to",
+    "importHelp": "Choose an Excel file using the template. Empty Code = new question; a code = update that question. Each row is checked before import.",
+    "dropFile": "Drag & drop or click to choose a .xlsx file",
+    "importN": "Import {{n}} valid rows",
+    "downloadErrors": "Download error rows",
+    "imp": {
+      "new": "New",
+      "update": "Update",
+      "same": "Unchanged",
+      "dup": "Duplicate",
+      "error": "Error",
+      "row": "Row",
+      "note": "Note"
+    },
+    "msg": {
+      "saved": "Question saved",
+      "archived": "Archived {{n}} questions",
+      "restored": "Restored {{n}} questions",
+      "deleted": "Deleted {{deleted}}; {{archived}} answered questions were archived",
+      "moved": "Moved {{n}} questions",
+      "imported": "Imported {{n}} questions"
+    },
+    "tab": "Question bank"
   }
 }

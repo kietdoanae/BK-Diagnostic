@@ -724,10 +724,22 @@
         "title": "Active Test — Điều khiển cụm đồng hồ Ford Ranger",
         "desc": "Chạm vào biểu tượng đèn cảnh báo trên ảnh photoreal — đèn thật trên cụm đồng hồ xe sẽ sáng. Kéo slider RPM/Speed — kim đồng hồ thật quay theo, độ phân giải 0.01 km/h.",
         "stats": [
-          { "value": "14", "label": "Đèn cảnh báo CAN" },
-          { "value": "2", "label": "Kim đồng hồ điều khiển" },
-          { "value": "0.01", "label": "km/h độ phân giải" },
-          { "value": "100ms", "label": "Chu kỳ stream" }
+          {
+            "value": "14",
+            "label": "Đèn cảnh báo CAN"
+          },
+          {
+            "value": "2",
+            "label": "Kim đồng hồ điều khiển"
+          },
+          {
+            "value": "0.01",
+            "label": "km/h độ phân giải"
+          },
+          {
+            "value": "100ms",
+            "label": "Chu kỳ stream"
+          }
         ],
         "highlights": [
           "Wake-up sequence tự động khi cắm USB (frame 0x3B3)",
@@ -737,18 +749,50 @@
       },
       "featuresTitle": "Tính năng chính",
       "features": [
-        { "icon": "🎯", "title": "Active Test", "desc": "14 đèn cảnh báo + 2 kim đồng hồ trên Ford Ranger. Gửi CAN frame chính xác từ JSON map." },
-        { "icon": "📡", "title": "Raw CAN Monitor", "desc": "Log unified TX + RX với timestamp, hex bytes và decode OBD-II/UDS. Filter + export CSV." },
-        { "icon": "📈", "title": "Data Logger", "desc": "Ghi session CAN ra CSV để phân tích offline sau buổi thử nghiệm." },
-        { "icon": "🔧", "title": "Actuator Test", "desc": "Kích hoạt cơ cấu chấp hành (van EGR, bơm nhiên liệu, quạt điện…) qua UDS Mode 31." }
+        {
+          "icon": "🎯",
+          "title": "Active Test",
+          "desc": "14 đèn cảnh báo + 2 kim đồng hồ trên Ford Ranger. Gửi CAN frame chính xác từ JSON map."
+        },
+        {
+          "icon": "📡",
+          "title": "Raw CAN Monitor",
+          "desc": "Log unified TX + RX với timestamp, hex bytes và decode OBD-II/UDS. Filter + export CSV."
+        },
+        {
+          "icon": "📈",
+          "title": "Data Logger",
+          "desc": "Ghi session CAN ra CSV để phân tích offline sau buổi thử nghiệm."
+        },
+        {
+          "icon": "🔧",
+          "title": "Actuator Test",
+          "desc": "Kích hoạt cơ cấu chấp hành (van EGR, bơm nhiên liệu, quạt điện…) qua UDS Mode 31."
+        }
       ],
       "labTitle": "Lab Mode — Chế độ học tập",
       "labDesc": "Khi giảng viên kích hoạt một buổi học, ứng dụng tự chuyển sang chế độ Lab. Sinh viên\nđăng nhập bằng MSSV, làm pre-quiz, thực hành theo hướng dẫn, rồi hoàn thành post-lab.\nToàn bộ thao tác CAN được ghi nhận làm bằng chứng (evidence) gửi real-time về dashboard\ngiảng viên. Báo cáo PDF sinh tự động cuối buổi.",
       "labSteps": [
-        { "num": "1", "label": "Pre-quiz", "sub": "10 câu, 5 phút" },
-        { "num": "2", "label": "Thực hành", "sub": "15-30 phút" },
-        { "num": "3", "label": "Post-lab", "sub": "5 câu, 3 phút" },
-        { "num": "4", "label": "Báo cáo PDF", "sub": "sinh tự động" }
+        {
+          "num": "1",
+          "label": "Pre-quiz",
+          "sub": "10 câu, 5 phút"
+        },
+        {
+          "num": "2",
+          "label": "Thực hành",
+          "sub": "15-30 phút"
+        },
+        {
+          "num": "3",
+          "label": "Post-lab",
+          "sub": "5 câu, 3 phút"
+        },
+        {
+          "num": "4",
+          "label": "Báo cáo PDF",
+          "sub": "sinh tự động"
+        }
       ],
       "screensCaption": ""
     },
@@ -772,11 +816,26 @@
         "Wiring diagram — Sơ đồ đấu nối tham khảo"
       ],
       "tabs": [
-        { "key": "labs", "label": "Labs" },
-        { "key": "groups", "label": "Groups" },
-        { "key": "sessions", "label": "Sessions" },
-        { "key": "exports", "label": "Exports" },
-        { "key": "logs", "label": "Logs" }
+        {
+          "key": "labs",
+          "label": "Labs"
+        },
+        {
+          "key": "groups",
+          "label": "Groups"
+        },
+        {
+          "key": "sessions",
+          "label": "Sessions"
+        },
+        {
+          "key": "exports",
+          "label": "Exports"
+        },
+        {
+          "key": "logs",
+          "label": "Logs"
+        }
       ],
       "imgAlt": "Trang Admin Dashboard, tab quản lý phiên học",
       "imgCaption": ""
@@ -798,19 +857,44 @@
         ]
       },
       "roadmapLabel": "ROADMAP",
-      "roadmap": ["Toyota Vios", "Hyundai Accent", "VinFast Fadil", "Kia Cerato", "Mazda 3", "Honda City"]
+      "roadmap": [
+        "Toyota Vios",
+        "Hyundai Accent",
+        "VinFast Fadil",
+        "Kia Cerato",
+        "Mazda 3",
+        "Honda City"
+      ]
     },
     "labCatalog": {
       "eyebrow": "CHƯƠNG TRÌNH HỌC TR4021",
-      "title": "Sáu bài Lab tiệm tiến",
+      "title": "Bốn bài thí nghiệm 3–4 giờ",
       "sub": "Lộ trình giảng dạy chuẩn hóa cho học phần TR4021 — Hệ thống Chẩn đoán Ô tô. Mỗi Lab có pre-quiz, hướng dẫn thực hành, post-lab và báo cáo PDF tự động.",
       "items": [
-        { "code": "LAB-01", "title": "Giải phẫu CAN bus & quan sát frame", "level": 1, "desc": "Tiếp xúc đầu tiên với CAN. Đọc raw frame, hiểu cấu trúc Arbitration ID + DLC + Data + CRC." },
-        { "code": "LAB-02", "title": "Live Data PID OBD-II", "level": 2, "desc": "Giải mã PID chuẩn (Mode 01): RPM, tốc độ, nhiệt độ nước làm mát, % tải động cơ." },
-        { "code": "LAB-03", "title": "Mô phỏng kim đồng hồ", "level": 3, "desc": "FLAGSHIP. Phân tích transfer function RPM/Speed, encode big-endian, gửi CAN điều khiển cluster thật." },
-        { "code": "LAB-04", "title": "Map đèn cảnh báo Dashboard", "level": 3, "desc": "Map từng CAN frame với từng đèn cảnh báo, viết JSON config, kiểm chứng bằng Active Test." },
-        { "code": "LAB-05", "title": "Chẩn đoán lỗi bus & phục hồi", "level": 4, "desc": "Tiêm lỗi (bit error, stuff error, off-bus), quan sát error counter, lập trình phục hồi tự động." },
-        { "code": "LAB-06", "title": "Quy trình chẩn đoán tích hợp", "level": 5, "desc": "Capstone. Sinh viên xử lý 1 ca thực tế: scan DTC → phân tích → Active Test → xóa lỗi → báo cáo." }
+        {
+          "code": "LAB-01",
+          "title": "Thiết bị chẩn đoán & mạng CAN",
+          "level": 1,
+          "desc": "An toàn điện, kết nối VCI, đo tốc độ bus, chu kỳ frame, số ID; phân biệt frame TX/RX trong Raw Monitor."
+        },
+        {
+          "code": "LAB-02",
+          "title": "Đèn báo & tín hiệu thân xe",
+          "level": 2,
+          "desc": "Active Test bật/tắt đèn cảnh báo, giải mã bit cửa, cần số, nút điều hướng; đo chu kỳ nháy xi-nhan; frame gộp."
+        },
+        {
+          "code": "LAB-03",
+          "title": "Kiểm tra & hiệu chuẩn đồng hồ",
+          "level": 3,
+          "desc": "FLAGSHIP. Hàm truyền RPM / tốc độ / nhiệt độ, lập bảng hiệu chuẩn, tính sai số và đánh giá theo UN ECE R39."
+        },
+        {
+          "code": "LAB-04",
+          "title": "Quy trình chẩn đoán & chẩn đoán lỗi",
+          "level": 4,
+          "desc": "Capstone. Quy trình 5 bước, 3 lỗi mẫu và 2 case bốc thăm do giảng viên tạo; lưu đồ chẩn đoán, so baseline."
+        }
       ],
       "levelLabel": "Độ khó"
     },
@@ -819,12 +903,42 @@
       "title": "Một buổi học diễn ra thế nào",
       "sub": "Quy trình 6 bước chuẩn hóa, từ lúc giảng viên mở phiên đến khi báo cáo PDF được lưu vào hệ thống.",
       "steps": [
-        { "num": 1, "icon": "👨‍🏫", "title": "GV TẠO SESSION", "desc": "Giảng viên chọn Lab, mở phiên mới, hệ thống sinh mã 6 ký tự." },
-        { "num": 2, "icon": "🎓", "title": "SV THAM GIA", "desc": "Sinh viên nhập mã session trên app/web bằng tài khoản MSSV." },
-        { "num": 3, "icon": "📝", "title": "PRE-QUIZ", "desc": "10 câu trắc nghiệm kiểm tra kiến thức nền (5 phút)." },
-        { "num": 4, "icon": "🔧", "title": "THỰC HÀNH", "desc": "Cắm cáp USB → mạch → xe. Làm theo hướng dẫn từng bước, evidence gửi real-time về dashboard." },
-        { "num": 5, "icon": "✅", "title": "POST-LAB", "desc": "5 câu rút kinh nghiệm sau buổi học (3 phút)." },
-        { "num": 6, "icon": "📄", "title": "BÁO CÁO PDF", "desc": "Hệ thống sinh báo cáo gồm pre/post score, evidence, chữ ký số. Lưu vào \"Báo cáo của tôi\" và DB của GV." }
+        {
+          "num": 1,
+          "icon": "👨‍🏫",
+          "title": "GV TẠO SESSION",
+          "desc": "Giảng viên chọn Lab, mở phiên mới, hệ thống sinh mã 6 ký tự."
+        },
+        {
+          "num": 2,
+          "icon": "🎓",
+          "title": "SV THAM GIA",
+          "desc": "Sinh viên nhập mã session trên app/web bằng tài khoản MSSV."
+        },
+        {
+          "num": 3,
+          "icon": "📝",
+          "title": "PRE-QUIZ",
+          "desc": "10 câu trắc nghiệm kiểm tra kiến thức nền (5 phút)."
+        },
+        {
+          "num": 4,
+          "icon": "🔧",
+          "title": "THỰC HÀNH",
+          "desc": "Cắm cáp USB → mạch → xe. Làm theo hướng dẫn từng bước, evidence gửi real-time về dashboard."
+        },
+        {
+          "num": 5,
+          "icon": "✅",
+          "title": "POST-LAB",
+          "desc": "5 câu rút kinh nghiệm sau buổi học (3 phút)."
+        },
+        {
+          "num": 6,
+          "icon": "📄",
+          "title": "BÁO CÁO PDF",
+          "desc": "Hệ thống sinh báo cáo gồm pre/post score, evidence, chữ ký số. Lưu vào \"Báo cáo của tôi\" và DB của GV."
+        }
       ]
     },
     "techStack": {
@@ -835,22 +949,42 @@
         {
           "icon": "⚡",
           "title": "PHẦN CỨNG",
-          "items": ["STM32 HAL · ngôn ngữ C", "Module CAN MCP2515", "CAN ISO 11898-1", "STM32CubeIDE"]
+          "items": [
+            "STM32 HAL · ngôn ngữ C",
+            "Module CAN MCP2515",
+            "CAN ISO 11898-1",
+            "STM32CubeIDE"
+          ]
         },
         {
           "icon": "📱",
           "title": "MOBILE",
-          "items": ["Kotlin 2.2 · Coroutines", "Jetpack Compose · Material 3", "usb-serial-for-android", "Supabase Auth + Realtime"]
+          "items": [
+            "Kotlin 2.2 · Coroutines",
+            "Jetpack Compose · Material 3",
+            "usb-serial-for-android",
+            "Supabase Auth + Realtime"
+          ]
         },
         {
           "icon": "🌐",
           "title": "WEB",
-          "items": ["React 19 + Vite 8", "Ant Design 6", "Framer Motion 11", "React Router 7"]
+          "items": [
+            "React 19 + Vite 8",
+            "Ant Design 6",
+            "Framer Motion 11",
+            "React Router 7"
+          ]
         },
         {
           "icon": "☁️",
           "title": "BACKEND",
-          "items": ["Supabase Postgres", "Row-Level Security (RLS)", "Storage + Edge Functions", "PostgREST + Realtime"]
+          "items": [
+            "Supabase Postgres",
+            "Row-Level Security (RLS)",
+            "Storage + Edge Functions",
+            "PostgREST + Realtime"
+          ]
         }
       ]
     },
@@ -859,9 +993,24 @@
       "title": "Nhóm thực hiện đồ án",
       "sub": "Đồ án tốt nghiệp năm học 2025–2026, Bộ môn Kỹ thuật Ô tô, Khoa Kỹ thuật Giao thông, ĐH Bách khoa TP.HCM.",
       "members": [
-        { "name": "Đoàn Anh Kiệt", "mssv": "2211716", "role": "Trưởng nhóm", "work": "Mobile App · Giao thức UART" },
-        { "name": "Trần Phan Duy", "mssv": "22xxxxxx", "role": "Thành viên", "work": "Phần cứng · Firmware STM32" },
-        { "name": "Trương Việt Hoàng", "mssv": "22xxxxxx", "role": "Thành viên", "work": "Giao thức OBD2 · Kiểm thử hệ thống" }
+        {
+          "name": "Đoàn Anh Kiệt",
+          "mssv": "2211716",
+          "role": "Trưởng nhóm",
+          "work": "Mobile App · Giao thức UART"
+        },
+        {
+          "name": "Trần Phan Duy",
+          "mssv": "22xxxxxx",
+          "role": "Thành viên",
+          "work": "Phần cứng · Firmware STM32"
+        },
+        {
+          "name": "Trương Việt Hoàng",
+          "mssv": "22xxxxxx",
+          "role": "Thành viên",
+          "work": "Giao thức OBD2 · Kiểm thử hệ thống"
+        }
       ],
       "mssvLabel": "MSSV",
       "advisorLabel": "🎓 Giảng viên hướng dẫn",
@@ -877,24 +1026,66 @@
       "board": "Bo mạch giao tiếp BK",
       "frameLabel": "Khung UART:",
       "nodes": {
-        "vehicle": { "name": "ECU trên xe", "role": "Ford Ranger (PX III)", "desc": "Cụm đồng hồ (IPC, 0x720) và hộp điều khiển thân xe (BCM, 0x7A0) trao đổi khung dữ liệu trên CAN bus tốc độ cao 500 kbps của xe." },
-        "can": { "name": "MCP2515", "role": "Bộ điều khiển CAN", "desc": "TJA1050 chuyển CAN_H/CAN_L sang mức logic; MCP2515 xử lý định thời bit (thạch anh 8 MHz), mask/filter và bộ đệm RX/TX." },
-        "mcu": { "name": "STM32F103", "role": "Vi điều khiển gateway", "desc": "Đọc MCP2515 qua SPI, đóng gói mỗi khung CAN thành khung nối tiếp có checksum và thực thi lệnh từ app (gửi khung, đổi tốc độ, đặt bộ lọc)." },
-        "bridge": { "name": "CP2102", "role": "Cầu USB-UART", "desc": "Chuyển luồng UART của STM32 (460800 baud, 8N1) thành thiết bị USB serial để máy tính bảng mở được." },
-        "app": { "name": "Ứng dụng tablet", "role": "Android · USB OTG", "desc": "Giải mã khung theo thời gian thực: bảng đồng hồ live, đọc DTC, giám sát raw và gửi khung kiểm tra ngược xuống bus." },
-        "cloud": { "name": "Cloud & Web", "role": "Supabase · cổng web", "desc": "Auth và Postgres lưu lớp học, lượt chạy bài lab và minh chứng; giảng viên xem kết quả trên cổng web qua HTTPS." }
+        "vehicle": {
+          "name": "ECU trên xe",
+          "role": "Ford Ranger (PX III)",
+          "desc": "Cụm đồng hồ (IPC, 0x720) và hộp điều khiển thân xe (BCM, 0x7A0) trao đổi khung dữ liệu trên CAN bus tốc độ cao 500 kbps của xe."
+        },
+        "can": {
+          "name": "MCP2515",
+          "role": "Bộ điều khiển CAN",
+          "desc": "TJA1050 chuyển CAN_H/CAN_L sang mức logic; MCP2515 xử lý định thời bit (thạch anh 8 MHz), mask/filter và bộ đệm RX/TX."
+        },
+        "mcu": {
+          "name": "STM32F103",
+          "role": "Vi điều khiển gateway",
+          "desc": "Đọc MCP2515 qua SPI, đóng gói mỗi khung CAN thành khung nối tiếp có checksum và thực thi lệnh từ app (gửi khung, đổi tốc độ, đặt bộ lọc)."
+        },
+        "bridge": {
+          "name": "CP2102",
+          "role": "Cầu USB-UART",
+          "desc": "Chuyển luồng UART của STM32 (460800 baud, 8N1) thành thiết bị USB serial để máy tính bảng mở được."
+        },
+        "app": {
+          "name": "Ứng dụng tablet",
+          "role": "Android · USB OTG",
+          "desc": "Giải mã khung theo thời gian thực: bảng đồng hồ live, đọc DTC, giám sát raw và gửi khung kiểm tra ngược xuống bus."
+        },
+        "cloud": {
+          "name": "Cloud & Web",
+          "role": "Supabase · cổng web",
+          "desc": "Auth và Postgres lưu lớp học, lượt chạy bài lab và minh chứng; giảng viên xem kết quả trên cổng web qua HTTPS."
+        }
       }
     },
     "footer": {
       "description": "Hệ thống chẩn đoán xe và đào tạo CAN bus.\nĐồ án tốt nghiệp ngành Kỹ thuật Ô tô.",
       "navLabel": "Điều hướng",
       "navLinks": [
-        { "href": "#tong-quan", "label": "Tổng quan" },
-        { "href": "#kien-truc", "label": "Kiến trúc" },
-        { "href": "#mobile", "label": "Mobile App" },
-        { "href": "#web", "label": "Web Platform" },
-        { "href": "#lab", "label": "Lab System" },
-        { "href": "#team", "label": "Team" }
+        {
+          "href": "#tong-quan",
+          "label": "Tổng quan"
+        },
+        {
+          "href": "#kien-truc",
+          "label": "Kiến trúc"
+        },
+        {
+          "href": "#mobile",
+          "label": "Mobile App"
+        },
+        {
+          "href": "#web",
+          "label": "Web Platform"
+        },
+        {
+          "href": "#lab",
+          "label": "Lab System"
+        },
+        {
+          "href": "#team",
+          "label": "Team"
+        }
       ],
       "linksLabel": "Liên kết",
       "linkLogin": "Đăng nhập",
@@ -1306,5 +1497,68 @@
         "role": "Lưu tài khoản, dữ liệu lab và log hoạt động từ app, được hiển thị trên web này."
       }
     }
+  },
+  "qbank": {
+    "title": "Ngân hàng câu hỏi quiz",
+    "drawHint": "Mỗi lượt quiz, tablet bốc ngẫu nhiên N câu \"Đang dùng\" của lab",
+    "summaryTip": "Mỗi lượt bốc {{pre}} câu đầu buổi, {{post}} câu cuối buổi. Màu vàng = ngân hàng ít hơn số câu cần bốc. Bấm để lọc.",
+    "drawCount": "Số câu mỗi lượt quiz",
+    "drawCountHelp": "Tablet bốc ngẫu nhiên số câu này từ ngân hàng câu hỏi của lab.",
+    "phase": {
+      "pre": "Đầu buổi",
+      "post": "Cuối buổi"
+    },
+    "status": {
+      "active": "Đang dùng",
+      "archived": "Lưu trữ"
+    },
+    "col": {
+      "code": "Mã",
+      "phase": "Loại",
+      "question": "Câu hỏi",
+      "answer": "Đáp án",
+      "status": "Trạng thái"
+    },
+    "search": "Tìm mã, câu hỏi, đáp án…",
+    "add": "Thêm câu hỏi",
+    "import": "Import Excel",
+    "export": "Xuất Excel ({{n}})",
+    "exportSelected": "Xuất {{n}} câu đã chọn",
+    "template": "Tải template",
+    "selected": "Đã chọn {{n}} câu",
+    "move": "Chuyển lab/loại",
+    "archive": "Lưu trữ",
+    "restore": "Khôi phục",
+    "clearSel": "Bỏ chọn",
+    "deleteConfirm": "Xoá {{n}} câu đã chọn?",
+    "deleteNote": "Câu đã có sinh viên làm sẽ được chuyển sang Lưu trữ thay vì xoá.",
+    "total": "{{n}} câu",
+    "editTitle": "Sửa câu {{code}}",
+    "option": "Phương án",
+    "explain": "Giải thích (chỉ giảng viên thấy)",
+    "dupError": "Đã có câu trùng nội dung trong cùng lab/loại ({{code}})",
+    "moveTitle": "Chuyển {{n}} câu sang",
+    "importHelp": "Chọn file Excel theo template. Cột Mã để trống = câu mới; có mã = cập nhật câu đó. Hệ thống kiểm tra từng dòng trước khi import.",
+    "dropFile": "Kéo thả hoặc bấm để chọn file .xlsx",
+    "importN": "Import {{n}} dòng hợp lệ",
+    "downloadErrors": "Tải các dòng lỗi",
+    "imp": {
+      "new": "Mới",
+      "update": "Cập nhật",
+      "same": "Không đổi",
+      "dup": "Trùng",
+      "error": "Lỗi",
+      "row": "Dòng",
+      "note": "Ghi chú"
+    },
+    "msg": {
+      "saved": "Đã lưu câu hỏi",
+      "archived": "Đã lưu trữ {{n}} câu",
+      "restored": "Đã khôi phục {{n}} câu",
+      "deleted": "Đã xoá {{deleted}} câu; {{archived}} câu đã có SV làm được chuyển sang Lưu trữ",
+      "moved": "Đã chuyển {{n}} câu",
+      "imported": "Đã import {{n}} câu"
+    },
+    "tab": "Ngân hàng câu hỏi"
   }
 }

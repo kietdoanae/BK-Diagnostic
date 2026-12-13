@@ -3,7 +3,7 @@ LAB = {
     "order": 3,
     "title": "Kiểm tra & hiệu chuẩn đồng hồ RPM / tốc độ / nhiệt độ",
     "pre_threshold": 60,
-    "description": """### Mục tiêu (L.O.1, L.O.2, L.O.6 — Ch.3, Ch.5)
+    "description": """### Chuẩn đầu ra (CĐR01, CĐR02, CĐR04)
 Sau buổi này, sinh viên có thể:
 1. Giải thích hàm truyền giá trị vật lý → giá trị thô (raw) → byte trong frame CAN của kim RPM, tốc độ, nhiệt độ nước
 2. Lập bảng hiệu chuẩn: giá trị đặt ↔ kim chỉ ↔ frame ghi được, tính sai số tuyệt đối và tương đối
@@ -14,14 +14,14 @@ Sau buổi này, sinh viên có thể:
 - Bench IPC + BCM + cụm chìa khóa Ford Ranger, VCI (STM32 + MCP2515), tablet chạy app BK Diagnostic
 - Màn hình **Active Test → Gauge Control** và **Raw Monitor**
 
-### Thời lượng
-5 tiết: Pre-quiz 15' → Lý thuyết 20' → Thực hành 2,5 h → Post-quiz 30' → Báo cáo nhóm 30'""",
+### Thời lượng (4 giờ, kể cả chuẩn bị)
+Chuẩn bị bench 15' → Pre-quiz 15' → Lý thuyết 20' → Thực hành 2,5 h → Post-quiz 15' → Báo cáo nhóm 25'""",
     "steps": [
         {
             "title": "Lý thuyết nền — hàm truyền của kim đồng hồ",
             "evidence_type": "none",
             "required_count": 0,
-            "instruction": """### Mục tiêu (L.O.1, L.O.2, L.O.6)
+            "instruction": """### Chuẩn đầu ra (CĐR01, CĐR02)
 Hiểu cách cụm đồng hồ (IPC) biến byte trong frame CAN thành vị trí kim, để kiểm tra và hiệu chuẩn đồng hồ.
 
 ### Ba kim trên bench
@@ -142,7 +142,7 @@ Hiểu cách cụm đồng hồ (IPC) biến byte trong frame CAN thành vị tr
             "title": "Vẽ lưu đồ kiểm tra đồng hồ",
             "evidence_type": "none",
             "required_count": 0,
-            "instruction": """### Mục tiêu (L.O.1)
+            "instruction": """### Chuẩn đầu ra (CĐR01)
 Vẽ lưu đồ chẩn đoán cho triệu chứng **"kim đồng hồ không chỉ hoặc chỉ sai"** chỉ dùng Raw Monitor và Active Test.
 
 ### Gợi ý các nút quyết định
@@ -250,27 +250,27 @@ Vẽ lưu đồ chẩn đoán cho triệu chứng **"kim đồng hồ không ch�
     "report": [
         {
             "type": "image_upload",
-            "text": "Ảnh 3 bảng hiệu chuẩn (RPM, tốc độ, nhiệt độ): giá trị đặt, frame tính, frame ghi được, kim chỉ, sai số tuyệt đối và tương đối.",
+            "text": "Ảnh 3 bảng hiệu chuẩn (RPM, tốc độ, nhiệt độ): giá trị đặt, frame tính, frame ghi được, kim chỉ, sai số tuyệt đối và tương đối. (CĐR01, CĐR04)",
             "hint": "Bảng rõ chữ, có tên nhóm và ngày đo.",
         },
         {
             "type": "free_text",
-            "text": "Phân tích sai số: kim nào có sai số lớn nhất, ở dải nào? Đồng hồ tốc độ có đạt UN ECE R39 ở cả 5 điểm không? Kết luận đạt / cần hiệu chỉnh / hỏng cho từng kim.",
+            "text": "Phân tích sai số: kim nào có sai số lớn nhất, ở dải nào? Đồng hồ tốc độ có đạt UN ECE R39 ở cả 5 điểm không? Kết luận đạt / cần hiệu chỉnh / hỏng cho từng kim. (CĐR01, CĐR04)",
             "hint": "Dẫn số liệu cụ thể từ bảng.",
         },
         {
             "type": "free_text",
-            "text": "Kim nhiệt độ: có vùng nào kim gần như đứng yên dù giá trị đặt thay đổi không? Theo nhóm, vì sao nhà sản xuất có thể thiết kế kim như vậy, và điều đó ảnh hưởng gì khi dùng kim để chẩn đoán nhiệt độ động cơ?",
+            "text": "Kim nhiệt độ: có vùng nào kim gần như đứng yên dù giá trị đặt thay đổi không? Theo nhóm, vì sao nhà sản xuất có thể thiết kế kim như vậy, và điều đó ảnh hưởng gì khi dùng kim để chẩn đoán nhiệt độ động cơ? (CĐR01, CĐR04)",
             "hint": "Trả lời dựa trên quan sát thực tế của nhóm.",
         },
         {
             "type": "image_upload",
-            "text": "Ảnh lưu đồ kiểm tra \"kim đồng hồ không chỉ hoặc chỉ sai\" của nhóm.",
+            "text": "Ảnh lưu đồ kiểm tra \"kim đồng hồ không chỉ hoặc chỉ sai\" của nhóm. (CĐR01)",
             "hint": "Có ký hiệu bắt đầu, quyết định, hành động, kết luận.",
         },
         {
             "type": "free_text",
-            "text": "Phân công trong nhóm (ai thao tác tablet, ai đọc kim, ai ghi số liệu) và 1 khó khăn nhóm gặp khi đo, cách đã xử lý.",
+            "text": "Phân công trong nhóm (ai thao tác tablet, ai đọc kim, ai ghi số liệu) và 1 khó khăn nhóm gặp khi đo, cách đã xử lý. (CĐR03)",
             "hint": "Ngắn gọn, nêu tên từng thành viên.",
         },
     ],

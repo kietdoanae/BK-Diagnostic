@@ -7,6 +7,7 @@ import {
   ExperimentOutlined,
   PlayCircleOutlined,
   UserOutlined,
+  DatabaseOutlined,
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import AppLayout from '../components/AppLayout'
@@ -14,6 +15,7 @@ import LabsAdminTab from './admin/LabsAdminTab'
 import ClassesTab from './teach/ClassesTab'
 import SessionsTab from './teach/SessionsTab'
 import GradingTab from './teach/GradingTab'
+import QuestionBankTab from './teach/QuestionBankTab'
 import { useAuth } from '../hooks/useAuth'
 import { useSearchParams } from 'react-router-dom'
 import { PageHero, StatTile } from '../components/shell/ShellParts'
@@ -78,7 +80,7 @@ function TeachStatsHero({ profile, onJump }) {
   )
 }
 
-const TAB_KEYS = ['classes', 'labs', 'sessions', 'grading']
+const TAB_KEYS = ['classes', 'labs', 'qbank', 'sessions', 'grading']
 
 export default function TeachPage() {
   const { profile } = useAuth()
@@ -104,6 +106,12 @@ export default function TeachPage() {
       icon: <ReadOutlined />,
       label: t('lab3.tab.labs'),
       children: <LabsAdminTab />,
+    },
+    {
+      key: 'qbank',
+      icon: <DatabaseOutlined />,
+      label: t('qbank.tab'),
+      children: <QuestionBankTab />,
     },
     {
       key: 'sessions',

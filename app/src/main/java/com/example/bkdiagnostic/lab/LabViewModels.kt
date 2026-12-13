@@ -194,7 +194,12 @@ data class QuizUi(
     val cls: ClassInfo? = null,
     val students: List<ClassStudent> = emptyList(),
     val attempts: List<QuizAttempt> = emptyList(),
-    val questions: List<LabQuestion> = emptyList(),
+    val questions: List<LabQuestion> = emptyList(),   // ngân hàng câu active của lab (chỉ để biết có câu hay không)
+    val drawId: String? = null,
+    val drawn: List<LabQuestion> = emptyList(),       // đề bốc cho lượt hiện tại
+    val drawnOptions: Map<String, List<Pair<String, String>>> = emptyMap(), // qid -> (chữ gốc, nội dung) đã trộn
+    val starting: Boolean = false,
+    val startError: LabErrorCode? = null,
     val stage: QuizStage = QuizStage.PICK_GROUP,
     val groupNo: Int? = null,          // 0 = chưa xếp nhóm
     val student: ClassStudent? = null,
@@ -247,22 +252,36 @@ class LabQuizViewModel(private val sessionId: String, val phase: String) : ViewM
 
     fun confirm(last3: String) {
         val s = _ui.value.student ?: return
-        if (LabRules.mssvSuffixMatches(s.mssv, last3)) {
-            _ui.update { it.copy(stage = QuizStage.QUESTIONS, answers = emptyMap(), index = 0, submitError = null, confirmError = false) }
-        } else {
+        if (!LabRules.mssvSuffixMatches(s.mssv, last3)) {
             _ui.update { it.copy(confirmError = true) }
+            return
+        }
+        if (_ui.value.starting) return
+        _ui.update { it.copy(starting = true, startError = null, confirmError = false) }
+        viewModelScope.launch {
+            runCatching { LabRepository.startQuiz(sessionId, s.id, phase) }
+                .onSuccess { d ->
+                    val seed = d.drawId.hashCode().toLong()
+                    val opts = d.questions.associate { q -> q.id to LabRules.shuffledOptions(q.options, seed + q.id.hashCode()) }
+                    _ui.update {
+                        it.copy(starting = false, stage = QuizStage.QUESTIONS, drawId = d.drawId, drawn = d.questions,
+                            drawnOptions = opts, answers = emptyMap(), index = 0, submitError = null)
+                    }
+                }
+                .onFailure { e -> _ui.update { it.copy(starting = false, startError = e.code(phase)) } }
         }
     }
 
     fun answer(questionId: String, key: String) = _ui.update { it.copy(answers = it.answers + (questionId to key)) }
-    fun goTo(i: Int) = _ui.update { it.copy(index = i.coerceIn(0, (it.questions.size - 1).coerceAtLeast(0))) }
+    fun goTo(i: Int) = _ui.update { it.copy(index = i.coerceIn(0, (it.drawn.size - 1).coerceAtLeast(0))) }
 
     fun submit() {
         val st = _ui.value
         val s = st.student ?: return
+        val drawId = st.drawId ?: return
         _ui.update { it.copy(submitting = true, submitError = null) }
         viewModelScope.launch {
-            runCatching { LabRepository.submitQuiz(sessionId, s.id, phase, st.answers) }
+            runCatching { LabRepository.submitQuiz(sessionId, s.id, phase, st.answers, drawId) }
                 .onSuccess { r ->
                     ActivityLogger.event("lab", "QUIZ_SUBMIT",
                         mapOf("session" to sessionId, "student_mssv" to s.mssv, "phase" to phase,
@@ -284,14 +303,16 @@ class LabQuizViewModel(private val sessionId: String, val phase: String) : ViewM
     /** "Xong — chuyển máy cho bạn tiếp theo": về danh sách tên của nhóm. */
     fun nextStudent() = _ui.update {
         it.copy(stage = QuizStage.PICK_NAME, student = null, answers = emptyMap(), index = 0,
-            result = null, submitError = null, confirmError = false)
+            result = null, submitError = null, confirmError = false, startError = null,
+            drawId = null, drawn = emptyList(), drawnOptions = emptyMap())
     }
 
     fun back() = _ui.update {
         when (it.stage) {
             QuizStage.PICK_NAME -> it.copy(stage = QuizStage.PICK_GROUP, groupNo = null)
-            QuizStage.CONFIRM -> it.copy(stage = QuizStage.PICK_NAME, student = null, confirmError = false)
-            QuizStage.QUESTIONS -> it.copy(stage = QuizStage.PICK_NAME, student = null, answers = emptyMap())
+            QuizStage.CONFIRM -> it.copy(stage = QuizStage.PICK_NAME, student = null, confirmError = false, startError = null)
+            QuizStage.QUESTIONS -> it.copy(stage = QuizStage.PICK_NAME, student = null, answers = emptyMap(),
+                drawId = null, drawn = emptyList(), drawnOptions = emptyMap())
             QuizStage.RESULT -> it.copy(stage = QuizStage.PICK_NAME, student = null, result = null)
             QuizStage.PICK_GROUP -> it
         }

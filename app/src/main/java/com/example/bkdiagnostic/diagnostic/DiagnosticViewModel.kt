@@ -39,7 +39,7 @@ import java.util.concurrent.ConcurrentHashMap
  *  @param source    Phân loại nguồn TX/RX:
  *                     - RX: "bus"
  *                     - TX: "live_data" / "dtc_read" / "dtc_clear" / "active_test"
- *                            / "manual" / "gauge_event" / "gauge_delta"
+ *                            / "manual" / "gauge_event" / "gauge_stream"
  */
 data class RawFrameEntry(
     val seq: Int,
@@ -395,19 +395,20 @@ class DiagnosticViewModel(
     private fun ensureCanStream(canId: Int) {
         if (activeStreamJobs[canId]?.isActive == true) return
         activeStreamJobs[canId] = viewModelScope.launch(Dispatchers.IO) {
-            var lastSent: ByteArray? = null
+            var lastLit: List<String>? = null
+            var desc = ""
             while (isActive) {
                 val composed = composeCanFrame(canId, System.currentTimeMillis())
                 if (composed != null) {
                     val (data, lit) = composed
                     val frame = CanFrame(canId, 8, data)
-                    // Chỉ ghi log khi nội dung frame thay đổi (bật/tắt/nháy)
-                    if (lastSent == null || !lastSent.contentEquals(data)) {
-                        val desc = if (lit.isEmpty()) "Icon OFF (0x%03X)".format(canId)
-                                   else "Icon ON (0x%03X): %s".format(canId, lit.joinToString(" + "))
-                        logTxFrame(frame, "active_test", desc)
-                        lastSent = data
+                    // Ghi mọi frame gửi đi (mỗi 10 ms) để Raw Monitor đo được chu kỳ; mô tả chỉ dựng lại khi đổi
+                    if (lit != lastLit) {
+                        desc = if (lit.isEmpty()) "Icon OFF (0x%03X)".format(canId)
+                               else "Icon ON (0x%03X): %s".format(canId, lit.joinToString(" + "))
+                        lastLit = lit
                     }
+                    logTxFrame(frame, "active_test", desc)
                     usbManager.sendFrame(frame)
                 }
                 delay(10L)

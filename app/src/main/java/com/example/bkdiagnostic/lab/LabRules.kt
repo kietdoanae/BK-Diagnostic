@@ -82,6 +82,13 @@ object LabRules {
         }
     }
 
+    /**
+     * Trộn thứ tự đáp án để hiển thị. Trả về (chữ gốc, nội dung) theo thứ tự mới;
+     * vị trí i hiển thị là chữ 'A'+i, đáp án gửi lên server là chữ gốc.
+     */
+    fun shuffledOptions(options: JsonElement?, seed: Long): List<Pair<String, String>> =
+        parseOptions(options).shuffled(kotlin.random.Random(seed))
+
     private fun JsonElement.textValue(): String =
         (this as? JsonPrimitive)?.contentOrNull ?: runCatching { jsonPrimitive.content }.getOrElse { toString() }
 

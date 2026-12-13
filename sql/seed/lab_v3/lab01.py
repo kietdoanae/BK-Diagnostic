@@ -3,24 +3,25 @@ LAB = {
     "order": 1,
     "title": "Thiết bị chẩn đoán & mạng CAN trên bench",
     "pre_threshold": 60,
-    "description": """### Mục tiêu (L.O.2, L.O.5, L.O.6 · Ch.3, Ch.4.5)
-- **L.O.5**: kiểm tra an toàn điện trước khi cấp nguồn cho bench (cực tính, điện áp 12 V).
-- **L.O.6**: kết nối và sử dụng đúng thiết bị chẩn đoán (tablet + VCI STM32/MCP2515) với Raw Monitor.
-- **L.O.2**: đọc các thông số đặc trưng của mạng CAN: tốc độ bus, chu kỳ frame, số ID, chiều truyền.
+    "description": """### Chuẩn đầu ra
+- **CĐR01**: đo và đọc các thông số đặc trưng của mạng CAN: tốc độ bus, chu kỳ frame, số ID, chiều truyền; so sánh chìa OFF / ON.
+- **CĐR02**: kết nối và sử dụng đúng thiết bị chẩn đoán (tablet + VCI STM32/MCP2515), VOM và Raw Monitor.
+- **CĐR03, CĐR04**: phân vai trong nhóm; báo cáo có bảng số liệu và nhận xét.
+- **CĐR05**: kiểm tra an toàn điện trước khi cấp nguồn cho bench (cực tính, điện áp 12 V); 5S khi kết thúc.
 
 ### Thiết bị
 - Bench Ford Ranger: cụm đồng hồ (IPC) + BCM + cụm chìa khóa
 - VCI: CP2102 + STM32F103 + MCP2515, tablet chạy app BK Diagnostic
 - Đồng hồ VOM
 
-### Thời lượng
-5 tiết: Pre-quiz → Lý thuyết nền → Thực hành → Post-quiz → Báo cáo nhóm""",
+### Thời lượng (3 giờ, kể cả chuẩn bị)
+Chuẩn bị bench 15' → Pre-quiz 15' → Lý thuyết 25' → Thực hành 1,5 h → Post-quiz 15' → Báo cáo nhóm 20'""",
     "steps": [
         {
             "title": "Lý thuyết nền",
             "evidence_type": "none",
             "required_count": 0,
-            "instruction": """### Mục tiêu (L.O.2, L.O.5, L.O.6)
+            "instruction": """### Chuẩn đầu ra (CĐR01, CĐR05, CĐR02)
 Nắm cấu trúc mạng CAN trên bench và cách thiết bị chẩn đoán "nghe" mạng trước khi thực hành.
 
 ### Mạng CAN trên bench
@@ -38,7 +39,7 @@ Nắm cấu trúc mạng CAN trên bench và cách thiết bị chẩn đoán "n
 - **RATE**: tổng số frame/giây trên bus. **UNIQUE IDs**: số CAN ID khác nhau đang có.
 - **Chiều truyền**: **▲ REQUEST** = frame app gửi xuống bus (TX); **▼ RESPONSE** = frame VCI nhận từ bus (RX).
 
-### An toàn điện (L.O.5)
+### An toàn điện (CĐR05)
 - Đo điện áp và **cực tính** nguồn 12 V bằng VOM (thang DC V) **trước** khi cấp nguồn. Đảo cực có thể làm hỏng BCM/IPC ngay.
 - Chỉ tháo/lắp giắc khi đã **ngắt nguồn**. Không để dây hở chạm khung kim loại.""",
             "hint": "Đọc kỹ phần chuỗi thiết bị và ý nghĩa ▲ REQUEST / ▼ RESPONSE — sẽ dùng ở mọi bước sau.",
@@ -47,7 +48,7 @@ Nắm cấu trúc mạng CAN trên bench và cách thiết bị chẩn đoán "n
             "title": "Kiểm tra an toàn trước khi cấp nguồn",
             "evidence_type": "none",
             "required_count": 0,
-            "instruction": """### Mục tiêu (L.O.5)
+            "instruction": """### Chuẩn đầu ra (CĐR05)
 Xác nhận bench an toàn trước khi cấp điện.
 
 ### Các bước
@@ -66,7 +67,7 @@ Xác nhận bench an toàn trước khi cấp điện.
             "title": "Kết nối VCI và kiểm tra trạng thái",
             "evidence_type": "screenshot",
             "required_count": 1,
-            "instruction": """### Mục tiêu (L.O.6)
+            "instruction": """### Chuẩn đầu ra (CĐR02)
 Kết nối đúng chuỗi tablet → CP2102 → STM32 → MCP2515 → bus.
 
 ### Các bước
@@ -85,7 +86,7 @@ Kết nối đúng chuỗi tablet → CP2102 → STM32 → MCP2515 → bus.
             "title": "Nghe lưu lượng nền: chìa khóa OFF và ON",
             "evidence_type": "raw_frames",
             "required_count": 20,
-            "instruction": """### Mục tiêu (L.O.2)
+            "instruction": """### Chuẩn đầu ra (CĐR01)
 So sánh lưu lượng CAN khi chìa khóa OFF và ON — chỉ nghe, không gửi gì.
 
 ### Các bước
@@ -104,7 +105,7 @@ So sánh lưu lượng CAN khi chìa khóa OFF và ON — chỉ nghe, không g�
             "title": "Xác định chu kỳ và danh sách ID",
             "evidence_type": "screenshot",
             "required_count": 1,
-            "instruction": """### Mục tiêu (L.O.2 · Ch.3)
+            "instruction": """### Chuẩn đầu ra (CĐR01 · Ch.3)
 Đọc thông số đặc trưng của các frame định kỳ do các ECU trên bench phát ra.
 
 ### Các bước
@@ -123,7 +124,7 @@ So sánh lưu lượng CAN khi chìa khóa OFF và ON — chỉ nghe, không g�
             "title": "Phân biệt frame TX của app và RX từ bus",
             "evidence_type": "raw_frames",
             "required_count": 100,
-            "instruction": """### Mục tiêu (L.O.6)
+            "instruction": """### Chuẩn đầu ra (CĐR02)
 Phân biệt frame do app gửi (▲ REQUEST) và frame nhận từ bus (▼ RESPONSE).
 
 ### Các bước
@@ -143,7 +144,7 @@ Phân biệt frame do app gửi (▲ REQUEST) và frame nhận từ bus (▼ RES
             "title": "Xuất CSV và kiểm tra dữ liệu",
             "evidence_type": "screenshot",
             "required_count": 1,
-            "instruction": """### Mục tiêu (L.O.6)
+            "instruction": """### Chuẩn đầu ra (CĐR02)
 Lưu dữ liệu đo để phân tích và làm báo cáo.
 
 ### Các bước
@@ -161,7 +162,7 @@ Lưu dữ liệu đo để phân tích và làm báo cáo.
             "title": "Kết thúc buổi: ngắt nguồn và 5S",
             "evidence_type": "none",
             "required_count": 0,
-            "instruction": """### Mục tiêu (L.O.5)
+            "instruction": """### Chuẩn đầu ra (CĐR05)
 Kết thúc an toàn, trả bench về trạng thái ban đầu.
 
 ### Các bước
@@ -242,22 +243,22 @@ Kết thúc an toàn, trả bench về trạng thái ban đầu.
     "report": [
         {
             "type": "free_text",
-            "text": "Bảng thông số mạng CAN quan sát được: so sánh chìa OFF / ON (FRAMES, RATE, UNIQUE IDs) và 5 CAN ID chính (chu kỳ ms, frame/s, byte thay đổi). Nhận xét kết quả. (L.O.2, L.O.4)",
+            "text": "Bảng thông số mạng CAN quan sát được: so sánh chìa OFF / ON (FRAMES, RATE, UNIQUE IDs) và 5 CAN ID chính (chu kỳ ms, frame/s, byte thay đổi). Nhận xét kết quả. (CĐR01, CĐR04)",
             "hint": "Chỉ ghi số liệu nhóm đo thật trên bench.",
         },
         {
             "type": "image_upload",
-            "text": "Ảnh VOM đo điện áp nguồn 12 V trước khi cấp nguồn bench, ghi giá trị đo. (L.O.5)",
+            "text": "Ảnh VOM đo điện áp nguồn 12 V trước khi cấp nguồn bench, ghi giá trị đo. (CĐR05)",
             "hint": "Ảnh rõ màn hình VOM và vị trí que đo.",
         },
         {
             "type": "image_upload",
-            "text": "Sơ đồ khối chuỗi thiết bị chẩn đoán: tablet → CP2102 → STM32 → MCP2515 → bus CAN (IPC, BCM, chìa khóa), ghi chuẩn giao tiếp từng đoạn. (L.O.4, L.O.6)",
+            "text": "Sơ đồ khối chuỗi thiết bị chẩn đoán: tablet → CP2102 → STM32 → MCP2515 → bus CAN (IPC, BCM, chìa khóa), ghi chuẩn giao tiếp từng đoạn. (CĐR04, CĐR02)",
             "hint": "Vẽ tay hoặc vẽ máy, ghi USB / UART / SPI / CAN trên từng mũi tên.",
         },
         {
             "type": "free_text",
-            "text": "Phân công công việc trong nhóm (ai đo, ai thao tác app, ai ghi số liệu) và các điểm an toàn nhóm đã thực hiện. (L.O.3, L.O.5)",
+            "text": "Phân công công việc trong nhóm (ai đo, ai thao tác app, ai ghi số liệu) và các điểm an toàn nhóm đã thực hiện. (CĐR03, CĐR05)",
             "hint": "Ghi họ tên và vai trò từng thành viên có mặt.",
         },
     ],

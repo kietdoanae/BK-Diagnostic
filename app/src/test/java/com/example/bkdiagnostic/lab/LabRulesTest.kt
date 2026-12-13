@@ -75,6 +75,15 @@ class LabRulesTest {
         assertTrue(LabRules.parseOptions(null).isEmpty())
     }
 
+    @Test fun shuffledOptions_keepsOriginalKeysAndIsStable() {
+        val el: JsonElement = Json.parseToJsonElement("""{"A":"a","B":"b","C":"c","D":"d"}""")
+        val s1 = LabRules.shuffledOptions(el, 42L)
+        assertEquals(LabRules.parseOptions(el).toSet(), s1.toSet())   // cùng cặp (chữ gốc, nội dung)
+        assertEquals(s1, LabRules.shuffledOptions(el, 42L))            // cùng seed -> cùng thứ tự
+        val orders = (1L..30L).map { LabRules.shuffledOptions(el, it).map { p -> p.first } }.toSet()
+        assertTrue(orders.size > 1)                                    // seed khác -> thứ tự khác
+    }
+
     @Test fun mssvSuffix() {
         assertTrue(LabRules.mssvSuffixMatches("2012345", "345"))
         assertTrue(LabRules.mssvSuffixMatches(" 2012345 ", "3 45"))

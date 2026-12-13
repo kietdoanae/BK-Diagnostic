@@ -9,17 +9,17 @@
     <string name="btn_back_to_sign_in">Quay lại Đăng nhập</string>
     <string name="label_coming_soon">Sắp ra mắt</string>
     <string name="label_under_development">Đang phát triển</string>
-    <string name="cd_bk_logo">Logo BK</string>
-    <string name="cd_campus_bg">Cơ sở BK</string>
+    <string name="cd_bk_logo">BK Logo</string>
+    <string name="cd_campus_bg">BK Campus</string>
     <string name="cd_back">Quay lại</string>
 
     <!-- Login -->
-    <string name="login_hint_email_or_username">Email hoặc Tên đăng nhập</string>
-    <string name="login_hint_password">Mật khẩu</string>
-    <string name="login_remember_me">Ghi nhớ đăng nhập</string>
-    <string name="login_forgot_password">Quên mật khẩu?</string>
-    <string name="login_btn_sign_in">ĐĂNG NHẬP</string>
-    <string name="login_btn_create_account">TẠO TÀI KHOẢN</string>
+    <string name="login_hint_email_or_username">Email or Username</string>
+    <string name="login_hint_password">Password</string>
+    <string name="login_remember_me">Remember me</string>
+    <string name="login_forgot_password">Forgot password?</string>
+    <string name="login_btn_sign_in">SIGN IN</string>
+    <string name="login_btn_create_account">CREATE ACCOUNT</string>
 
     <!-- Register -->
     <string name="register_title">Tạo tài khoản</string>
@@ -64,15 +64,17 @@
     <string name="greeting_evening">Chào buổi tối</string>
     <string name="dashboard_status_online">Trực tuyến</string>
     <string name="dashboard_status_active">Hoạt động</string>
-    <string name="feature_diagnostics">Chẩn đoán</string>
+    <string name="feature_can_monitor">CAN Monitor</string>
+    <string name="feature_active_test">Active Test</string>
+    <string name="feature_diagnostics">CAN Monitor &amp; Active Test</string>
     <string name="feature_service">Dịch vụ</string>
-    <string name="feature_lab_mode">Thực hành Lab</string>
+    <string name="feature_lab_mode">LAB</string>
     <string name="feature_lab_mode_no_permission">Cần role sinh viên / giảng viên</string>
-    <string name="feature_data_manager">Quản lý dữ liệu</string>
-    <string name="feature_settings">Cài đặt</string>
-    <string name="feature_update">Cập nhật</string>
-    <string name="feature_remote_desktop">Điều khiển từ xa</string>
-    <string name="feature_support">Hỗ trợ</string>
+    <string name="feature_data_manager">Data Manager</string>
+    <string name="feature_settings">Settings</string>
+    <string name="feature_update">Update</string>
+    <string name="feature_remote_desktop">Remote Control</string>
+    <string name="feature_support">Support</string>
     <string name="feature_not_available">Chưa khả dụng</string>
 
     <!-- Brand Selection -->
@@ -211,7 +213,7 @@
 
     <!-- Fault History -->
     <string name="feature_fault_history">Lịch sử lỗi</string>
-    <string name="feature_obd">Chẩn đoán OBD</string>
+    <string name="feature_obd">OBD-II Diagnostics</string>
     <string name="feature_obd_desc">J1979 · VIN · Mã lỗi · Live data</string>
     <string name="feature_diagnostics_desc">Giám sát CAN · Active test</string>
     <string name="feature_lab_mode_desc">Bài thực hành có hướng dẫn</string>

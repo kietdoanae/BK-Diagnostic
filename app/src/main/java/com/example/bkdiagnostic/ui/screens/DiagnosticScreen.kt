@@ -86,7 +86,9 @@ fun DiagnosticScreen(
     isAdmin: Boolean = false,
     diagSettings: DiagnosticsSettings = DiagnosticsSettings(),
     /** Lab v3: mở thẳng sub-view ("RAW_MONITOR" | "ACTIVE_TEST"); null = hub. */
-    initialView: String? = null
+    initialView: String? = null,
+    /** Mở thẳng từ màn hình chính: Back ở sub-view thoát ra ngoài, không về hub. */
+    directView: Boolean = false
 ) {
     val viewModel: DiagnosticViewModel = viewModel(
         factory = DiagnosticViewModel.Factory(application, brandId, modelId, diagSettings)
@@ -125,8 +127,9 @@ fun DiagnosticScreen(
 
     // Nút back hệ thống → về hub (nếu đang ở sub-view) hoặc ra ngoài (từ hub)
     BackHandler(enabled = currentView != DiagView.HUB) {
-        currentView = DiagView.HUB
+        if (directView) onBack() else currentView = DiagView.HUB
     }
+    val backToHub: () -> Unit = { if (directView) onBack() else currentView = DiagView.HUB }
 
     when (currentView) {
         DiagView.HUB ->
@@ -140,14 +143,14 @@ fun DiagnosticScreen(
         DiagView.RAW_MONITOR ->
             RawMonitorScreen(
                 viewModel = viewModel,
-                onBack = { currentView = DiagView.HUB }
+                onBack = backToHub
             )
         DiagView.ACTIVE_TEST ->
             ActiveTestScreen(
                 viewModel = viewModel,
                 brandId   = brandId,
                 modelId   = modelId,
-                onBack    = { currentView = DiagView.HUB }
+                onBack    = backToHub
             )
         // DiagView.LIVE_DATA branch giữ lại để khi cần bật lại tính năng chỉ
         // việc thêm card vào Hub — màn hình đã sẵn sàng, không bị xoá.

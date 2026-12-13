@@ -98,7 +98,7 @@ export default function LabCatalog() {
           {items.map((lab) => {
             const color = LEVEL_COLOR(lab.level)
             const isFlagship = lab.code === 'LAB-03'
-            const isCapstone = lab.code === 'LAB-06'
+            const isCapstone = lab.code === 'LAB-04'
             return (
               <motion.div
                 key={lab.code}
