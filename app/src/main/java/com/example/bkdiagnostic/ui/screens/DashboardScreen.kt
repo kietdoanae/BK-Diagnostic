@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,6 +69,8 @@ private data class DashboardFeature(
 fun DashboardScreen(
     onLogout: () -> Unit,
     onDiagnosticsClick: () -> Unit = {},
+    onCanMonitorClick: () -> Unit = {},
+    onActiveTestClick: () -> Unit = {},
     onLabModeClick: () -> Unit = {},
     onFaultHistoryClick: () -> Unit = {},
     onObdClick: () -> Unit = {},
@@ -80,7 +83,8 @@ fun DashboardScreen(
 
     val sDiagnostics   = stringResource(R.string.feature_diagnostics)
     val sLabMode       = stringResource(R.string.feature_lab_mode)
-    val sDataManager   = stringResource(R.string.feature_data_manager)
+    val sCanMonitor    = stringResource(R.string.feature_can_monitor)
+    val sActiveTest    = stringResource(R.string.feature_active_test)
     val sSettings      = stringResource(R.string.feature_settings)
     val sUpdate        = stringResource(R.string.feature_update)
     val sRemoteDesktop = stringResource(R.string.feature_remote_desktop)
@@ -88,7 +92,6 @@ fun DashboardScreen(
     val sSupport       = stringResource(R.string.feature_support)
     val dDiagnostics   = stringResource(R.string.feature_diagnostics_desc)
     val dLabMode       = stringResource(R.string.feature_lab_mode_desc)
-    val dDataManager   = stringResource(R.string.feature_data_manager_desc)
     val dSettings      = stringResource(R.string.feature_settings_desc)
     val dUpdate        = stringResource(R.string.feature_update_desc)
     val dRemoteDesktop = stringResource(R.string.feature_remote_desktop_desc)
@@ -96,13 +99,13 @@ fun DashboardScreen(
     val dSupport       = stringResource(R.string.feature_support_desc)
 
     // Hàng 1 = các chức năng đang dùng được; hàng 2 = sắp có
-    val features = remember(sDiagnostics, sObd, canAccessLab) {
+    val features = remember(sCanMonitor, sActiveTest, sObd, canAccessLab) {
         listOf(
-            DashboardFeature("diagnostics",    "01", sDiagnostics,   dDiagnostics,   Icons.Filled.CarRepair,       isEnabled = true),
-            DashboardFeature("obd",            "02", sObd,           dObd,           Icons.Filled.Speed,           isEnabled = true),
-            DashboardFeature("lab_mode",       "03", sLabMode,       dLabMode,       Icons.Filled.Science,         isEnabled = canAccessLab),
-            DashboardFeature("settings",       "04", sSettings,      dSettings,      Icons.Filled.Settings,        isEnabled = true),
-            DashboardFeature("data_manager",   "05", sDataManager,   dDataManager,   Icons.Filled.Storage),
+            DashboardFeature("can_monitor",    "01", sCanMonitor,    dDiagnostics,   Icons.Filled.Storage,         isEnabled = true),
+            DashboardFeature("active_test",    "02", sActiveTest,    dDiagnostics,   Icons.Filled.CarRepair,       isEnabled = true),
+            DashboardFeature("obd",            "03", sObd,           dObd,           Icons.Filled.Speed,           isEnabled = true),
+            DashboardFeature("lab_mode",       "04", sLabMode,       dLabMode,       Icons.Filled.Science,         isEnabled = canAccessLab),
+            DashboardFeature("settings",       "05", sSettings,      dSettings,      Icons.Filled.Settings,        isEnabled = true),
             DashboardFeature("update",         "06", sUpdate,        dUpdate,        Icons.Filled.SystemUpdateAlt),
             DashboardFeature("remote_desktop", "07", sRemoteDesktop, dRemoteDesktop, Icons.Filled.DesktopWindows),
             DashboardFeature("support",        "08", sSupport,       dSupport,       Icons.Filled.SupportAgent),
@@ -140,12 +143,6 @@ fun DashboardScreen(
     val roleBgColor   = if (isAdmin) Color(0xFFFFB300) else Color.White.copy(alpha = 0.18f)
     val roleTextColor = if (isAdmin) Color(0xFF1A1A2E) else Color.White
     val initials = username.take(2).uppercase()
-    val currentHour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
-    val greeting = when (currentHour) {
-        in 5..11  -> stringResource(R.string.greeting_morning)
-        in 12..17 -> stringResource(R.string.greeting_afternoon)
-        else      -> stringResource(R.string.greeting_evening)
-    }
 
     // Trạng thái VCI cho dải trạng thái
     val context = LocalContext.current
@@ -211,11 +208,6 @@ fun DashboardScreen(
                     }
 
                     Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            text = greeting,
-                            fontSize = 15.sp,
-                            color = Color.White.copy(alpha = 0.70f)
-                        )
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -318,6 +310,8 @@ fun DashboardScreen(
                                 ActivityLogger.featureOpen(feature.title)
                                 when (feature.id) {
                                     "diagnostics" -> onDiagnosticsClick()
+                                    "can_monitor" -> onCanMonitorClick()
+                                    "active_test" -> onActiveTestClick()
                                     "lab_mode"    -> onLabModeClick()
                                     "settings"    -> onSettingsClick()
                                     "obd"         -> onObdClick()
@@ -370,13 +364,6 @@ private fun FeatureCard(
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp)) {
             // Hàng trên: mã module + đèn trạng thái
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "M-${feature.code}",
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = accent
-                )
                 Spacer(Modifier.weight(1f))
                 Box(Modifier.size(10.dp).clip(CircleShape).background(if (feature.isEnabled) LedGreen else LockGrey))
                 Spacer(Modifier.width(6.dp))
@@ -415,17 +402,10 @@ private fun FeatureCard(
                 fontSize = 26.sp,
                 lineHeight = 30.sp,
                 color = appColors.primaryText,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = feature.desc,
-                fontSize = 15.sp,
-                fontFamily = FontFamily.Monospace,
-                color = appColors.secondaryText,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }

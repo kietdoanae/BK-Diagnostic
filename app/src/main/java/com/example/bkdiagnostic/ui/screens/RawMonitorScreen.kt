@@ -264,6 +264,8 @@ private fun MonitorTabContent(viewModel: DiagnosticViewModel) {
             DirFilter.RX   -> sourceLog.filter { it.direction == Direction.RX }
         }
     }
+    // DELAY = thời gian từ frame trước CÙNG CAN ID và cùng chiều (đo chu kỳ gửi của từng ID)
+    val delays = remember(displayLog) { perIdDelays(displayLog) }
     // Count statistics riêng cho TX / RX (luôn tính trên sourceLog full)
     val (txCount, rxCount) = remember(sourceLog) {
         var tx = 0; var rx = 0
@@ -342,9 +344,7 @@ private fun MonitorTabContent(viewModel: DiagnosticViewModel) {
                         items = displayLog,
                         key = { _, entry -> entry.seq }
                     ) { index, entry ->
-                        val delayMs = if (index > 0)
-                            entry.timestampMs - displayLog[index - 1].timestampMs
-                        else 0L
+                        val delayMs = delays.getOrElse(index) { 0L }
                         RawFrameRow(
                             entry = entry,
                             delayMs = delayMs,
@@ -1264,8 +1264,9 @@ private fun exportToCsv(
     sb.append('\uFEFF')
     // Phase 2: thêm DIRECTION + SOURCE để phân biệt TX/RX và phân loại nguồn
     sb.appendLine("SEQ,TIME,TIMESTAMP_MS,DIRECTION,SOURCE,ADDRESS,CAN_FRAME_HEX,DELAY_MS,DECODED")
+    val delays = perIdDelays(frames)
     frames.forEachIndexed { i, e ->
-        val delay = if (i > 0) e.timestampMs - frames[i - 1].timestampMs else 0L
+        val delay = delays[i]
         val id    = "0x${e.canId.toString(16).uppercase().padStart(3, '0')}"
         val hex   = e.rawBytes.joinToString(" ") {
             it.toUByte().toInt().toString(16).uppercase().padStart(2, '0')
@@ -1381,4 +1382,16 @@ private suspend fun uploadExportToStorage(
             mapOf("filename" to filename, "bytes" to bytes.size))
         false
     }
+}
+
+/** Khoảng thời gian (ms) từ frame trước có cùng CAN ID và cùng chiều; 0 nếu là frame đầu tiên của ID đó. */
+private fun perIdDelays(frames: List<RawFrameEntry>): LongArray {
+    val last = HashMap<Long, Long>(64)
+    val out = LongArray(frames.size)
+    frames.forEachIndexed { i, e ->
+        val key = (e.canId.toLong() shl 1) or (if (e.direction == Direction.TX) 1L else 0L)
+        val prev = last.put(key, e.timestampMs)
+        out[i] = if (prev != null) e.timestampMs - prev else 0L
+    }
+    return out
 }

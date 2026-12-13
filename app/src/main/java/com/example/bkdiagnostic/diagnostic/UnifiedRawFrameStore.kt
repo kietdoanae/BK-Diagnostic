@@ -2,12 +2,17 @@ package com.example.bkdiagnostic.diagnostic
 
 import com.example.bkdiagnostic.communication.CanFrame
 import com.example.bkdiagnostic.lab.LabFrameTap
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.concurrent.ConcurrentLinkedDeque
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
-import kotlin.math.abs
 
 /**
  * Hướng (chiều) của 1 CAN frame trong log thống nhất.
@@ -26,21 +31,19 @@ enum class Direction { TX, RX }
  *    - Supabase upload
  *
  *  Thread-safe: dùng `ConcurrentLinkedDeque` + `AtomicInteger`.
- *  Memory: 20,000 entries × ~64 byte/entry ≈ 1.2 MB RAM.
+ *  Memory: 50,000 entries × ~100 byte/entry ≈ 5 MB RAM.
  *
- *  Gauge streaming có cơ chế **delta logging** — chỉ ghi khi giá trị thay đổi
- *  ≥ ngưỡng để tránh ngập log với data lặp lại.
+ *  2026-12-13: ghi **mọi** frame TX (Active Test 10 ms, gauge 100 ms) để Raw Monitor
+ *  đo được chu kỳ gửi trong bài thí nghiệm. Trước đây chỉ ghi khi nội dung đổi.
+ *  UI được cập nhật tối đa mỗi [EMIT_INTERVAL_MS] để không giật khi ~300 frame/s.
  */
 object UnifiedRawFrameStore {
 
     /** Maximum entries giữ trong ring buffer */
-    const val MAX_LOG = 20_000
+    const val MAX_LOG = 50_000
 
-    /** Gauge delta threshold — chỉ log nếu RPM/Speed thay đổi ≥ giá trị này */
-    private const val GAUGE_DELTA_THRESHOLD = 50
-
-    /** Số frame tối thiểu để emit snapshot mới (giảm recomposition) */
-    private const val SNAPSHOT_BATCH = 10
+    /** Khoảng tối thiểu giữa 2 lần emit snapshot cho UI (ms). */
+    private const val EMIT_INTERVAL_MS = 100L
 
     // ── Storage ──────────────────────────────────────────────────────────────
 
@@ -49,12 +52,13 @@ object UnifiedRawFrameStore {
     val flow: StateFlow<List<RawFrameEntry>> = _flow.asStateFlow()
 
     private val seqCounter = AtomicInteger(0)
+    /** Đếm phần tử deque (ConcurrentLinkedDeque.size là O(n)). */
+    private val sizeCounter = AtomicInteger(0)
 
-    // ── Gauge delta state ────────────────────────────────────────────────────
-
-    @Volatile private var lastGaugeRpm:     Int = Int.MIN_VALUE
-    @Volatile private var lastGaugeSpeed:   Int = Int.MIN_VALUE
-    @Volatile private var lastGaugeCoolant: Int = Int.MIN_VALUE
+    // ── Emit throttle ────────────────────────────────────────────────────────
+    private val flushScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val flushScheduled = AtomicBoolean(false)
+    @Volatile private var lastEmitAt = 0L
 
     // ── Public API ───────────────────────────────────────────────────────────
 
@@ -88,12 +92,9 @@ object UnifiedRawFrameStore {
     }
 
     /**
-     * Gauge streaming delta logging — chỉ ghi khi value thay đổi ≥ threshold.
-     *
-     *  - START/STOP frame luôn được ghi (force = true)
-     *  - Slider mid-drag: chỉ ghi nếu |new - last| ≥ 50
-     *
-     * Trả về true nếu entry đã được ghi.
+     * Ghi 1 frame gauge (RPM / Speed / Coolant). Mọi frame đều được ghi.
+     *  - force = true: frame START / STOP / reset → source "gauge_event"
+     *  - còn lại: frame stream định kỳ → source "gauge_stream"
      */
     fun addGaugeFrame(
         frame: CanFrame,
@@ -101,55 +102,29 @@ object UnifiedRawFrameStore {
         currentValue: Int,
         force: Boolean = false,
     ): Boolean {
-        val last = when (kind) {
-            GaugeKind.RPM     -> lastGaugeRpm
-            GaugeKind.SPEED   -> lastGaugeSpeed
-            GaugeKind.COOLANT -> lastGaugeCoolant
-        }
-        // Coolant chỉ có 60 giá trị (60..120) — threshold nhỏ hơn để mỗi °C đều log
-        val threshold = if (kind == GaugeKind.COOLANT) 1 else GAUGE_DELTA_THRESHOLD
-        val changed = last == Int.MIN_VALUE ||
-                      abs(currentValue - last) >= threshold
-        if (!force && !changed) return false
-
-        // Cập nhật state
-        when (kind) {
-            GaugeKind.RPM     -> lastGaugeRpm     = currentValue
-            GaugeKind.SPEED   -> lastGaugeSpeed   = currentValue
-            GaugeKind.COOLANT -> lastGaugeCoolant = currentValue
-        }
-
         val label = when (kind) {
             GaugeKind.RPM     -> "Gauge RPM=$currentValue"
             GaugeKind.SPEED   -> "Gauge SPEED=$currentValue km/h"
             GaugeKind.COOLANT -> "Gauge COOLANT=$currentValue °C"
-        }
-        val src = when {
-            force                   -> "gauge_event"   // START / STOP / reset
-            else                    -> "gauge_delta"
         }
         addEntry(
             direction = Direction.TX,
             canId     = frame.id,
             rawBytes  = frame.effectiveData(),
             decoded   = label,
-            source    = src
+            source    = if (force) "gauge_event" else "gauge_stream"
         )
         return true
     }
 
-    /** Reset gauge delta tracking — gọi khi START hoặc STOP gauge stream. */
-    fun resetGaugeDelta() {
-        lastGaugeRpm     = Int.MIN_VALUE
-        lastGaugeSpeed   = Int.MIN_VALUE
-        lastGaugeCoolant = Int.MIN_VALUE
-    }
+    /** Giữ cho tương thích (trước đây reset delta logging). */
+    fun resetGaugeDelta() = Unit
 
     /** Xoá toàn bộ log. Gọi từ UI khi user nhấn CLEAR. */
     fun clear() {
         deque.clear()
+        sizeCounter.set(0)
         seqCounter.set(0)
-        resetGaugeDelta()
         _flow.value = emptyList()
     }
 
@@ -175,23 +150,37 @@ object UnifiedRawFrameStore {
             source      = source
         )
         // O(1) trim oldest if at capacity
-        while (deque.size >= MAX_LOG) {
-            deque.pollFirst()
+        while (sizeCounter.get() >= MAX_LOG) {
+            if (deque.pollFirst() == null) { sizeCounter.set(0); break }
+            sizeCounter.decrementAndGet()
         }
         deque.addLast(entry)
+        sizeCounter.incrementAndGet()
 
-        // Emit snapshot mỗi 10 entries hoặc khi log còn rỗng
-        if (entry.seq % SNAPSHOT_BATCH == 0 || _flow.value.isEmpty()) {
-            _flow.value = deque.toList()
+        // Emit snapshot tối đa mỗi EMIT_INTERVAL_MS; frame cuối luôn được emit nhờ flush hẹn giờ
+        val now = entry.timestampMs
+        if (_flow.value.isEmpty() || now - lastEmitAt >= EMIT_INTERVAL_MS) {
+            emitNow(now)
+        } else if (flushScheduled.compareAndSet(false, true)) {
+            flushScope.launch {
+                delay(EMIT_INTERVAL_MS)
+                flushScheduled.set(false)
+                emitNow(System.currentTimeMillis())
+            }
         }
 
         // Lab v3: chỉ thu frame khi trạm Lab đang "Ghi N giây" (không stream lên DB).
         LabFrameTap.onEntry(entry)
     }
 
+    private fun emitNow(now: Long) {
+        lastEmitAt = now
+        _flow.value = deque.toList()
+    }
+
     /** Force emit snapshot — dùng khi UI cần fresh data ngay (vd: trước export). */
     fun forceEmitSnapshot() {
-        _flow.value = deque.toList()
+        emitNow(System.currentTimeMillis())
     }
 }
 

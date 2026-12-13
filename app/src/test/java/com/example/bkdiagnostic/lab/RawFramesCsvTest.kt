@@ -20,7 +20,19 @@ class RawFramesCsvTest {
         val lines = csv.removePrefix("﻿").trimEnd('\n').split('\n')
         assertEquals(3, lines.size)
         assertEquals("1,1000,TX,\"live_data\",0x7DF,\"02 01 0C\",0,\"Live \"\"RPM\"\"\"", lines[1])
-        assertEquals("2,1012,RX,\"bus\",0x7E8,\"04 41 0C 1A F8\",12,\"\"", lines[2])
+        assertEquals("2,1012,RX,\"bus\",0x7E8,\"04 41 0C 1A F8\",0,\"\"", lines[2])
+    }
+
+    @Test fun build_delayIsPerCanIdAndDirection() {
+        val csv = RawFramesCsv.build(listOf(
+            e(1, 1000, Direction.TX, 0x421, intArrayOf(0)),
+            e(2, 1003, Direction.TX, 0x416, intArrayOf(0)),
+            e(3, 1010, Direction.TX, 0x421, intArrayOf(0)),
+            e(4, 1011, Direction.RX, 0x421, intArrayOf(0)),
+            e(5, 1013, Direction.TX, 0x416, intArrayOf(0)),
+        ))
+        val delays = csv.removePrefix("﻿").trimEnd('\n').split('\n').drop(1).map { it.split(',')[6] }
+        assertEquals(listOf("0", "0", "10", "0", "10"), delays)
     }
 
     @Test fun summarize_countsDirectionsAndIds() {

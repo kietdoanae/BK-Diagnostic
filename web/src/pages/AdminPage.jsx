@@ -6,6 +6,7 @@ import {
   TeamOutlined, ExperimentOutlined, PlayCircleOutlined, FileDoneOutlined, UserOutlined,
   ProfileOutlined, FolderOpenOutlined, ApartmentOutlined, CrownOutlined,
   StarOutlined, CheckCircleOutlined, StopOutlined,
+  DatabaseOutlined,
 } from '@ant-design/icons'
 import { useSearchParams } from 'react-router-dom'
 import { PageHero, StatTile } from '../components/shell/ShellParts'
@@ -14,6 +15,7 @@ import { useUsers } from '../hooks/useUsers'
 import ActivityLogTab from './admin/ActivityLogTab'
 import { useAllExports } from '../hooks/useExports'
 import LabsAdminTab from './admin/LabsAdminTab'
+import QuestionBankTab from './teach/QuestionBankTab'
 import ClassesTab from './teach/ClassesTab'
 import SessionsTab from './teach/SessionsTab'
 import GradingTab from './teach/GradingTab'
@@ -310,7 +312,7 @@ function ExportsTab() {
   )
 }
 
-const ADMIN_TAB_KEYS = ['classes', 'labs', 'sessions', 'grading', 'users', 'logs', 'exports', 'wiring']
+const ADMIN_TAB_KEYS = ['classes', 'labs', 'qbank', 'sessions', 'grading', 'users', 'logs', 'exports', 'wiring']
 
 export default function AdminPage() {
   const { t } = useTranslation()
@@ -319,6 +321,7 @@ export default function AdminPage() {
   const items = [
     { key: 'classes', icon: <TeamOutlined />, label: t('lab3.tab.classes'), children: <ClassesTab /> },
     { key: 'labs', icon: <ExperimentOutlined />, label: t('lab3.tab.labs'), children: <LabsAdminTab /> },
+    { key: 'qbank', icon: <DatabaseOutlined />, label: t('qbank.tab'), children: <QuestionBankTab /> },
     { key: 'sessions', icon: <PlayCircleOutlined />, label: t('lab3.tab.sessions'), children: <SessionsTab /> },
     { key: 'grading', icon: <FileDoneOutlined />, label: t('lab3.tab.grading'), children: <GradingTab /> },
     { key: 'users', icon: <UserOutlined />, label: t('admin.tab.users'), children: <UsersTab /> },

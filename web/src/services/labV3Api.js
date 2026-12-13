@@ -129,6 +129,107 @@ export async function reorderQuestions(labId, phase, orderedIds) {
   return { error: null }
 }
 
+// ─── Ngân hàng câu hỏi (quiz đầu/cuối buổi) ─────────────────────────────────
+// Spec: docs/superpowers/specs/2026-12-13-question-bank-design.md
+
+const BANK_COLS = 'id, code, lab_id, phase, question_order, question_text, options, correct_answer, hint, lo, status, updated_at'
+
+export async function listBankQuestions() {
+  return supabase
+    .from('lab_questions')
+    .select(BANK_COLS)
+    .in('phase', ['pre_lab', 'post_lab'])
+    .order('code', { ascending: true })
+    .range(0, 9999)
+}
+
+async function nextOrder(labId, phase) {
+  const { data } = await supabase
+    .from('lab_questions')
+    .select('question_order')
+    .eq('lab_id', labId)
+    .eq('phase', phase)
+    .order('question_order', { ascending: false })
+    .limit(1)
+  return (data?.[0]?.question_order || 0) + 1
+}
+
+function bankPayload(q) {
+  return {
+    lab_id: q.lab_id,
+    phase: q.phase,
+    question_type: 'multiple_choice',
+    question_text: q.question_text?.trim(),
+    options: q.options,
+    correct_answer: q.correct_answer,
+    hint: q.hint?.trim() || null,
+    lo: q.lo?.trim() || null,
+    status: q.status || 'active',
+    points: 1,
+  }
+}
+
+/** Thêm câu mới (id rỗng) hoặc cập nhật. Đổi lab/loại thì cấp thứ tự mới ở cuối danh sách. */
+export async function saveBankQuestion(q, existing) {
+  const payload = bankPayload(q)
+  if (!existing) {
+    payload.question_order = await nextOrder(payload.lab_id, payload.phase)
+    return supabase.from('lab_questions').insert(payload).select(BANK_COLS).single()
+  }
+  if (existing.lab_id !== payload.lab_id || existing.phase !== payload.phase) {
+    payload.question_order = await nextOrder(payload.lab_id, payload.phase)
+  }
+  return supabase.from('lab_questions').update(payload).eq('id', existing.id).select(BANK_COLS).single()
+}
+
+export async function setBankStatus(ids, status) {
+  return supabase.from('lab_questions').update({ status }).in('id', ids)
+}
+
+/** Xoá an toàn: câu đã có SV làm sẽ được lưu trữ thay vì xoá. Trả { deleted, archived }. */
+export async function deleteBankQuestions(ids) {
+  return supabase.rpc('delete_lab_questions', { p_ids: ids })
+}
+
+export async function moveBankQuestions(ids, labId, phase) {
+  let order = await nextOrder(labId, phase)
+  for (const id of ids) {
+    const { error } = await supabase
+      .from('lab_questions')
+      .update({ lab_id: labId, phase, question_order: order++ })
+      .eq('id', id)
+    if (error) return { error }
+  }
+  return { error: null }
+}
+
+/** Import: rows = [{ existing?, ...câu }]. Câu mới được cấp thứ tự cuối danh sách của lab/loại. */
+export async function importBankQuestions(rows, onProgress) {
+  const orders = {}
+  let done = 0
+  for (const r of rows) {
+    const payload = bankPayload(r)
+    let res
+    if (r.existing) {
+      if (r.existing.lab_id !== payload.lab_id || r.existing.phase !== payload.phase) {
+        const k = `${payload.lab_id}|${payload.phase}`
+        orders[k] = orders[k] || (await nextOrder(payload.lab_id, payload.phase))
+        payload.question_order = orders[k]++
+      }
+      res = await supabase.from('lab_questions').update(payload).eq('id', r.existing.id)
+    } else {
+      const k = `${payload.lab_id}|${payload.phase}`
+      orders[k] = orders[k] || (await nextOrder(payload.lab_id, payload.phase))
+      payload.question_order = orders[k]++
+      res = await supabase.from('lab_questions').insert(payload)
+    }
+    if (res.error) return { error: res.error, done }
+    done++
+    onProgress?.(done)
+  }
+  return { error: null, done }
+}
+
 // ════════════════════════════════════════════════════════════════════════════
 //  Lab v3 — lớp học, buổi học, theo dõi trực tiếp, chấm điểm
 //  Schema: sql/migrations/2026-12-11-lab-v3.sql

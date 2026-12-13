@@ -33,6 +33,8 @@ export default function LabForm({ open, lab, onClose, onSaved }) {
           order_index: lab.order_index ?? 0,
           pre_quiz_pass_threshold: lab.pre_quiz_pass_threshold ?? 70,
           max_quiz_attempts: lab.max_quiz_attempts ?? 3,
+          quiz_pre_count: lab.quiz_pre_count ?? 10,
+          quiz_post_count: lab.quiz_post_count ?? 10,
           rubric: { ...DEFAULT_RUBRIC, ...(lab.rubric || {}) },
           is_published: !!lab.is_published,
         })
@@ -41,6 +43,8 @@ export default function LabForm({ open, lab, onClose, onSaved }) {
           order_index: 0,
           pre_quiz_pass_threshold: 70,
           max_quiz_attempts: 3,
+          quiz_pre_count: 10,
+          quiz_post_count: 10,
           rubric: { ...DEFAULT_RUBRIC },
           is_published: false,
         })
@@ -112,6 +116,16 @@ export default function LabForm({ open, lab, onClose, onSaved }) {
           rules={[{ required: true }]}
         >
           <InputNumber min={1} max={20} style={{ width: 140 }} />
+        </Form.Item>
+        <Form.Item label={t('qbank.drawCount')} extra={t('qbank.drawCountHelp')} style={{ marginBottom: 12 }}>
+          <Space size="large">
+            <Form.Item name="quiz_pre_count" label={t('qbank.phase.pre')} rules={[{ required: true }]} noStyle={false} style={{ marginBottom: 0 }}>
+              <InputNumber min={1} max={50} style={{ width: 120 }} />
+            </Form.Item>
+            <Form.Item name="quiz_post_count" label={t('qbank.phase.post')} rules={[{ required: true }]} style={{ marginBottom: 0 }}>
+              <InputNumber min={1} max={50} style={{ width: 120 }} />
+            </Form.Item>
+          </Space>
         </Form.Item>
         <Form.Item
           label={t('lab3.rubric.title')}

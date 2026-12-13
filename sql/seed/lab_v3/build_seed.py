@@ -6,7 +6,7 @@ Mỗi labNN.py khai báo biến LAB:
     "pre_threshold": 60,
     "steps":  [{"title","instruction"(markdown),"evidence_type"('none'|'raw_frames'|'active_test'|'screenshot'),
                 "required_count": int, "hint": str}],
-    "pre":    [{"text","options":{"A","B","C","D"},"answer":"A".."D","hint"}],   # 5 câu
+    "pre":    [{"text","options":{"A","B","C","D"},"answer":"A".."D","hint"}],   # 5 câu + bank/labNN_bank.py
     "post":   [ cùng dạng pre ],                                                  # 5 câu
     "report": [{"type":"free_text"|"image_upload","text","hint"}],              # 3-5 câu
   }
@@ -27,11 +27,22 @@ def lit(s):
     return f"${tag}${s}${tag}$"
 
 
-def load(p):
+def _mod(p):
     spec = importlib.util.spec_from_file_location(p.stem, p)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
-    return m.LAB
+    return m
+
+
+def load(p):
+    """LAB từ labNN.py + câu bổ sung trong bank/labNN_bank.py (PRE_EXTRA, POST_EXTRA)."""
+    lab = _mod(p).LAB
+    b = HERE / "bank" / f"{p.stem}_bank.py"
+    if b.exists():
+        m = _mod(b)
+        lab["pre"] = lab["pre"] + list(getattr(m, "PRE_EXTRA", []))
+        lab["post"] = lab["post"] + list(getattr(m, "POST_EXTRA", []))
+    return lab
 
 
 def check(lab):
@@ -45,7 +56,7 @@ def check(lab):
         if s["evidence_type"] == "none" and s.get("required_count", 0):
             errs.append(f"{c} step {i}: none with count")
     for ph in ("pre", "post"):
-        if len(lab[ph]) != 5:
+        if len(lab[ph]) < 5:
             errs.append(f"{c}: {ph} has {len(lab[ph])} questions")
         for i, q in enumerate(lab[ph], 1):
             if sorted(q["options"]) != ["A", "B", "C", "D"] or q["answer"] not in q["options"]:
@@ -53,6 +64,9 @@ def check(lab):
         answers = [q["answer"] for q in lab[ph]]
         if len(set(answers)) < 3:
             errs.append(f"{c} {ph}: answers poorly distributed {answers}")
+        texts = [q["text"].strip().lower() for q in lab[ph]]
+        if len(set(texts)) != len(texts):
+            errs.append(f"{c} {ph}: duplicate question text")
     if not 3 <= len(lab["report"]) <= 5:
         errs.append(f"{c}: report={len(lab['report'])}")
     return errs

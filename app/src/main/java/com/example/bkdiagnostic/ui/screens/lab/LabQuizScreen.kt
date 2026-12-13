@@ -99,7 +99,7 @@ fun LabQuizScreen(
             trailing = {
                 ui.student?.let { TechStatusChip(stringResource(R.string.lab_chip_student), it.fullName, fontSize = 16) }
                 if (ui.stage == QuizStage.QUESTIONS) {
-                    TechStatusChip(stringResource(R.string.lab_chip_answered), "${ui.answers.size}/${ui.questions.size}", fontSize = 16)
+                    TechStatusChip(stringResource(R.string.lab_chip_answered), "${ui.answers.size}/${ui.drawn.size}", fontSize = 16)
                 }
                 Spacer(Modifier.width(56.dp))
             }
@@ -248,7 +248,8 @@ private fun ConfirmMssv(ui: QuizUi, onConfirm: (String) -> Unit) {
                 modifier = Modifier.width(260.dp),
             )
             if (ui.confirmError) Text(stringResource(R.string.lab_quiz_confirm_wrong), color = TechColors.LedRed, fontSize = 18.sp)
-            LabBigButton(stringResource(R.string.lab_quiz_start), { onConfirm(input) }, enabled = input.length == 3,
+            ui.startError?.let { Text(labErrorText(it), color = TechColors.LedRed, fontSize = 18.sp, textAlign = TextAlign.Center) }
+            LabBigButton(stringResource(R.string.lab_quiz_start), { onConfirm(input) }, enabled = input.length == 3 && !ui.starting,
                 modifier = Modifier.fillMaxWidth(), height = 72.dp, color = TechColors.LedGreen.copy(alpha = 0.95f))
         }
     }
@@ -257,14 +258,15 @@ private fun ConfirmMssv(ui: QuizUi, onConfirm: (String) -> Unit) {
 @Composable
 private fun Questions(ui: QuizUi, vm: LabQuizViewModel) {
     val c = LocalAppColors.current
-    val q = ui.questions.getOrNull(ui.index) ?: return
-    val options = remember(q.id) { LabRules.parseOptions(q.options) }
+    val q = ui.drawn.getOrNull(ui.index) ?: return
+    // (chữ gốc, nội dung) đã trộn; hiển thị theo vị trí A, B, C, D
+    val options = ui.drawnOptions[q.id] ?: LabRules.parseOptions(q.options)
     var confirmSubmit by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // Thanh điều hướng câu hỏi
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            itemsIndexed(ui.questions) { i, qq ->
+            itemsIndexed(ui.drawn) { i, qq ->
                 val answered = ui.answers.containsKey(qq.id)
                 val current = i == ui.index
                 Box(
@@ -281,10 +283,11 @@ private fun Questions(ui: QuizUi, vm: LabQuizViewModel) {
         }
 
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(stringResource(R.string.lab_quiz_question_n, ui.index + 1, ui.questions.size),
+            Text(stringResource(R.string.lab_quiz_question_n, ui.index + 1, ui.drawn.size),
                 fontSize = 18.sp, fontFamily = FontFamily.Monospace, color = TechColors.Blue, fontWeight = FontWeight.Bold)
             Text(q.questionText, fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, color = c.primaryText)
-            options.forEach { (key, text) ->
+            options.forEachIndexed { pos, (key, text) ->
+                val label = ('A' + pos).toString()
                 val sel = ui.answers[q.id] == key
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 72.dp)
@@ -300,7 +303,7 @@ private fun Questions(ui: QuizUi, vm: LabQuizViewModel) {
                             .background(if (sel) Color.White else TechColors.Blue.copy(alpha = 0.12f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(key, fontSize = 26.sp, fontWeight = FontWeight.Black, color = TechColors.Blue)
+                        Text(label, fontSize = 26.sp, fontWeight = FontWeight.Black, color = TechColors.Blue)
                     }
                     Spacer(Modifier.width(18.dp))
                     Text(text, fontSize = 22.sp, color = if (sel) Color.White else c.primaryText, modifier = Modifier.weight(1f))
@@ -315,7 +318,7 @@ private fun Questions(ui: QuizUi, vm: LabQuizViewModel) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
             LabBigButton(stringResource(R.string.lab_prev), { vm.goTo(ui.index - 1) }, enabled = ui.index > 0,
                 icon = Icons.AutoMirrored.Filled.ArrowBack, outlined = true, modifier = Modifier.weight(1f))
-            if (ui.index < ui.questions.size - 1) {
+            if (ui.index < ui.drawn.size - 1) {
                 LabBigButton(stringResource(R.string.lab_next), { vm.goTo(ui.index + 1) },
                     icon = Icons.AutoMirrored.Filled.ArrowForward, modifier = Modifier.weight(1f))
             } else {
@@ -326,7 +329,7 @@ private fun Questions(ui: QuizUi, vm: LabQuizViewModel) {
     }
 
     if (confirmSubmit) {
-        val missing = ui.questions.size - ui.answers.size
+        val missing = ui.drawn.size - ui.answers.size
         LabConfirmDialog(
             title = stringResource(R.string.lab_quiz_submit),
             text = if (missing > 0) stringResource(R.string.lab_quiz_submit_missing, missing)
