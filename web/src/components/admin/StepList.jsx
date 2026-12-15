@@ -23,6 +23,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { reorderSteps, deleteStep } from '../../services/labV3Api'
 import StepForm from './StepForm'
 import { EVIDENCE_TYPES } from './formLayout'
+import { useFillHeight } from '../../hooks/useFillHeight'
 
 const EVIDENCE_LABEL = Object.fromEntries(EVIDENCE_TYPES.map((o) => [o.value, o.label]))
 
@@ -93,6 +94,8 @@ function SortableRow({ step, onEdit, onDelete }) {
 }
 
 export default function StepList({ labId, steps, onChanged }) {
+  // Card header (title + Add) stays put; only the rows scroll inside the drawer.
+  const [fillRef, fillY] = useFillHeight({ selector: null, min: 200 })
   const [formOpen, setFormOpen] = useState(false)
   const [editingStep, setEditingStep] = useState(null)
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }))
@@ -150,6 +153,7 @@ export default function StepList({ labId, steps, onChanged }) {
       {sorted.length === 0 ? (
         <List locale={{ emptyText: 'No steps yet' }} dataSource={[]} renderItem={() => null} />
       ) : (
+        <div ref={fillRef} className="bk-fill" style={{ maxHeight: fillY, overflowY: 'auto' }}>
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -172,6 +176,7 @@ export default function StepList({ labId, steps, onChanged }) {
             ))}
           </SortableContext>
         </DndContext>
+        </div>
       )}
 
       <StepForm

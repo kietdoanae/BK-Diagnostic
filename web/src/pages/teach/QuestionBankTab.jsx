@@ -15,6 +15,8 @@ import {
   listLabs, listBankQuestions, saveBankQuestion, setBankStatus, deleteBankQuestions, moveBankQuestions,
   importBankQuestions,
 } from '../../services/labV3Api'
+import { useFillHeight } from '../../hooks/useFillHeight'
+import PageToolbar from '../../components/shell/PageToolbar'
 
 const { Text } = Typography
 const KEYS = ['A', 'B', 'C', 'D']
@@ -125,6 +127,7 @@ async function parseImport(file, labs, bank, t) {
 // ── Component ────────────────────────────────────────────────────────────────
 export default function QuestionBankTab() {
   const { t } = useTranslation()
+  const [fillRef, fillY] = useFillHeight()
   const [labs, setLabs] = useState([])
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(false)
@@ -228,7 +231,7 @@ export default function QuestionBankTab() {
   return (
     <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
       <Card size="small">
-        <div className="qbank-toolbar">
+        <PageToolbar left={<>
           <Input.Search allowClear placeholder={t('qbank.search')} style={{ width: 200 }}
             onSearch={setQ} onChange={(e) => !e.target.value && setQ('')} />
           <Select aria-label="Lab" allowClear placeholder="Lab" style={{ width: 96 }} value={fLab} onChange={setFLab}
@@ -240,7 +243,7 @@ export default function QuestionBankTab() {
           <Select aria-label={t('qbank.col.status')} allowClear placeholder={t('qbank.col.status')} style={{ width: 104 }} value={fStatus} onChange={setFStatus}
             popupMatchSelectWidth={false}
             options={[{ value: 'active', label: t('qbank.status.active') }, { value: 'archived', label: t('qbank.status.archived') }]} />
-          <div className="qbank-toolbar-right">
+        </>} right={<>
             <Button icon={<UploadOutlined />} onClick={() => setImportOpen(true)}>{t('qbank.import')}</Button>
             <Button icon={<FileExcelOutlined />}
               onClick={() => exportXlsx(selected.length ? rows.filter((r) => selected.includes(r.id)) : filtered, labsById,
@@ -248,8 +251,7 @@ export default function QuestionBankTab() {
               {selected.length ? t('qbank.exportSelected', { n: selected.length }) : t('qbank.export')}
             </Button>
             <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing({})}>{t('qbank.add')}</Button>
-          </div>
-        </div>
+        </>} />
 
         {selected.length > 0 && (
           <Alert type="info" style={{ marginBottom: 12 }} title={
@@ -267,10 +269,11 @@ export default function QuestionBankTab() {
           } />
         )}
 
+        <div ref={fillRef} className="bk-fill">
         <Table rowKey="id" size="middle" loading={loading} dataSource={filtered} columns={columns}
           className="qbank-table" tableLayout="fixed"
           // Only the question rows scroll; the filters and the table header stay in place.
-          scroll={{ y: 'calc(100vh - 300px)' }}
+          scroll={{ x: 900, y: fillY }}
           expandable={{
             expandedRowRender, expandRowByClick: true, columnWidth: 40,
             expandIcon: ({ expanded, onExpand, record }) => (
@@ -279,9 +282,11 @@ export default function QuestionBankTab() {
                 onClick={(e) => { e.stopPropagation(); onExpand(record, e) }} />
             ),
           }}
-          rowSelection={{ selectedRowKeys: selected, onChange: setSelected }}
+          rowSelection={{ selectedRowKeys: selected, onChange: setSelected,
+            getCheckboxProps: (r) => ({ 'aria-label': `Select ${r.code}` }) }}
           pagination={{ pageSize: 10, showSizeChanger: false,
             showTotal: (n) => t('qbank.total', { n }) }} />
+        </div>
       </Card>
 
       <QuestionModal open={!!editing} row={editing} labOptions={labOptions} phaseOptions={phaseOptions}

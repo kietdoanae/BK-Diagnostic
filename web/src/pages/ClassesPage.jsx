@@ -5,6 +5,7 @@ import { PlusOutlined, SearchOutlined, UserOutlined, ExperimentOutlined } from '
 import { useTranslation } from 'react-i18next'
 import AppLayout from '../components/AppLayout'
 import { listClasses, createClass, updateClass, countClassLabs, listSessions } from '../services/labV3Api'
+import PageToolbar from '../components/shell/PageToolbar'
 
 export function ClassFormModal({ open, classRow, onClose, onSaved }) {
   const { t } = useTranslation()
@@ -93,10 +94,10 @@ export default function ClassesPage() {
     <AppLayout>
       <div style={{ maxWidth: 1200, margin: '0 auto', width: '100%' }}>
         {/* Page title is already in the top bar, so only the search box stays here. */}
-        <div style={{ marginBottom: 16 }}>
+        <PageToolbar style={{ marginBottom: 16 }} left={
           <Input prefix={<SearchOutlined />} allowClear placeholder={t('lab3.class.searchPlaceholder')}
             value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: 280 }} />
-        </div>
+        } />
         {classes === null ? (
           <div style={{ padding: 60, textAlign: 'center' }}><Spin /></div>
         ) : (

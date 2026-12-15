@@ -9,12 +9,15 @@ import {
 } from '../../services/labV3Api'
 import { autoAssignGroups, groupSizes } from '../../services/labV3Roster'
 import RosterImportModal from './RosterImportModal'
+import { useFillHeight } from '../../hooks/useFillHeight'
+import PageToolbar from '../shell/PageToolbar'
 
 const { Text } = Typography
 
 /** Class → Students: add one, import Excel, split into groups. */
 export default function RosterPanel({ classRow, onChanged }) {
   const { t } = useTranslation()
+  const [fillRef, fillY] = useFillHeight()
   const [students, setStudents] = useState([])
   const [loading, setLoading] = useState(false)
   const [search, setSearch] = useState('')
@@ -108,9 +111,12 @@ export default function RosterPanel({ classRow, onChanged }) {
 
   return (
     <div>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setAddOpen(true)}>{t('cls.addStudent')}</Button>
-        <Button icon={<UploadOutlined />} onClick={() => setImportOpen(true)}>{t('cls.importExcel')}</Button>
+      <PageToolbar
+        left={
+          <Input prefix={<SearchOutlined />} allowClear placeholder={t('lab3.roster.searchPlaceholder')}
+            value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: 240 }} />
+        }
+        right={<>
         <Dropdown
           disabled={!students.length}
           menu={{
@@ -123,9 +129,10 @@ export default function RosterPanel({ classRow, onChanged }) {
         >
           <Button icon={<ThunderboltOutlined />}>{t('cls.splitGroups')}</Button>
         </Dropdown>
-        <Input prefix={<SearchOutlined />} allowClear placeholder={t('lab3.roster.searchPlaceholder')}
-          value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: 240, marginLeft: 'auto' }} />
-      </div>
+        <Button icon={<UploadOutlined />} onClick={() => setImportOpen(true)}>{t('cls.importExcel')}</Button>
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => setAddOpen(true)}>{t('cls.addStudent')}</Button>
+        </>}
+      />
 
       {students.length > 0 && (
         <div style={{ marginBottom: 10, display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -135,15 +142,18 @@ export default function RosterPanel({ classRow, onChanged }) {
         </div>
       )}
 
-      <Table
-        rowKey="id"
-        size="middle"
-        loading={loading}
-        columns={columns}
-        dataSource={filtered}
-        pagination={{ pageSize: 50, hideOnSinglePage: true }}
-        locale={{ emptyText: <Empty description={t('cls.noStudents')} /> }}
-      />
+      <div ref={fillRef} className="bk-fill">
+        <Table
+          rowKey="id"
+          size="middle"
+          loading={loading}
+          columns={columns}
+          dataSource={filtered}
+          pagination={{ pageSize: 10, hideOnSinglePage: true }}
+          scroll={{ y: fillY }}
+          locale={{ emptyText: <Empty description={t('cls.noStudents')} /> }}
+        />
+      </div>
 
       <RosterImportModal
         open={importOpen}

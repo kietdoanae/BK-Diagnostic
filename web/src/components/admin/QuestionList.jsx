@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next'
 import { reorderQuestions, deleteQuestion } from '../../services/labV3Api'
 import QuestionForm from './QuestionForm'
 import { QUESTION_TYPE_LABEL } from './formLayout'
+import { useFillHeight } from '../../hooks/useFillHeight'
 
 const { Text } = Typography
 
@@ -89,6 +90,8 @@ function SortableRow({ q, onEdit, onDelete }) {
 }
 
 export default function QuestionList({ labId, phase, questions, onChanged }) {
+  // Card header (title + Add) stays put; only the rows scroll inside the drawer.
+  const [fillRef, fillY] = useFillHeight({ selector: null, min: 200 })
   const { t } = useTranslation()
   const [formOpen, setFormOpen] = useState(false)
   const [editingQ, setEditingQ] = useState(null)
@@ -159,6 +162,7 @@ export default function QuestionList({ labId, phase, questions, onChanged }) {
       {sorted.length === 0 ? (
         <div style={{ padding: 16, color: '#9ca3af' }}>No questions yet</div>
       ) : (
+        <div ref={fillRef} className="bk-fill" style={{ maxHeight: fillY, overflowY: 'auto' }}>
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -181,6 +185,7 @@ export default function QuestionList({ labId, phase, questions, onChanged }) {
             ))}
           </SortableContext>
         </DndContext>
+        </div>
       )}
 
       <QuestionForm

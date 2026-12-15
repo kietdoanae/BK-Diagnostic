@@ -6,6 +6,8 @@ import {
   listLabs, listClassLabs, addClassLabs, removeClassLab, listSessions, openSession, closeSession,
 } from '../../services/labV3Api'
 import SessionLiveBoard from './SessionLiveBoard'
+import { useFillHeight } from '../../hooks/useFillHeight'
+import PageToolbar from '../shell/PageToolbar'
 
 function fmtDate(v, lang) {
   return v ? new Date(v).toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB') : ''
@@ -17,6 +19,7 @@ function fmtDate(v, lang) {
  */
 export default function ClassLabsPanel({ classRow, onGrade, onChanged }) {
   const { t, i18n } = useTranslation()
+  const [fillRef, fillY] = useFillHeight({ selector: null })
   const lang = (i18n.language || 'en').slice(0, 2)
   const [allLabs, setAllLabs] = useState([])
   const [assigned, setAssigned] = useState([])
@@ -97,16 +100,18 @@ export default function ClassLabsPanel({ classRow, onGrade, onChanged }) {
 
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'center', marginBottom: 12, gap: 8 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setAddOpen(true)} disabled={!addable.length}>
-          {t('cls.addLab')}
-        </Button>
-        <span style={{ color: '#374151', fontSize: 13 }}>{t('cls.labsHint')}</span>
-      </div>
+      <PageToolbar
+        right={
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => setAddOpen(true)} disabled={!addable.length}>
+            {t('cls.addLab')}
+          </Button>
+        }
+      />
 
       {!assigned.length && <Empty description={t('cls.noLabs')} style={{ padding: 32 }} />}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div ref={fillRef} className="bk-fill"
+        style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: fillY, overflowY: 'auto' }}>
         {assigned.map(({ lab }) => {
           const s = lastByLab[lab.id]
           const running = s?.status === 'OPEN'

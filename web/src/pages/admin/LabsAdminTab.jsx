@@ -29,11 +29,14 @@ import {
 import LabForm from '../../components/admin/LabForm'
 import StepList from '../../components/admin/StepList'
 import QuestionList from '../../components/admin/QuestionList'
+import { useFillHeight } from '../../hooks/useFillHeight'
+import PageToolbar from '../../components/shell/PageToolbar'
 
 const { Text, Title } = Typography
 
 export default function LabsAdminTab() {
   const { t } = useTranslation()
+  const [fillRef, fillY] = useFillHeight()
   const [labs, setLabs] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -152,48 +155,46 @@ export default function LabsAdminTab() {
 
   return (
     <Card style={{ borderRadius: 6 }} styles={{ body: { padding: 0 } }}>
-      <div
-        style={{
-          padding: '12px 16px',
-          borderBottom: '1px solid #f0f0f0',
-          display: 'flex',
-          gap: 12,
-          alignItems: 'center',
-        }}
-      >
-        <Input
-          prefix={<SearchOutlined />}
-          placeholder={t('admin.labsTab.searchPlaceholder')}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          style={{ width: 280 }}
-          allowClear
-        />
-        <Button icon={<ReloadOutlined />} onClick={reload}>
-          {t('common.refresh')}
-        </Button>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          style={{ marginLeft: 'auto' }}
-          onClick={() => {
-            setEditingLab(null)
-            setLabFormOpen(true)
-          }}
-        >
-          {t('admin.lab.createBtn')}
-        </Button>
-      </div>
-
-      <Table
-        rowKey="id"
-        loading={loading}
-        size="small"
-        columns={columns}
-        dataSource={filtered}
-        pagination={{ pageSize: 20 }}
-        scroll={{ x: 'max-content' }}
+      <PageToolbar
+        bordered
+        left={
+          <Input
+            prefix={<SearchOutlined />}
+            placeholder={t('admin.labsTab.searchPlaceholder')}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            style={{ width: 280 }}
+            allowClear
+          />
+        }
+        right={<>
+          <Button icon={<ReloadOutlined />} onClick={reload}>
+            {t('common.refresh')}
+          </Button>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => {
+              setEditingLab(null)
+              setLabFormOpen(true)
+            }}
+          >
+            {t('admin.lab.createBtn')}
+          </Button>
+        </>}
       />
+
+      <div ref={fillRef} className="bk-fill">
+        <Table
+          rowKey="id"
+          loading={loading}
+          size="small"
+          columns={columns}
+          dataSource={filtered}
+          pagination={{ pageSize: 10 }}
+          scroll={{ x: 'max-content', y: fillY }}
+        />
+      </div>
 
       <LabForm
         open={labFormOpen}

@@ -10,6 +10,8 @@ import { PageHero, StatTile } from '../components/shell/ShellParts'
 import AppLayout from '../components/AppLayout'
 import { useUsers } from '../hooks/useUsers'
 import { useAllExports } from '../hooks/useExports'
+import { useFillHeight } from '../hooks/useFillHeight'
+import PageToolbar from '../components/shell/PageToolbar'
 
 const { Text } = Typography
 const { Option } = Select
@@ -26,6 +28,7 @@ function UsersTab() {
   } = useUsers()
 
   const [editModal, setEditModal] = useState(null)
+  const [fillRef, fillY] = useFillHeight()
 
   const statsCards = [
     { label: 'Total Users', value: stats.total, color: '#1565C0', icon: <TeamOutlined /> },
@@ -117,7 +120,7 @@ function UsersTab() {
       </Row>
 
       <Card styles={{ body: { padding: 0 } }}>
-        <div style={{ padding: '12px 16px', borderBottom: '1px solid #EEF2F7', display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+        <PageToolbar bordered left={<>
           <Input prefix={<SearchOutlined />} placeholder="Search name, email or username…" value={search} onChange={e => setSearch(e.target.value)} style={{ width: 260 }} />
           <Select aria-label="All Roles" value={filterRole || undefined} onChange={v => setFilterRole(v ?? '')} placeholder="All Roles" allowClear style={{ width: 140 }}>
             {['admin','moderator','instructor','student','user','guest'].map(r => <Option key={r} value={r}>{r.charAt(0).toUpperCase() + r.slice(1)}</Option>)}
@@ -125,14 +128,16 @@ function UsersTab() {
           <Select aria-label="All Statuses" value={filterStatus || undefined} onChange={v => setFilterStatus(v ?? '')} placeholder="All Statuses" allowClear style={{ width: 150 }}>
             {['active','inactive','pending','suspended','banned'].map(s => <Option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</Option>)}
           </Select>
-          <Button icon={<ExportOutlined />} onClick={exportCSV} style={{ marginLeft: 'auto' }}>Export CSV</Button>
-        </div>
+        </>} right={<Button icon={<ExportOutlined />} onClick={exportCSV}>Export CSV</Button>} />
         {error && <Alert message={error} type="warning" style={{ margin: '8px 16px' }} />}
-        <Table
-          columns={columns} dataSource={users} rowKey="id" loading={loading}
-          size="small"
-          pagination={{ current: page, pageSize, total: users.length, onChange: (p, ps) => { setPage(p); setPageSize(ps) }, showSizeChanger: true, pageSizeOptions: ['10','25','50'] }}
-        />
+        <div ref={fillRef} className="bk-fill">
+          <Table
+            columns={columns} dataSource={users} rowKey="id" loading={loading}
+            size="small"
+            scroll={{ x: 800, y: fillY }}
+            pagination={{ current: page, pageSize, total: users.length, onChange: (p, ps) => { setPage(p); setPageSize(ps) }, showSizeChanger: true, pageSizeOptions: ['10','25','50'] }}
+          />
+        </div>
       </Card>
 
       <Modal open={!!editModal} onCancel={() => setEditModal(null)} footer={null} title={`Edit ${editModal?.field} — ${editModal?.user?.username}`}>
@@ -168,6 +173,7 @@ function formatBytes(bytes) {
 
 export function ExportsTab() {
   const { t } = useTranslation()
+  const [fillRef, fillY] = useFillHeight()
   const { records, loading, error, reload, getDownloadUrl, setFilterBrand, setFilterUser } = useAllExports()
   const [downloading, setDownloading] = useState({})
   const [brandInput, setBrandInput] = useState('')
@@ -263,7 +269,7 @@ export function ExportsTab() {
 
   return (
     <Card styles={{ body: { padding: 0 } }}>
-      <div style={{ padding: '12px 16px', borderBottom: '1px solid #EEF2F7', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+      <PageToolbar bordered left={<>
         <Input
           prefix={<SearchOutlined />}
           placeholder={t('admin.exportsTab.filterUser')}
@@ -286,20 +292,24 @@ export function ExportsTab() {
         <Text strong style={{ fontSize: 14 }}>
           {t('admin.exportsTab.totalLabel')} <Text style={{ color: '#1565C0' }}>{records.length}</Text> {t('admin.exportsTab.files')}
         </Text>
-        <Button icon={<ReloadOutlined />} onClick={reload} loading={loading} style={{ marginLeft: 'auto' }}>
+      </>} right={
+        <Button icon={<ReloadOutlined />} onClick={reload} loading={loading}>
           {t('admin.exportsTab.refresh')}
         </Button>
-      </div>
+      } />
       {error && <Alert message={error} type="error" style={{ margin: '8px 16px' }} />}
-      <Table
-        columns={columns}
-        dataSource={records}
-        rowKey="id"
-        loading={loading}
-        size="small"
-        pagination={{ pageSize: 20, showTotal: (n) => t('admin.exportsTab.totalFmt', { n }), showSizeChanger: false }}
-        locale={{ emptyText: t('admin.exportsTab.empty') }}
-      />
+      <div ref={fillRef} className="bk-fill">
+        <Table
+          columns={columns}
+          dataSource={records}
+          rowKey="id"
+          loading={loading}
+          size="small"
+          scroll={{ x: 800, y: fillY }}
+          pagination={{ pageSize: 10, showTotal: (n) => t('admin.exportsTab.totalFmt', { n }), showSizeChanger: false }}
+          locale={{ emptyText: t('admin.exportsTab.empty') }}
+        />
+      </div>
     </Card>
   )
 }

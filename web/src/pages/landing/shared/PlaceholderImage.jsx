@@ -51,10 +51,10 @@ export default function PlaceholderImage({ path, alt, ratio = '16/9', caption })
         ) : (
           <>
             <div style={{ fontSize: 32, opacity: 0.4 }}>📷</div>
-            <div style={{ fontSize: 12, color: 'var(--ink-500)', textAlign: 'center', fontWeight: 600 }}>
+            <div style={{ fontSize: 12, color: '#4B5563', textAlign: 'center', fontWeight: 600 }}>
               {t('landing.imagePending')}
             </div>
-            <code style={{ fontSize: 11, color: 'var(--ink-500)', fontFamily: 'var(--font-mono)' }}>
+            <code style={{ fontSize: 11, color: '#4B5563', fontFamily: 'var(--font-mono)' }}>
               landing/{path}
             </code>
           </>
