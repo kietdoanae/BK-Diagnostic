@@ -12,6 +12,8 @@ import {
 import { useSessionBoard } from '../../hooks/useSessionBoard'
 import { exportGradesXlsx } from '../../services/labV3Export'
 import GroupDetailDrawer from '../../components/teach/GroupDetailDrawer'
+import { useFillHeight } from '../../hooks/useFillHeight'
+import PageToolbar from '../../components/shell/PageToolbar'
 
 const { Text } = Typography
 
@@ -21,6 +23,8 @@ function fmt(v) {
 
 export default function GradingTab({ initialSessionId, fixedSessionId }) {
   const { t } = useTranslation()
+  // Rubric + group cards sit above this table, so allow a shorter list before the page itself scrolls.
+  const [fillRef, fillY] = useFillHeight({ min: 160 })
   const [classes, setClasses] = useState([])
   const [sessions, setSessions] = useState([])
   const [classId, setClassId] = useState(null)
@@ -164,20 +168,25 @@ export default function GradingTab({ initialSessionId, fixedSessionId }) {
 
   const rubric = session?.lab?.rubric || {}
   const drawerRun = drawerGroup ? runs.find((r) => r.group_no === drawerGroup) : null
+  const rubricLine = (
+    <Text type="secondary">
+      {t('lab3.grade.rubricLine', { pre: rubric.pre_quiz ?? 0, practice: rubric.practice ?? 0, post: rubric.post_quiz ?? 0, report: rubric.report ?? 0 })}
+    </Text>
+  )
 
   return (
     <Space direction="vertical" size={16} style={{ width: '100%' }}>
       <Card style={{ borderRadius: 6 }}>
-        <Space wrap size={12}>
-          {!fixedSessionId && <Select aria-label={t('lab3.grade.filterClass')}
+        <PageToolbar style={{ marginBottom: 0 }} left={fixedSessionId ? (session && rubricLine) : <>
+          <Select aria-label={t('lab3.grade.filterClass')}
             allowClear
             style={{ width: 240 }}
             placeholder={t('lab3.grade.filterClass')}
             value={classId}
             onChange={(v) => setClassId(v ?? null)}
             options={classes.map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` }))}
-          />}
-          {!fixedSessionId && <Select aria-label={t('lab3.grade.pickSession')}
+          />
+          <Select aria-label={t('lab3.grade.pickSession')}
             showSearch
             optionFilterProp="label"
             style={{ width: 420 }}
@@ -188,7 +197,8 @@ export default function GradingTab({ initialSessionId, fixedSessionId }) {
               value: s.id,
               label: `${s.class?.code} · ${s.lab?.code} · ${new Date(s.opened_at).toLocaleDateString('vi-VN')}${s.status === 'OPEN' ? ` (${t('lab3.sessionStatus.OPEN')})` : ''}`,
             }))}
-          />}
+          />
+        </>} right={<>
           <Button icon={<ReloadOutlined />} onClick={() => { loadLists(); board.reload(); loadGrades() }}>{t('common.refresh')}</Button>
           <Button type="primary" icon={<FileExcelOutlined />} disabled={!session} loading={exporting} onClick={exportSession}
             style={{ background: '#2E7D32' }}>
@@ -197,14 +207,8 @@ export default function GradingTab({ initialSessionId, fixedSessionId }) {
           <Button icon={<FileExcelOutlined />} disabled={!session} loading={exporting} onClick={exportClass}>
             {t('lab3.grade.exportClass')}
           </Button>
-        </Space>
-        {session && (
-          <div style={{ marginTop: 10 }}>
-            <Text type="secondary">
-              {t('lab3.grade.rubricLine', { pre: rubric.pre_quiz ?? 0, practice: rubric.practice ?? 0, post: rubric.post_quiz ?? 0, report: rubric.report ?? 0 })}
-            </Text>
-          </div>
-        )}
+        </>} />
+        {session && !fixedSessionId && <div style={{ marginTop: 10 }}>{rubricLine}</div>}
       </Card>
 
       {!sessionId ? (
@@ -235,15 +239,17 @@ export default function GradingTab({ initialSessionId, fixedSessionId }) {
           </Card>
 
           <Card style={{ borderRadius: 6 }} styles={{ body: { padding: 0 } }} title={t('lab3.grade.tableTitle')}>
-            <Table
-              rowKey="student_id"
-              size="small"
-              loading={gradesLoading}
-              columns={columns}
-              dataSource={grades}
-              pagination={false}
-              scroll={{ x: 'max-content' }}
-            />
+            <div ref={fillRef} className="bk-fill">
+              <Table
+                rowKey="student_id"
+                size="small"
+                loading={gradesLoading}
+                columns={columns}
+                dataSource={grades}
+                pagination={false}
+                scroll={{ x: 'max-content', y: fillY }}
+              />
+            </div>
           </Card>
         </>
       )}

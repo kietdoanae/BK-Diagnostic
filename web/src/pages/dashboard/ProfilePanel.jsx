@@ -14,6 +14,7 @@ import { supabase } from '../../services/supabase'
 import { useMyExports } from '../../hooks/useExports'
 import { ShellCard } from '../../components/shell/ShellParts'
 import { avatarColor, formatBytes, roleMeta } from '../../components/shell/shellUtils'
+import { useFillHeight } from '../../hooks/useFillHeight'
 
 const { Text } = Typography
 
@@ -72,6 +73,8 @@ function OnceUpdateCard({ icon, accentColor, title, subtitle, fieldName, inputPl
 // ── Export history ────────────────────────────────────────────────────────────
 function ExportHistoryCard({ session }) {
   const { t } = useTranslation()
+  // Profile forms sit above this card, so the page may scroll; the header still stays fixed over the rows.
+  const [fillRef, fillY] = useFillHeight({ min: 320 })
   const userId = session?.user?.id
   const { records, loading, error, reload, getDownloadUrl } = useMyExports(userId)
   const [downloading, setDownloading] = useState({})
@@ -138,10 +141,12 @@ function ExportHistoryCard({ session }) {
       style={{ marginTop: 16 }}
     >
       {error && <Alert type="error" title={error} style={{ margin: 12 }} />}
-      <Table dataSource={records} columns={columns} rowKey="id" loading={loading} size="small"
-        scroll={{ x: 720 }}
-        pagination={{ pageSize: 10, showTotal: (n) => t('dashboardPage.export.totalFmt', { count: n }) }}
-        locale={{ emptyText: t('dashboardPage.export.empty') }} />
+      <div ref={fillRef} className="bk-fill">
+        <Table dataSource={records} columns={columns} rowKey="id" loading={loading} size="small"
+          scroll={{ x: 720, y: fillY }}
+          pagination={{ pageSize: 10, showTotal: (n) => t('dashboardPage.export.totalFmt', { count: n }) }}
+          locale={{ emptyText: t('dashboardPage.export.empty') }} />
+      </div>
     </ShellCard>
   )
 }

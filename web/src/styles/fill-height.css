@@ -1,0 +1,2 @@
+/* useFillHeight wrapper: contains child margins (pagination) so the measured box is exact. */
+.bk-fill { display: flow-root; }

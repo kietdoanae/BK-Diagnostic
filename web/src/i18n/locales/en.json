@@ -1662,7 +1662,6 @@
     "studentAdded": "Added {{name}}",
     "noStudents": "No students yet. Add them one by one or import an Excel list.",
     "addLab": "Add lab",
-    "labsHint": "Students run each lab on the test bench.",
     "noLabs": "No labs yet. Click \"Add lab\" to choose the labs this class will do.",
     "labsAdded_one": "{{count}} lab added",
     "labsAdded_other": "{{count}} labs added",

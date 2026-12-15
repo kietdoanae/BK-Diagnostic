@@ -10,6 +10,8 @@ import {
 } from '@ant-design/icons'
 import { useActivityLogs, fetchAllForExport, fetchSessionTimeline } from '../../hooks/useActivityLogs'
 import { logEvent } from '../../services/activityLog'
+import { useFillHeight } from '../../hooks/useFillHeight'
+import PageToolbar from '../../components/shell/PageToolbar'
 
 const { Text } = Typography
 const { RangePicker } = DatePicker
@@ -236,6 +238,7 @@ function SessionDrawer({ sessionId, onClose, onFilter, t }) {
 
 export default function ActivityLogTab() {
   const { t } = useTranslation()
+  const [fillRef, fillY] = useFillHeight()
   const {
     filters, updateFilters, resetFilters, page, setPage, pageSize, setPageSize,
     rows, total, loading, error, stats, facets, live, setLive, reload,
@@ -305,7 +308,10 @@ export default function ActivityLogTab() {
       <StatsHeader stats={stats} t={t} onCategory={c => updateFilters({ category: c })} />
 
       <Card style={{ borderRadius: 6 }} styles={{ body: { padding: 0 } }}>
-        <div style={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        <PageToolbar bordered left={<>
+          <Input.Search allowClear placeholder={t('activityLog.searchPlaceholder')} style={{ width: 220 }}
+            value={searchInput} onChange={e => { setSearchInput(e.target.value); if (!e.target.value) updateFilters({ search: '' }) }}
+            onSearch={v => updateFilters({ search: v })} />
           <Select aria-label="Time range" value={filters.preset} style={{ width: 130 }} onChange={v => updateFilters({ preset: v })}
             options={[
               { value: '1h', label: t('activityLog.range1h') },
@@ -337,16 +343,13 @@ export default function ActivityLogTab() {
           <Select aria-label={t('activityLog.allActions')} allowClear showSearch placeholder={t('activityLog.allActions')} style={{ width: 190 }}
             value={filters.action ?? undefined} onChange={v => updateFilters({ action: v ?? null })}
             options={facets.actions.map(a => ({ value: a, label: a }))} />
-          <Input.Search allowClear placeholder={t('activityLog.searchPlaceholder')} style={{ width: 220 }}
-            value={searchInput} onChange={e => { setSearchInput(e.target.value); if (!e.target.value) updateFilters({ search: '' }) }}
-            onSearch={v => updateFilters({ search: v })} />
           {filters.session && (
             <Tag closable color="processing" onClose={() => updateFilters({ session: null })}>
               {t('activityLog.colSession')}: {filters.session.slice(0, 10)}…
             </Tag>
           )}
           <Button icon={<ClearOutlined />} onClick={() => { setSearchInput(''); setUserInput(''); resetFilters() }}>{t('activityLog.clearFilters')}</Button>
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }}>
+        </>} right={<>
             <Tooltip title={t('activityLog.liveTailHint')}>
               <Space size={4}><Switch size="small" checked={live} onChange={setLive} aria-label={t('activityLog.liveTail')} /><Text style={{ fontSize: 12 }}>{t('activityLog.liveTail')}</Text></Space>
             </Tooltip>
@@ -364,26 +367,27 @@ export default function ActivityLogTab() {
                 </Dropdown>
               </Space.Compact>
             </Tooltip>
-          </div>
-        </div>
+        </>} />
         {error && <Alert type="error" message={error} style={{ margin: '8px 16px' }} />}
+        <div ref={fillRef} className="bk-fill">
         <Table
           columns={columns}
           dataSource={rows}
           rowKey="id"
           loading={loading}
           size="small"
-          scroll={{ x: 1200 }}
+          scroll={{ x: 1200, y: fillY }}
           expandable={{ expandedRowRender: r => <RowDetail row={r} t={t} /> }}
           onRow={r => ({ style: r.level === 'ERROR' ? { background: '#fef2f2' } : r.level === 'WARN' ? { background: '#fffbeb' } : undefined })}
           locale={{ emptyText: t('activityLog.noData') }}
           pagination={{
             current: page, pageSize, total,
-            showSizeChanger: true, pageSizeOptions: ['25', '50', '100', '200'],
+            showSizeChanger: true, pageSizeOptions: ['10', '25', '50', '100', '200'],
             showTotal: n => t('activityLog.totalRows', { n: n.toLocaleString() }),
             onChange: (p, ps) => { if (ps !== pageSize) { setPageSize(ps); setPage(1) } else setPage(p) },
           }}
         />
+        </div>
       </Card>
 
       <SessionDrawer sessionId={timelineSession} onClose={() => setTimelineSession(null)} t={t}

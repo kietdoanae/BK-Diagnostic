@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { Tabs, Button, Dropdown, Modal, Spin, Result, message } from 'antd'
-import { ArrowLeftOutlined, EditOutlined, DeleteOutlined, MoreOutlined, TeamOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, EditOutlined, DeleteOutlined, MoreOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import AppLayout from '../components/AppLayout'
-import { PageHero } from '../components/shell/ShellParts'
 import { getClass, deleteClass } from '../services/labV3Api'
 import { ClassFormModal } from './ClassesPage'
 import RosterPanel from '../components/teach/RosterPanel'
@@ -68,21 +67,20 @@ export default function ClassDetailPage() {
     )
   }
 
-  const students = cls.class_students?.[0]?.count ?? 0
-  const subtitle = [cls.semester, t('cls.nStudents', { count: students }), t('overview.groupsFmt', { count: cls.group_count })]
-    .filter(Boolean).join(' · ')
-
   return (
     <AppLayout>
       <div style={{ maxWidth: 1200, margin: '0 auto', width: '100%' }}>
-        <Button type="link" icon={<ArrowLeftOutlined />} style={{ paddingInline: 0, marginBottom: 6 }} onClick={() => navigate('/classes')}>
-          {t('cls.title')}
-        </Button>
-        <PageHero
-          icon={<TeamOutlined />}
-          title={<><span className="bk-tile-code" style={{ fontSize: 14, marginRight: 10 }}>{cls.code}</span>{cls.name}</>}
-          subtitle={subtitle}
-          extra={(
+        {/* One compact row: "← Classes / <class name>" breadcrumb on the left, class menu on the right. */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+          <nav aria-label="Breadcrumb" style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, flex: 1, fontSize: 14 }}>
+            <Button type="link" icon={<ArrowLeftOutlined />} style={{ paddingInline: 0 }} onClick={() => navigate('/classes')}>
+              {t('cls.title')}
+            </Button>
+            <span aria-hidden="true" style={{ color: '#9CA3AF' }}>/</span>
+            <span aria-current="page" style={{ color: 'var(--bk-ink)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {cls.name}
+            </span>
+          </nav>
             <Dropdown
               trigger={['click']}
               menu={{
@@ -93,10 +91,9 @@ export default function ClassDetailPage() {
                 onClick: ({ key }) => (key === 'edit' ? setEditOpen(true) : confirmDelete()),
               }}
             >
-              <Button icon={<MoreOutlined />} />
+              <Button icon={<MoreOutlined />} aria-label={t('common.actions')} />
             </Dropdown>
-          )}
-        />
+        </div>
         <div className="bk-card" style={{ padding: '4px 20px 20px' }}>
           <Tabs
             activeKey={tab}

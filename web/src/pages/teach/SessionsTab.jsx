@@ -6,11 +6,13 @@ import { PlayCircleOutlined, ReloadOutlined, EyeOutlined, DeleteOutlined } from 
 import { useTranslation } from 'react-i18next'
 import { listClasses, listLabs, listSessions, openSession, deleteSession } from '../../services/labV3Api'
 import SessionLiveBoard from '../../components/teach/SessionLiveBoard'
+import { useFillHeight } from '../../hooks/useFillHeight'
 
 const { Text } = Typography
 
 export default function SessionsTab({ onGoGrading }) {
   const { t } = useTranslation()
+  const [fillRef, fillY] = useFillHeight()
   const [form] = Form.useForm()
   const [classes, setClasses] = useState([])
   const [labs, setLabs] = useState([])
@@ -142,16 +144,18 @@ export default function SessionsTab({ onGoGrading }) {
       </Card>
 
       <Card style={{ borderRadius: 6 }} title={t('lab3.session.historyTitle')} styles={{ body: { padding: 0 } }}>
-        <Table
-          rowKey="id"
-          size="small"
-          loading={loading}
-          columns={historyColumns}
-          dataSource={sessions}
-          pagination={{ pageSize: 10, hideOnSinglePage: true }}
-          scroll={{ x: 'max-content' }}
-          rowClassName={(s) => (s.id === shownId ? 'ant-table-row-selected' : '')}
-        />
+        <div ref={fillRef} className="bk-fill">
+          <Table
+            rowKey="id"
+            size="small"
+            loading={loading}
+            columns={historyColumns}
+            dataSource={sessions}
+            pagination={{ pageSize: 10, hideOnSinglePage: true }}
+            scroll={{ x: 'max-content', y: fillY }}
+            rowClassName={(s) => (s.id === shownId ? 'ant-table-row-selected' : '')}
+          />
+        </div>
       </Card>
     </Space>
   )

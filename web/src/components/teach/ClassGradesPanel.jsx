@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { listClassLabs, listSessions, listGradesForClass } from '../../services/labV3Api'
 import { exportGradesXlsx } from '../../services/labV3Export'
 import GradingTab from '../../pages/teach/GradingTab'
+import { useFillHeight } from '../../hooks/useFillHeight'
+import PageToolbar from '../shell/PageToolbar'
 
 function fmt(v) {
   return v === null || v === undefined ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 1 })
@@ -16,6 +18,7 @@ function fmt(v) {
  */
 export default function ClassGradesPanel({ classRow, labId, onLabChange }) {
   const { t } = useTranslation()
+  const [fillRef, fillY] = useFillHeight()
   const [labs, setLabs] = useState([])
   const [sessions, setSessions] = useState([])
   const [rows, setRows] = useState([])
@@ -79,22 +82,23 @@ export default function ClassGradesPanel({ classRow, labId, onLabChange }) {
 
   return (
     <div>
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
-        <Segmented value={labId || 'all'} options={options} onChange={(v) => onLabChange(v === 'all' ? null : v)} />
-        {!labId && (
-          <Button icon={<FileExcelOutlined />} loading={exporting} onClick={exportAll} style={{ marginLeft: 'auto' }}>
+      <PageToolbar
+        left={<Segmented value={labId || 'all'} options={options} onChange={(v) => onLabChange(v === 'all' ? null : v)} />}
+        right={!labId && (
+          <Button icon={<FileExcelOutlined />} loading={exporting} onClick={exportAll}>
             {t('cls.exportExcel')}
           </Button>
         )}
-      </div>
+      />
 
       {!labId ? (
+        <div ref={fillRef} className="bk-fill">
         <Table
           rowKey="key"
           size="middle"
           dataSource={matrix}
           pagination={false}
-          scroll={{ x: 'max-content' }}
+          scroll={{ x: 'max-content', y: fillY }}
           locale={{ emptyText: <Empty description={t('cls.noGradesYet')} /> }}
           columns={[
             { title: t('cls.studentId'), dataIndex: 'mssv', width: 120, fixed: 'left' },
@@ -114,6 +118,7 @@ export default function ClassGradesPanel({ classRow, labId, onLabChange }) {
             })),
           ]}
         />
+        </div>
       ) : selectedSession ? (
         <>
           <Button type="link" icon={<ArrowLeftOutlined />} style={{ paddingInline: 0, marginBottom: 4 }} onClick={() => onLabChange(null)}>
