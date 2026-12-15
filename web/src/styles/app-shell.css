@@ -1,5 +1,5 @@
 /* BK Diagnostic — post-login app shell (sidebar / top bar / content).
-   Look follows the EDU mockup (2026-12-15): Figtree, white sidebar with a filled
+   Look follows the EDU mockup (2026-12-15): Be Vietnam Pro, white sidebar with a filled
    navy active item, plain white 56px top bar, light grey page, flat white panels,
    4–6px corners, grey table headers. Every selector is scoped under .bk-* so the
    landing page is unaffected. */
@@ -500,3 +500,22 @@ body:has(.bk-shell) { margin: 0; }
 .bk-tile-new:hover { border-color: var(--bk-brand) !important; color: var(--bk-brand); box-shadow: none !important; }
 .bk-num { font-size: 26px; font-weight: 600; color: var(--bk-ink); line-height: 1.1; }
 .bk-num-label { font-size: 13px; color: var(--bk-ink-2); }
+
+/* Question Bank toolbar: search + filters on the left, actions on the right, one row on desktop
+   (wraps only on narrow screens). */
+.qbank-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.qbank-toolbar-right {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.qbank-table .ant-table-tbody > tr.ant-table-row { cursor: pointer; }
+.qbank-table .ant-table-expanded-row > td { background: #f8fafc; }
+.qbank-expand { padding: 2px 8px 4px 172px; }
+@media (max-width: 768px) { .qbank-expand { padding-left: 8px; } }

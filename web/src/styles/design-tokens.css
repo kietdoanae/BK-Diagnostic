@@ -22,9 +22,10 @@
   --red-600:      #DC2626;
 
   /* Typography */
-  /* Figtree (same as the EDU mockup). Figtree has no Vietnamese glyphs (ạ ế ộ…),
-     so the Vietnamese UI switches to Be Vietnam Pro — see :root:lang(vi) below. */
-  --font-sans: 'Figtree', 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Be Vietnam Pro for every language: content (questions, labs, names) is Vietnamese even
+     in the English UI, and Figtree has no Vietnamese glyphs, so accented letters fell back to
+     another font mid-word. */
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', 'Courier New', monospace;
 
   /* Spacing */
@@ -34,10 +35,6 @@
   --radius-card:   12px;
   --radius-btn:    8px;
   --radius-tag:    4px;
-}
-
-:root:lang(vi) {
-  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 @media (min-width: 768px) {

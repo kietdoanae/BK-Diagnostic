@@ -1592,7 +1592,8 @@
       "moved": "Đã chuyển {{n}} câu",
       "imported": "Đã import {{n}} câu"
     },
-    "tab": "Ngân hàng câu hỏi"
+    "tab": "Ngân hàng câu hỏi",
+    "explainShort": "Giải thích"
   },
   "pageSub": {
     "classes": "Danh sách lớp, nhóm và sinh viên",

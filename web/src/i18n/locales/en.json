@@ -1592,7 +1592,8 @@
       "moved": "Moved {{n}} questions",
       "imported": "Imported {{n}} questions"
     },
-    "tab": "Question Bank"
+    "tab": "Question Bank",
+    "explainShort": "Explanation"
   },
   "pageSub": {
     "classes": "Classes, groups and students",

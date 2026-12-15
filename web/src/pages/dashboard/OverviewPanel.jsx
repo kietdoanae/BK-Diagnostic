@@ -16,15 +16,8 @@ import { useAuth } from '../../hooks/useAuth'
 import { useMyExports } from '../../hooks/useExports'
 import { listClasses, listSessions, countClassLabs } from '../../services/labV3Api'
 import { getLogStatsV2 } from '../../services/api'
-import { PageHero, ShellCard } from '../../components/shell/ShellParts'
+import { ShellCard } from '../../components/shell/ShellParts'
 import { TEACH_PLUS, ADMIN_PLUS, timeAgo, formatNumber } from '../../components/shell/shellUtils'
-
-function greetingKey() {
-  const h = new Date().getHours()
-  if (h < 12) return 'dashboard.greetingMorning'
-  if (h < 18) return 'dashboard.greetingAfternoon'
-  return 'dashboard.greetingEvening'
-}
 
 function ListSkeleton({ rows = 3 }) {
   return (
@@ -199,13 +192,10 @@ export default function OverviewPanel({ onOpenProfile }) {
   const isTeach = TEACH_PLUS.includes(role)
   const exports = useMyExports(isTeach ? null : session?.user?.id)
 
-  const fullName = profile?.full_name || profile?.username || ''
   const missingProfile = !profile?.full_name || (!isTeach && !profile?.mssv)
 
   return (
     <div>
-      <PageHero title={`${t(greetingKey())}${fullName ? `, ${fullName}` : ''}`}  />
-
       {missingProfile && (
         <Alert type="info" showIcon style={{ marginBottom: 16 }} title={t('overview.completeProfile')}
           action={<Button size="small" type="primary" onClick={onOpenProfile}>{t('overview.completeProfileBtn')}</Button>} />

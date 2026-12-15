@@ -7,8 +7,8 @@ import {
   Popconfirm, Tooltip, message,
 } from 'antd'
 import {
-  PlusOutlined, ReloadOutlined, UploadOutlined, DownloadOutlined, FileExcelOutlined, EditOutlined,
-  InboxOutlined, DeleteOutlined, RollbackOutlined, SwapOutlined,
+  PlusOutlined, UploadOutlined, DownloadOutlined, FileExcelOutlined, EditOutlined,
+  InboxOutlined, DeleteOutlined, RollbackOutlined, SwapOutlined, CheckCircleFilled, RightOutlined,
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import {
@@ -132,6 +132,7 @@ export default function QuestionBankTab() {
   const [fLab, setFLab] = useState()
   const [fPhase, setFPhase] = useState()
   const [fStatus, setFStatus] = useState('active')
+  const [fLo, setFLo] = useState()
   const [selected, setSelected] = useState([])
   const [editing, setEditing] = useState(null)     // null | {} (mới) | row
   const [moveOpen, setMoveOpen] = useState(false)
@@ -153,6 +154,10 @@ export default function QuestionBankTab() {
 
   const labsById = useMemo(() => Object.fromEntries(labs.map((l) => [l.id, l])), [labs])
   const labOptions = labs.map((l) => ({ value: l.id, label: `${l.code} — ${l.title}` }))
+  // Bộ lọc dùng nhãn ngắn (mã lab) để cả thanh công cụ nằm trên một hàng; danh sách thả xuống vẫn hiện tên bài.
+  const labFilterOptions = labs.map((l) => ({ value: l.id, label: l.code, title: l.title }))
+  const loOptions = useMemo(() => [...new Set(rows.map((r) => r.lo).filter(Boolean))].sort()
+    .map((v) => ({ value: v, label: v })), [rows])
   const phaseOptions = [
     { value: 'pre_lab', label: t('qbank.phase.pre') },
     { value: 'post_lab', label: t('qbank.phase.post') },
@@ -162,9 +167,10 @@ export default function QuestionBankTab() {
     const s = norm(q)
     return rows.filter((r) =>
       (!fLab || r.lab_id === fLab) && (!fPhase || r.phase === fPhase) && (!fStatus || r.status === fStatus)
+      && (!fLo || r.lo === fLo)
       && (!s || norm(r.code).includes(s) || norm(r.question_text).includes(s)
           || KEYS.some((k) => norm(r.options?.[k]).includes(s))))
-  }, [rows, q, fLab, fPhase, fStatus])
+  }, [rows, q, fLab, fPhase, fStatus, fLo])
 
 
   async function bulkStatus(status) {
@@ -180,59 +186,70 @@ export default function QuestionBankTab() {
     load()
   }
 
+  // Bảng theo kiểu Question Library của mockup: dòng gọn, bấm dòng để xem 4 phương án + giải thích.
   const columns = [
-    { title: t('qbank.col.code'), dataIndex: 'code', width: 90, sorter: (a, b) => a.code.localeCompare(b.code),
-      render: (v) => <Text code>{v}</Text> },
-    { title: 'Lab', dataIndex: 'lab_id', width: 90,
+    { title: t('qbank.col.code'), dataIndex: 'code', width: 92, sorter: (a, b) => a.code.localeCompare(b.code),
+      render: (v) => <Text type="secondary" style={{ fontFamily: 'var(--font-mono)', fontSize: 12.5 }}>{v}</Text> },
+    { title: t('qbank.col.question'), dataIndex: 'question_text', render: (v) => <span>{v}</span> },
+    { title: 'Lab', dataIndex: 'lab_id', width: 96,
       sorter: (a, b) => (labsById[a.lab_id]?.code || '').localeCompare(labsById[b.lab_id]?.code || ''),
-      render: (v) => <Tag color="blue">{labsById[v]?.code}</Tag> },
-    { title: t('qbank.col.phase'), dataIndex: 'phase', width: 105,
-      render: (v) => <Tag color={v === 'pre_lab' ? 'green' : 'purple'}>{v === 'pre_lab' ? t('qbank.phase.pre') : t('qbank.phase.post')}</Tag> },
-    { title: t('qbank.col.question'), dataIndex: 'question_text',
-      render: (v, r) => (
-        <div>
-          <div style={{ fontWeight: 500 }}>{v}</div>
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            {KEYS.map((k) => (
-              <span key={k} style={{ marginRight: 12, color: k === r.correct_answer ? '#16a34a' : undefined,
-                fontWeight: k === r.correct_answer ? 600 : 400 }}>{k}. {r.options?.[k]}</span>
-            ))}
-          </Text>
-        </div>
-      ) },
-    { title: t('qbank.col.answer'), dataIndex: 'correct_answer', width: 75, align: 'center',
-      render: (v) => <Tag color="success" style={{ fontWeight: 700 }}>{v}</Tag> },
-    { title: 'CĐR', dataIndex: 'lo', width: 100, render: (v) => v || <Text type="secondary">—</Text> },
-    { title: t('qbank.col.status'), dataIndex: 'status', width: 100,
-      render: (v) => (v === 'active' ? <Tag color="green">{t('qbank.status.active')}</Tag> : <Tag>{t('qbank.status.archived')}</Tag>) },
-    { title: '', key: 'act', width: 70, render: (_, r) => (
-      <Button size="small" type="link" icon={<EditOutlined />} onClick={() => setEditing(r)}>{t('common.edit')}</Button>
+      render: (v) => <Tooltip title={labsById[v]?.title}><span>{labsById[v]?.code}</span></Tooltip> },
+    { title: t('qbank.col.phase'), dataIndex: 'phase', width: 112,
+      render: (v) => <Tag variant="outlined" color={v === 'pre_lab' ? 'green' : 'purple'}>
+        {v === 'pre_lab' ? t('qbank.phase.pre') : t('qbank.phase.post')}</Tag> },
+    { title: 'CĐR', dataIndex: 'lo', width: 84, sorter: (a, b) => (a.lo || '').localeCompare(b.lo || ''),
+      render: (v) => v || <Text type="secondary">—</Text> },
+    { title: '', key: 'act', width: 48, align: 'center', render: (_, r) => (
+      <Tooltip title={t('common.edit')}>
+        <Button size="small" type="text" icon={<EditOutlined />} aria-label={`${t('common.edit')} ${r.code}`}
+          onClick={(e) => { e.stopPropagation(); setEditing(r) }} />
+      </Tooltip>
     ) },
   ]
+
+  const expandedRowRender = (r) => (
+    <div className="qbank-expand">
+      {KEYS.map((k) => {
+        const ok = k === r.correct_answer
+        return (
+          <div key={k} style={{ display: 'flex', gap: 8, padding: '3px 0', color: ok ? '#15803d' : undefined,
+            fontWeight: ok ? 600 : 400 }}>
+            <span style={{ width: 18 }}>{k}.</span>
+            <span>{r.options?.[k]}</span>
+            {ok && <CheckCircleFilled style={{ marginTop: 4 }} aria-label={t('qbank.col.answer')} />}
+          </div>
+        )
+      })}
+      {r.hint && <div style={{ marginTop: 6 }}><Text type="secondary">{t('qbank.explainShort')}: {r.hint}</Text></div>}
+      {r.status === 'archived' && <Tag style={{ marginTop: 6 }}>{t('qbank.status.archived')}</Tag>}
+    </div>
+  )
 
   return (
     <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
       <Card size="small">
-        <Space wrap style={{ marginBottom: 12, width: '100%', justifyContent: 'space-between' }}>
-          <Space wrap>
-            <Input.Search allowClear placeholder={t('qbank.search')} style={{ width: 260 }}
-              onSearch={setQ} onChange={(e) => !e.target.value && setQ('')} />
-            <Select allowClear placeholder="Lab" style={{ width: 230 }} value={fLab} onChange={setFLab} options={labOptions} />
-            <Select allowClear placeholder={t('qbank.col.phase')} style={{ width: 130 }} value={fPhase} onChange={setFPhase} options={phaseOptions} />
-            <Select allowClear placeholder={t('qbank.col.status')} style={{ width: 130 }} value={fStatus} onChange={setFStatus}
-              options={[{ value: 'active', label: t('qbank.status.active') }, { value: 'archived', label: t('qbank.status.archived') }]} />
-            <Button icon={<ReloadOutlined />} onClick={load}>{t('common.refresh')}</Button>
-          </Space>
-          <Space wrap>
-            <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing({})}>{t('qbank.add')}</Button>
+        <div className="qbank-toolbar">
+          <Input.Search allowClear placeholder={t('qbank.search')} style={{ width: 200 }}
+            onSearch={setQ} onChange={(e) => !e.target.value && setQ('')} />
+          <Select allowClear placeholder="Lab" style={{ width: 96 }} value={fLab} onChange={setFLab}
+            options={labFilterOptions} popupMatchSelectWidth={false}
+            optionRender={(o) => <span><b>{o.label}</b> <Text type="secondary">{o.data.title}</Text></span>} />
+          <Select allowClear placeholder={t('qbank.col.phase')} style={{ width: 104 }} value={fPhase} onChange={setFPhase}
+            options={phaseOptions} popupMatchSelectWidth={false} />
+          <Select allowClear placeholder="CĐR" style={{ width: 90 }} value={fLo} onChange={setFLo} options={loOptions} />
+          <Select allowClear placeholder={t('qbank.col.status')} style={{ width: 104 }} value={fStatus} onChange={setFStatus}
+            popupMatchSelectWidth={false}
+            options={[{ value: 'active', label: t('qbank.status.active') }, { value: 'archived', label: t('qbank.status.archived') }]} />
+          <div className="qbank-toolbar-right">
             <Button icon={<UploadOutlined />} onClick={() => setImportOpen(true)}>{t('qbank.import')}</Button>
             <Button icon={<FileExcelOutlined />}
               onClick={() => exportXlsx(selected.length ? rows.filter((r) => selected.includes(r.id)) : filtered, labsById,
                 `NganHangCauHoi_${new Date().toISOString().slice(0, 10)}.xlsx`)}>
               {selected.length ? t('qbank.exportSelected', { n: selected.length }) : t('qbank.export')}
             </Button>
-          </Space>
-        </Space>
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing({})}>{t('qbank.add')}</Button>
+          </div>
+        </div>
 
         {selected.length > 0 && (
           <Alert type="info" style={{ marginBottom: 12 }} title={
@@ -250,7 +267,16 @@ export default function QuestionBankTab() {
           } />
         )}
 
-        <Table rowKey="id" size="small" loading={loading} dataSource={filtered} columns={columns}
+        <Table rowKey="id" size="middle" loading={loading} dataSource={filtered} columns={columns}
+          className="qbank-table" tableLayout="fixed"
+          expandable={{
+            expandedRowRender, expandRowByClick: true, columnWidth: 40,
+            expandIcon: ({ expanded, onExpand, record }) => (
+              <Button size="small" type="text" aria-expanded={expanded} aria-label={record.code}
+                icon={<RightOutlined rotate={expanded ? 90 : 0} style={{ fontSize: 11 }} />}
+                onClick={(e) => { e.stopPropagation(); onExpand(record, e) }} />
+            ),
+          }}
           rowSelection={{ selectedRowKeys: selected, onChange: setSelected }}
           pagination={{ defaultPageSize: 20, showSizeChanger: true, pageSizeOptions: [20, 50, 100],
             showTotal: (n) => t('qbank.total', { n }) }} />
