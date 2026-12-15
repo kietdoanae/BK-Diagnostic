@@ -96,7 +96,6 @@ export default function ClassesPage() {
         <PageHero
           icon={<TeamOutlined />}
           title={t('cls.title')}
-          subtitle={t('cls.subtitle')}
           extra={<Input prefix={<SearchOutlined />} allowClear placeholder={t('lab3.class.searchPlaceholder')}
             value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: 240 }} />}
         />
