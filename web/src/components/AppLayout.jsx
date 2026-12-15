@@ -25,6 +25,7 @@ import { useAuth } from '../hooks/useAuth'
 import { logActivity } from '../services/api'
 import LanguageSwitcher from './LanguageSwitcher'
 import { TEACH_PLUS, ADMIN_PLUS, avatarColor, roleMeta } from './shell/shellUtils'
+import { APP_THEME } from '../theme/appTheme'
 import '../styles/app-shell.css'
 
 const { Sider, Header, Content } = Layout
@@ -33,28 +34,8 @@ const SIDER_W = 240
 const SIDER_COLLAPSED_W = 72
 const COLLAPSE_PREF_KEY = 'bk.sidebarCollapsed'
 
-/** Theme tokens for the post-login area only (the landing page keeps the root theme in App.jsx). */
-const SHELL_THEME = {
-  token: {
-    colorPrimary: '#1565C0',
-    colorInfo: '#1565C0',
-    colorLink: '#1565C0',
-    colorBgLayout: '#F3F6FB',
-    colorBorderSecondary: '#E9EEF5',
-    borderRadius: 8,
-    borderRadiusLG: 12,
-    fontFamily: "'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-    fontFamilyCode: "'JetBrains Mono', 'Courier New', monospace",
-  },
-  components: {
-    Layout: { bodyBg: '#F3F6FB', headerBg: 'transparent', siderBg: '#0A1E6E' },
-    Card: { borderRadiusLG: 12, headerFontSize: 15 },
-    Table: { headerBg: '#F6F8FC', headerColor: '#475569', headerSplitColor: 'transparent', rowHoverBg: '#F5F9FF', borderColor: '#EEF2F7' },
-    Button: { fontWeight: 600, primaryShadow: '0 2px 8px rgba(21,101,192,0.25)' },
-    Tabs: { itemSelectedColor: '#1565C0', itemHoverColor: '#1565C0', inkBarColor: '#00B0FF' },
-    Tag: { borderRadiusSM: 6 },
-  },
-}
+/** Theme tokens for the post-login area (EDU-mockup look) — shared with the auth pages. */
+const SHELL_THEME = APP_THEME
 
 function readCollapsePref() {
   try {
@@ -178,7 +159,7 @@ function SidebarContent({ collapsed, nav, activeKey, onNavigate, onToggle, profi
         <div className="bk-side-user">
           <Tooltip title={collapsed ? `${fullName} · ${t(meta.labelKey)}` : null} placement="right">
             <div className="bk-avatar-wrap">
-              <Avatar size={34} style={{ background: avatarColor(username), fontWeight: 800, border: '2px solid rgba(255,255,255,0.25)' }}>
+              <Avatar size={34} style={{ background: avatarColor(username), fontWeight: 600 }}>
                 {initial}
               </Avatar>
               <span className="bk-online-dot" />
@@ -187,17 +168,8 @@ function SidebarContent({ collapsed, nav, activeKey, onNavigate, onToggle, profi
           {!collapsed && (
             <div style={{ minWidth: 0, flex: 1 }}>
               <div className="bk-side-user-name">{fullName}</div>
-              <div className="bk-side-user-sub">@{username}</div>
+              <div className="bk-side-user-sub">{t(meta.labelKey)}</div>
             </div>
-          )}
-          {!collapsed && (
-            <span
-              className="bk-role-badge"
-              style={{ background: 'rgba(0,176,255,0.14)', color: '#9FE3FF', marginTop: 0, alignSelf: 'center' }}
-              title={t(meta.labelKey)}
-            >
-              <meta.Icon />
-            </span>
           )}
         </div>
         {onToggle && (
@@ -220,7 +192,7 @@ function SidebarContent({ collapsed, nav, activeKey, onNavigate, onToggle, profi
  * Post-login shell: navy sidebar (collapsible; drawer on mobile) + sticky top bar + content.
  * API unchanged: <AppLayout>{children}</AppLayout>.
  * Content box: 24px padding under a 64px top bar → full-height pages can use
- * `height: calc(100vh - 112px)` (also exposed as CSS var --bk-content-h).
+ * `height: var(--bk-content-h)` (also exposed as CSS var --bk-content-h).
  */
 export default function AppLayout({ children }) {
   const { profile, role, logout } = useAuth()
@@ -262,9 +234,9 @@ export default function AppLayout({ children }) {
       disabled: true,
       label: (
         <div style={{ lineHeight: 1.3, padding: '2px 0', cursor: 'default' }}>
-          <div style={{ fontSize: 11, color: '#94A3B8' }}>{t('shell.signedInAs')}</div>
+          <div style={{ fontSize: 11, color: '#6B7280' }}>{t('shell.signedInAs')}</div>
           <div style={{ fontWeight: 700, color: '#0F172A' }}>{fullName}</div>
-          <div className="bk-mono" style={{ fontSize: 11, color: '#64748B' }}>@{username}</div>
+          <div className="bk-mono" style={{ fontSize: 11, color: '#374151' }}>@{username}</div>
         </div>
       ),
     },
@@ -335,14 +307,14 @@ export default function AppLayout({ children }) {
               <Dropdown menu={{ items: userMenuItems, onClick: handleUserMenu }} placement="bottomRight" trigger={['click']}>
                 <div className="bk-user-chip" role="button" tabIndex={0} aria-label={t('shell.profile')}>
                   <div className="bk-avatar-wrap">
-                    <Avatar size={36} style={{ background: avatarColor(username), fontWeight: 800 }}>{initial}</Avatar>
+                    <Avatar size={34} style={{ background: avatarColor(username), fontWeight: 600 }}>{initial}</Avatar>
                     <span className="bk-online-dot" style={{ borderColor: '#fff' }} />
                   </div>
                   <div className="bk-user-chip-text">
                     <span className="bk-user-chip-name">{fullName}</span>
                     <RoleBadge role={role} />
                   </div>
-                  {!isMobile && <DownOutlined style={{ fontSize: 10, color: '#94A3B8' }} />}
+                  {!isMobile && <DownOutlined style={{ fontSize: 10, color: '#6B7280' }} />}
                 </div>
               </Dropdown>
             </div>

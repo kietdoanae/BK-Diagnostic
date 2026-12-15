@@ -147,7 +147,7 @@ export default function GroupDetailDrawer({ open, onClose, session, groupNo, stu
       }
       extra={<Button icon={<FilePdfOutlined />} loading={pdfBusy} onClick={handlePdf}>{t('lab3.grade.pdfBtn')}</Button>}
     >
-      <Card size="small" title={t('lab3.grade.groupScoreTitle')} style={{ borderRadius: 12, marginBottom: 16, borderColor: '#1565C0' }}>
+      <Card size="small" title={t('lab3.grade.groupScoreTitle')} style={{ borderRadius: 6, marginBottom: 16, borderColor: '#1565C0' }}>
         <Space wrap>
           <InputNumber min={0} max={100} value={score} onChange={setScore} addonAfter="/100" style={{ width: 140 }} />
           <Button type="primary" loading={saving} disabled={!presentMembers.length} onClick={applyScore}>
@@ -169,7 +169,7 @@ export default function GroupDetailDrawer({ open, onClose, session, groupNo, stu
       {steps.map((s) => {
         const evs = evidenceByStep[s.id] || []
         return (
-          <Card key={s.id} size="small" style={{ marginBottom: 8, borderRadius: 10 }}>
+          <Card key={s.id} size="small" style={{ marginBottom: 8, borderRadius: 6 }}>
             <Space>
               {done.has(s.id) ? <CheckCircleFilled style={{ color: '#2E7D32' }} /> : <ClockCircleOutlined style={{ color: '#9ca3af' }} />}
               <b>{s.step_order}. {s.title}</b>
@@ -181,7 +181,7 @@ export default function GroupDetailDrawer({ open, onClose, session, groupNo, stu
         )
       })}
       {evidenceByStep.none?.length > 0 && (
-        <Card size="small" title={t('lab3.grade.otherEvidence')} style={{ marginBottom: 8, borderRadius: 10 }}>
+        <Card size="small" title={t('lab3.grade.otherEvidence')} style={{ marginBottom: 8, borderRadius: 6 }}>
           {evidenceByStep.none.map(renderEvidence)}
         </Card>
       )}
@@ -191,7 +191,7 @@ export default function GroupDetailDrawer({ open, onClose, session, groupNo, stu
       {reportQs.map((q, i) => {
         const a = answers[q.id]
         return (
-          <Card key={q.id} size="small" style={{ marginBottom: 8, borderRadius: 10 }}>
+          <Card key={q.id} size="small" style={{ marginBottom: 8, borderRadius: 6 }}>
             <Text strong>{i + 1}. {q.question_text}</Text>
             <div style={{ marginTop: 6 }}>
               {!a && <Text type="secondary" italic>{t('lab3.grade.noAnswer')}</Text>}

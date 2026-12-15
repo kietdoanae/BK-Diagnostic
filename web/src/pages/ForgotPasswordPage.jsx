@@ -30,8 +30,8 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ width: '100%', maxWidth: 480, background: '#fff', borderRadius: 24, overflow: 'hidden', boxShadow: '0 20px 60px rgba(0,0,0,0.15)', padding: '48px 40px' }}>
+    <div style={{ minHeight: '100vh', background: '#F3F6FB', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ width: '100%', maxWidth: 480, background: '#fff', borderRadius: 8, overflow: 'hidden', boxShadow: '0 10px 30px rgba(0,0,0,0.10)', padding: '48px 40px' }}>
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <Link to="/">
             <img src="https://i.ibb.co/Z0Xc41Z/logo.png" alt="logo" style={{ width: 40, height: 40, borderRadius: 8 }} />
@@ -62,7 +62,7 @@ export default function ForgotPasswordPage() {
                   type="primary"
                   htmlType="submit"
                   block
-                  style={{ height: 44, background: 'linear-gradient(135deg, #1565C0, #1E88E5)', border: 'none' }}
+                  style={{ height: 44, background: '#1565C0', border: 'none', borderRadius: 4 }}
                 >
                   {t('auth.btnSendReset')}
                 </Button>

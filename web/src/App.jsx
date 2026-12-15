@@ -16,15 +16,19 @@ import DebugPage from './pages/DebugPage'
 import ClassesPage from './pages/ClassesPage'
 import ClassDetailPage from './pages/ClassDetailPage'
 import RouteTracker from './components/RouteTracker'
+import { APP_THEME } from './theme/appTheme'
 
 const theme = {
   token: {
     colorPrimary: '#1565C0',
     colorLink: '#1565C0',
     borderRadius: 8,
-    fontFamily: "'Inter', sans-serif",
+    fontFamily: 'var(--font-sans)',
   },
 }
+
+/** Login / register / password pages use the same look as the app shell. */
+const Auth = ({ children }) => <ConfigProvider theme={APP_THEME}>{children}</ConfigProvider>
 
 /** Old /admin?tab=x links: teaching tabs → /teach/x, logs/exports → /debug/x, rest → users. */
 function AdminRedirect() {
@@ -42,10 +46,10 @@ export default function App() {
         <RouteTracker />
         <Routes>
           <Route path="/" element={<LandingPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/login" element={<Auth><LoginPage /></Auth>} />
+          <Route path="/register" element={<Auth><RegisterPage /></Auth>} />
+          <Route path="/forgot-password" element={<Auth><ForgotPasswordPage /></Auth>} />
+          <Route path="/reset-password" element={<Auth><ResetPasswordPage /></Auth>} />
           <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
           <Route path="/wiring" element={<ProtectedRoute><WiringPage /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><DashboardPage view="profile" /></ProtectedRoute>} />

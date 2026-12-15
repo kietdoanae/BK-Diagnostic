@@ -35,16 +35,16 @@ export default function WiringPage() {
   return (
     <AppLayout>
       <div style={{
-        height: 'calc(100vh - 112px)',
+        height: 'var(--bk-content-h)',
         display: 'flex',
         flexDirection: 'column',
-        borderRadius: 16,
+        borderRadius: 6,
         overflow: 'hidden',
-        border: '1px solid #e8edf5',
+        border: '1px solid #E5E7EB',
         background: '#fff',
         boxShadow: '0 2px 12px rgba(0,0,0,0.06)',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', borderBottom: '1px solid #e8edf5' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', borderBottom: '1px solid #E5E7EB' }}>
           <Segmented
             value={mode}
             onChange={changeMode}
@@ -53,7 +53,7 @@ export default function WiringPage() {
               { label: t('wiring3d.mode2d'), value: '2d' },
             ]}
           />
-          <span style={{ color: '#64748b', fontSize: 13 }}>
+          <span style={{ color: '#374151', fontSize: 13 }}>
             {mode === '3d' ? t('wiring3d.subtitle3d') : t('wiring3d.subtitle2d')}
           </span>
         </div>

@@ -51,7 +51,7 @@ function UsersTab() {
     { title: 'Username', dataIndex: 'username', key: 'uname', render: v => <Text code>{v}</Text> },
     { title: 'Status', dataIndex: 'status', key: 'status', sorter: true,
       render: (v, r) => (
-        <Tag color={STATUS_COLOR[v] || 'default'} style={{ cursor: 'pointer', fontWeight: 600, borderRadius: 20 }}
+        <Tag color={STATUS_COLOR[v] || 'default'} style={{ cursor: 'pointer', fontWeight: 600, borderRadius: 6 }}
           onClick={() => setEditModal({ user: r, field: 'status' })}>
           {v?.charAt(0).toUpperCase() + v?.slice(1)}
         </Tag>
@@ -59,7 +59,7 @@ function UsersTab() {
     },
     { title: 'Role', dataIndex: 'role', key: 'role', sorter: true,
       render: (v, r) => (
-        <Tag color={ROLE_COLOR[v] || 'default'} style={{ cursor: 'pointer', fontWeight: 600, borderRadius: 20 }}
+        <Tag color={ROLE_COLOR[v] || 'default'} style={{ cursor: 'pointer', fontWeight: 600, borderRadius: 6 }}
           onClick={() => setEditModal({ user: r, field: 'role' })}>
           {v?.charAt(0).toUpperCase() + v?.slice(1)}
         </Tag>

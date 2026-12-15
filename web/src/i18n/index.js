@@ -37,4 +37,9 @@ i18n
     },
   })
 
+// <html lang> drives the font: Figtree for English, Be Vietnam Pro for Vietnamese (design-tokens.css)
+const setHtmlLang = (lng) => { if (typeof document !== 'undefined') document.documentElement.lang = (lng || 'en').slice(0, 2) }
+setHtmlLang(i18n.resolvedLanguage || i18n.language)
+i18n.on('languageChanged', setHtmlLang)
+
 export default i18n
