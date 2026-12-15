@@ -3,12 +3,10 @@ LAB = {
     "order": 3,
     "title": "Kiểm tra & hiệu chuẩn đồng hồ RPM / tốc độ / nhiệt độ",
     "pre_threshold": 60,
-    "description": """### Chuẩn đầu ra (CĐR01, CĐR02, CĐR04)
-Sau buổi này, sinh viên có thể:
-1. Giải thích hàm truyền giá trị vật lý → giá trị thô (raw) → byte trong frame CAN của kim RPM, tốc độ, nhiệt độ nước
-2. Lập bảng hiệu chuẩn: giá trị đặt ↔ kim chỉ ↔ frame ghi được, tính sai số tuyệt đối và tương đối
-3. Đánh giá đồng hồ tốc độ theo tiêu chuẩn sai số cho phép
-4. Vẽ lưu đồ kiểm tra khi kim đồng hồ chỉ sai hoặc không chỉ
+    "description": """### Chuẩn đầu ra
+- **CĐR01** – Đo, kiểm tra được tín hiệu điện áp của các cảm biến/phần tử chấp hành và thông số vận hành của động cơ. Trong bài này: giải thích hàm truyền giá trị vật lý → giá trị thô (raw) → byte trong frame CAN của kim RPM, tốc độ, nhiệt độ nước; đánh giá đồng hồ tốc độ theo tiêu chuẩn sai số cho phép; vẽ lưu đồ kiểm tra khi kim đồng hồ chỉ sai hoặc không chỉ. Ứng với CĐR1.2, CĐR1.5, CĐR1.8, CĐR1.9, CĐR1.10.
+- **CĐR02** – Sử dụng an toàn, đúng kỹ thuật các dụng cụ/thiết bị đo. Trong bài này: dùng đúng Gauge Control, Raw Monitor và Frame Composer; tính sai số tuyệt đối và tương đối của từng kim. Ứng với CĐR2.1, CĐR2.3.
+- **CĐR04** – Viết được một bài báo cáo thí nghiệm hoàn chỉnh. Trong bài này: lập bảng hiệu chuẩn giá trị đặt ↔ kim chỉ ↔ frame ghi được, có sai số và nhận xét. Ứng với CĐR4.1, CĐR4.3.
 
 ### Thiết bị
 - Bench IPC + BCM + cụm chìa khóa Ford Ranger, VCI (STM32 + MCP2515), tablet chạy app BK Diagnostic
@@ -21,8 +19,8 @@ Chuẩn bị bench 15' → Pre-quiz 15' → Lý thuyết 20' → Thực hành 2,
             "title": "Lý thuyết nền — hàm truyền của kim đồng hồ",
             "evidence_type": "none",
             "required_count": 0,
-            "instruction": """### Chuẩn đầu ra (CĐR01, CĐR02)
-Hiểu cách cụm đồng hồ (IPC) biến byte trong frame CAN thành vị trí kim, để kiểm tra và hiệu chuẩn đồng hồ.
+            "instruction": """### Chuẩn đầu ra: CĐR1.2, CĐR1.9, CĐR2.3
+Trong bước này: hiểu cách cụm đồng hồ (IPC) biến byte trong frame CAN thành vị trí kim, để kiểm tra và hiệu chuẩn đồng hồ.
 
 ### Ba kim trên bench
 - **RPM — CAN 0x204**: raw = RPM × 0,5; **B3 = byte cao, B4 = byte thấp**. Độ phân giải 2 rpm. Dải slider 0–7000 rpm
@@ -142,8 +140,8 @@ Hiểu cách cụm đồng hồ (IPC) biến byte trong frame CAN thành vị tr
             "title": "Vẽ lưu đồ kiểm tra đồng hồ",
             "evidence_type": "none",
             "required_count": 0,
-            "instruction": """### Chuẩn đầu ra (CĐR01)
-Vẽ lưu đồ chẩn đoán cho triệu chứng **"kim đồng hồ không chỉ hoặc chỉ sai"** chỉ dùng Raw Monitor và Active Test.
+            "instruction": """### Chuẩn đầu ra: CĐR1.8, CĐR1.10
+Trong bước này: vẽ lưu đồ chẩn đoán cho triệu chứng **"kim đồng hồ không chỉ hoặc chỉ sai"** chỉ dùng Raw Monitor và Active Test.
 
 ### Gợi ý các nút quyết định
 1. Cụm đồng hồ có sáng không (nguồn, chìa khóa, wake-up)?
@@ -162,7 +160,7 @@ Vẽ lưu đồ chẩn đoán cho triệu chứng **"kim đồng hồ không ch�
         {
             "text": "Kim RPM dùng công thức raw = RPM × 0,5. Muốn kim chỉ 3000 rpm thì giá trị raw là bao nhiêu?",
             "options": {"A": "6000", "B": "3000", "C": "1500", "D": "750"},
-            "answer": "C",
+            "answer": "C", "lo": "CĐR01",
             "hint": "3000 × 0,5 = 1500 = 0x05DC.",
         },
         {
@@ -173,7 +171,7 @@ Vẽ lưu đồ chẩn đoán cho triệu chứng **"kim đồng hồ không ch�
                 "C": "B6 = byte cao, B7 = byte thấp",
                 "D": "Chỉ nằm ở B0",
             },
-            "answer": "A",
+            "answer": "A", "lo": "CĐR01",
             "hint": "RPM: B3–B4 (big-endian). Tốc độ mới nằm ở B6–B7.",
         },
         {
@@ -184,19 +182,19 @@ Vẽ lưu đồ chẩn đoán cho triệu chứng **"kim đồng hồ không ch�
                 "C": "17 70 00 00 F0 00 00 00",
                 "D": "00 00 00 00 F0 00 17 70",
             },
-            "answer": "D",
+            "answer": "D", "lo": "CĐR01",
             "hint": "60 × 100 = 6000 = 0x1770 → B6 = 17, B7 = 70.",
         },
         {
             "text": "Khi bấm Start trong Gauge Control, app gửi frame RPM / tốc độ / nhiệt độ với chu kỳ bao nhiêu?",
             "options": {"A": "10 ms", "B": "100 ms", "C": "500 ms", "D": "Chỉ gửi 1 lần"},
-            "answer": "B",
+            "answer": "B", "lo": "CĐR01",
             "hint": "Gauge gửi 3 frame mỗi 100 ms (≈ 30 frame/s).",
         },
         {
             "text": "Đặt tốc độ 100 km/h, kim chỉ 104 km/h. Sai số tương đối là:",
             "options": {"A": "−4 %", "B": "+4 %", "C": "+104 %", "D": "+0,4 %"},
-            "answer": "B",
+            "answer": "B", "lo": "CĐR02",
             "hint": "(104 − 100) / 100 × 100 % = +4 %.",
         },
     ],
@@ -204,13 +202,13 @@ Vẽ lưu đồ chẩn đoán cho triệu chứng **"kim đồng hồ không ch�
         {
             "text": "Muốn kim nhiệt độ chỉ 90 °C, byte B0 của frame 0x156 phải là bao nhiêu? (60 < T ≤ 90: INT(T × 7/6) + 40)",
             "options": {"A": "0x5A", "B": "0x6E", "C": "0xB6", "D": "0x91"},
-            "answer": "D",
+            "answer": "D", "lo": "CĐR01",
             "hint": "90 × 7/6 = 105; 105 + 40 = 145 = 0x91.",
         },
         {
             "text": "Raw Monitor ghi được frame 0x204: 00 00 00 0D AC 00 00 00. Kim RPM phải chỉ bao nhiêu?",
             "options": {"A": "7000 rpm", "B": "3500 rpm", "C": "1750 rpm", "D": "3500 km/h"},
-            "answer": "A",
+            "answer": "A", "lo": "CĐR01",
             "hint": "0x0DAC = 3500 = raw; RPM = raw / 0,5 = 7000.",
         },
         {
@@ -221,7 +219,7 @@ Vẽ lưu đồ chẩn đoán cho triệu chứng **"kim đồng hồ không ch�
                 "C": "50–59 km/h",
                 "D": "40–60 km/h",
             },
-            "answer": "C",
+            "answer": "C", "lo": "CĐR01",
             "hint": "Không nhỏ hơn tốc độ thật; tối đa 1,1 × 50 + 4 = 59 km/h.",
         },
         {
@@ -232,7 +230,7 @@ Vẽ lưu đồ chẩn đoán cho triệu chứng **"kim đồng hồ không ch�
                 "C": "Đổi tốc độ CAN sang 125 kbps",
                 "D": "Tắt toàn bộ đèn báo",
             },
-            "answer": "B",
+            "answer": "B", "lo": "CĐR01",
             "hint": "Đi từ nguồn tín hiệu: có frame chưa → giá trị đúng chưa → rồi mới nghi phía cụm đồng hồ.",
         },
         {
@@ -243,7 +241,7 @@ Vẽ lưu đồ chẩn đoán cho triệu chứng **"kim đồng hồ không ch�
                 "C": "Frame RPM 7000 để kim về vạch cuối",
                 "D": "1 lần RPM = 0, tốc độ = 0, nhiệt độ = 60 °C",
             },
-            "answer": "D",
+            "answer": "D", "lo": "CĐR02",
             "hint": "Frame nhiệt độ khi Stop là 6E 00 00 00 07 00 00 00 (60 °C → 110 = 0x6E).",
         },
     ],

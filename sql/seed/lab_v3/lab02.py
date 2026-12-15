@@ -5,9 +5,11 @@ LAB = {
     "title": "Đèn báo và tín hiệu thân xe trên cụm đồng hồ — kiểm tra bằng Active Test",
     "pre_threshold": 60,
     "description": """### Chuẩn đầu ra
-- **CĐR01**: kiểm tra chức năng đèn báo trên cụm đồng hồ (IPC); đọc frame ON/OFF, giải mã byte/bit của đèn, cửa, cần số, nút điều hướng; đo chu kỳ nháy xi-nhan; kết luận tình trạng IPC.
-- **CĐR02**: dùng đúng Active Test, Raw Monitor và Frame Composer; nêu nguyên tắc an toàn khi gửi frame CAN.
-- **CĐR03, CĐR04, CĐR05**: làm việc theo nhóm 3 vai, nộp báo cáo có số liệu và nhận xét, tuân thủ nội quy phòng thí nghiệm.
+- **CĐR01** – Đo, kiểm tra được tín hiệu điện áp của các cảm biến/phần tử chấp hành và thông số vận hành của động cơ. Trong bài này: kiểm tra chức năng đèn báo trên cụm đồng hồ (IPC); đọc frame ON/OFF, giải mã byte/bit của đèn, cửa, cần số, nút điều hướng; đo chu kỳ nháy xi-nhan; kết luận tình trạng IPC. Ứng với CĐR1.2, CĐR1.4, CĐR1.5, CĐR1.9, CĐR1.10.
+- **CĐR02** – Sử dụng an toàn, đúng kỹ thuật các dụng cụ/thiết bị đo. Trong bài này: dùng đúng Active Test, Raw Monitor và Frame Composer; nêu nguyên tắc an toàn khi gửi frame CAN. Ứng với CĐR2.1, CĐR2.2.
+- **CĐR03** – Cải thiện khả năng làm việc nhóm. Trong bài này: làm việc theo nhóm 3 vai gồm thao tác, quan sát IPC, ghi bảng. Ứng với CĐR3.1, CĐR3.2.
+- **CĐR04** – Viết được một bài báo cáo thí nghiệm hoàn chỉnh. Trong bài này: nộp báo cáo có số liệu và nhận xét. Ứng với CĐR4.1, CĐR4.3.
+- **CĐR05** – Tuân thủ các quy định đặt ra khi thực hiện thí nghiệm. Trong bài này: tuân thủ nội quy phòng thí nghiệm và nguyên tắc an toàn khi gửi frame. Ứng với CĐR5.2, CĐR5.3.
 
 ### Thiết bị
 - Bench Ford Ranger: IPC + BCM + cụm chìa khóa
@@ -20,8 +22,8 @@ Chuẩn bị bench 15' → Pre-quiz 15' → Lý thuyết 20' → Thực hành 2 
             "title": "Lý thuyết nền — Active Test, bit-field và frame gộp",
             "evidence_type": "none",
             "required_count": 0,
-            "instruction": """### Chuẩn đầu ra: CĐR01, CĐR02
-Hiểu cách Active Test điều khiển IPC và cách đọc trạng thái từ từng bit trong frame CAN.
+            "instruction": """### Chuẩn đầu ra: CĐR1.2, CĐR1.9, CĐR2.1
+Trong bước này: hiểu cách Active Test điều khiển IPC và cách đọc trạng thái từ từng bit trong frame CAN.
 
 ### Đèn báo và bulb check
 - Trên xe, các ECU (động cơ, ABS, túi khí…) gửi trạng thái qua CAN; **IPC** đọc frame và bật/tắt đèn báo tương ứng.
@@ -54,7 +56,7 @@ Hiểu cách Active Test điều khiển IPC và cách đọc trạng thái từ
             "title": "Chuẩn bị: an toàn, wake-up và ghi frame nền",
             "evidence_type": "screenshot",
             "required_count": 1,
-            "instruction": """### Chuẩn đầu ra: CĐR02, CĐR03, CĐR05
+            "instruction": """### Chuẩn đầu ra: CĐR2.2, CĐR3.1, CĐR5.3
 ### Các bước
 1. Kiểm tra bench theo checklist an toàn; phân vai: 1 người thao tác, 1 người quan sát IPC, 1 người ghi bảng.
 2. Chìa khóa **ON**, cắm USB (app tự gửi chuỗi wake-up). Ghi lại các đèn sáng trong lúc bulb check.
@@ -70,7 +72,7 @@ Hiểu cách Active Test điều khiển IPC và cách đọc trạng thái từ
             "title": "Kiểm tra 6 đèn cảnh báo",
             "evidence_type": "active_test",
             "required_count": 6,
-            "instruction": """### Chuẩn đầu ra: CĐR01
+            "instruction": """### Chuẩn đầu ra: CĐR1.5, CĐR1.10
 ### Các bước
 1. Lần lượt bật rồi tắt: **Check Engine, ABS, ESP, Túi khí, Cảnh báo phanh, Áp suất lốp (TPMS)**. Mỗi lần chỉ bật **1 đèn**.
 2. Xác nhận đèn sáng đúng vị trí trên IPC rồi tắt.
@@ -85,7 +87,7 @@ Hiểu cách Active Test điều khiển IPC và cách đọc trạng thái từ
             "title": "Đo chu kỳ gửi frame Active Test",
             "evidence_type": "raw_frames",
             "required_count": 200,
-            "instruction": """### Chuẩn đầu ra: CĐR01, CĐR02
+            "instruction": """### Chuẩn đầu ra: CĐR1.9, CĐR2.1
 ### Các bước
 1. Bật **Check Engine** (0x421). Raw Monitor filter ▲ REQUEST, bấm **CLEAR**.
 2. Trong panel lab bấm **Ghi N giây**, chọn **5 giây**.
@@ -101,7 +103,7 @@ Hiểu cách Active Test điều khiển IPC và cách đọc trạng thái từ
             "title": "Frame gộp: đèn ESP + ABS và cửa xe",
             "evidence_type": "active_test",
             "required_count": 6,
-            "instruction": """### Chuẩn đầu ra: CĐR01
+            "instruction": """### Chuẩn đầu ra: CĐR1.9, CĐR1.10
 ### Các bước
 1. Tắt hết đèn. Bật **ESP**, rồi bật thêm **ABS**. Đọc 0x416, so với dự đoán 40 00 02 12 00 50 80 02. Tắt cả hai.
 2. Lần lượt bật từng cửa (**tài, phụ, sau trái, sau phải**), mỗi lần 1 cửa; ghi B6, B7 của 0x3B3 so với frame nền.
@@ -118,7 +120,7 @@ Hiểu cách Active Test điều khiển IPC và cách đọc trạng thái từ
             "title": "Xi-nhan và hazard: đo chu kỳ nháy",
             "evidence_type": "raw_frames",
             "required_count": 300,
-            "instruction": """### Chuẩn đầu ra: CĐR01, CĐR02
+            "instruction": """### Chuẩn đầu ra: CĐR1.9, CĐR2.3
 ### Các bước
 1. Bật **xi-nhan trái**. Bấm **Ghi N giây**, chọn **10 giây**.
 2. Trong Raw Monitor theo dõi 0x3B2: frame gửi dày (DELAY ≈ 10 ms) nhưng nội dung đổi qua lại giữa 2 giá trị.
@@ -134,7 +136,7 @@ Hiểu cách Active Test điều khiển IPC và cách đọc trạng thái từ
             "title": "Cần số và nút điều hướng: suy luận rồi kiểm chứng",
             "evidence_type": "active_test",
             "required_count": 9,
-            "instruction": """### Chuẩn đầu ra: CĐR01, CĐR02
+            "instruction": """### Chuẩn đầu ra: CĐR1.9, CĐR1.10, CĐR2.1
 ### Các bước
 1. Trên ảnh cụm đồng hồ, bấm lần lượt **P, R, N, D, S**. Ghi frame 0x171, đổi B1 sang nhị phân, tìm quy luật.
 2. Bấm **DOWN, LEFT, RIGHT, OK** (chưa bấm UP). Ghi frame PRESS 0x081 của từng nút.
@@ -151,7 +153,7 @@ Hiểu cách Active Test điều khiển IPC và cách đọc trạng thái từ
             "title": "Hai nguồn cùng một CAN ID",
             "evidence_type": "screenshot",
             "required_count": 1,
-            "instruction": """### Chuẩn đầu ra: CĐR01, CĐR05
+            "instruction": """### Chuẩn đầu ra: CĐR1.10, CĐR5.3
 ### Các bước
 1. Bật rồi tắt 1 nút cửa để app đang gửi frame nền 0x3B3 mỗi 10 ms.
 2. **Frame Composer**: ID 3B3, Data = 44 88 C0 0C E6 00 00 11 (cửa tài mở), Interval 100 ms, bấm **LẶP LẠI**.
@@ -167,7 +169,7 @@ Hiểu cách Active Test điều khiển IPC và cách đọc trạng thái từ
             "title": "Kết thúc: tắt toàn bộ, xuất dữ liệu và trả bench",
             "evidence_type": "screenshot",
             "required_count": 1,
-            "instruction": """### Chuẩn đầu ra: CĐR04, CĐR05
+            "instruction": """### Chuẩn đầu ra: CĐR4.1, CĐR5.1, CĐR5.3
 ### Các bước
 1. Tắt mọi icon trong Active Test. Xác nhận IPC không còn đèn cảnh báo nào do app bật; chụp màn hình Active Test.
 2. **EXPORT .CSV** dữ liệu Raw Monitor của buổi.
@@ -183,31 +185,31 @@ Hiểu cách Active Test điều khiển IPC và cách đọc trạng thái từ
         {
             "text": "Trên bench, Active Test làm sáng đèn báo trên IPC bằng cách nào?",
             "options": {"A": "Đọc mã lỗi OBD-II từ BCM", "B": "App phát thay frame broadcast của ECU tương ứng lên bus CAN", "C": "Cấp điện trực tiếp vào bóng đèn", "D": "Ghi lại firmware IPC"},
-            "answer": "B",
+            "answer": "B", "lo": "CĐR01",
             "hint": "Bench không có ECU động cơ/ABS; app phát frame broadcast thay chúng.",
         },
         {
             "text": "Active Test bật được đèn ABS trên IPC bình thường, nhưng trên xe thật đèn ABS không bao giờ sáng khi có lỗi ABS. Lỗi nhiều khả năng nằm ở đâu?",
             "options": {"A": "Bóng đèn ABS trên IPC", "B": "Phần mềm Active Test", "C": "Phía ECU ABS / cảm biến / mạng gửi tín hiệu", "D": "Nguồn tablet"},
-            "answer": "C",
+            "answer": "C", "lo": "CĐR01",
             "hint": "Active Test chứng minh IPC + đèn tốt → khoanh vùng lỗi về phía nguồn tín hiệu.",
         },
         {
             "text": "Bulb check khi bật khóa ON có mục đích gì trong bảo dưỡng?",
             "options": {"A": "Xóa mã lỗi", "B": "Hiệu chuẩn kim đồng hồ", "C": "Sạc ắc quy", "D": "Tự kiểm tra đèn cảnh báo còn hoạt động, tránh che giấu lỗi thật"},
-            "answer": "D",
+            "answer": "D", "lo": "CĐR01",
             "hint": "Đèn không sáng khi bulb check = hỏng đèn/mạch, lỗi thật sẽ không được báo.",
         },
         {
             "text": "Byte B0 của frame Check Engine đổi từ 0x0C (ON) sang 0x00 (OFF). Những bit nào thay đổi?",
             "options": {"A": "Bit 2 và bit 3", "B": "Bit 0 và bit 1", "C": "Bit 4 và bit 5", "D": "Bit 7"},
-            "answer": "A",
+            "answer": "A", "lo": "CĐR01",
             "hint": "0x0C = 0000 1100b → bit 2 và bit 3.",
         },
         {
             "text": "Khi bật 1 đèn bằng Active Test, app gửi frame ON như thế nào?",
             "options": {"A": "Gửi 1 lần duy nhất", "B": "Gửi mỗi 1 giây", "C": "Lặp liên tục mỗi 10 ms cho đến khi bấm tắt", "D": "Chỉ gửi khi IPC hỏi"},
-            "answer": "C",
+            "answer": "C", "lo": "CĐR01",
             "hint": "Frame broadcast được phát định kỳ; app lặp 10 ms để IPC giữ trạng thái.",
         },
     ],
@@ -215,31 +217,31 @@ Hiểu cách Active Test điều khiển IPC và cách đọc trạng thái từ
         {
             "text": "Bật ESP rồi bật thêm ABS. Frame 0x416 trong Raw Monitor là gì?",
             "options": {"A": "40 00 02 12 00 50 00 02", "B": "40 00 02 12 00 00 80 02", "C": "40 00 02 12 00 00 00 02", "D": "40 00 02 12 00 50 80 02"},
-            "answer": "D",
+            "answer": "D", "lo": "CĐR01",
             "hint": "Frame gộp: ESP ghi B5 = 50, ABS ghi B6 = 80 trên cùng nền OFF.",
         },
         {
             "text": "Đèn Túi khí (0x04C): ON 40 AF FF 12 00 50 00 02, OFF 00 AF FF 12 00 50 00 02. Byte nào điều khiển đèn?",
             "options": {"A": "B0", "B": "B1", "C": "B5", "D": "B7"},
-            "answer": "A",
+            "answer": "A", "lo": "CĐR01",
             "hint": "Chỉ B0 khác nhau (0x40 ↔ 0x00).",
         },
         {
             "text": "Xi-nhan trái đang bật. Chu kỳ nháy quan sát được là bao nhiêu?",
             "options": {"A": "10 ms", "B": "Khoảng 1 s (sáng 500 ms, tắt 500 ms)", "C": "100 ms", "D": "5 s"},
-            "answer": "B",
+            "answer": "B", "lo": "CĐR01",
             "hint": "Bit nháy đổi mỗi 500 ms; frame vẫn gửi mỗi 10 ms.",
         },
         {
             "text": "Đã tắt hết đèn trên 0x416 nhưng Raw Monitor (▲ REQUEST) vẫn thấy 0x416 gửi mỗi 10 ms. Điều này là gì?",
             "options": {"A": "Lỗi app, phải khởi động lại", "B": "BCM đang phát 0x416", "C": "Bình thường: app tiếp tục gửi frame OFF để giữ đèn tắt", "D": "VCI bị kẹt bộ đệm"},
-            "answer": "C",
+            "answer": "C", "lo": "CĐR01",
             "hint": "Sau khi tắt hết icon trên 1 ID, app vẫn gửi frame OFF mỗi 10 ms.",
         },
         {
             "text": "Active Test gửi đúng frame bật đèn Cảnh báo phanh (thấy trong ▲ REQUEST) nhưng đèn trên IPC không sáng, các đèn khác vẫn sáng. Kết luận hợp lý?",
             "options": {"A": "Nghi đèn/mạch hiển thị của đèn đó trên IPC", "B": "Bus CAN đứt", "C": "Sai tốc độ CAN", "D": "Tablet hỏng"},
-            "answer": "A",
+            "answer": "A", "lo": "CĐR01",
             "hint": "Các đèn khác sáng → bus và tốc độ ổn; chỉ 1 đèn lỗi → khoanh vùng tại IPC/đèn đó.",
         },
     ],

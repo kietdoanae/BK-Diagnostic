@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "BK Diagnostic",
-    "tagline": "HCMUT · TR4021"
+    "tagline": "HCMUT · FTE"
   },
   "common": {
     "save": "Lưu",
@@ -1126,16 +1126,16 @@
     },
     "phase": {
       "pre_lab": "Quiz đầu buổi",
-      "post_lab": "Quiz cuối buổi (trắc nghiệm)",
+      "post_lab": "Quiz cuối buổi",
       "report": "Báo cáo nhóm"
     },
     "phaseHint": {
-      "pre_lab": "Trắc nghiệm, từng SV làm trên tablet; đạt ngưỡng mới được thực hành",
-      "post_lab": "Chỉ trắc nghiệm, từng SV làm sau khi nhóm xong",
+      "pre_lab": "Trắc nghiệm một đáp án, từng SV làm trên tablet; đạt ngưỡng mới được thực hành",
+      "post_lab": "Trắc nghiệm một đáp án, từng SV làm sau khi nhóm xong",
       "report": "Tự luận / nộp ảnh, trả lời 1 lần cho cả nhóm, GV chấm tay"
     },
     "rubric": {
-      "title": "Rubric (%)",
+      "title": "Trọng số điểm (%)",
       "pre_quiz": "Quiz đầu buổi",
       "practice": "Thực hành",
       "post_quiz": "Quiz cuối buổi",

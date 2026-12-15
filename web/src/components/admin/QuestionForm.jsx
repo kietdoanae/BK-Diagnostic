@@ -5,7 +5,7 @@ import {
   Input,
   InputNumber,
   Select,
-  Space,
+  Radio,
   Button,
   Typography,
   message,
@@ -13,14 +13,11 @@ import {
 import { PlusOutlined, MinusCircleOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { createQuestion, updateQuestion } from '../../services/labV3Api'
+import { FORM_MODAL_PROPS, FORM_ROW, QUESTION_TYPE_LABEL } from './formLayout'
 
 const { Text } = Typography
 
-const QUESTION_TYPES = [
-  { value: 'multiple_choice', label: 'Trắc nghiệm (Multiple choice)' },
-  { value: 'free_text', label: 'Tự luận (Free text)' },
-  { value: 'image_upload', label: 'Nộp ảnh (Image upload)' },
-]
+const QUESTION_TYPES = Object.entries(QUESTION_TYPE_LABEL).map(([value, label]) => ({ value, label }))
 
 // Lab v3: quiz (pre/post) chấm tự động → chỉ trắc nghiệm; báo cáo nhóm → tự luận / ảnh
 const TYPES_BY_PHASE = {
@@ -44,6 +41,7 @@ export default function QuestionForm({
   const allowed = TYPES_BY_PHASE[phase] || TYPES_BY_PHASE.pre_lab
   const defaultType = allowed[0]
   const qType = Form.useWatch('question_type', form) ?? defaultType
+  const optKeys = (Form.useWatch('options', form) || []).map((o) => o?.key).filter(Boolean)
   // Keep a legacy type selectable when editing an old question
   const typeOptions = QUESTION_TYPES.filter(
     (o) => allowed.includes(o.value) || o.value === question?.question_type
@@ -107,7 +105,7 @@ export default function QuestionForm({
       message.error(error.message)
       return
     }
-    message.success(isEdit ? 'Đã cập nhật câu hỏi' : 'Đã tạo câu hỏi')
+    message.success(isEdit ? 'Question updated' : 'Question created')
     onSaved?.(data)
   }
 
@@ -116,61 +114,61 @@ export default function QuestionForm({
       open={open}
       title={
         isEdit
-          ? `Chỉnh sửa câu hỏi #${question.question_order} — ${phaseLabel}`
-          : `Thêm câu hỏi — ${phaseLabel}`
+          ? `Edit question #${question.question_order} · ${phaseLabel}`
+          : `Add question · ${phaseLabel}`
       }
       onCancel={onClose}
       onOk={handleOk}
-      okText="Lưu"
-      cancelText="Hủy"
-      width={720}
-      destroyOnClose
+      okText="Save"
+      cancelText="Cancel"
+      width={760}
+      {...FORM_MODAL_PROPS}
     >
-      <Form form={form} layout="vertical">
-        <Space>
-          <Form.Item name="question_order" label="Thứ tự" rules={[{ required: true }]}>
+      <Form form={form} layout="vertical" requiredMark={false}>
+        <div style={FORM_ROW}>
+          <Form.Item name="question_order" label="Order" rules={[{ required: true }]}>
             <InputNumber min={1} style={{ width: 100 }} />
           </Form.Item>
-          <Form.Item name="question_type" label="Loại câu hỏi" rules={[{ required: true }]}>
+          <Form.Item name="question_type" label="Type" rules={[{ required: true }]}>
             <Select
               style={{ width: 220 }}
               options={typeOptions}
             />
           </Form.Item>
-          <Form.Item name="points" label="Điểm" rules={[{ required: true }]}>
+          <Form.Item name="points" label="Points" rules={[{ required: true }]}>
             <InputNumber min={1} style={{ width: 80 }} />
           </Form.Item>
-        </Space>
+        </div>
 
         <Form.Item
           name="question_text"
-          label="Nội dung câu hỏi"
-          rules={[{ required: true, message: 'Bắt buộc' }]}
+          label="Question"
+          rules={[{ required: true, message: 'Required' }]}
         >
-          <Input.TextArea rows={3} />
+          <Input.TextArea autoSize={{ minRows: 2, maxRows: 5 }} />
         </Form.Item>
 
         {qType === 'multiple_choice' && (
           <>
-            <Text strong>Các phương án</Text>
+            <Text strong>Options</Text>
             <Form.List name="options">
               {(fields, { add, remove }) => (
                 <div style={{ marginTop: 8 }}>
                   {fields.map((field) => (
-                    <Space key={field.key} style={{ display: 'flex', marginBottom: 8 }}>
+                    <div key={field.key} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
                       <Form.Item
                         name={[field.name, 'key']}
                         rules={[{ required: true, message: 'Key' }]}
-                        style={{ width: 80, marginBottom: 0 }}
+                        style={{ width: 64, marginBottom: 0 }}
                       >
                         <Input placeholder="A" maxLength={4} />
                       </Form.Item>
                       <Form.Item
                         name={[field.name, 'text']}
-                        rules={[{ required: true, message: 'Nội dung' }]}
-                        style={{ width: 460, marginBottom: 0 }}
+                        rules={[{ required: true, message: 'Required' }]}
+                        style={{ flex: 1, marginBottom: 0 }}
                       >
-                        <Input placeholder="Nội dung lựa chọn" />
+                        <Input placeholder="Option text" />
                       </Form.Item>
                       <Button
                         type="text"
@@ -178,31 +176,31 @@ export default function QuestionForm({
                         icon={<MinusCircleOutlined />}
                         onClick={() => remove(field.name)}
                       />
-                    </Space>
+                    </div>
                   ))}
                   <Button
                     block
                     icon={<PlusOutlined />}
                     onClick={() => add({ key: '', text: '' })}
                   >
-                    Thêm phương án
+                    Add option
                   </Button>
                 </div>
               )}
             </Form.List>
             <Form.Item
               name="correct_answer"
-              label="Đáp án đúng (key)"
-              rules={[{ required: true, message: 'Bắt buộc với MC' }]}
+              label="Correct answer"
+              rules={[{ required: true, message: 'Required' }]}
               style={{ marginTop: 12 }}
             >
-              <Input placeholder="A" style={{ width: 100 }} />
+              <Radio.Group optionType="button" buttonStyle="solid" options={optKeys} />
             </Form.Item>
           </>
         )}
 
-        <Form.Item name="hint" label="Gợi ý (tùy chọn)">
-          <Input.TextArea rows={2} />
+        <Form.Item name="hint" label="Explanation (optional)" style={{ marginBottom: 0 }}>
+          <Input.TextArea autoSize={{ minRows: 1, maxRows: 3 }} />
         </Form.Item>
       </Form>
     </Modal>

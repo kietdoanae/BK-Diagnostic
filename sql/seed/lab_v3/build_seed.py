@@ -6,7 +6,7 @@ Mỗi labNN.py khai báo biến LAB:
     "pre_threshold": 60,
     "steps":  [{"title","instruction"(markdown),"evidence_type"('none'|'raw_frames'|'active_test'|'screenshot'),
                 "required_count": int, "hint": str}],
-    "pre":    [{"text","options":{"A","B","C","D"},"answer":"A".."D","hint"}],   # 5 câu + bank/labNN_bank.py
+    "pre":    [{"text","options":{"A","B","C","D"},"answer":"A".."D","lo":"CĐR01".."CĐR05","hint"}],   # 5 câu + bank/labNN_bank.py
     "post":   [ cùng dạng pre ],                                                  # 5 câu
     "report": [{"type":"free_text"|"image_upload","text","hint"}],              # 3-5 câu
   }
@@ -15,6 +15,7 @@ Chạy: python build_seed.py  → ghi ../lab-content-v3-tr4021.sql
 import importlib.util, json, pathlib, sys
 
 HERE = pathlib.Path(__file__).parent
+LO_CODES = ("CĐR01", "CĐR02", "CĐR03", "CĐR04", "CĐR05")
 OUT = HERE.parent / "lab-content-v3-tr4021.sql"
 
 
@@ -61,6 +62,8 @@ def check(lab):
         for i, q in enumerate(lab[ph], 1):
             if sorted(q["options"]) != ["A", "B", "C", "D"] or q["answer"] not in q["options"]:
                 errs.append(f"{c} {ph} {i}: options/answer")
+            if q.get("lo") not in LO_CODES:  # CĐR chính của câu (2026-12-15), cột lab_questions.lo
+                errs.append(f"{c} {ph} {i}: lo={q.get('lo')!r}")
         answers = [q["answer"] for q in lab[ph]]
         if len(set(answers)) < 3:
             errs.append(f"{c} {ph}: answers poorly distributed {answers}")
@@ -108,10 +111,10 @@ def main():
         for phase, key in (("pre_lab", "pre"), ("post_lab", "post")):
             for i, q in enumerate(l[key], 1):
                 o.append(
-                    "INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)\n"
-                    f"VALUES ({lid}, '{phase}', {i}, 'multiple_choice', {lit(q['text'])}, {lit(json.dumps(q['options'], ensure_ascii=False))}::jsonb, '{q['answer']}', 1, {lit(q.get('hint', ''))})\n"
+                    "INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)\n"
+                    f"VALUES ({lid}, '{phase}', {i}, 'multiple_choice', {lit(q['text'])}, {lit(json.dumps(q['options'], ensure_ascii=False))}::jsonb, '{q['answer']}', 1, {lit(q.get('hint', ''))}, '{q['lo']}')\n"
                     "ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,\n"
-                    "  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;")
+                    "  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;")
         for i, q in enumerate(l["report"], 1):
             o.append(
                 "INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)\n"

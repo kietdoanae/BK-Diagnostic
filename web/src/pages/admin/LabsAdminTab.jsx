@@ -117,17 +117,6 @@ export default function LabsAdminTab() {
       align: 'center',
     },
     {
-      title: t('lab3.rubric.title'),
-      dataIndex: 'rubric',
-      width: 120,
-      render: (r) =>
-        r ? (
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            {r.pre_quiz}/{r.practice}/{r.post_quiz}/{r.report}
-          </Text>
-        ) : '—',
-    },
-    {
       title: '',
       key: 'actions',
       align: 'right',
@@ -232,7 +221,7 @@ export default function LabsAdminTab() {
             items={[
               {
                 key: 'steps',
-                label: `${t('admin.lab.stepsTab')} (${steps.length})`,
+                label: t('admin.lab.stepsTab'),
                 children: (
                   <StepList
                     labId={drawerLab.id}
@@ -243,7 +232,7 @@ export default function LabsAdminTab() {
               },
               {
                 key: 'pre',
-                label: `${t('lab3.phase.pre_lab')} (${preQs.length})`,
+                label: t('lab3.phase.pre_lab'),
                 children: (
                   <QuestionList
                     labId={drawerLab.id}
@@ -255,7 +244,7 @@ export default function LabsAdminTab() {
               },
               {
                 key: 'post',
-                label: `${t('lab3.phase.post_lab')} (${postQs.length})`,
+                label: t('lab3.phase.post_lab'),
                 children: (
                   <QuestionList
                     labId={drawerLab.id}
@@ -267,7 +256,7 @@ export default function LabsAdminTab() {
               },
               {
                 key: 'report',
-                label: `${t('lab3.phase.report')} (${reportQs.length})`,
+                label: t('lab3.phase.report'),
                 children: (
                   <QuestionList
                     labId={drawerLab.id}
