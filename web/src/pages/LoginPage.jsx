@@ -132,7 +132,7 @@ export default function LoginPage() {
             {t('auth.noAccount')} <Link to="/register" style={{ fontWeight: 600 }}>{t('loginPage.createAccount')}</Link>
           </Text>
           <div style={{ textAlign: 'center', marginTop: 12 }}>
-            <Link to="/" style={{ fontSize: 12, color: '#9ca3af' }}>{t('loginPage.backHome')}</Link>
+            <Link to="/" style={{ fontSize: 12, color: '#4B5563' }}>{t('loginPage.backHome')}</Link>
           </div>
         </div>
       </div>

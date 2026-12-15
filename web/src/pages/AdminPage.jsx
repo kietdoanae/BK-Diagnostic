@@ -119,10 +119,10 @@ function UsersTab() {
       <Card styles={{ body: { padding: 0 } }}>
         <div style={{ padding: '12px 16px', borderBottom: '1px solid #EEF2F7', display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
           <Input prefix={<SearchOutlined />} placeholder="Search name, email or username…" value={search} onChange={e => setSearch(e.target.value)} style={{ width: 260 }} />
-          <Select value={filterRole || undefined} onChange={v => setFilterRole(v ?? '')} placeholder="All Roles" allowClear style={{ width: 140 }}>
+          <Select aria-label="All Roles" value={filterRole || undefined} onChange={v => setFilterRole(v ?? '')} placeholder="All Roles" allowClear style={{ width: 140 }}>
             {['admin','moderator','instructor','student','user','guest'].map(r => <Option key={r} value={r}>{r.charAt(0).toUpperCase() + r.slice(1)}</Option>)}
           </Select>
-          <Select value={filterStatus || undefined} onChange={v => setFilterStatus(v ?? '')} placeholder="All Statuses" allowClear style={{ width: 150 }}>
+          <Select aria-label="All Statuses" value={filterStatus || undefined} onChange={v => setFilterStatus(v ?? '')} placeholder="All Statuses" allowClear style={{ width: 150 }}>
             {['active','inactive','pending','suspended','banned'].map(s => <Option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</Option>)}
           </Select>
           <Button icon={<ExportOutlined />} onClick={exportCSV} style={{ marginLeft: 'auto' }}>Export CSV</Button>
@@ -167,6 +167,7 @@ function formatBytes(bytes) {
 }
 
 export function ExportsTab() {
+  const { t } = useTranslation()
   const { records, loading, error, reload, getDownloadUrl, setFilterBrand, setFilterUser } = useAllExports()
   const [downloading, setDownloading] = useState({})
   const [brandInput, setBrandInput] = useState('')
@@ -182,10 +183,10 @@ export function ExportsTab() {
         a.download = filename
         a.click()
       } else {
-        alert(`Không tìm thấy file trong Storage.\nPath: ${storagePath}`)
+        alert(t('admin.exportsTab.notFound', { path: storagePath }))
       }
     } catch (e) {
-      alert(`Lỗi tải xuống: ${e.message}`)
+      alert(t('admin.exportsTab.downloadError', { msg: e.message }))
     } finally {
       setDownloading(d => ({ ...d, [storagePath]: false }))
     }
@@ -193,13 +194,13 @@ export function ExportsTab() {
 
   const columns = [
     {
-      title: 'User',
+      title: t('admin.exportsTab.colUser'),
       dataIndex: 'username',
       key: 'username',
       render: v => <Text code style={{ fontSize: 12 }}>{v || '—'}</Text>
     },
     {
-      title: 'Hãng / Model',
+      title: t('admin.exportsTab.colBrand'),
       dataIndex: 'display_name',
       key: 'display_name',
       render: (v, row) => (
@@ -210,7 +211,7 @@ export function ExportsTab() {
       )
     },
     {
-      title: 'Tên file',
+      title: t('admin.exportsTab.colFile'),
       dataIndex: 'filename',
       key: 'filename',
       render: v => (
@@ -221,19 +222,19 @@ export function ExportsTab() {
       )
     },
     {
-      title: 'Frames',
+      title: t('admin.exportsTab.colFrames'),
       dataIndex: 'frame_count',
       key: 'frame_count',
       render: v => v != null ? v.toLocaleString() : '—'
     },
     {
-      title: 'Dung lượng',
+      title: t('admin.exportsTab.colSize'),
       dataIndex: 'file_size_bytes',
       key: 'file_size_bytes',
       render: v => formatBytes(v)
     },
     {
-      title: 'Thời gian',
+      title: t('admin.exportsTab.colTime'),
       dataIndex: 'created_at',
       key: 'created_at',
       render: v => {
@@ -243,7 +244,7 @@ export function ExportsTab() {
       }
     },
     {
-      title: 'Tải xuống',
+      title: t('admin.exportsTab.colDownload'),
       key: 'action',
       align: 'right',
       render: (_, row) => (
@@ -254,7 +255,7 @@ export function ExportsTab() {
           loading={downloading[row.storage_path]}
           onClick={() => handleDownload(row.storage_path, row.filename)}
         >
-          Tải xuống
+          {t('admin.exportsTab.download')}
         </Button>
       )
     }
@@ -265,16 +266,16 @@ export function ExportsTab() {
       <div style={{ padding: '12px 16px', borderBottom: '1px solid #EEF2F7', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
         <Input
           prefix={<SearchOutlined />}
-          placeholder="Lọc theo username…"
+          placeholder={t('admin.exportsTab.filterUser')}
           value={userInput}
           onChange={e => { setUserInput(e.target.value); setFilterUser(e.target.value || null) }}
           style={{ width: 200 }}
           allowClear
         />
-        <Select
+        <Select aria-label={t('admin.exportsTab.allBrands')}
           value={brandInput || undefined}
           onChange={v => { setBrandInput(v ?? ''); setFilterBrand(v || null) }}
-          placeholder="Tất cả hãng xe"
+          placeholder={t('admin.exportsTab.allBrands')}
           allowClear
           style={{ width: 160 }}
         >
@@ -283,10 +284,10 @@ export function ExportsTab() {
           <Option value="honda">Honda</Option>
         </Select>
         <Text strong style={{ fontSize: 14 }}>
-          Tổng cộng: <Text style={{ color: '#1565C0' }}>{records.length}</Text> file
+          {t('admin.exportsTab.totalLabel')} <Text style={{ color: '#1565C0' }}>{records.length}</Text> {t('admin.exportsTab.files')}
         </Text>
         <Button icon={<ReloadOutlined />} onClick={reload} loading={loading} style={{ marginLeft: 'auto' }}>
-          Làm mới
+          {t('admin.exportsTab.refresh')}
         </Button>
       </div>
       {error && <Alert message={error} type="error" style={{ margin: '8px 16px' }} />}
@@ -296,8 +297,8 @@ export function ExportsTab() {
         rowKey="id"
         loading={loading}
         size="small"
-        pagination={{ pageSize: 20, showTotal: (t) => `${t} file`, showSizeChanger: false }}
-        locale={{ emptyText: 'Chưa có file xuất nào' }}
+        pagination={{ pageSize: 20, showTotal: (n) => t('admin.exportsTab.totalFmt', { n }), showSizeChanger: false }}
+        locale={{ emptyText: t('admin.exportsTab.empty') }}
       />
     </Card>
   )

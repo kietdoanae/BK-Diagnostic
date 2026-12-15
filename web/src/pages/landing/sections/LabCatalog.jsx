@@ -10,11 +10,12 @@ import SectionHeader from '../shared/SectionHeader'
  */
 
 const LEVEL_COLOR = (level) => {
-  if (level <= 1) return '#10B981' // emerald
-  if (level === 2) return '#3B82F6' // blue
-  if (level === 3) return '#7C3AED' // violet
-  if (level === 4) return '#F59E0B' // amber
-  return '#EF4444' // red — capstone
+  // Darker shades so the small lab code and the badge text reach WCAG AA 4.5:1 (axe 2026-12-15)
+  if (level <= 1) return '#047857' // emerald
+  if (level === 2) return '#1D4ED8' // blue
+  if (level === 3) return '#6D28D9' // violet
+  if (level === 4) return '#B45309' // amber
+  return '#B91C1C' // red — capstone
 }
 
 function DifficultyMeter({ level, levelLabel }) {
@@ -135,9 +136,7 @@ export default function LabCatalog() {
 
                 {/* Flagship / Capstone badge */}
                 {(isFlagship || isCapstone) && (
-                  <motion.div
-                    animate={{ opacity: [1, 0.65, 1] }}
-                    transition={{ duration: 2.4, repeat: Infinity }}
+                  <div
                     style={{
                       position: 'absolute',
                       top: 14,
@@ -152,7 +151,7 @@ export default function LabCatalog() {
                     }}
                   >
                     {isFlagship ? 'FLAGSHIP' : 'CAPSTONE'}
-                  </motion.div>
+                  </div>
                 )}
 
                 {/* Lab code */}

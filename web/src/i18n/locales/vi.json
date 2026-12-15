@@ -592,6 +592,25 @@
       "filterRole": "Lọc theo role",
       "filterStatus": "Lọc theo trạng thái",
       "searchPlaceholder": "Tìm theo username / email / MSSV…"
+    },
+    "exportsTab": {
+      "notFound": "Không tìm thấy file trong Storage.\nPath: {{path}}",
+      "downloadError": "Lỗi tải xuống: {{msg}}",
+      "colUser": "User",
+      "colBrand": "Hãng / Model",
+      "colFile": "Tên file",
+      "colFrames": "Frames",
+      "colSize": "Dung lượng",
+      "colTime": "Thời gian",
+      "colDownload": "Tải xuống",
+      "download": "Tải xuống",
+      "filterUser": "Lọc theo username…",
+      "allBrands": "Tất cả hãng xe",
+      "totalLabel": "Tổng cộng:",
+      "files": "file",
+      "totalFmt": "{{n}} file",
+      "refresh": "Làm mới",
+      "empty": "Chưa có file xuất nào"
     }
   },
   "lab": {
@@ -1105,7 +1124,8 @@
       "facultyName": "Khoa Kỹ thuật Giao thông",
       "deptName": "Bộ môn Kỹ thuật Ô tô",
       "copyright": "© 2026 BK Diagnostic · Đồ án tốt nghiệp · Trường ĐH Bách khoa, ĐHQG-HCM · Khoa Kỹ thuật Giao thông"
-    }
+    },
+    "imagePending": "Chờ ảnh"
   },
   "lab3": {
     "tab": {
@@ -1582,7 +1602,17 @@
       "dup": "Trùng",
       "error": "Lỗi",
       "row": "Dòng",
-      "note": "Ghi chú"
+      "note": "Ghi chú",
+      "errMissingCols": "Thiếu cột: {{cols}}",
+      "errNoCode": "không có mã {{code}}",
+      "errLab": "Lab không hợp lệ",
+      "errPhase": "Loại phải là Đầu buổi/Cuối buổi",
+      "errQuestion": "thiếu câu hỏi",
+      "errOptions": "thiếu phương án",
+      "errAnswer": "Đáp án phải là A–D",
+      "errStatus": "Trạng thái không hợp lệ",
+      "dupOf": "trùng nội dung {{ref}}",
+      "rowRef": "dòng {{n}}"
     },
     "msg": {
       "saved": "Đã lưu câu hỏi",
@@ -1669,5 +1699,19 @@
     "errorsAlert_one": "{{count}} lỗi trong 24 giờ qua",
     "errorsAlert_other": "{{count}} lỗi trong 24 giờ qua",
     "openLogs": "Xem nhật ký"
+  },
+  "mssvModal": {
+    "title": "Cập nhật mã số sinh viên",
+    "ok": "Cập nhật",
+    "intro": "Để truy cập phần Lab, vui lòng nhập MSSV của bạn.",
+    "introStrong": "MSSV không thể thay đổi sau khi lưu.",
+    "label": "Mã số sinh viên",
+    "required": "MSSV là bắt buộc",
+    "pattern": "MSSV phải là 7-8 chữ số",
+    "fullName": "Họ và tên (tùy chọn)",
+    "idPlaceholder": "VD: 2052345",
+    "fullNamePlaceholder": "VD: Nguyễn Văn A",
+    "errorFmt": "Lỗi: {{msg}}",
+    "success": "Đã cập nhật MSSV"
   }
 }

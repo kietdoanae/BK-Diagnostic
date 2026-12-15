@@ -519,3 +519,17 @@ body:has(.bk-shell) { margin: 0; }
 .qbank-table .ant-table-expanded-row > td { background: #f8fafc; }
 .qbank-expand { padding: 2px 8px 4px 172px; }
 @media (max-width: 768px) { .qbank-expand { padding-left: 8px; } }
+
+/* WCAG AA contrast for antd preset tags (axe 2026-12-15: green 3.4:1, cyan 3.4:1 on their light fills).
+   Keep antd's light background and border, darken only the text to >= 4.5:1. */
+.ant-tag.ant-tag-green, .ant-tag.ant-tag-success { color: #166534; }
+.ant-tag.ant-tag-cyan { color: #155e63; }
+.ant-tag.ant-tag-blue, .ant-tag.ant-tag-processing { color: #1d4ed8; }
+.ant-tag.ant-tag-geekblue { color: #1e3a8a; }
+.ant-tag.ant-tag-purple { color: #5b21b6; }
+.ant-tag.ant-tag-orange, .ant-tag.ant-tag-warning { color: #9a3412; }
+.ant-tag.ant-tag-gold { color: #854d0e; }
+.ant-tag.ant-tag-red, .ant-tag.ant-tag-error { color: #991b1b; }
+.ant-tag.ant-tag-magenta { color: #9d174d; }
+.ant-tag.ant-tag-lime { color: #3f6212; }
+.ant-tag.ant-tag-volcano { color: #9a3412; }

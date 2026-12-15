@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 
 /**
  * Hiển thị ảnh thật nếu file tồn tại tại path,
@@ -11,6 +12,7 @@ import { motion } from 'framer-motion'
  * @param caption Mô tả "Hình X" hiển thị bên dưới (optional)
  */
 export default function PlaceholderImage({ path, alt, ratio = '16/9', caption }) {
+  const { t } = useTranslation()
   const src = `/landing/${path}`
   const [exists, setExists] = useState(true)
 
@@ -50,7 +52,7 @@ export default function PlaceholderImage({ path, alt, ratio = '16/9', caption })
           <>
             <div style={{ fontSize: 32, opacity: 0.4 }}>📷</div>
             <div style={{ fontSize: 12, color: 'var(--ink-500)', textAlign: 'center', fontWeight: 600 }}>
-              Chờ ảnh
+              {t('landing.imagePending')}
             </div>
             <code style={{ fontSize: 11, color: 'var(--ink-500)', fontFamily: 'var(--font-mono)' }}>
               landing/{path}

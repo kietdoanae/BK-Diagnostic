@@ -173,7 +173,7 @@ export default function RegisterPage() {
             {t('auth.haveAccount')} <Link to="/login" style={{ fontWeight: 600 }}>{t('auth.btnSignIn')}</Link>
           </Text>
           <div style={{ textAlign: 'center', marginTop: 12 }}>
-            <Link to="/" style={{ fontSize: 12, color: '#9ca3af' }}>{t('loginPage.backHome')}</Link>
+            <Link to="/" style={{ fontSize: 12, color: '#4B5563' }}>{t('loginPage.backHome')}</Link>
           </div>
         </div>
       </div>

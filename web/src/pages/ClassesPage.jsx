@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Row, Col, Input, InputNumber, Modal, Form, Tag, Empty, Spin, message } from 'antd'
-import { PlusOutlined, TeamOutlined, SearchOutlined, UserOutlined, ExperimentOutlined } from '@ant-design/icons'
+import { PlusOutlined, SearchOutlined, UserOutlined, ExperimentOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import AppLayout from '../components/AppLayout'
-import { PageHero } from '../components/shell/ShellParts'
 import { listClasses, createClass, updateClass, countClassLabs, listSessions } from '../services/labV3Api'
 
 export function ClassFormModal({ open, classRow, onClose, onSaved }) {
@@ -93,12 +92,11 @@ export default function ClassesPage() {
   return (
     <AppLayout>
       <div style={{ maxWidth: 1200, margin: '0 auto', width: '100%' }}>
-        <PageHero
-          icon={<TeamOutlined />}
-          title={t('cls.title')}
-          extra={<Input prefix={<SearchOutlined />} allowClear placeholder={t('lab3.class.searchPlaceholder')}
-            value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: 240 }} />}
-        />
+        {/* Page title is already in the top bar, so only the search box stays here. */}
+        <div style={{ marginBottom: 16 }}>
+          <Input prefix={<SearchOutlined />} allowClear placeholder={t('lab3.class.searchPlaceholder')}
+            value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: 280 }} />
+        </div>
         {classes === null ? (
           <div style={{ padding: 60, textAlign: 'center' }}><Spin /></div>
         ) : (

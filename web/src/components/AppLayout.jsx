@@ -305,7 +305,7 @@ export default function AppLayout({ children }) {
             <div className="bk-topbar-actions">
               <LanguageSwitcher compact />
               <Dropdown menu={{ items: userMenuItems, onClick: handleUserMenu }} placement="bottomRight" trigger={['click']}>
-                <div className="bk-user-chip" role="button" tabIndex={0} aria-label={t('shell.profile')}>
+                <div className="bk-user-chip" role="button" tabIndex={0} title={t('shell.profile')}>
                   <div className="bk-avatar-wrap">
                     <Avatar size={34} style={{ background: avatarColor(username), fontWeight: 600 }}>{initial}</Avatar>
                     <span className="bk-online-dot" style={{ borderColor: '#fff' }} />

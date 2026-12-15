@@ -157,7 +157,7 @@ function StatsHeader({ stats, t, onCategory }) {
           {cats.slice(0, 6).map(c => (
             <div key={c.category} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }} onClick={() => onCategory(c.category)}>
               <Tag color={CATEGORY_COLOR[c.category] || 'default'} style={{ width: 96, textAlign: 'center', margin: 0 }}>{c.category}</Tag>
-              <Progress percent={Math.round((c.count / totalRange) * 100)} size="small" style={{ flex: 1, margin: 0 }}
+              <Progress aria-label={c.category} percent={Math.round((c.count / totalRange) * 100)} size="small" style={{ flex: 1, margin: 0 }}
                 format={() => c.count} />
             </div>
           ))}
@@ -306,7 +306,7 @@ export default function ActivityLogTab() {
 
       <Card style={{ borderRadius: 6 }} styles={{ body: { padding: 0 } }}>
         <div style={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          <Select value={filters.preset} style={{ width: 130 }} onChange={v => updateFilters({ preset: v })}
+          <Select aria-label="Time range" value={filters.preset} style={{ width: 130 }} onChange={v => updateFilters({ preset: v })}
             options={[
               { value: '1h', label: t('activityLog.range1h') },
               { value: '24h', label: t('activityLog.range24h') },
@@ -325,16 +325,16 @@ export default function ActivityLogTab() {
           <Input.Search allowClear placeholder={t('activityLog.userPlaceholder')} style={{ width: 170 }}
             value={userInput} onChange={e => { setUserInput(e.target.value); if (!e.target.value) updateFilters({ user: '' }) }}
             onSearch={v => updateFilters({ user: v })} />
-          <Select allowClear placeholder={t('activityLog.allCategories')} style={{ width: 140 }}
+          <Select aria-label={t('activityLog.allCategories')} allowClear placeholder={t('activityLog.allCategories')} style={{ width: 140 }}
             value={filters.category ?? undefined} onChange={v => updateFilters({ category: v ?? null })}
             options={facets.categories.map(c => ({ value: c, label: c }))} />
-          <Select mode="multiple" allowClear placeholder={t('activityLog.allLevels')} style={{ minWidth: 150 }}
+          <Select aria-label={t('activityLog.allLevels')} mode="multiple" allowClear placeholder={t('activityLog.allLevels')} style={{ minWidth: 150 }}
             value={filters.levels} onChange={v => updateFilters({ levels: v })} maxTagCount="responsive"
             options={['DEBUG', 'INFO', 'WARN', 'ERROR'].map(l => ({ value: l, label: <Tag color={LEVEL_COLOR[l]} style={{ margin: 0 }}>{l}</Tag> }))} />
-          <Select allowClear placeholder={t('activityLog.allPlatforms')} style={{ width: 110 }}
+          <Select aria-label={t('activityLog.allPlatforms')} allowClear placeholder={t('activityLog.allPlatforms')} style={{ width: 110 }}
             value={filters.platform ?? undefined} onChange={v => updateFilters({ platform: v ?? null })}
             options={[{ value: 'app', label: 'App' }, { value: 'web', label: 'Web' }]} />
-          <Select allowClear showSearch placeholder={t('activityLog.allActions')} style={{ width: 190 }}
+          <Select aria-label={t('activityLog.allActions')} allowClear showSearch placeholder={t('activityLog.allActions')} style={{ width: 190 }}
             value={filters.action ?? undefined} onChange={v => updateFilters({ action: v ?? null })}
             options={facets.actions.map(a => ({ value: a, label: a }))} />
           <Input.Search allowClear placeholder={t('activityLog.searchPlaceholder')} style={{ width: 220 }}
@@ -348,7 +348,7 @@ export default function ActivityLogTab() {
           <Button icon={<ClearOutlined />} onClick={() => { setSearchInput(''); setUserInput(''); resetFilters() }}>{t('activityLog.clearFilters')}</Button>
           <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }}>
             <Tooltip title={t('activityLog.liveTailHint')}>
-              <Space size={4}><Switch size="small" checked={live} onChange={setLive} /><Text style={{ fontSize: 12 }}>{t('activityLog.liveTail')}</Text></Space>
+              <Space size={4}><Switch size="small" checked={live} onChange={setLive} aria-label={t('activityLog.liveTail')} /><Text style={{ fontSize: 12 }}>{t('activityLog.liveTail')}</Text></Space>
             </Tooltip>
             <Button icon={<ReloadOutlined />} onClick={reload}>{t('common.refresh')}</Button>
             <Tooltip title={t('activityLog.exportHint', { n: EXPORT_CAP.toLocaleString() })}>

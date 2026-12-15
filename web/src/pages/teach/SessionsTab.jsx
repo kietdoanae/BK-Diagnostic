@@ -91,7 +91,7 @@ export default function SessionsTab({ onGoGrading }) {
         extra={<Button icon={<ReloadOutlined />} onClick={reload}>{t('common.refresh')}</Button>}>
         <Form form={form} layout="inline" style={{ rowGap: 8 }}>
           <Form.Item name="class_id" label={t('lab3.common.class')} rules={[{ required: true, message: t('common.required') }]}>
-            <Select
+            <Select aria-label={t('lab3.session.pickClass')}
               style={{ width: 260 }}
               showSearch
               optionFilterProp="label"
@@ -104,7 +104,7 @@ export default function SessionsTab({ onGoGrading }) {
             />
           </Form.Item>
           <Form.Item name="lab_id" label="Lab" rules={[{ required: true, message: t('common.required') }]}>
-            <Select
+            <Select aria-label={t('lab3.session.pickLab')}
               style={{ width: 300 }}
               showSearch
               optionFilterProp="label"

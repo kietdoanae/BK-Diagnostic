@@ -156,7 +156,7 @@ PRE_EXTRA = [{'text': 'Trên xe thật, đèn ABS trên cụm đồng hồ sáng
   'options': {'A': 'B0', 'B': 'B6', 'C': 'B4', 'D': 'B2'},
   'answer': 'B', 'lo': 'CĐR01',
   'hint': 'Cửa sau trái B6 = 01, cửa sau phải B6 = 02; cửa trước chỉ đổi B7.'},
- {'text': 'Trong LAB-04, Frame Composer của Raw Monitor dùng để làm gì?',
+ {'text': 'Trong LAB-02, Frame Composer của Raw Monitor dùng để làm gì?',
   'options': {'A': 'Tự động giải mã ý nghĩa từng bit của frame',
               'B': 'Đọc mã lỗi đang lưu trong BCM và IPC',
               'C': 'Đổi tốc độ CAN của VCI khi đang chạy',
