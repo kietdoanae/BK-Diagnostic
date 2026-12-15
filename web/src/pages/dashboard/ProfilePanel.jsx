@@ -153,14 +153,14 @@ function InfoTile({ icon, label, value, accent, missing = false, missingText = '
     <div style={{
       background: missing ? `${accent}0D` : '#F8FAFD',
       border: `1px solid ${missing ? `${accent}66` : '#EDF1F7'}`,
-      borderRadius: 10, padding: '12px 14px', display: 'flex', gap: 12, height: '100%',
+      borderRadius: 6, padding: '12px 14px', display: 'flex', gap: 12, height: '100%',
     }}>
       <span className="bk-card-icon" style={{ background: `${accent}14`, color: accent }}>{icon}</span>
       <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: 10.5, color: '#94A3B8', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.8 }}>{label}</div>
+        <div style={{ fontSize: 10.5, color: '#6B7280', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.8 }}>{label}</div>
         <div
           className={mono && !missing ? 'bk-mono' : undefined}
-          style={{ fontWeight: 600, fontSize: 14, marginTop: 2, color: missing ? accent : '#0F172A', overflowWrap: 'anywhere' }}
+          style={{ fontWeight: 600, fontSize: 14, marginTop: 2, color: missing ? accent : '#111827', overflowWrap: 'anywhere' }}
         >
           {missing
             ? <Tooltip title={t('dashboardPage.scrollUpToUpdate')}><span style={{ cursor: 'help' }}>{missingText}</span></Tooltip>
@@ -323,7 +323,7 @@ export default function ProfilePanel() {
             title={
               <div style={{ lineHeight: 1.25 }}>
                 <div>{t('dashboard.changePassword')}</div>
-                <div style={{ fontSize: 12, fontWeight: 400, color: '#64748B' }}>{t('dashboard.changePasswordDesc')}</div>
+                <div style={{ fontSize: 12, fontWeight: 400, color: '#374151' }}>{t('dashboard.changePasswordDesc')}</div>
               </div>
             }
             style={{ height: '100%' }}
@@ -332,7 +332,7 @@ export default function ProfilePanel() {
             {pwMsg && <Alert title={pwMsg.text} type={pwMsg.type} showIcon style={{ marginBottom: 16 }} />}
             <Form form={form} layout="vertical" onFinish={handleChangePassword} requiredMark={false}>
               <Form.Item label={t('auth.currentPassword')} name="current" rules={[{ required: true, message: t('common.required') }]}>
-                <Input.Password prefix={<LockOutlined style={{ color: '#94A3B8' }} />} placeholder={t('dashboardPage.currentPwPlaceholder')} />
+                <Input.Password prefix={<LockOutlined style={{ color: '#6B7280' }} />} placeholder={t('dashboardPage.currentPwPlaceholder')} />
               </Form.Item>
               <Row gutter={12}>
                 <Col xs={24} md={12}>

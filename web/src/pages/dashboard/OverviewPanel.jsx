@@ -80,12 +80,12 @@ function RecentExports({ records, loading, lang, onViewAll }) {
         <div key={r.id} className="bk-list-row">
           <span className="bk-card-icon"><DatabaseOutlined /></span>
           <div style={{ minWidth: 0, flex: 1 }}>
-            <div style={{ fontWeight: 600, color: '#0F172A' }}>{r.display_name || r.brand_id || '—'}</div>
-            <div className="bk-mono" style={{ fontSize: 11.5, color: '#64748B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.filename}</div>
+            <div style={{ fontWeight: 600, color: '#111827' }}>{r.display_name || r.brand_id || '—'}</div>
+            <div className="bk-mono" style={{ fontSize: 11.5, color: '#374151', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.filename}</div>
           </div>
           <div style={{ textAlign: 'right', flexShrink: 0 }}>
-            <div className="bk-mono" style={{ fontSize: 12, color: '#0F172A' }}>{formatNumber(r.frame_count ?? 0, lang)}</div>
-            <div className="bk-mono" style={{ fontSize: 11, color: '#94A3B8' }}>{timeAgo(r.created_at, lang)}</div>
+            <div className="bk-mono" style={{ fontSize: 12, color: '#111827' }}>{formatNumber(r.frame_count ?? 0, lang)}</div>
+            <div className="bk-mono" style={{ fontSize: 11, color: '#6B7280' }}>{timeAgo(r.created_at, lang)}</div>
           </div>
         </div>
       ))}
@@ -152,8 +152,8 @@ function TeachHome({ lang }) {
                 <span className="bk-live-dot" />
                 <span className="bk-tile-code">{s.lab?.code}</span>
                 <span style={{ fontWeight: 600, flex: 1, minWidth: 0 }}>{s.lab?.title}</span>
-                <span style={{ color: '#64748B', fontSize: 13 }}>{s.class?.code} · {t('overview.openedAgo', { time: timeAgo(s.opened_at, lang) })}</span>
-                <RightOutlined style={{ color: '#94A3B8', fontSize: 11 }} />
+                <span style={{ color: '#374151', fontSize: 13 }}>{s.class?.code} · {t('overview.openedAgo', { time: timeAgo(s.opened_at, lang) })}</span>
+                <RightOutlined style={{ color: '#6B7280', fontSize: 11 }} />
               </div>
             ))}
           </div>

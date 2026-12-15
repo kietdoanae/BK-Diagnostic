@@ -30,7 +30,7 @@ function GroupCard({ groupNo, members, run, steps, evidenceCount, preMap, postMa
   return (
     <Card
       size="small"
-      style={{ borderRadius: 14, height: '100%', borderTop: '3px solid #1565C0' }}
+      style={{ borderRadius: 6, height: '100%', borderTop: '3px solid #1565C0' }}
       title={<Space><b>{groupNo ? t('lab3.common.groupN', { n: groupNo }) : t('lab3.roster.unassigned')}</b>
         <Tag color={RUN_STATUS_COLOR[status]}>{t(`lab3.runStatus.${status}`)}</Tag></Space>}
       extra={<Text type="secondary" style={{ fontSize: 12 }}>{t('lab3.board.quizPassedFmt', { a: passedCount, b: members.length })}</Text>}
@@ -133,7 +133,7 @@ export default function SessionLiveBoard({ sessionId, onClosed, onGoGrading }) {
 
   return (
     <Space direction="vertical" size={12} style={{ width: '100%' }}>
-      <Card size="small" style={{ borderRadius: 14, background: '#F5F9FF' }}>
+      <Card size="small" style={{ borderRadius: 6, background: '#F5F9FF' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
           <div style={{ flex: '1 1 320px' }}>
             <Title level={5} style={{ margin: 0 }}>

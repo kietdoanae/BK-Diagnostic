@@ -167,7 +167,7 @@ export default function GradingTab({ initialSessionId, fixedSessionId }) {
 
   return (
     <Space direction="vertical" size={16} style={{ width: '100%' }}>
-      <Card style={{ borderRadius: 16 }}>
+      <Card style={{ borderRadius: 6 }}>
         <Space wrap size={12}>
           {!fixedSessionId && <Select
             allowClear
@@ -208,10 +208,10 @@ export default function GradingTab({ initialSessionId, fixedSessionId }) {
       </Card>
 
       {!sessionId ? (
-        <Card style={{ borderRadius: 16 }}><Empty description={t('lab3.grade.pickSessionHint')} /></Card>
+        <Card style={{ borderRadius: 6 }}><Empty description={t('lab3.grade.pickSessionHint')} /></Card>
       ) : (
         <>
-          <Card style={{ borderRadius: 16 }} title={<Space><TeamOutlined style={{ color: '#1565C0' }} />{t('lab3.grade.groupsTitle')}</Space>}>
+          <Card style={{ borderRadius: 6 }} title={<Space><TeamOutlined style={{ color: '#1565C0' }} />{t('lab3.grade.groupsTitle')}</Space>}>
             <Space wrap size={[10, 10]}>
               {groupSummary.map(({ g, run, members, pct, nEv, present }) => (
                 <Card
@@ -219,7 +219,7 @@ export default function GradingTab({ initialSessionId, fixedSessionId }) {
                   size="small"
                   hoverable
                   onClick={() => setDrawerGroup(g)}
-                  style={{ width: 210, borderRadius: 12, borderLeft: '3px solid #1565C0' }}
+                  style={{ width: 210, borderRadius: 6, borderLeft: '3px solid #1565C0' }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <b>{t('lab3.common.groupN', { n: g })}</b>
@@ -234,7 +234,7 @@ export default function GradingTab({ initialSessionId, fixedSessionId }) {
             </Space>
           </Card>
 
-          <Card style={{ borderRadius: 16 }} styles={{ body: { padding: 0 } }} title={t('lab3.grade.tableTitle')}>
+          <Card style={{ borderRadius: 6 }} styles={{ body: { padding: 0 } }} title={t('lab3.grade.tableTitle')}>
             <Table
               rowKey="student_id"
               size="small"

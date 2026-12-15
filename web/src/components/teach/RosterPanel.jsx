@@ -100,7 +100,7 @@ export default function RosterPanel({ classRow, onChanged }) {
       render: (_, r) => (
         <Popconfirm title={t('lab3.roster.deleteConfirm')} okText={t('common.delete')} cancelText={t('common.cancel')}
           okButtonProps={{ danger: true }} onConfirm={() => handleDelete(r.id)}>
-          <Button size="small" type="text" icon={<DeleteOutlined />} style={{ color: '#94A3B8' }} />
+          <Button size="small" type="text" icon={<DeleteOutlined />} style={{ color: '#6B7280' }} />
         </Popconfirm>
       ),
     },

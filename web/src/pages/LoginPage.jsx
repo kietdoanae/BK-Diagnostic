@@ -73,8 +73,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: isMobile ? '16px' : 0 }}>
-      <div style={{ width: '100%', maxWidth: isMobile ? 440 : 840, display: 'flex', borderRadius: 24, overflow: 'hidden', boxShadow: '0 20px 60px rgba(0,0,0,0.15)', minHeight: isMobile ? 0 : 520 }}>
+    <div style={{ minHeight: '100vh', background: '#F3F6FB', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: isMobile ? '16px' : 0 }}>
+      <div style={{ width: '100%', maxWidth: isMobile ? 440 : 840, display: 'flex', borderRadius: 8, overflow: 'hidden', boxShadow: '0 10px 30px rgba(0,0,0,0.10)', minHeight: isMobile ? 0 : 520 }}>
 
         {/* Left panel — hidden on mobile */}
         {!isMobile && <div style={{ width: 300, flexShrink: 0, background: 'linear-gradient(135deg, #0A1E6E 0%, #1565C0 60%, #1E88E5 100%)', padding: 40, color: '#fff', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
@@ -123,7 +123,7 @@ export default function LoginPage() {
               <Input.Password placeholder="••••••••" autoComplete="current-password"
                 iconRender={v => v ? <EyeOutlined /> : <EyeInvisibleOutlined />} />
             </Form.Item>
-            <Button type="primary" htmlType="submit" block loading={submitting} style={{ height: 44, fontWeight: 600, background: 'linear-gradient(135deg, #1565C0, #1E88E5)', border: 'none' }}>
+            <Button type="primary" htmlType="submit" block loading={submitting} style={{ height: 44, fontWeight: 600, background: '#1565C0', border: 'none', borderRadius: 4 }}>
               {t('auth.btnSignIn')}
             </Button>
           </Form>

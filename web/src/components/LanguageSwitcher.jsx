@@ -43,11 +43,11 @@ export default function LanguageSwitcher({ variant = 'light', compact = false })
       trigger={['click']}
     >
       <Button
-        type={variant === 'dark' ? 'text' : 'default'}
+        type={variant === 'dark' || compact ? 'text' : 'default'}
         icon={<GlobalOutlined />}
         style={{
           height: 40,
-          borderRadius: 10,
+          borderRadius: 6,
           fontWeight: 600,
           ...(variant === 'dark' && {
             color: '#fff',
@@ -56,11 +56,13 @@ export default function LanguageSwitcher({ variant = 'light', compact = false })
           }),
         }}
       >
-        {!compact && (
-          <span style={{ marginLeft: 4 }}>
-            {currentLang.flag} {current.toUpperCase()}
-          </span>
-        )}
+        {compact
+          ? <span style={{ marginLeft: 2 }}>{current.toUpperCase()}</span>
+          : (
+            <span style={{ marginLeft: 4 }}>
+              {currentLang.flag} {current.toUpperCase()}
+            </span>
+          )}
       </Button>
     </Dropdown>
   )

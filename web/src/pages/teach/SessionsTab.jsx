@@ -87,7 +87,7 @@ export default function SessionsTab({ onGoGrading }) {
 
   return (
     <Space direction="vertical" size={16} style={{ width: '100%' }}>
-      <Card style={{ borderRadius: 16 }} title={<Space><PlayCircleOutlined style={{ color: '#1565C0' }} />{t('lab3.session.openTitle')}</Space>}
+      <Card style={{ borderRadius: 6 }} title={<Space><PlayCircleOutlined style={{ color: '#1565C0' }} />{t('lab3.session.openTitle')}</Space>}
         extra={<Button icon={<ReloadOutlined />} onClick={reload}>{t('common.refresh')}</Button>}>
         <Form form={form} layout="inline" style={{ rowGap: 8 }}>
           <Form.Item name="class_id" label={t('lab3.common.class')} rules={[{ required: true, message: t('common.required') }]}>
@@ -128,7 +128,7 @@ export default function SessionsTab({ onGoGrading }) {
         {classes.length === 0 && !loading && <Text type="secondary">{t('lab3.session.noClassHint')}</Text>}
       </Card>
 
-      <Card style={{ borderRadius: 16 }} title={t('lab3.board.title')}
+      <Card style={{ borderRadius: 6 }} title={t('lab3.board.title')}
         extra={openSessions.length > 1 && (
           <Segmented
             value={shownId}
@@ -141,7 +141,7 @@ export default function SessionsTab({ onGoGrading }) {
           : <Empty description={t('lab3.board.noOpen')} />}
       </Card>
 
-      <Card style={{ borderRadius: 16 }} title={t('lab3.session.historyTitle')} styles={{ body: { padding: 0 } }}>
+      <Card style={{ borderRadius: 6 }} title={t('lab3.session.historyTitle')} styles={{ body: { padding: 0 } }}>
         <Table
           rowKey="id"
           size="small"

@@ -97,22 +97,29 @@ export default function LabsAdminTab() {
     {
       title: t('common.code'),
       dataIndex: 'code',
+      width: 100,
       render: (v) => <Text code>{v}</Text>,
     },
-    { title: t('common.title'), dataIndex: 'title' },
     {
-      title: t('admin.labsTab.orderCol'),
-      dataIndex: 'order_index',
-      width: 80,
+      title: t('common.title'),
+      dataIndex: 'title',
+      render: (v, lab) => (
+        <span>
+          {v}
+          {!lab.is_published && <Tag style={{ marginLeft: 8 }}>{t('admin.labsTab.draft')}</Tag>}
+        </span>
+      ),
     },
     {
       title: t('admin.labsTab.passPct'),
       dataIndex: 'pre_quiz_pass_threshold',
-      width: 90,
+      width: 80,
+      align: 'center',
     },
     {
       title: t('lab3.rubric.title'),
       dataIndex: 'rubric',
+      width: 120,
       render: (r) =>
         r ? (
           <Text type="secondary" style={{ fontSize: 12 }}>
@@ -121,37 +128,25 @@ export default function LabsAdminTab() {
         ) : '—',
     },
     {
-      title: t('lab3.rubric.maxAttemptsShort'),
-      dataIndex: 'max_quiz_attempts',
-      width: 90,
-      align: 'center',
-    },
-    {
-      title: t('common.status'),
-      dataIndex: 'is_published',
-      width: 110,
-      render: (v) =>
-        v ? <Tag color="success">{t('admin.labsTab.published')}</Tag> : <Tag>{t('admin.labsTab.draft')}</Tag>,
-    },
-    {
-      title: t('common.actions'),
+      title: '',
       key: 'actions',
       align: 'right',
+      width: 230,
       render: (_, lab) => (
-        <Space>
-          <Button size="small" onClick={() => openDrawer(lab)}>
+        <Space size={4}>
+          <Button size="small" type="primary" ghost onClick={() => openDrawer(lab)}>
             {t('admin.labsTab.manageContent')}
           </Button>
           <Button
             size="small"
             icon={<EditOutlined />}
+            title={t('common.edit')}
+            aria-label={t('common.edit')}
             onClick={() => {
               setEditingLab(lab)
               setLabFormOpen(true)
             }}
-          >
-            {t('common.edit')}
-          </Button>
+          />
           <Popconfirm
             title={t('admin.lab.deleteConfirm')}
             okText={t('common.delete')}
@@ -159,7 +154,7 @@ export default function LabsAdminTab() {
             okButtonProps={{ danger: true }}
             onConfirm={() => handleDelete(lab)}
           >
-            <Button size="small" danger icon={<DeleteOutlined />} />
+            <Button size="small" type="text" danger icon={<DeleteOutlined />} aria-label={t('common.delete')} />
           </Popconfirm>
         </Space>
       ),
@@ -167,7 +162,7 @@ export default function LabsAdminTab() {
   ]
 
   return (
-    <Card style={{ borderRadius: 16 }} styles={{ body: { padding: 0 } }}>
+    <Card style={{ borderRadius: 6 }} styles={{ body: { padding: 0 } }}>
       <div
         style={{
           padding: '12px 16px',

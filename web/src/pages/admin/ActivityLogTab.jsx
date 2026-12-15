@@ -79,7 +79,7 @@ function JsonBlock({ title, value }) {
   return (
     <div style={{ marginBottom: 12 }}>
       <Text strong style={{ fontSize: 12 }}>{title}</Text>
-      <pre style={{ background: '#f8fafc', border: '1px solid #e5e7eb', borderRadius: 8, padding: 10, fontSize: 12, maxHeight: 320, overflow: 'auto', margin: '4px 0 0', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+      <pre style={{ background: '#F3F6FB', border: '1px solid #e5e7eb', borderRadius: 8, padding: 10, fontSize: 12, maxHeight: 320, overflow: 'auto', margin: '4px 0 0', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
         {typeof value === 'string' ? value : JSON.stringify(value, null, 2)}
       </pre>
     </div>
@@ -128,31 +128,31 @@ function StatsHeader({ stats, t, onCategory }) {
   return (
     <Row gutter={[12, 12]} style={{ marginBottom: 16 }}>
       <Col xs={12} md={6}>
-        <Card size="small" style={{ borderRadius: 12 }}>
+        <Card size="small" style={{ borderRadius: 6 }}>
           <Statistic title={t('activityLog.statToday')} value={stats.events_today ?? 0} prefix={<ThunderboltOutlined />} />
         </Card>
       </Col>
       <Col xs={12} md={6}>
-        <Card size="small" style={{ borderRadius: 12 }}>
+        <Card size="small" style={{ borderRadius: 6 }}>
           <Statistic title={t('activityLog.statErrors24h')} value={stats.errors_24h ?? 0}
             styles={{ content: { color: stats.errors_24h ? '#dc2626' : undefined } }} prefix={<BugOutlined />}
             suffix={<Text type="secondary" style={{ fontSize: 12 }}>· {stats.warnings_24h ?? 0} WARN · {stats.crashes_7d ?? 0} crash/7d</Text>} />
         </Card>
       </Col>
       <Col xs={12} md={6}>
-        <Card size="small" style={{ borderRadius: 12 }}>
+        <Card size="small" style={{ borderRadius: 6 }}>
           <Statistic title={t('activityLog.statActiveUsers')} value={stats.active_users_7d ?? 0} prefix={<TeamOutlined />}
             suffix={<Text type="secondary" style={{ fontSize: 12 }}>· {stats.active_users_today ?? 0} {t('activityLog.today')}</Text>} />
         </Card>
       </Col>
       <Col xs={12} md={6}>
-        <Card size="small" style={{ borderRadius: 12 }}>
+        <Card size="small" style={{ borderRadius: 6 }}>
           <Statistic title={t('activityLog.statRangeTotal')} value={stats.range_total ?? 0} prefix={<FieldTimeOutlined />}
             suffix={<Text type="secondary" style={{ fontSize: 12 }}>· {stats.range_users ?? 0} user</Text>} />
         </Card>
       </Col>
       <Col xs={24} md={12}>
-        <Card size="small" style={{ borderRadius: 12 }} title={<Text style={{ fontSize: 13 }}>{t('activityLog.topCategories')}</Text>}>
+        <Card size="small" style={{ borderRadius: 6 }} title={<Text style={{ fontSize: 13 }}>{t('activityLog.topCategories')}</Text>}>
           {cats.length === 0 && <Text type="secondary" style={{ fontSize: 12 }}>{t('activityLog.noData')}</Text>}
           {cats.slice(0, 6).map(c => (
             <div key={c.category} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }} onClick={() => onCategory(c.category)}>
@@ -164,7 +164,7 @@ function StatsHeader({ stats, t, onCategory }) {
         </Card>
       </Col>
       <Col xs={24} md={12}>
-        <Card size="small" style={{ borderRadius: 12 }} title={<Text style={{ fontSize: 13 }}>{t('activityLog.perDay')}</Text>}
+        <Card size="small" style={{ borderRadius: 6 }} title={<Text style={{ fontSize: 13 }}>{t('activityLog.perDay')}</Text>}
           extra={<Space size={4} wrap>{(stats.top_actions ?? []).slice(0, 3).map(a => <Tag key={a.action} style={{ fontSize: 11 }}>{a.action} · {a.count}</Tag>)}</Space>}>
           <MiniBars data={stats.by_day} t={t} />
         </Card>
@@ -304,7 +304,7 @@ export default function ActivityLogTab() {
     <>
       <StatsHeader stats={stats} t={t} onCategory={c => updateFilters({ category: c })} />
 
-      <Card style={{ borderRadius: 16 }} styles={{ body: { padding: 0 } }}>
+      <Card style={{ borderRadius: 6 }} styles={{ body: { padding: 0 } }}>
         <div style={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <Select value={filters.preset} style={{ width: 130 }} onChange={v => updateFilters({ preset: v })}
             options={[

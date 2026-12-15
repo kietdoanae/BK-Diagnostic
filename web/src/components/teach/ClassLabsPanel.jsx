@@ -101,7 +101,7 @@ export default function ClassLabsPanel({ classRow, onGrade, onChanged }) {
         <Button type="primary" icon={<PlusOutlined />} onClick={() => setAddOpen(true)} disabled={!addable.length}>
           {t('cls.addLab')}
         </Button>
-        <span style={{ color: '#64748B', fontSize: 13 }}>{t('cls.labsHint')}</span>
+        <span style={{ color: '#374151', fontSize: 13 }}>{t('cls.labsHint')}</span>
       </div>
 
       {!assigned.length && <Empty description={t('cls.noLabs')} style={{ padding: 32 }} />}
