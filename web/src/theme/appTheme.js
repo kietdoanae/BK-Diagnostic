@@ -1,6 +1,6 @@
 /**
  * antd theme for everything after the landing page (app shell + login/register pages).
- * Layout follows the EDU mockup (Figtree, white sidebar, flat panels) with the BK colours: blue #1565C0, light page,
+ * Layout follows the EDU mockup (Be Vietnam Pro, white sidebar, flat panels) with the BK colours: blue #1565C0, light page,
  * flat white panels, 4px corners, grey table header, outlined dark default buttons.
  * Font comes from the CSS variable so the Vietnamese UI can switch to Be Vietnam Pro.
  */
