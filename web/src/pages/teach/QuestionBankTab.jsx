@@ -65,7 +65,7 @@ async function exportXlsx(rows, labsById, fileName) {
 }
 
 /** Đọc file Excel → danh sách dòng có kết quả kiểm tra. */
-async function parseImport(file, labs, bank) {
+async function parseImport(file, labs, bank, t) {
   const XLSX = await import('xlsx')
   const wb = XLSX.read(await file.arrayBuffer())
   const ws = wb.Sheets[wb.SheetNames[0]]
@@ -74,7 +74,7 @@ async function parseImport(file, labs, bank) {
   const col = (name) => header.indexOf(norm(name))
   const idx = Object.fromEntries(XL_COLS.map((c) => [c, col(c)]))
   const missing = ['Lab', 'Loại', 'Câu hỏi', 'A', 'B', 'C', 'D', 'Đáp án'].filter((c) => idx[c] < 0)
-  if (missing.length) return { error: `Thiếu cột: ${missing.join(', ')}` }
+  if (missing.length) return { error: t('qbank.imp.errMissingCols', { cols: missing.join(', ') }) }
 
   const labByCode = Object.fromEntries(labs.map((l) => [l.code.toUpperCase(), l]))
   const byCode = Object.fromEntries(bank.map((q) => [q.code, q]))
@@ -86,26 +86,26 @@ async function parseImport(file, labs, bank) {
     const errs = []
     const code = get('Mã').toUpperCase()
     const existing = code ? byCode[code] : null
-    if (code && !existing) errs.push(`không có mã ${code}`)
+    if (code && !existing) errs.push(t('qbank.imp.errNoCode', { code }))
     const lab = labByCode[get('Lab').toUpperCase()]
-    if (!lab) errs.push('Lab không hợp lệ')
+    if (!lab) errs.push(t('qbank.imp.errLab'))
     const phase = parsePhase(get('Loại'))
-    if (!phase) errs.push('Loại phải là Đầu buổi/Cuối buổi')
+    if (!phase) errs.push(t('qbank.imp.errPhase'))
     const text = get('Câu hỏi')
-    if (!text) errs.push('thiếu câu hỏi')
+    if (!text) errs.push(t('qbank.imp.errQuestion'))
     const options = Object.fromEntries(KEYS.map((k) => [k, get(k)]))
-    if (KEYS.some((k) => !options[k])) errs.push('thiếu phương án')
+    if (KEYS.some((k) => !options[k])) errs.push(t('qbank.imp.errOptions'))
     const ans = get('Đáp án').toUpperCase()
-    if (!KEYS.includes(ans)) errs.push('Đáp án phải là A–D')
+    if (!KEYS.includes(ans)) errs.push(t('qbank.imp.errAnswer'))
     const status = parseStatus(get('Trạng thái'))
-    if (!status) errs.push('Trạng thái không hợp lệ')
+    if (!status) errs.push(t('qbank.imp.errStatus'))
     let state = errs.length ? 'error' : existing ? 'update' : 'new'
     let note = errs.join('; ')
     if (state !== 'error') {
       const key = `${lab.id}|${phase}|${norm(text)}`
       const dup = seen.get(key)
-      if (dup && dup !== existing?.code) { state = 'dup'; note = `trùng nội dung ${dup}` }
-      else seen.set(key, existing?.code || `dòng ${i + 2}`)
+      if (dup && dup !== existing?.code) { state = 'dup'; note = t('qbank.imp.dupOf', { ref: dup }) }
+      else seen.set(key, existing?.code || t('qbank.imp.rowRef', { n: i + 2 }))
     }
     if (state === 'update') {
       const same = existing.lab_id === lab.id && existing.phase === phase && existing.question_text === text
@@ -231,13 +231,13 @@ export default function QuestionBankTab() {
         <div className="qbank-toolbar">
           <Input.Search allowClear placeholder={t('qbank.search')} style={{ width: 200 }}
             onSearch={setQ} onChange={(e) => !e.target.value && setQ('')} />
-          <Select allowClear placeholder="Lab" style={{ width: 96 }} value={fLab} onChange={setFLab}
+          <Select aria-label="Lab" allowClear placeholder="Lab" style={{ width: 96 }} value={fLab} onChange={setFLab}
             options={labFilterOptions} popupMatchSelectWidth={false}
             optionRender={(o) => <span><b>{o.label}</b> <Text type="secondary">{o.data.title}</Text></span>} />
-          <Select allowClear placeholder={t('qbank.col.phase')} style={{ width: 104 }} value={fPhase} onChange={setFPhase}
+          <Select aria-label={t('qbank.col.phase')} allowClear placeholder={t('qbank.col.phase')} style={{ width: 104 }} value={fPhase} onChange={setFPhase}
             options={phaseOptions} popupMatchSelectWidth={false} />
-          <Select allowClear placeholder="CĐR" style={{ width: 90 }} value={fLo} onChange={setFLo} options={loOptions} />
-          <Select allowClear placeholder={t('qbank.col.status')} style={{ width: 104 }} value={fStatus} onChange={setFStatus}
+          <Select aria-label="CĐR" allowClear placeholder="CĐR" style={{ width: 90 }} value={fLo} onChange={setFLo} options={loOptions} />
+          <Select aria-label={t('qbank.col.status')} allowClear placeholder={t('qbank.col.status')} style={{ width: 104 }} value={fStatus} onChange={setFStatus}
             popupMatchSelectWidth={false}
             options={[{ value: 'active', label: t('qbank.status.active') }, { value: 'archived', label: t('qbank.status.archived') }]} />
           <div className="qbank-toolbar-right">
@@ -374,7 +374,7 @@ function MoveModal({ open, n, labOptions, phaseOptions, onClose, onOk }) {
     <Modal open={open} title={t('qbank.moveTitle', { n })} onCancel={onClose}
       okButtonProps={{ disabled: !labId }} onOk={() => onOk(labId, phase)}>
       <Space orientation="vertical" style={{ width: '100%' }}>
-        <Select placeholder="Lab" style={{ width: '100%' }} value={labId} onChange={setLabId} options={labOptions} />
+        <Select aria-label="Lab" placeholder="Lab" style={{ width: '100%' }} value={labId} onChange={setLabId} options={labOptions} />
         <Radio.Group optionType="button" value={phase} onChange={(e) => setPhase(e.target.value)} options={phaseOptions} />
       </Space>
     </Modal>
@@ -399,7 +399,7 @@ function ImportModal({ open, labs, bank, labsById, onClose, onDone }) {
 
   async function onFile(file) {
     setErr(null)
-    const res = await parseImport(file, labs, bank)
+    const res = await parseImport(file, labs, bank, t)
     if (res.error) { setErr(res.error); setParsed(null) } else setParsed(res.rows)
     return false
   }
@@ -450,7 +450,7 @@ function ImportModal({ open, labs, bank, labsById, onClose, onDone }) {
               { title: '', dataIndex: 'state', width: 110, render: (s) => <Tag color={STATE_TAG[s][0]}>{t(STATE_TAG[s][1])}</Tag> },
               { title: t('qbank.col.code'), dataIndex: 'code', width: 80 },
               { title: 'Lab', dataIndex: 'labCode', width: 80 },
-              { title: t('qbank.col.phase'), dataIndex: 'phase', width: 90, render: (v) => PHASE_XL[v] || '' },
+              { title: t('qbank.col.phase'), dataIndex: 'phase', width: 90, render: (v) => (v ? t(v === 'pre_lab' ? 'qbank.phase.pre' : 'qbank.phase.post') : '') },
               { title: t('qbank.col.question'), dataIndex: 'question_text', ellipsis: true },
               { title: t('qbank.col.answer'), dataIndex: 'correct_answer', width: 60 },
               { title: t('qbank.imp.note'), dataIndex: 'note', width: 220, render: (v) => <Text type="danger">{v}</Text> },

@@ -91,7 +91,7 @@ export default function RosterPanel({ classRow, onChanged }) {
       title: t('lab3.common.group'), dataIndex: 'group_no', width: 130,
       sorter: (a, b) => (a.group_no || 99) - (b.group_no || 99),
       render: (v, r) => (
-        <Select size="small" variant="borderless" style={{ width: 110 }}
+        <Select aria-label={`Group, ${r.full_name || r.mssv || ''}`} size="small" variant="borderless" style={{ width: 110 }}
           value={v && v <= groupCount ? v : 0} options={groupOptions} onChange={(g) => changeGroup(r.id, g || null)} />
       ),
     },

@@ -198,7 +198,7 @@ export default function Hero() {
           marginBottom: 16,
           minHeight: '1.5em',
         }}>
-          <span style={{ opacity: 0.6 }}>Protocols: </span>
+          <span style={{ color: 'var(--ink-500, #4B5563)', fontWeight: 500 }}>Protocols: </span>
           <span style={{ fontFamily: 'var(--font-mono)' }}>{typewriterDisplay}</span>
           <motion.span
             animate={{ opacity: [1, 0, 1] }}

@@ -41,7 +41,7 @@ function GroupCard({ groupNo, members, run, steps, evidenceCount, preMap, postMa
             <Text>{t('lab3.board.stepsFmt', { k: done, n: total })}</Text>
             <Text type="secondary"><PaperClipOutlined /> {t('lab3.board.evidenceFmt', { n: evidenceCount })}</Text>
           </div>
-          <Progress percent={total ? Math.round((done * 100) / total) : 0} size="small" showInfo={false} />
+          <Progress aria-label="Progress" percent={total ? Math.round((done * 100) / total) : 0} size="small" showInfo={false} />
           <div style={{ fontSize: 12, minHeight: 18, marginBottom: 6 }}>
             {current
               ? <Text ellipsis={{ tooltip: current.title }}>▶ {t('lab3.board.currentStep')}: <b>{current.step_order}. {current.title}</b></Text>
@@ -148,8 +148,8 @@ export default function SessionLiveBoard({ sessionId, onClosed, onGoGrading }) {
           </div>
           {isOpen && (
             <Space size={16} wrap>
-              <Space size={6}><Switch checked={session.pre_quiz_open} onChange={(v) => toggle('pre_quiz_open', v)} /><Text>{t('lab3.session.preQuizOpen')}</Text></Space>
-              <Space size={6}><Switch checked={session.post_quiz_open} onChange={(v) => toggle('post_quiz_open', v)} /><Text>{t('lab3.session.postQuizOpen')}</Text></Space>
+              <Space size={6}><Switch aria-label="Pre-lab quiz open" checked={session.pre_quiz_open} onChange={(v) => toggle('pre_quiz_open', v)} /><Text>{t('lab3.session.preQuizOpen')}</Text></Space>
+              <Space size={6}><Switch aria-label="Post-lab quiz open" checked={session.post_quiz_open} onChange={(v) => toggle('post_quiz_open', v)} /><Text>{t('lab3.session.postQuizOpen')}</Text></Space>
               <Button danger icon={<StopOutlined />} onClick={confirmClose}>{t('lab3.session.closeBtn')}</Button>
             </Space>
           )}

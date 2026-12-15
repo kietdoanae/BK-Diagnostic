@@ -18,6 +18,9 @@ export const APP_THEME = {
     colorText: '#111827',
     colorTextSecondary: '#374151',
     colorTextTertiary: '#6B7280',
+    // WCAG AA (axe 2026-12-15): antd's default placeholder / "No data" grey #bfbfbf is only 1.8:1 on white.
+    colorTextPlaceholder: '#6B7280',
+    colorTextQuaternary: '#6B7280',
     colorBorder: '#D1D5DB',
     colorBorderSecondary: '#E5E7EB',
     colorBgLayout: '#F3F6FB',

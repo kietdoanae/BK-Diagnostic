@@ -169,7 +169,7 @@ export default function GradingTab({ initialSessionId, fixedSessionId }) {
     <Space direction="vertical" size={16} style={{ width: '100%' }}>
       <Card style={{ borderRadius: 6 }}>
         <Space wrap size={12}>
-          {!fixedSessionId && <Select
+          {!fixedSessionId && <Select aria-label={t('lab3.grade.filterClass')}
             allowClear
             style={{ width: 240 }}
             placeholder={t('lab3.grade.filterClass')}
@@ -177,7 +177,7 @@ export default function GradingTab({ initialSessionId, fixedSessionId }) {
             onChange={(v) => setClassId(v ?? null)}
             options={classes.map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` }))}
           />}
-          {!fixedSessionId && <Select
+          {!fixedSessionId && <Select aria-label={t('lab3.grade.pickSession')}
             showSearch
             optionFilterProp="label"
             style={{ width: 420 }}

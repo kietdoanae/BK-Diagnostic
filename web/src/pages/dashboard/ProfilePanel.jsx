@@ -271,8 +271,8 @@ export default function ProfilePanel() {
                   {initial}
                 </Avatar>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 19, fontWeight: 800, color: '#fff', lineHeight: 1.25, overflowWrap: 'anywhere' }}>{displayFull ?? username}</div>
-                  <div className="bk-mono" style={{ color: 'rgba(200,225,255,0.8)', fontSize: 12, marginTop: 2 }}>@{username}</div>
+                  <div style={{ fontSize: 19, fontWeight: 800, color: '#111827', lineHeight: 1.25, overflowWrap: 'anywhere' }}>{displayFull ?? username}</div>
+                  <div className="bk-mono" style={{ color: '#4B5563', fontSize: 12, marginTop: 2 }}>@{username}</div>
                   <Space size={6} style={{ marginTop: 8 }} wrap>
                     <span className="bk-role-badge" style={{ background: 'rgba(255,255,255,0.14)', color: '#fff', margin: 0 }}>
                       <meta.Icon /> {t(meta.labelKey)}

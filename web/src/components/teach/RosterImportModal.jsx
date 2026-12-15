@@ -103,7 +103,7 @@ export default function RosterImportModal({ open, classRow, existing, onClose, o
               ))}
               {hasGroupCol && (
                 <Space size={6}>
-                  <Switch size="small" checked={useGroups} onChange={setUseGroups} />
+                  <Switch size="small" checked={useGroups} onChange={setUseGroups} aria-label="Use groups from file" />
                   <Text>{t('lab3.roster.useGroupCol')}</Text>
                 </Space>
               )}

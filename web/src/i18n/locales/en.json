@@ -592,6 +592,25 @@
       "filterRole": "Filter by role",
       "filterStatus": "Filter by status",
       "searchPlaceholder": "Search by username / email / Student ID…"
+    },
+    "exportsTab": {
+      "notFound": "File not found in Storage.\nPath: {{path}}",
+      "downloadError": "Download failed: {{msg}}",
+      "colUser": "User",
+      "colBrand": "Brand / Model",
+      "colFile": "File name",
+      "colFrames": "Frames",
+      "colSize": "Size",
+      "colTime": "Time",
+      "colDownload": "Download",
+      "download": "Download",
+      "filterUser": "Filter by username…",
+      "allBrands": "All brands",
+      "totalLabel": "Total:",
+      "files": "files",
+      "totalFmt": "{{n}} files",
+      "refresh": "Refresh",
+      "empty": "No exported files yet"
     }
   },
   "lab": {
@@ -1105,7 +1124,8 @@
       "facultyName": "Faculty of Transportation Engineering",
       "deptName": "Dept. of Automotive Engineering",
       "copyright": "© 2026 BK Diagnostic · Graduation Project · HCMUT, VNU-HCM · Faculty of Transportation Engineering"
-    }
+    },
+    "imagePending": "Image coming soon"
   },
   "lab3": {
     "tab": {
@@ -1582,7 +1602,17 @@
       "dup": "Duplicate",
       "error": "Error",
       "row": "Row",
-      "note": "Note"
+      "note": "Note",
+      "errMissingCols": "Missing columns: {{cols}}",
+      "errNoCode": "code {{code}} not found",
+      "errLab": "invalid Lab",
+      "errPhase": "Type must be \"Đầu buổi\" (pre-lab) or \"Cuối buổi\" (post-lab)",
+      "errQuestion": "missing question",
+      "errOptions": "missing options",
+      "errAnswer": "Answer must be A–D",
+      "errStatus": "invalid status",
+      "dupOf": "duplicate of {{ref}}",
+      "rowRef": "row {{n}}"
     },
     "msg": {
       "saved": "Question saved",
@@ -1669,5 +1699,19 @@
     "errorsAlert_one": "{{count}} error in the last 24 h",
     "errorsAlert_other": "{{count}} errors in the last 24 h",
     "openLogs": "Open logs"
+  },
+  "mssvModal": {
+    "title": "Update student ID",
+    "ok": "Update",
+    "intro": "To access the Lab section, please enter your student ID.",
+    "introStrong": "The student ID cannot be changed after saving.",
+    "label": "Student ID",
+    "required": "Student ID is required",
+    "pattern": "Student ID must be 7–8 digits",
+    "fullName": "Full name (optional)",
+    "idPlaceholder": "e.g. 2052345",
+    "fullNamePlaceholder": "e.g. Nguyen Van A",
+    "errorFmt": "Error: {{msg}}",
+    "success": "Student ID updated"
   }
 }

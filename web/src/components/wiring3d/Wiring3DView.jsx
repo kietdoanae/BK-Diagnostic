@@ -236,13 +236,13 @@ export default function Wiring3DView() {
         ))}
         <div style={{ flex: 1 }} />
         <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5 }}>
-          <Switch size="small" checked={flowOn} onChange={setFlowOn} /> {t('wiring3d.signalFlow')}
+          <Switch size="small" aria-label={t('wiring3d.signalFlow')} checked={flowOn} onChange={setFlowOn} /> {t('wiring3d.signalFlow')}
         </label>
         <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5 }}>
-          <Switch size="small" checked={autoRotate} onChange={setAutoRotate} /> {t('wiring3d.autoRotate')}
+          <Switch size="small" aria-label={t('wiring3d.autoRotate')} checked={autoRotate} onChange={setAutoRotate} /> {t('wiring3d.autoRotate')}
         </label>
         <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5 }}>
-          <Switch size="small" checked={labels} onChange={setLabels} /> {t('wiring3d.labels')}
+          <Switch size="small" aria-label={t('wiring3d.labels')} checked={labels} onChange={setLabels} /> {t('wiring3d.labels')}
         </label>
       </div>
 

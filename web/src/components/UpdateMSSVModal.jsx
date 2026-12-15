@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Modal, Form, Input, message } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '../services/supabase'
 
 export default function UpdateMSSVModal({ open, onSuccess }) {
+  const { t } = useTranslation()
   const [form] = Form.useForm()
   const [loading, setLoading] = useState(false)
 
@@ -15,10 +17,10 @@ export default function UpdateMSSVModal({ open, onSuccess }) {
         p_full_name: values.full_name || ''
       })
       if (error) {
-        message.error('Lỗi: ' + error.message)
+        message.error(t('mssvModal.errorFmt', { msg: error.message }))
         return
       }
-      message.success('Đã cập nhật MSSV')
+      message.success(t('mssvModal.success'))
       form.resetFields()
       onSuccess?.()
     } catch (_err) {
@@ -31,8 +33,8 @@ export default function UpdateMSSVModal({ open, onSuccess }) {
   return (
     <Modal
       open={open}
-      title="Cập nhật mã số sinh viên"
-      okText="Cập nhật"
+      title={t('mssvModal.title')}
+      okText={t('mssvModal.ok')}
       cancelButtonProps={{ style: { display: 'none' } }}
       closable={false}
       maskClosable={false}
@@ -40,24 +42,24 @@ export default function UpdateMSSVModal({ open, onSuccess }) {
       onOk={handleSubmit}
     >
       <p style={{ marginBottom: 16, color: '#6B7280' }}>
-        Để truy cập phần Lab, vui lòng nhập MSSV của bạn. <strong>MSSV không thể thay đổi sau khi lưu.</strong>
+        {t('mssvModal.intro')} <strong>{t('mssvModal.introStrong')}</strong>
       </p>
       <Form form={form} layout="vertical">
         <Form.Item
           name="mssv"
-          label="Mã số sinh viên"
+          label={t('mssvModal.label')}
           rules={[
-            { required: true, message: 'MSSV là bắt buộc' },
-            { pattern: /^\d{7,8}$/, message: 'MSSV phải là 7-8 chữ số' }
+            { required: true, message: t('mssvModal.required') },
+            { pattern: /^\d{7,8}$/, message: t('mssvModal.pattern') }
           ]}
         >
-          <Input placeholder="VD: 2052345" maxLength={8} />
+          <Input placeholder={t('mssvModal.idPlaceholder')} maxLength={8} />
         </Form.Item>
         <Form.Item
           name="full_name"
-          label="Họ và tên (tùy chọn)"
+          label={t('mssvModal.fullName')}
         >
-          <Input placeholder="VD: Nguyễn Văn A" />
+          <Input placeholder={t('mssvModal.fullNamePlaceholder')} />
         </Form.Item>
       </Form>
     </Modal>
