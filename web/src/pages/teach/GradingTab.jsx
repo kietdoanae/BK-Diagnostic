@@ -19,12 +19,13 @@ function fmt(v) {
   return v === null || v === undefined ? '—' : Number(v).toLocaleString('vi-VN', { maximumFractionDigits: 2 })
 }
 
-export default function GradingTab({ initialSessionId }) {
+export default function GradingTab({ initialSessionId, fixedSessionId }) {
   const { t } = useTranslation()
   const [classes, setClasses] = useState([])
   const [sessions, setSessions] = useState([])
   const [classId, setClassId] = useState(null)
-  const [sessionId, setSessionId] = useState(initialSessionId || null)
+  const [pickedSessionId, setSessionId] = useState(initialSessionId || null)
+  const sessionId = fixedSessionId || pickedSessionId
   const [grades, setGrades] = useState([])
   const [gradesLoading, setGradesLoading] = useState(false)
   const [drawerGroup, setDrawerGroup] = useState(null)
@@ -168,15 +169,15 @@ export default function GradingTab({ initialSessionId }) {
     <Space direction="vertical" size={16} style={{ width: '100%' }}>
       <Card style={{ borderRadius: 16 }}>
         <Space wrap size={12}>
-          <Select
+          {!fixedSessionId && <Select
             allowClear
             style={{ width: 240 }}
             placeholder={t('lab3.grade.filterClass')}
             value={classId}
             onChange={(v) => setClassId(v ?? null)}
             options={classes.map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` }))}
-          />
-          <Select
+          />}
+          {!fixedSessionId && <Select
             showSearch
             optionFilterProp="label"
             style={{ width: 420 }}
@@ -187,7 +188,7 @@ export default function GradingTab({ initialSessionId }) {
               value: s.id,
               label: `${s.class?.code} · ${s.lab?.code} · ${new Date(s.opened_at).toLocaleDateString('vi-VN')}${s.status === 'OPEN' ? ` (${t('lab3.sessionStatus.OPEN')})` : ''}`,
             }))}
-          />
+          />}
           <Button icon={<ReloadOutlined />} onClick={() => { loadLists(); board.reload(); loadGrades() }}>{t('common.refresh')}</Button>
           <Button type="primary" icon={<FileExcelOutlined />} disabled={!session} loading={exporting} onClick={exportSession}
             style={{ background: '#2E7D32' }}>

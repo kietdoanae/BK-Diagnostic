@@ -4,7 +4,9 @@
 //  Facts come ONLY from the repo:
 //    • web/public/wiring_diagram.html  (wire colours, MCP2515/TJA1050, CP2102 VID/PID)
 //    • docs/STM32_DEBUG_GUIDE.md, docs/stm32-setup-guide.md, stm32/Core/Src/main.c
-//      (SPI1 4.5 MHz, USART1 460800 8N1, PB0 = MCP2515 CS, INT not wired (polling), PC13 LED, 120 Ω both ends)
+//      (SPI1 4.5 MHz, USART1 460800 8N1, PB0 = MCP2515 CS, INT not wired (polling), PC13 LED)
+//    • Termination (bench owner, 2026-12-13): only 2 × 120 Ω — R1 built into the model box,
+//      R2 on the MCP2515 module inside the VCI. No separate terminator blocks on the bus.
 //    • docs/ford-ranger-can-tachometer-guide.md, docs/instructor-guide-tr4021-v2.md
 //      (CAN 500 kbps app/fw default, IPC 0x720 / RPM 0x204, BCM 0x7A0/0x7A8, 12 V bench supply)
 //  Anything the repo does not state (IPC/BCM/ignition connector pinouts) is labelled
@@ -51,7 +53,7 @@ export const POS = {
   ipc: [-4.6, 0, -2.7],
   bcm: [-0.6, 0, -2.6],
   term1: [-6.4, 0, 0],
-  term2: [1.6, 0, 0],
+  term2: [3.42, 0.36, 0.55], // on the MCP2515 module (world)
   vci: [5.7, 0, 0.8],
   mcp2515: [3.75, 0.3, 0.8],
   stm32: [5.5, 0.3, 0.8],
@@ -116,7 +118,7 @@ const BUS_Y = 0.1
 // CAN backbone + stubs (centre lines — rendered as twisted pairs)
 export const CAN_TAPS = { ipc: -3.7, bcm: 0.1, vci: 1.15 }
 const BUS_START = v(POS.term1[0], BUS_Y, 0)
-const BUS_END = v(POS.term2[0], BUS_Y, 0)
+const BUS_END = v(CAN_TAPS.vci, BUS_Y, 0) // bus ends at the VCI stub; R2 sits on the MCP2515 board
 
 // ── Wires ──────────────────────────────────────────────────────────────────
 //  kind: 'wire' (single tube) | 'pair' (CAN_H/CAN_L twisted pair)
@@ -148,8 +150,8 @@ export const WIRES = [
   { id: 'gnd_uart', layer: 'power', color: COLORS.gnd, r: 0.028, from: 'Blue Pill GND', to: 'CP2102 GND',
     pts: jumper(bpPin('R', 'GND'), cpPin('GND'), 0.95) },
 
-  // CAN — twisted pair, 500 kbps, 120 Ω at both ends
-  { id: 'can_bus', kind: 'pair', layer: 'can', r: 0.035, from: 'R1 120 Ω', to: 'R2 120 Ω',
+  // CAN — twisted pair, 500 kbps; R1 120 Ω in the model box, R2 120 Ω on the MCP2515 module
+  { id: 'can_bus', kind: 'pair', layer: 'can', r: 0.035, from: 'R1 120 Ω (model box)', to: 'VCI (R2 120 Ω on MCP2515)',
     pts: [BUS_START, v(-4.5, BUS_Y, 0.05), v(-1.5, BUS_Y, -0.05), BUS_END] },
   { id: 'can_ipc', kind: 'pair', layer: 'can', r: 0.03, from: 'CAN bus', to: 'IPC',
     pts: [v(CAN_TAPS.ipc, BUS_Y, 0), v(CAN_TAPS.ipc, 0.08, -0.9), v(IPC_CONN.x + 0.3, 0.08, IPC_CONN.z + 0.5), v(IPC_CONN.x + 0.3, IPC_CONN.y, IPC_CONN.z)] },
@@ -187,9 +189,10 @@ export const PART_ROWS = {
   ignition: [['positions', 'LOCK · ACC · RUN · START'], ['feeds', 'Switched ignition → BCM, IPC'], ['pins', 'Pinout not documented in repo']],
   ipc: [['bus', 'CAN · 500 kbps'], ['ids', 'UDS 0x720 · gauges: 0x204 RPM · 0x202 speed · 0x156 coolant'], ['formula', 'RPM raw = RPM × 0.5 (bytes 3–4) · speed raw = km/h × 100 (bytes 6–7)'], ['timing', 'resend 50–100 ms (watchdog 0.5–2 s)'], ['power', '12 V bench'], ['pins', 'CAN pinout not documented in repo']],
   bcm: [['bus', 'CAN · 500 kbps'], ['ids', 'UDS req 0x7A0 / resp 0x7A8'], ['dids', '0xD000 – 0xDFFF'], ['power', '12 V bench (≥ 11 V)'], ['pins', 'CAN pinout not documented in repo']],
-  term: [['value', '120 Ω'], ['placement', 'Both ends of CAN_H–CAN_L'], ['note', 'Loose / missing → reflections, CRC errors, BUS_WARNING → BUS_OFF']],
+  term1: [['value', '120 Ω'], ['placement', 'Inside the model box (IPC/BCM end of the bus)'], ['termination', 'R1 ∥ R2 = 60 Ω across CAN_H–CAN_L'], ['note', 'Built in — no extra resistor needs to be added']],
+  term2: [['value', '120 Ω'], ['placement', 'On the MCP2515 module, inside the VCI (VCI end of the bus)'], ['termination', 'R1 ∥ R2 = 60 Ω across CAN_H–CAN_L'], ['note', 'Built in — no extra resistor needs to be added']],
   vci: [['contents', 'Black enclosure · perfboard: MCP2515 + TJA1050 · STM32F103C8T6 · CP2102 · USB hub'], ['can', 'Green screw terminal: CAN_H / CAN_L / GND'], ['frame', 'AA | TYPE | LEN | PAYLOAD | XOR | 55'], ['types', '0x10 SEND_CAN · 0x20 SET_BAUD · 0x30 PING · 0x01 CAN_RX']],
-  mcp2515: [['chip', 'MCP2515 CAN controller + TJA1050 transceiver'], ['clock', '8 MHz crystal'], ['spi', 'Mode 0 · ≤ 10 MHz (runs 4.5 MHz)'], ['power', 'VCC ← Blue Pill 3V3'], ['pins', 'CS · SO · SI · SCK → PB0 · PA6 · PA7 · PA5 (INT not wired — polling)'], ['can', 'Terminal CAN_H / CAN_L / GND']],
+  mcp2515: [['chip', 'MCP2515 CAN controller + TJA1050 transceiver'], ['clock', '8 MHz crystal'], ['spi', 'Mode 0 · ≤ 10 MHz (runs 4.5 MHz)'], ['power', 'VCC ← Blue Pill 3V3'], ['pins', 'CS · SO · SI · SCK → PB0 · PA6 · PA7 · PA5 (INT not wired — polling)'], ['can', 'Terminal CAN_H / CAN_L / GND'], ['termination', 'On-board 120 Ω = R2 (VCI end of the bus)']],
   stm32: [['chip', 'STM32F103C8T6 · Cortex-M3 · 72 MHz'], ['memory', '64 KB Flash / 20 KB RAM'], ['spi', 'SPI1: PA5 SCK · PA6 MISO · PA7 MOSI · PB0 CS'], ['irq', 'MCP2515 INT not wired — polled in main loop'], ['uart', 'USART1: PA9 TX · PA10 RX · 460800 8N1'], ['led', 'PC13 (active-low)'], ['debug', 'SWD PA13 / PA14']],
   cp2102: [['chip', 'Silicon Labs CP2102'], ['usb', 'VID 0x10C4 / PID 0xEA60 · Full Speed 12 Mbps'], ['uart', 'RXD ← PA9 · TXD → PA10 · 3.3 V TTL'], ['speed', '460800 8N1']],
   tablet: [['app', 'BKDiagnostic · Jetpack Compose'], ['usb', 'OTG host · usb-serial-for-android'], ['speed', 'USB CDC/VCP · 460800 8N1'], ['cloud', 'Supabase']],
@@ -198,7 +201,7 @@ export const PART_ROWS = {
 
 export const LAYER_ROWS = {
   power: [['voltage', '12 V bench · 3.3 V logic'], ['note', 'Common GND for all nodes']],
-  can: [['standard', 'ISO 11898-2 · CAN 2.0A (11-bit)'], ['speed', '500 kbps (app/firmware default) · fw: 125/250/500/1000'], ['levels', 'Dominant H 3.5 V / L 1.5 V · recessive 2.5 V'], ['termination', '120 Ω at both ends']],
+  can: [['standard', 'ISO 11898-2 · CAN 2.0A (11-bit)'], ['speed', '500 kbps (app/firmware default) · fw: 125/250/500/1000'], ['levels', 'Dominant H 3.5 V / L 1.5 V · recessive 2.5 V'], ['termination', 'R1 120 Ω (model box) + R2 120 Ω (MCP2515) → 60 Ω']],
   spi: [['mode', 'SPI Mode 0 (CPOL 0, CPHA 0) · MSB first'], ['speed', '4.5 MHz (72 MHz / 16)'], ['cs', 'PB0 software CS, active LOW']],
   uart: [['port', 'USART1 PA9 / PA10'], ['speed', '460800 bps · 8N1 · 3.3 V TTL'], ['note', 'TX ↔ RX crossed']],
   usb: [['class', 'USB CDC virtual COM'], ['speed', 'Full Speed 12 Mbps'], ['ids', 'VID 0x10C4 / PID 0xEA60']],
@@ -247,8 +250,8 @@ export const HALOS = {
   ignition: { c: [POS.ignition[0], POS.ignition[2] - 0.2], r: 1.2 },
   ipc: { c: [POS.ipc[0], POS.ipc[2]], r: 2.5 },
   bcm: { c: [POS.bcm[0], POS.bcm[2]], r: 1.9 },
-  term1: { c: [POS.term1[0] - 0.25, 0], r: 0.55 },
-  term2: { c: [POS.term2[0] + 0.25, 0], r: 0.55 },
+  term1: { c: [POS.term1[0] - 0.25, 0], r: 0.6 },
+  term2: { c: [POS.term2[0], POS.term2[2]], r: 0.32, y: 0.5 },
   vci: { c: [POS.vci[0], POS.vci[2]], r: 3.6 },
   mcp2515: { c: [POS.mcp2515[0], POS.mcp2515[2]], r: 1.1 },
   stm32: { c: [POS.stm32[0], POS.stm32[2]], r: 1.25 },

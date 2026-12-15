@@ -84,15 +84,12 @@ fun Modifier.blueprintGrid(
     }
 }
 
-/** 4 góc khung kiểu HUD. */
-fun Modifier.hudCorners(color: Color, length: Dp = 22.dp, width: Dp = 3.dp): Modifier = drawBehind {
-    val l = length.toPx(); val w = width.toPx()
-    val r = size.width; val b = size.height
-    drawLine(color, Offset(0f, 0f), Offset(l, 0f), w); drawLine(color, Offset(0f, 0f), Offset(0f, l), w)
-    drawLine(color, Offset(r, 0f), Offset(r - l, 0f), w); drawLine(color, Offset(r, 0f), Offset(r, l), w)
-    drawLine(color, Offset(0f, b), Offset(l, b), w); drawLine(color, Offset(0f, b), Offset(0f, b - l), w)
-    drawLine(color, Offset(r, b), Offset(r - l, b), w); drawLine(color, Offset(r, b), Offset(r, b - l), w)
-}
+/**
+ * 4 góc khung kiểu HUD — đã tắt theo góp ý 14/12/2026 (bỏ 4 góc xanh trên các nút/thẻ).
+ * Giữ hàm để không phải sửa các nơi gọi.
+ */
+@Suppress("UNUSED_PARAMETER")
+fun Modifier.hudCorners(color: Color, length: Dp = 22.dp, width: Dp = 3.dp): Modifier = this
 
 /** Áp ColorFilter lên toàn bộ nội dung (vẽ qua 1 layer). null → không làm gì. */
 fun Modifier.colorFiltered(filter: ColorFilter?): Modifier =

@@ -162,11 +162,11 @@ class ObdStackTest {
         assertTrue(m.monitors.first { it.name == "Misfire" }.complete)
         // C = 0x65: xúc tác (bit0), EVAP (bit2), O2 (bit5), sấy O2 (bit6) được hỗ trợ
         // D = 0x04: chỉ EVAP chưa hoàn tất
-        val cat = m.monitors.first { it.name == "Bộ xúc tác" }
+        val cat = m.monitors.first { it.name == "Catalyst" }
         assertTrue(cat.supported && cat.complete)
-        val evap = m.monitors.first { it.name.startsWith("Hệ thống bay hơi") }
+        val evap = m.monitors.first { it.name.startsWith("EVAP") }
         assertTrue(evap.supported && !evap.complete)
-        assertFalse(m.monitors.first { it.name == "Khí phụ (AIR)" }.supported)
+        assertFalse(m.monitors.first { it.name == "Secondary Air" }.supported)
     }
 
     @Test fun vin_parsing_and_decoding() {
@@ -176,10 +176,10 @@ class ObdStackTest {
 
         assertEquals('X', VinDecoder.computeCheckDigit("1M8GDM9AXKP042788"))
         val us = VinDecoder.decode("1FTER4FH5KLA12345", currentYear = 2026)
-        assertEquals("Ford", us.make); assertEquals(2019, us.modelYear); assertEquals("Hoa Kỳ", us.country)
+        assertEquals("Ford", us.make); assertEquals(2019, us.modelYear); assertEquals("United States", us.country)
 
         val th = VinDecoder.decode(VIN, currentYear = 2026)
-        assertEquals("Ford (Thái Lan)", th.make); assertEquals(2019, th.modelYear); assertEquals("Thái Lan", th.country)
+        assertEquals("Ford (Thailand)", th.make); assertEquals(2019, th.modelYear); assertEquals("Thailand", th.country)
         assertTrue(th.valid)
 
         assertFalse(VinDecoder.decode("1FTER4FH5KLA1234O").valid)
@@ -250,5 +250,20 @@ class ObdStackTest {
         val r = ObdClient(bus).request(b(0x01, 0x00))
         assertTrue(r.isEmpty())
         assertTrue(System.currentTimeMillis() - t0 < 1000)
+    }
+
+    @org.junit.Test
+    fun decodesPidsReportedMissingOnBench() {
+        fun b(vararg v: Int) = ByteArray(v.size) { v[it].toByte() }
+        assertEquals("0.450 V, STFT 3.1 %", J1979.decodePid(0x14, b(90, 132)))
+        assertEquals("0.800 V", J1979.decodePid(0x15, b(160, 0xFF)))
+        assertEquals("MIL ON, 2 DTC, ready 3/3", J1979.decodePid(0x01, b(0x82, 0x07, 0x00, 0x00)))
+        assertEquals("ready 3/3", J1979.decodePid(0x41, b(0x00, 0x07, 0x00, 0x00)))
+        assertEquals("50.2 %", J1979.decodePid(0x47, b(128)))
+        assertEquals("100.0 %", J1979.decodePid(0x4A, b(255)))
+        assertEquals("0.0 %", J1979.decodePid(0x4B, b(0)))
+        assertEquals("25.1 %", J1979.decodePid(0x2E, b(64)))
+        assertEquals("-2.00 Pa", J1979.decodePid(0x32, b(0xFF, 0xF8)))
+        assertEquals("Absolute Throttle Position B", J1979.pidName(0x47))
     }
 }

@@ -51,6 +51,7 @@ data class CarBrand(
 private val availableBrandIds: Set<String> = setOf("ford")
 
 val carBrands = listOf(
+    CarBrand("ford",       "Ford",       R.string.brand_origin_usa,         Color(0xFF003087), Color(0xFF0055C8), R.drawable.brand_ford),
     CarBrand("toyota",     "Toyota",     R.string.brand_origin_japan,       Color(0xFFCC0000), Color(0xFF8B0000), R.drawable.brand_toyota),
     CarBrand("honda",      "Honda",      R.string.brand_origin_japan,       Color(0xFFE40012), Color(0xFF9C0010), R.drawable.brand_honda),
     CarBrand("suzuki",     "Suzuki",     R.string.brand_origin_japan,       Color(0xFF1A5EA8), Color(0xFF0D3D6E), R.drawable.brand_suzuki),
@@ -58,7 +59,6 @@ val carBrands = listOf(
     CarBrand("hyundai",    "Hyundai",    R.string.brand_origin_south_korea, Color(0xFF002C5F), Color(0xFF004A9F), R.drawable.brand_hyundai),
     CarBrand("kia",        "KIA",        R.string.brand_origin_south_korea, Color(0xFF05141F), Color(0xFFBB162B), R.drawable.brand_kia),
     CarBrand("mitsubishi", "Mitsubishi", R.string.brand_origin_japan,       Color(0xFFE4002B), Color(0xFF9C001D), R.drawable.brand_mitsubishi),
-    CarBrand("ford",       "Ford",       R.string.brand_origin_usa,         Color(0xFF003087), Color(0xFF0055C8), R.drawable.brand_ford),
 )
 
 /** Mã quốc gia 2 ký tự cho nhãn monospace trên thẻ. */
@@ -161,7 +161,6 @@ fun BrandSelectionScreen(
             .background(appColors.screenBackground)
     ) {
         // ─── Header ──────────────────────────────────────────────────────────
-        val readyCount = carBrands.count { it.id in availableBrandIds }
         TechHeader(
             title = stringResource(R.string.brand_selection_title),
             subtitle = stringResource(R.string.brand_selection_subtitle),
@@ -171,11 +170,6 @@ fun BrandSelectionScreen(
                 TechStatusChip(
                     label = stringResource(R.string.brand_selection_breadcrumb).uppercase(),
                     value = "${carBrands.size}"
-                )
-                TechStatusChip(
-                    label = stringResource(R.string.dash_status_ready),
-                    value = "$readyCount/${carBrands.size}",
-                    led = TechColors.LedGreen
                 )
                 Spacer(Modifier.width(56.dp)) // chừa chỗ nút trợ năng nổi ở mép phải
             }
@@ -254,13 +248,6 @@ private fun BrandCard(
         Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
             // ── Mã + đèn trạng thái ──────────────────────────────────────────
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    code,
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 17.sp,
-                    color = tone
-                )
                 Spacer(Modifier.weight(1f))
                 Box(
                     Modifier

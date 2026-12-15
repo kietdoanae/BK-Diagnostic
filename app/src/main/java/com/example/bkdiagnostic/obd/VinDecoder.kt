@@ -75,19 +75,19 @@ object VinDecoder {
     fun decode(raw: String, currentYear: Int = thisYear()): Offline {
         val vin = raw.trim().uppercase()
         val problems = mutableListOf<String>()
-        if (vin.length != 17) problems += "VIN dài ${vin.length} ký tự (chuẩn 17)"
-        if (vin.any { it == 'I' || it == 'O' || it == 'Q' }) problems += "VIN chứa I/O/Q (không hợp lệ)"
+        if (vin.length != 17) problems += "VIN has ${vin.length} characters (standard is 17)"
+        if (vin.any { it == 'I' || it == 'O' || it == 'Q' }) problems += "VIN contains I/O/Q (invalid)"
         val formatOk = ALLOWED.matches(vin)
-        if (!formatOk && problems.isEmpty()) problems += "VIN chứa ký tự không hợp lệ"
+        if (!formatOk && problems.isEmpty()) problems += "VIN contains invalid characters"
 
         val wmi = vin.take(3)
         val check = if (formatOk) computeCheckDigit(vin) else null
         val checkOk = check?.let { it == vin[8] }
         if (checkOk == false) {
             problems += if (vin[0] in '1'..'5')
-                "Check digit sai (vị trí 9 = ${vin[8]}, tính ra $check)"
+                "Check digit mismatch (position 9 = ${vin[8]}, computed $check)"
             else
-                "Check digit không khớp — bình thường với xe ngoài Bắc Mỹ"
+                "Check digit mismatch — normal for vehicles outside North America"
         }
 
         return Offline(
@@ -112,14 +112,14 @@ object VinDecoder {
         "1FA" to "Ford", "1FB" to "Ford", "1FC" to "Ford", "1FD" to "Ford", "1FM" to "Ford",
         "1FT" to "Ford", "1FV" to "Freightliner", "2FA" to "Ford", "2FM" to "Ford", "2FT" to "Ford",
         "3FA" to "Ford", "3FE" to "Ford", "3FT" to "Ford", "1ZV" to "Ford", "1LN" to "Lincoln",
-        "5LM" to "Lincoln", "WF0" to "Ford (Đức)", "WF1" to "Ford (Đức)", "6FP" to "Ford (Úc)",
-        "MNB" to "Ford (Thái Lan)", "MNC" to "Ford (Thái Lan)", "MPB" to "Ford (Thái Lan)",
-        "NM0" to "Ford (Thổ Nhĩ Kỳ)", "LVS" to "Ford (Trung Quốc)", "MAJ" to "Ford (Ấn Độ)",
-        "AFA" to "Ford (Nam Phi)", "9BF" to "Ford (Brazil)", "RL0" to "Ford (Việt Nam)",
+        "5LM" to "Lincoln", "WF0" to "Ford (Germany)", "WF1" to "Ford (Germany)", "6FP" to "Ford (Australia)",
+        "MNB" to "Ford (Thailand)", "MNC" to "Ford (Thailand)", "MPB" to "Ford (Thailand)",
+        "NM0" to "Ford (Turkey)", "LVS" to "Ford (China)", "MAJ" to "Ford (India)",
+        "AFA" to "Ford (South Africa)", "9BF" to "Ford (Brazil)", "RL0" to "Ford (Vietnam)",
         // GM
         "1G1" to "Chevrolet", "1GC" to "Chevrolet", "1GN" to "Chevrolet", "2G1" to "Chevrolet",
         "3GN" to "Chevrolet", "1G4" to "Buick", "1G6" to "Cadillac", "1GT" to "GMC",
-        "1GK" to "GMC", "KL1" to "Chevrolet (Hàn Quốc)", "MMM" to "Chevrolet (Thái Lan)",
+        "1GK" to "GMC", "KL1" to "Chevrolet (Korea)", "MMM" to "Chevrolet (Thailand)",
         // Stellantis
         "1C3" to "Chrysler", "1C4" to "Chrysler/Jeep", "1C6" to "Ram", "2C3" to "Chrysler",
         "1J4" to "Jeep", "1J8" to "Jeep", "1D7" to "Dodge", "2B3" to "Dodge", "3C6" to "Ram",
@@ -127,21 +127,21 @@ object VinDecoder {
         "JT2" to "Toyota", "JT3" to "Toyota", "JTD" to "Toyota", "JTE" to "Toyota",
         "JTM" to "Toyota", "JTN" to "Toyota", "JTH" to "Lexus", "JTJ" to "Lexus",
         "2T1" to "Toyota", "2T3" to "Toyota", "4T1" to "Toyota", "4T3" to "Toyota",
-        "5TD" to "Toyota", "5TF" to "Toyota", "MR0" to "Toyota (Thái Lan)", "MR1" to "Toyota (Thái Lan)",
-        "MR2" to "Toyota (Thái Lan)", "RL4" to "Toyota (Việt Nam)",
+        "5TD" to "Toyota", "5TF" to "Toyota", "MR0" to "Toyota (Thailand)", "MR1" to "Toyota (Thailand)",
+        "MR2" to "Toyota (Thailand)", "RL4" to "Toyota (Vietnam)",
         // Honda / Acura
         "JHM" to "Honda", "JHL" to "Honda", "1HG" to "Honda", "2HG" to "Honda", "2HK" to "Honda",
         "5FN" to "Honda", "5J6" to "Honda", "19U" to "Acura", "JH4" to "Acura",
-        "MRH" to "Honda (Thái Lan)", "RLH" to "Honda (Việt Nam)",
+        "MRH" to "Honda (Thailand)", "RLH" to "Honda (Vietnam)",
         // Nissan / Infiniti
         "JN1" to "Nissan", "JN8" to "Nissan", "1N4" to "Nissan", "1N6" to "Nissan",
-        "3N1" to "Nissan", "5N1" to "Nissan", "JNK" to "Infiniti", "MNT" to "Nissan (Thái Lan)",
+        "3N1" to "Nissan", "5N1" to "Nissan", "JNK" to "Infiniti", "MNT" to "Nissan (Thailand)",
         // Mazda / Mitsubishi / Subaru / Suzuki / Isuzu
-        "JM1" to "Mazda", "JM3" to "Mazda", "MM0" to "Mazda (Thái Lan)", "MM6" to "Mazda (Thái Lan)",
-        "MM7" to "Mazda (Thái Lan)", "MM8" to "Mazda (Thái Lan)",
-        "JA3" to "Mitsubishi", "JA4" to "Mitsubishi", "MMB" to "Mitsubishi (Thái Lan)",
-        "MMC" to "Mitsubishi (Thái Lan)", "JF1" to "Subaru", "JF2" to "Subaru", "4S3" to "Subaru",
-        "4S4" to "Subaru", "JS2" to "Suzuki", "JS3" to "Suzuki", "MPA" to "Isuzu (Thái Lan)",
+        "JM1" to "Mazda", "JM3" to "Mazda", "MM0" to "Mazda (Thailand)", "MM6" to "Mazda (Thailand)",
+        "MM7" to "Mazda (Thailand)", "MM8" to "Mazda (Thailand)",
+        "JA3" to "Mitsubishi", "JA4" to "Mitsubishi", "MMB" to "Mitsubishi (Thailand)",
+        "MMC" to "Mitsubishi (Thailand)", "JF1" to "Subaru", "JF2" to "Subaru", "4S3" to "Subaru",
+        "4S4" to "Subaru", "JS2" to "Suzuki", "JS3" to "Suzuki", "MPA" to "Isuzu (Thailand)",
         "JAL" to "Isuzu",
         // Hyundai / Kia
         "KMH" to "Hyundai", "KM8" to "Hyundai", "5NP" to "Hyundai", "5NM" to "Hyundai",
@@ -157,7 +157,7 @@ object VinDecoder {
         "VF1" to "Renault", "VF3" to "Peugeot", "VF7" to "Citroën", "ZFA" to "Fiat",
         "ZAR" to "Alfa Romeo", "ZFF" to "Ferrari",
         // Khác
-        "5YJ" to "Tesla", "7SA" to "Tesla", "LRW" to "Tesla (Trung Quốc)",
+        "5YJ" to "Tesla", "7SA" to "Tesla", "LRW" to "Tesla (China)",
         "RLL" to "VinFast", "LFV" to "FAW-Volkswagen", "LSV" to "SAIC-Volkswagen",
     )
 
@@ -169,32 +169,32 @@ object VinDecoder {
         val c0 = vin[0]
         val c1 = vin.getOrNull(1) ?: 'A'
         return when (c0) {
-            '1', '4', '5' -> "Hoa Kỳ"
+            '1', '4', '5' -> "United States"
             '2' -> "Canada"
             '3' -> if (c1 in 'A'..'W') "Mexico" else "Mexico/Costa Rica"
-            '6' -> "Úc"
+            '6' -> "Australia"
             '7' -> "New Zealand"
-            '8' -> if (c1 in 'A'..'E') "Argentina" else if (c1 in 'F'..'K') "Chile" else "Nam Mỹ"
-            '9' -> if (c1 in 'A'..'E' || c1 in '3'..'9') "Brazil" else "Nam Mỹ"
-            'J' -> "Nhật Bản"
-            'K' -> if (c1 in 'L'..'R') "Hàn Quốc" else "Châu Á"
-            'L' -> "Trung Quốc"
+            '8' -> if (c1 in 'A'..'E') "Argentina" else if (c1 in 'F'..'K') "Chile" else "South America"
+            '9' -> if (c1 in 'A'..'E' || c1 in '3'..'9') "Brazil" else "South America"
+            'J' -> "Japan"
+            'K' -> if (c1 in 'L'..'R') "South Korea" else "Asia"
+            'L' -> "China"
             'M' -> when (c1) {
-                in 'A'..'E' -> "Ấn Độ"
+                in 'A'..'E' -> "India"
                 in 'F'..'K' -> "Indonesia"
-                in 'L'..'R' -> "Thái Lan"
-                else -> "Châu Á"
+                in 'L'..'R' -> "Thailand"
+                else -> "Asia"
             }
-            'N' -> if (c1 in 'L'..'R') "Thổ Nhĩ Kỳ" else "Châu Á"
-            'P' -> if (c1 in 'A'..'E') "Philippines" else if (c1 in 'L'..'R') "Malaysia" else "Châu Á"
-            'R' -> if (c1 in 'L'..'M') "Việt Nam" else if (c1 in 'F'..'K') "Đài Loan" else "Châu Á"
-            'S' -> if (c1 in 'A'..'M') "Anh" else "Châu Âu"
-            'T' -> if (c1 in 'M'..'V') "Séc" else "Châu Âu"
-            'V' -> if (c1 in 'F'..'R') "Pháp" else if (c1 in 'S'..'W') "Tây Ban Nha" else "Châu Âu"
-            'W' -> "Đức"
-            'Y' -> if (c1 in 'S'..'W') "Thuỵ Điển" else "Châu Âu"
-            'Z' -> if (c1 in 'A'..'R') "Ý" else "Châu Âu"
-            'A' -> if (c1 in 'A'..'H') "Nam Phi" else "Châu Phi"
+            'N' -> if (c1 in 'L'..'R') "Turkey" else "Asia"
+            'P' -> if (c1 in 'A'..'E') "Philippines" else if (c1 in 'L'..'R') "Malaysia" else "Asia"
+            'R' -> if (c1 in 'L'..'M') "Vietnam" else if (c1 in 'F'..'K') "Taiwan" else "Asia"
+            'S' -> if (c1 in 'A'..'M') "United Kingdom" else "Europe"
+            'T' -> if (c1 in 'M'..'V') "Czech Republic" else "Europe"
+            'V' -> if (c1 in 'F'..'R') "France" else if (c1 in 'S'..'W') "Spain" else "Europe"
+            'W' -> "Germany"
+            'Y' -> if (c1 in 'S'..'W') "Sweden" else "Europe"
+            'Z' -> if (c1 in 'A'..'R') "Italy" else "Europe"
+            'A' -> if (c1 in 'A'..'H') "Nam Phi" else "Africa"
             else -> null
         }
     }

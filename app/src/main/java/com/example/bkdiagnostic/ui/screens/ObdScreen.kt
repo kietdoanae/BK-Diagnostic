@@ -21,10 +21,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Science
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
@@ -327,7 +325,7 @@ private fun ModesPanel(s: ObdViewModel.UiState, vm: ObdViewModel) {
     Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         // ── Trái: thẻ xe + danh sách mode (điều hướng) ───────────────────
         Column(
-            Modifier.weight(0.34f).fillMaxHeight().verticalScroll(rememberScrollState()),
+            Modifier.width(230.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             NavTile(
@@ -360,7 +358,7 @@ private fun ModesPanel(s: ObdViewModel.UiState, vm: ObdViewModel) {
             }
         }
         // ── Phải: hồ sơ xe hoặc chi tiết mode ──────────────────────────
-        Box(Modifier.weight(0.66f).fillMaxHeight()) {
+        Box(Modifier.weight(1f).fillMaxHeight()) {
             ModeDetail(s, vm)
         }
     }
@@ -397,57 +395,30 @@ private fun VehicleSheet(s: ObdViewModel.UiState, vm: ObdViewModel) {
             )
         }
         VinStrip(v?.vin ?: "—")
-        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            // Thông số xe
-            Column(Modifier.weight(0.55f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionLabel(stringResource(R.string.obd_spec_title))
-                v?.offline?.let { o ->
-                    SpecRow("WMI", o.wmi, mono = true)
-                    o.make?.let { SpecRow(stringResource(R.string.obd_label_make), it) }
-                    o.country?.let { SpecRow(stringResource(R.string.obd_label_country), it) }
-                }
-                v?.year?.let { SpecRow(stringResource(R.string.obd_label_year), it.toString(), mono = true) }
-                v?.model?.let { SpecRow(stringResource(R.string.obd_label_model), it) }
-                v?.engine?.let { SpecRow(stringResource(R.string.obd_label_engine), it) }
-                v?.online?.let { n ->
-                    listOfNotNull(n.trim, n.body, n.drive, n.fuel, n.transmission).takeIf { it.isNotEmpty() }
-                        ?.let { SpecRow("NHTSA", it.joinToString(" · ")) }
-                }
-                v?.offline?.problems?.forEach { p ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Filled.Warning, null, tint = WarnText, modifier = Modifier.size(20.dp))
-                        Text(p, color = WarnText, fontSize = 16.sp)
-                    }
-                }
+        // Thông số xe (bỏ cột ECU / bộ lọc VCI và dòng hướng dẫn chọn mode theo góp ý 14/12)
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionLabel(stringResource(R.string.obd_spec_title))
+            v?.offline?.let { o ->
+                SpecRow("WMI", o.wmi, mono = true)
+                o.make?.let { SpecRow(stringResource(R.string.obd_label_make), it) }
+                o.country?.let { SpecRow(stringResource(R.string.obd_label_country), it) }
             }
-            // ECU + VCI
-            Column(Modifier.weight(0.45f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionLabel("ECU")
-                if (s.ecus.isEmpty()) {
-                    Text(stringResource(R.string.obd_ecu_none), fontSize = 17.sp, color = c.secondaryText)
-                } else {
-                    s.ecus.toSortedMap().forEach { (id, name) ->
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Led(TechColors.LedGreen, 10.dp)
-                            Text("0x%03X".format(id), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
-                                fontSize = 17.sp, color = TechColors.Blue)
-                            Text(name, fontSize = 17.sp, color = c.primaryText)
-                        }
-                    }
+            v?.year?.let { SpecRow(stringResource(R.string.obd_label_year), it.toString(), mono = true) }
+            v?.model?.let { SpecRow(stringResource(R.string.obd_label_model), it) }
+            v?.engine?.let { SpecRow(stringResource(R.string.obd_label_engine), it) }
+            v?.online?.let { n ->
+                listOfNotNull(n.trim, n.body, n.drive, n.fuel, n.transmission).takeIf { it.isNotEmpty() }
+                    ?.let { SpecRow("NHTSA", it.joinToString(" · ")) }
+            }
+            v?.offline?.problems?.forEach { p ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Filled.Warning, null, tint = WarnText, modifier = Modifier.size(20.dp))
+                    Text(p, color = WarnText, fontSize = 16.sp)
                 }
-                if (s.filterNote.isNotBlank()) SpecRow(stringResource(R.string.obd_label_filter), s.filterNote)
-                if (s.stoppedSources.isNotEmpty()) SpecRow(stringResource(R.string.obd_label_stopped), s.stoppedSources.joinToString())
             }
         }
         HorizontalDivider(color = c.dividerColor)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Icon(Icons.Filled.TouchApp, null, tint = TechColors.LockGrey, modifier = Modifier.size(30.dp))
-            Text(
-                if (s.ecus.isEmpty())
-                    stringResource(R.string.obd_detail_no_ecu, s.resultTitle.ifBlank { stringResource(R.string.obd_no_ecu_default) })
-                else stringResource(R.string.obd_detail_pick),
-                color = c.secondaryText, fontSize = 18.sp, modifier = Modifier.weight(1f),
-            )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             OutlineAction(stringResource(R.string.obd_btn_reidentify), Icons.Filled.Refresh, TechColors.Blue, Modifier) {
                 vm.startIdentify()
             }
@@ -475,7 +446,7 @@ private fun NavTile(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 60.dp)
+            .heightIn(min = 54.dp)
             .alpha(if (enabled) 1f else 0.5f)
             .clickable(enabled = enabled, interactionSource = interaction, indication = ripple(), onClick = onClick)
             .then(if (selected) Modifier.hudCorners(TechColors.Cyan, length = 14.dp) else Modifier),
@@ -487,27 +458,24 @@ private fun NavTile(
         elevation = CardDefaults.cardElevation(defaultElevation = if (selected) 3.dp else 1.dp),
     ) {
         Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Box(
                 Modifier
-                    .size(48.dp)
+                    .size(42.dp)
                     .clip(RoundedCornerShape(4.dp))
                     .background(tone.copy(alpha = 0.12f))
                     .border(1.5.dp, tone, RoundedCornerShape(4.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(code, fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace,
-                    fontSize = if (code.length > 2) 16.sp else 21.sp, color = tone)
+                    fontSize = if (code.length > 2) 14.sp else 18.sp, color = tone)
             }
-            Column(Modifier.weight(1f)) {
-                Text(title, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = c.primaryText,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(subtitle, fontSize = 14.sp, color = c.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    fontFamily = if (monoSubtitle) FontFamily.Monospace else FontFamily.Default)
-            }
+            // Thanh trái gọn: chỉ tiêu đề ngắn (tiếng Anh), không có dòng phụ
+            Text(title, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = c.primaryText,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Led(led, 12.dp)
         }
     }
@@ -564,7 +532,7 @@ private fun ModeDetail(s: ObdViewModel.UiState, vm: ObdViewModel) {
                 }
                 if (s.busy) {
                     CircularProgressIndicator(Modifier.size(36.dp), color = TechColors.Blue, strokeWidth = 3.dp)
-                } else if (mode != J1979.Mode.CLEAR_DTC) {
+                } else if (mode != J1979.Mode.CLEAR_DTC && mode != J1979.Mode.CURRENT_DATA) {
                     OutlineAction(stringResource(R.string.obd_btn_read_again), Icons.Filled.Refresh, TechColors.Blue,
                         Modifier, onClick = vm::refreshMode)
                 }
@@ -739,6 +707,7 @@ private fun FreezePanel(s: ObdViewModel.UiState, r: ModeResult.Freeze) {
                     }
                 }
             }
+            ff.note?.let { n -> item { Notes(s, listOf(ObdSession.EcuNote(ecu, n))) } }
             item { TableHeader() }
             itemsIndexed(ff.values) { i, (pid, v) -> DataRow(i, pid, v) }
             item { TableFooter() }
@@ -841,26 +810,11 @@ private fun DataRow(index: Int, pid: Int, value: String) {
 
 // ── Mode 01 — trạng thái MIL/readiness + live data ─────────────────────────
 
-private class GaugeSpec(val pid: Int, val tag: String, val min: Double, val max: Double, val warnAbove: Double? = null)
-
-private val KEY_GAUGES = listOf(
-    GaugeSpec(0x0C, "RPM", 0.0, 8000.0, warnAbove = 6000.0),
-    GaugeSpec(0x0D, "VSS", 0.0, 240.0),
-    GaugeSpec(0x05, "ECT", -40.0, 130.0, warnAbove = 105.0),
-    GaugeSpec(0x04, "LOAD", 0.0, 100.0, warnAbove = 90.0),
-    GaugeSpec(0x11, "TPS", 0.0, 100.0),
-    GaugeSpec(0x42, "VPWR", 0.0, 18.0),
-    GaugeSpec(0x2F, "FUEL", 0.0, 100.0),
-    GaugeSpec(0x0F, "IAT", -40.0, 100.0),
-    GaugeSpec(0x10, "MAF", 0.0, 300.0),
-)
-
 @Composable
 private fun CurrentDataPanel(s: ObdViewModel.UiState, vm: ObdViewModel) {
     val c = LocalAppColors.current
     val monitor = s.modeResult as? ModeResult.Monitor
     val pids = vm.livePids()
-    val gauges = KEY_GAUGES.filter { it.pid in pids }.take(6)
 
     fun liveText(pid: Int): String {
         val per = s.liveValues[pid]
@@ -872,51 +826,22 @@ private fun CurrentDataPanel(s: ObdViewModel.UiState, vm: ObdViewModel) {
     }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-        // ── Thanh điều khiển live data ─────────────────────────────────
+        // ── Live data chạy tự động khi mở Mode 01 (không nút Start, không ô đồng hồ) ──
         item {
             Row(
                 Modifier.fillMaxWidth().padding(bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.obd_live_title), fontWeight = FontWeight.ExtraBold, fontSize = 22.sp,
-                        color = c.primaryText)
-                    Text(
-                        stringResource(R.string.obd_live_pids, pids.size) +
-                            if (s.liveRunning && s.liveCycleMs > 0) "  ·  ${stringResource(R.string.obd_live_cycle, s.liveCycleMs.toInt())}" else "",
-                        fontFamily = FontFamily.Monospace, fontSize = 16.sp, color = c.secondaryText,
-                    )
-                }
+                Text(stringResource(R.string.obd_live_title), fontWeight = FontWeight.ExtraBold, fontSize = 22.sp,
+                    color = c.primaryText)
+                Text(
+                    stringResource(R.string.obd_live_pids, pids.size) +
+                        if (s.liveRunning && s.liveCycleMs > 0) "  ·  ${stringResource(R.string.obd_live_cycle, s.liveCycleMs.toInt())}" else "",
+                    fontFamily = FontFamily.Monospace, fontSize = 16.sp, color = c.secondaryText,
+                    modifier = Modifier.weight(1f),
+                )
                 if (s.liveRunning) Led(TechColors.LedGreen, 14.dp)
-                Button(
-                    onClick = vm::toggleLive,
-                    modifier = Modifier.height(58.dp).widthIn(min = 180.dp),
-                    shape = RoundedCornerShape(4.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (s.liveRunning) TechColors.LedRed else TechColors.Blue,
-                        contentColor = Color.White,
-                    ),
-                ) {
-                    Icon(if (s.liveRunning) Icons.Filled.Stop else Icons.Filled.PlayArrow, null, modifier = Modifier.size(26.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        stringResource(if (s.liveRunning) R.string.obd_btn_stop else R.string.obd_btn_start).uppercase(),
-                        fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black, fontSize = 18.sp, letterSpacing = 1.sp,
-                    )
-                }
-            }
-        }
-        // ── Đồng hồ thông số chính ─────────────────────────────────────
-        if (gauges.isNotEmpty()) {
-            item {
-                Row(
-                    Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    gauges.forEach { g -> GaugeTile(g, liveText(g.pid), s.liveRunning, Modifier.weight(1f)) }
-                    repeat(maxOf(0, 3 - gauges.size)) { Spacer(Modifier.weight(1f)) }
-                }
             }
         }
         monitor?.let { m ->
@@ -988,60 +913,9 @@ private fun CurrentDataPanel(s: ObdViewModel.UiState, vm: ObdViewModel) {
                 }
             }
         }
-        if (!s.liveRunning && s.liveValues.isEmpty()) {
-            item { EmptyText(stringResource(R.string.obd_live_idle_hint)) }
-        }
         item { TableHeader() }
         itemsIndexed(pids) { i, pid -> DataRow(i, pid, liveText(pid)) }
         item { TableFooter() }
-    }
-}
-
-@Composable
-private fun GaugeTile(g: GaugeSpec, text: String, running: Boolean, modifier: Modifier) {
-    val c = LocalAppColors.current
-    val number = text.substringBefore(' ').toDoubleOrNull()
-    val unit = if (number != null) text.substringAfter(' ', "").substringBefore("  ").substringBefore(" (") else ""
-    val frac = number?.let { ((it - g.min) / (g.max - g.min)).toFloat().coerceIn(0f, 1f) } ?: 0f
-    val tone = when {
-        number == null -> TechColors.LockGrey
-        g.warnAbove != null && number > g.warnAbove -> TechColors.LedRed
-        else -> TechColors.Blue
-    }
-    val animated by androidx.compose.animation.core.animateFloatAsState(frac, label = "gauge-${g.pid}")
-    Column(
-        modifier
-            .clip(CardShape)
-            .background(c.cardSurface)
-            .border(1.dp, if (running) tone.copy(alpha = 0.6f) else c.dividerColor, CardShape)
-            .hudCorners(tone, length = 12.dp, width = 2.dp)
-            .padding(horizontal = 8.dp, vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(g.tag, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = tone)
-            Spacer(Modifier.weight(1f))
-            Text("%02X".format(g.pid), fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = c.secondaryText)
-        }
-        BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            val dial = minOf(maxWidth, 130.dp)
-            Box(Modifier.size(dial), contentAlignment = Alignment.Center) {
-                TechGaugeRing(tone, Modifier.fillMaxSize())
-                ValueArc(animated, tone, Modifier.fillMaxSize())
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        if (number != null) text.substringBefore(' ') else "—",
-                        fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black,
-                        fontSize = if (dial < 110.dp) 20.sp else 24.sp, color = c.primaryText, maxLines = 1,
-                    )
-                    if (unit.isNotBlank()) Text(unit, fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = c.secondaryText)
-                }
-            }
-        }
-        Text(
-            J1979.pidName(g.pid), fontSize = 14.sp, lineHeight = 17.sp, color = c.primaryText,
-            textAlign = TextAlign.Center, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 

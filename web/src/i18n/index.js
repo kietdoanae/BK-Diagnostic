@@ -27,11 +27,11 @@ i18n
       vi: { translation: vi },
       en: { translation: en },
     },
-    fallbackLng: 'vi',          // Vietnamese is the primary
+    fallbackLng: 'en',          // English is the default (user can switch to Vietnamese)
     supportedLngs: ['vi', 'en'],
     interpolation: { escapeValue: false }, // React đã tự escape XSS
     detection: {
-      order: ['localStorage', 'navigator'],
+      order: ['localStorage'],    // no browser sniffing: first visit = English
       caches: ['localStorage'],
       lookupLocalStorage: 'bk_lang',
     },

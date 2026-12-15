@@ -6,14 +6,14 @@ LAB = {
     "pre_threshold": 60,
     "description": """### Chuẩn đầu ra
 - **CĐR01**: áp dụng quy trình chẩn đoán 5 bước; dùng số liệu Raw Monitor (FRAMES, RATE, UNIQUE IDs, ▲/▼) và Active Test để khoanh vùng lỗi trong chuỗi Tablet → USB → VCI → bus CAN → IPC; vẽ lưu đồ chẩn đoán.
-- **CĐR02**: đo điện áp, cực tính nguồn bench bằng VOM; dùng đúng thiết bị chẩn đoán.
+- **CĐR02**: kiểm tra điện áp (màn hình nguồn bench) và cực tính trước khi cấp nguồn; dùng đúng thiết bị chẩn đoán.
 - **CĐR03**: phân vai, phối hợp khi chẩn đoán lỗi chưa biết trước.
 - **CĐR04**: báo cáo có bảng số liệu từng lỗi, lưu đồ và nhận xét.
 - **CĐR05**: 5S và an toàn điện 12 V trong suốt buổi.
 
 ### Thiết bị
 - Bench IPC + BCM + cụm chìa khóa Ford Ranger, VCI (STM32 + MCP2515), tablet có app BK Diagnostic
-- Đồng hồ VOM, phiếu kiểm tra 5S, giấy A3 vẽ lưu đồ
+- Phiếu kiểm tra 5S, giấy A3 vẽ lưu đồ
 
 ### Thời lượng (4 giờ, kể cả chuẩn bị)
 Chuẩn bị + 5S 15' → Pre-quiz 15' → Lý thuyết 15' → 3 lỗi mẫu có hướng dẫn 60' → 2 case bốc thăm 50' → Trả bench 10' → Post-quiz 15' → Báo cáo nhóm 30'""",
@@ -28,14 +28,14 @@ Nắm quy tắc an toàn và quy trình chẩn đoán dùng trong buổi.
 
 ### 5S tại bench
 - **Sàng lọc**: chỉ để trên bàn dụng cụ cần cho bài
-- **Sắp xếp**: tablet, VCI, VOM, cáp đặt cố định, dây không vắt ngang lối đi
+- **Sắp xếp**: tablet, VCI, cáp đặt cố định, dây không vắt ngang lối đi
 - **Sạch sẽ**: không để nước, đồ ăn gần bench
 - **Săn sóc**: kiểm tra cáp, giắc trước và sau buổi
 - **Sẵn sàng**: trả bench về trạng thái chuẩn khi kết thúc
 
 ### An toàn điện 12 V
 - **Tắt nguồn** bench trước khi tháo hoặc cắm giắc, dây CAN, cầu chì
-- Kiểm tra **đúng cực** (+/−) bằng VOM trước khi cấp nguồn; đảo cực có thể hỏng ECU
+- Kiểm tra **đúng cực** (+/−) và điện áp trên màn hình nguồn trước khi cấp nguồn; đảo cực có thể hỏng ECU
 - Không chập dây, không tháo điện trở đầu cuối của bus
 
 ### Quy trình chẩn đoán 5 bước
@@ -59,7 +59,7 @@ Nắm quy tắc an toàn và quy trình chẩn đoán dùng trong buổi.
             "instruction": """### Chuẩn đầu ra: CĐR02, CĐR05
 ### Các bước
 1. Thực hiện 5S tại bench; kiểm tra bằng mắt giắc IPC, BCM, VCI và dây.
-2. Dùng VOM (DC V, thang 20 V) đo điện áp nguồn bench 3 lần, xác nhận đúng cực, rồi cấp nguồn.
+2. Đọc điện áp trên màn hình nguồn bench, xác nhận dây đỏ ở cọc (+), dây đen ở cọc (−), rồi cấp nguồn cho bench.
 3. Kết nối tablet với VCI, mở Raw Monitor ở 500 kbps, filter **▼ RESPONSE**.
 4. Ghi FRAMES, RATE, UNIQUE IDs; dùng **Ghi N giây** (30 giây) lưu baseline.
 5. Active Test: bật rồi tắt 1 đèn báo, xác nhận IPC phản ứng; filter **▲ REQUEST** thấy frame app gửi.

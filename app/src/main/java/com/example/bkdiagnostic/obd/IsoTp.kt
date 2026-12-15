@@ -21,7 +21,7 @@ object IsoTp {
     val FLOW_CONTROL_CTS: ByteArray = byteArrayOf(0x30, 0x00, 0x0A, PAD, PAD, PAD, PAD, PAD)
 
     fun singleFrame(payload: ByteArray): ByteArray {
-        require(payload.size in 1..7) { "Single Frame chỉ chứa 1..7 byte (có ${payload.size})" }
+        require(payload.size in 1..7) { "Single Frame holds 1..7 bytes (got ${payload.size})" }
         val out = ByteArray(8) { PAD }
         out[0] = payload.size.toByte()
         payload.copyInto(out, 1)
@@ -62,16 +62,16 @@ object IsoTp {
                 0x0 -> {
                     val len = data[0].toInt() and 0x0F
                     if (len == 0 || len > 7 || len > data.size - 1) {
-                        Event.Error("Single Frame độ dài sai ($len)")
+                        Event.Error("Single Frame has invalid length ($len)")
                     } else {
                         if (isBusy) reset()  // SF chen ngang → bỏ thông điệp dở
                         Event.Complete(data.copyOfRange(1, 1 + len))
                     }
                 }
                 0x1 -> {
-                    if (data.size < 2) return Event.Error("First Frame quá ngắn")
+                    if (data.size < 2) return Event.Error("First Frame too short")
                     val len = ((data[0].toInt() and 0x0F) shl 8) or (data[1].toInt() and 0xFF)
-                    if (len < 8) return Event.Error("First Frame độ dài $len < 8")
+                    if (len < 8) return Event.Error("First Frame length $len < 8")
                     val b = ByteArray(len)
                     val n = minOf(6, data.size - 2, len)
                     data.copyInto(b, 0, 2, 2 + n)
@@ -83,7 +83,7 @@ object IsoTp {
                     val sn = data[0].toInt() and 0x0F
                     if (sn != nextSn) {
                         reset()
-                        return Event.Error("Sai thứ tự CF: chờ $nextSn, nhận $sn")
+                        return Event.Error("CF out of order: expected $nextSn, got $sn")
                     }
                     val n = minOf(7, data.size - 1, expected - filled)
                     data.copyInto(b, filled, 1, 1 + n)

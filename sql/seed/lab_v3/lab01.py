@@ -5,14 +5,14 @@ LAB = {
     "pre_threshold": 60,
     "description": """### Chuẩn đầu ra
 - **CĐR01**: đo và đọc các thông số đặc trưng của mạng CAN: tốc độ bus, chu kỳ frame, số ID, chiều truyền; so sánh chìa OFF / ON.
-- **CĐR02**: kết nối và sử dụng đúng thiết bị chẩn đoán (tablet + VCI STM32/MCP2515), VOM và Raw Monitor.
+- **CĐR02**: kết nối và sử dụng đúng thiết bị chẩn đoán (tablet + VCI STM32/MCP2515) và Raw Monitor; đọc điện áp trên màn hình nguồn bench.
 - **CĐR03, CĐR04**: phân vai trong nhóm; báo cáo có bảng số liệu và nhận xét.
 - **CĐR05**: kiểm tra an toàn điện trước khi cấp nguồn cho bench (cực tính, điện áp 12 V); 5S khi kết thúc.
 
 ### Thiết bị
 - Bench Ford Ranger: cụm đồng hồ (IPC) + BCM + cụm chìa khóa
 - VCI: CP2102 + STM32F103 + MCP2515, tablet chạy app BK Diagnostic
-- Đồng hồ VOM
+- Nguồn bench 12 V có màn hình hiển thị điện áp
 
 ### Thời lượng (3 giờ, kể cả chuẩn bị)
 Chuẩn bị bench 15' → Pre-quiz 15' → Lý thuyết 25' → Thực hành 1,5 h → Post-quiz 15' → Báo cáo nhóm 20'""",
@@ -40,7 +40,7 @@ Nắm cấu trúc mạng CAN trên bench và cách thiết bị chẩn đoán "n
 - **Chiều truyền**: **▲ REQUEST** = frame app gửi xuống bus (TX); **▼ RESPONSE** = frame VCI nhận từ bus (RX).
 
 ### An toàn điện (CĐR05)
-- Đo điện áp và **cực tính** nguồn 12 V bằng VOM (thang DC V) **trước** khi cấp nguồn. Đảo cực có thể làm hỏng BCM/IPC ngay.
+- Đọc điện áp trên màn hình nguồn bench và kiểm tra **cực tính** (dây đỏ ở cọc +, dây đen ở cọc −) **trước** khi cấp nguồn. Đảo cực có thể làm hỏng BCM/IPC ngay.
 - Chỉ tháo/lắp giắc khi đã **ngắt nguồn**. Không để dây hở chạm khung kim loại.""",
             "hint": "Đọc kỹ phần chuỗi thiết bị và ý nghĩa ▲ REQUEST / ▼ RESPONSE — sẽ dùng ở mọi bước sau.",
         },
@@ -54,14 +54,14 @@ Xác nhận bench an toàn trước khi cấp điện.
 ### Các bước
 1. Ngắt nguồn bench, chìa khóa ở **OFF**.
 2. Kiểm tra dây nguồn: dây đỏ (+) và đen (−) đúng cực, không hở, không chạm khung.
-3. Đặt VOM thang **DC V (20 V)**, que đỏ vào (+), que đen vào (−) của nguồn cấp. Ghi điện áp đo được.
+3. Chìa khóa vẫn ở **OFF**, bật nguồn bench và đọc điện áp trên màn hình nguồn. Ghi giá trị đọc được.
 4. Kiểm tra giắc CAN-H / CAN-L tại VCI cắm chắc, không lỏng.
 5. Sắp xếp khu vực làm việc gọn gàng (5S): dụng cụ không dùng để ngoài bàn.
 
 ### Kết quả cần ghi
-- Điện áp nguồn đo được (V) và cực tính (đúng / sai).
-- Chụp ảnh màn hình VOM để nộp ở phần báo cáo nhóm.""",
-            "hint": "Điện áp nguồn 12 V hợp lý nằm khoảng 12–14 V. Giá trị âm trên VOM = đang đặt que ngược cực.",
+- Điện áp nguồn đọc được (V) và cực tính (đúng / sai).
+- Chụp ảnh màn hình nguồn bench và chỗ đấu dây ở cọc nguồn để nộp ở phần báo cáo nhóm.""",
+            "hint": "Điện áp nguồn 12 V hợp lý nằm khoảng 12–14 V. Nếu màn hình nguồn báo quá dòng hoặc điện áp tụt mạnh, ngắt nguồn ngay và kiểm tra lại dây.",
         },
         {
             "title": "Kết nối VCI và kiểm tra trạng thái",
@@ -169,7 +169,7 @@ Kết thúc an toàn, trả bench về trạng thái ban đầu.
 1. Tắt mọi icon đang bật trong Active Test.
 2. Chìa khóa về **OFF**, rút cáp USB OTG.
 3. Ngắt nguồn bench.
-4. Thu dọn dây đo, VOM về vị trí; vệ sinh bàn (5S).
+4. Thu dọn dây, cáp về vị trí; vệ sinh bàn (5S).
 
 ### Kết quả cần ghi
 - Checklist kết thúc đã đủ 4 mục.""",
@@ -197,7 +197,7 @@ Kết thúc an toàn, trả bench về trạng thái ban đầu.
         },
         {
             "text": "Trước khi cấp nguồn bench, thao tác an toàn đúng là gì?",
-            "options": {"A": "Cấp nguồn rồi mới kiểm tra đèn VCI", "B": "Đo điện trở nguồn bằng VOM khi đang cấp điện", "C": "Tháo giắc IPC khi đang có điện để kiểm tra", "D": "Đo điện áp và cực tính nguồn 12 V bằng VOM thang DC V"},
+            "options": {"A": "Cấp nguồn rồi mới kiểm tra đèn VCI", "B": "Vặn nguồn lên 18 V để bench chắc chắn đủ điện", "C": "Tháo giắc IPC khi đang có điện để kiểm tra", "D": "Đọc điện áp trên màn hình nguồn và kiểm tra đúng cực 12 V"},
             "answer": "D",
             "hint": "Đảo cực 12 V có thể làm hỏng BCM/IPC ngay — phải kiểm tra trước khi cấp nguồn.",
         },
@@ -248,8 +248,8 @@ Kết thúc an toàn, trả bench về trạng thái ban đầu.
         },
         {
             "type": "image_upload",
-            "text": "Ảnh VOM đo điện áp nguồn 12 V trước khi cấp nguồn bench, ghi giá trị đo. (CĐR05)",
-            "hint": "Ảnh rõ màn hình VOM và vị trí que đo.",
+            "text": "Ảnh màn hình nguồn bench (điện áp 12 V) và chỗ đấu dây đỏ/đen ở cọc nguồn trước khi cấp điện, ghi giá trị đọc được. (CĐR05)",
+            "hint": "Ảnh rõ số trên màn hình nguồn và hai cọc (+)/(−).",
         },
         {
             "type": "image_upload",

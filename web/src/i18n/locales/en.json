@@ -76,8 +76,16 @@
     "section": {
       "overview": "OVERVIEW",
       "practice": "PRACTICE",
-      "admin": "ADMINISTRATION"
-    }
+      "admin": "ADMINISTRATION",
+      "teach": "TEACHING",
+      "debug": "DEBUG & LOGS"
+    },
+    "users": "Users",
+    "activityLog": "Activity log",
+    "canExports": "CAN exports",
+    "qbank": "Question bank",
+    "labLibrary": "Lab library",
+    "benchSessions": "Bench sessions"
   },
   "role": {
     "admin": "Admin",
@@ -1381,7 +1389,7 @@
     },
     "layerDesc": {
       "power": "12 V bench supply to IPC, BCM and ignition switch; 3.3 V logic from the Blue Pill to the MCP2515; common ground.",
-      "can": "CAN twisted pair (500 kbps) (CAN_H yellow, CAN_L orange) linking IPC, BCM and the VCI, terminated with 120 Ω at both ends.",
+      "can": "CAN twisted pair (500 kbps) (CAN_H yellow, CAN_L orange) linking IPC, BCM and the VCI. The bus has only two 120 Ω terminators, both built in: R1 inside the model box, R2 on the MCP2515 module in the VCI.",
       "spi": "STM32 SPI1 to the MCP2515 CAN controller, plus the INT line that raises EXTI0 when a frame arrives.",
       "uart": "USART1 between STM32 and CP2102. TX and RX are crossed.",
       "usb": "USB cable from the CP2102 through an OTG adapter into the Android tablet (virtual COM port)."
@@ -1457,14 +1465,14 @@
         "role": "Body module on CAN. Answers UDS requests (Active Test / DID reads) from the app."
       },
       "term1": {
-        "short": "120 Ω",
-        "name": "Termination resistor R1 (120 Ω)",
-        "role": "Terminates one end of the CAN bus to stop reflections."
+        "short": "R1 120 Ω (in box)",
+        "name": "Termination R1 120 Ω (built into the model box)",
+        "role": "Terminates the IPC/BCM end of the bus. Already fitted inside the model box; students do not add a resistor."
       },
       "term2": {
-        "short": "120 Ω",
-        "name": "Termination resistor R2 (120 Ω)",
-        "role": "Terminates the other end of the CAN bus, next to the VCI."
+        "short": "R2 120 Ω (on MCP2515)",
+        "name": "Termination R2 120 Ω (on the MCP2515 module)",
+        "role": "Terminates the VCI end of the bus. The 120 Ω resistor is soldered on the MCP2515 module (enabled by jumper J1) inside the VCI box."
       },
       "vci": {
         "short": "VCI box",
@@ -1496,6 +1504,15 @@
         "name": "Supabase cloud",
         "role": "Stores accounts, lab data and activity logs from the app, which this web portal shows."
       }
+    },
+    "termLegend": {
+      "title": "CAN termination: only two resistors, both built in",
+      "boxTitle": "Model box",
+      "boxSub": "R1 fitted inside",
+      "vciTitle": "VCI box",
+      "vciSub": "R2 on MCP2515 module",
+      "total": "R1 // R2 = 60 Ω between CAN_H and CAN_L. IPC and BCM only tap into the bus and carry no resistor of their own.",
+      "note": "Do not add any other 120 Ω resistor. Click R1 or R2 to see where it sits in the 3D scene."
     }
   },
   "qbank": {
@@ -1560,5 +1577,80 @@
       "imported": "Imported {{n}} questions"
     },
     "tab": "Question bank"
+  },
+  "pageSub": {
+    "classes": "Classes, groups and students",
+    "sessions": "Every bench session, raw (for troubleshooting)",
+    "grading": "Grade submissions and export Excel scores",
+    "labs": "All labs: steps, quizzes and rubric",
+    "qbank": "Questions shared across labs",
+    "users": "Accounts, roles and status",
+    "logs": "Every web and app action, for troubleshooting",
+    "exports": "CAN log files exported from the app",
+    "profile": "Personal info, password and exported files"
+  },
+  "cls": {
+    "title": "Classes",
+    "subtitle": "Create a class, add students, add labs, then grade.",
+    "newClass": "New class",
+    "nStudents_one": "{{count}} student",
+    "nStudents_other": "{{count}} students",
+    "nLabs_one": "{{count}} lab",
+    "nLabs_other": "{{count}} labs",
+    "runningLab": "{{lab}} on bench",
+    "notFound": "Class not found",
+    "backToClasses": "Back to classes",
+    "editClass": "Edit class",
+    "deleteClass": "Delete class",
+    "tab": {
+      "students": "Students",
+      "labs": "Labs",
+      "grades": "Grades"
+    },
+    "studentId": "Student ID",
+    "addStudent": "Add student",
+    "importExcel": "Import Excel",
+    "splitGroups": "Split into groups",
+    "addAndNext": "Add & next",
+    "studentAdded": "Added {{name}}",
+    "noStudents": "No students yet. Add them one by one or import an Excel list.",
+    "addLab": "Add lab",
+    "labsHint": "Students run each lab on the test bench.",
+    "noLabs": "No labs yet. Click \"Add lab\" to choose the labs this class will do.",
+    "labsAdded_one": "{{count}} lab added",
+    "labsAdded_other": "{{count}} labs added",
+    "addSelected": "Add ({{count}})",
+    "status": {
+      "notStarted": "Not started",
+      "running": "On the bench now",
+      "done": "Done · {{date}}"
+    },
+    "start": "Start on bench",
+    "startHint": "Makes this lab available on the test bench tablets",
+    "oneAtATime": "{{lab}} is running. Finish it first.",
+    "startedOnBench": "{{lab}} is now available on the bench",
+    "liveView": "Live view",
+    "finish": "Finish",
+    "finishConfirm": "Finish {{lab}}?",
+    "finishHint": "The tablets stop this lab. You can grade it right after.",
+    "grade": "Grade",
+    "runAgain": "Run again",
+    "removeLab": "Remove from class",
+    "allLabs": "All labs",
+    "exportExcel": "Export Excel",
+    "nothingToExport": "No lab has been run yet",
+    "noLabsForGrades": "Add labs to this class first.",
+    "noGradesYet": "No grades yet",
+    "labNotRunYet": "This lab has not been run yet."
+  },
+  "home": {
+    "classes": "Classes",
+    "students": "Students",
+    "running": "Labs running now",
+    "runningNow": "On the bench now",
+    "myClasses": "My classes",
+    "errorsAlert_one": "{{count}} error in the last 24 h",
+    "errorsAlert_other": "{{count}} errors in the last 24 h",
+    "openLogs": "Open logs"
   }
 }

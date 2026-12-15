@@ -259,6 +259,38 @@ export async function deleteClass(classId) {
   return supabase.from('classes').delete().eq('id', classId)
 }
 
+export async function getClass(classId) {
+  return supabase.from('classes').select('*, class_students(count)').eq('id', classId).single()
+}
+
+// ─── Labs assigned to a class ────────────────────────────────────────────────
+
+export async function listClassLabs(classId) {
+  return supabase
+    .from('class_labs')
+    .select('lab_id, added_at, lab:labs(id, code, title, order_index, pre_quiz_pass_threshold)')
+    .eq('class_id', classId)
+}
+
+/** Assigned-lab counts for every class the user can see: { [class_id]: n } */
+export async function countClassLabs() {
+  const { data, error } = await supabase.from('class_labs').select('class_id')
+  const out = {}
+  for (const r of data || []) out[r.class_id] = (out[r.class_id] || 0) + 1
+  return { data: out, error }
+}
+
+export async function addClassLabs(classId, labIds) {
+  if (!labIds.length) return { error: null }
+  return supabase
+    .from('class_labs')
+    .upsert(labIds.map((lab_id) => ({ class_id: classId, lab_id })), { onConflict: 'class_id,lab_id', ignoreDuplicates: true })
+}
+
+export async function removeClassLab(classId, labId) {
+  return supabase.from('class_labs').delete().eq('class_id', classId).eq('lab_id', labId)
+}
+
 // ─── Roster ──────────────────────────────────────────────────────────────────
 
 export async function listStudents(classId) {

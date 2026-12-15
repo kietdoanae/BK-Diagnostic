@@ -324,7 +324,9 @@ export function Bcm() {
   )
 }
 
-// ── 120 Ω terminator on a small terminal block ─────────────────────────────
+// ── R1 120 Ω: built into the model box (IPC/BCM end of the bus) ───────────
+//  Drawn as the resistor on a terminal block inside a translucent box shell, so it
+//  reads as "already inside the box" rather than a part the student adds.
 export function Terminator({ id, x, side }) {
   return (
     <Selectable id={id} position={[x + side * 0.25, 0, 0]}>
@@ -338,6 +340,36 @@ export function Terminator({ id, x, side }) {
         </mesh>
       ))}
       <Resistor position={[side * 0.05, 0.42, 0]} rotation={[0, Math.PI / 2, 0]} length={0.36} />
+      {/* box shell — "inside the model box" */}
+      <mesh position={[0, 0.36, 0]}>
+        <boxGeometry args={[0.95, 0.72, 0.95]} />
+        <meshStandardMaterial color="#94a3b8" transparent opacity={0.16} depthWrite={false} />
+      </mesh>
+      <lineSegments position={[0, 0.36, 0]}>
+        <edgesGeometry args={[new THREE.BoxGeometry(0.95, 0.72, 0.95)]} />
+        <lineBasicMaterial color="#cbd5e1" transparent opacity={0.7} />
+      </lineSegments>
+    </Selectable>
+  )
+}
+
+// R2 120 Ω: on-board termination of the MCP2515 module (enabled by jumper J1)
+function OnboardTerminator() {
+  const local = [POS.term2[0] - POS.mcp2515[0], 0.06, POS.term2[2] - POS.mcp2515[2]]
+  return (
+    <Selectable id="term2" position={local}>
+      <Resistor position={[0, 0.05, 0]} length={0.24} />
+      <group position={[0, 0, -0.24]}>
+        {[-0.05, 0.05].map((x) => (
+          <mesh key={x} position={[x, 0.07, 0]}>
+            <boxGeometry args={[0.02, 0.14, 0.02]} />
+            <meshStandardMaterial {...MAT.tin} />
+          </mesh>
+        ))}
+        <RoundedBox args={[0.16, 0.08, 0.07]} radius={0.01} position={[0, 0.12, 0]} castShadow>
+          <meshStandardMaterial color="#111827" roughness={0.6} />
+        </RoundedBox>
+      </group>
     </Selectable>
   )
 }
@@ -368,6 +400,7 @@ function Mcp2515Board({ blink }) {
           <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={blink ? 2 : 0.8} toneMapped={false} />
         </mesh>
       </Pcb>
+      <OnboardTerminator />
       {(
         <PinTags show={bench.selected === 'mcp2515'} pins={[
           ...MCP_HEADER.map((n, i) => [n, [0.95, 0.35, -0.45 + i * 0.15]]),

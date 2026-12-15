@@ -1,24 +1,15 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Tabs, Table, Tag, Button, Input, Select, Space, Typography, Row, Col, Card, Modal, Alert } from 'antd'
+import { Table, Tag, Button, Input, Select, Space, Typography, Row, Col, Card, Modal, Alert } from 'antd'
 import {
   SearchOutlined, ReloadOutlined, ExportOutlined, DownloadOutlined, FileTextOutlined,
-  TeamOutlined, ExperimentOutlined, PlayCircleOutlined, FileDoneOutlined, UserOutlined,
-  ProfileOutlined, FolderOpenOutlined, ApartmentOutlined, CrownOutlined,
+  TeamOutlined, UserOutlined, CrownOutlined,
   StarOutlined, CheckCircleOutlined, StopOutlined,
-  DatabaseOutlined,
 } from '@ant-design/icons'
-import { useSearchParams } from 'react-router-dom'
 import { PageHero, StatTile } from '../components/shell/ShellParts'
 import AppLayout from '../components/AppLayout'
 import { useUsers } from '../hooks/useUsers'
-import ActivityLogTab from './admin/ActivityLogTab'
 import { useAllExports } from '../hooks/useExports'
-import LabsAdminTab from './admin/LabsAdminTab'
-import QuestionBankTab from './teach/QuestionBankTab'
-import ClassesTab from './teach/ClassesTab'
-import SessionsTab from './teach/SessionsTab'
-import GradingTab from './teach/GradingTab'
 
 const { Text } = Typography
 const { Option } = Select
@@ -175,7 +166,7 @@ function formatBytes(bytes) {
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`
 }
 
-function ExportsTab() {
+export function ExportsTab() {
   const { records, loading, error, reload, getDownloadUrl, setFilterBrand, setFilterUser } = useAllExports()
   const [downloading, setDownloading] = useState({})
   const [brandInput, setBrandInput] = useState('')
@@ -312,42 +303,14 @@ function ExportsTab() {
   )
 }
 
-const ADMIN_TAB_KEYS = ['classes', 'labs', 'qbank', 'sessions', 'grading', 'users', 'logs', 'exports', 'wiring']
-
+/** /admin/users — account management. Teaching pages live under /teach, logs under /debug. */
 export default function AdminPage() {
   const { t } = useTranslation()
-  const [params] = useSearchParams()
-  const [activeKey, setActiveKey] = useState(() => (ADMIN_TAB_KEYS.includes(params.get('tab')) ? params.get('tab') : 'classes'))
-  const items = [
-    { key: 'classes', icon: <TeamOutlined />, label: t('lab3.tab.classes'), children: <ClassesTab /> },
-    { key: 'labs', icon: <ExperimentOutlined />, label: t('lab3.tab.labs'), children: <LabsAdminTab /> },
-    { key: 'qbank', icon: <DatabaseOutlined />, label: t('qbank.tab'), children: <QuestionBankTab /> },
-    { key: 'sessions', icon: <PlayCircleOutlined />, label: t('lab3.tab.sessions'), children: <SessionsTab /> },
-    { key: 'grading', icon: <FileDoneOutlined />, label: t('lab3.tab.grading'), children: <GradingTab /> },
-    { key: 'users', icon: <UserOutlined />, label: t('admin.tab.users'), children: <UsersTab /> },
-    { key: 'logs', icon: <ProfileOutlined />, label: t('activityLog.tab'), children: <ActivityLogTab /> },
-    { key: 'exports', icon: <FolderOpenOutlined />, label: t('admin.tab.exports'), children: <ExportsTab /> },
-    { key: 'wiring', icon: <ApartmentOutlined />, label: t('admin.tab.wiring'), children: (
-      <Card styles={{ body: { padding: 8 } }}>
-        <iframe
-          src="/wiring_diagram.html"
-          style={{ width: '100%', height: 600, border: 'none', borderRadius: 8 }}
-          title="Wiring Diagram"
-        />
-      </Card>
-    )},
-  ]
-
   return (
     <AppLayout>
       <div style={{ maxWidth: 1400, margin: '0 auto', width: '100%' }}>
-        <PageHero
-          eyebrow={t('nav.section.admin')}
-          title={t('admin.title')}
-          subtitle={t('admin.subtitle')}
-          icon={<CrownOutlined />}
-        />
-        <Tabs className="bk-page-tabs" activeKey={activeKey} onChange={setActiveKey} items={items} />
+        <PageHero eyebrow={t('nav.section.admin')} title={t('nav.users')} subtitle={t('pageSub.users')} icon={<CrownOutlined />} />
+        <UsersTab />
       </div>
     </AppLayout>
   )

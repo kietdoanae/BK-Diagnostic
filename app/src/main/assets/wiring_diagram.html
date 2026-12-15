@@ -1959,7 +1959,7 @@ svg#dia{
   <div class="sr"><span class="sl">Standard</span><span class="sv">ISO 11898-2 High-Speed CAN</span></div>
   <div class="sr"><span class="sl">Baud Rate</span><span class="sv">500 kbps (OBD-II default)</span></div>
   <div class="sr"><span class="sl">Voltage dominant</span><span class="sv">CAN_H 3.5V / CAN_L 1.5V</span></div>
-  <div class="sr"><span class="sl">Termination</span><span class="sv">120 ohm (built-in TJA1050)</span></div>
+  <div class="sr"><span class="sl">Termination</span><span class="sv">2 × 120 Ω built in: R1 in model box + R2 on MCP2515 module → 60 Ω</span></div>
   <div class="sr"><span class="sl">OBD Pin 6</span><span class="sv">CAN_H - ISO 15765-4</span></div>
   <div class="sr"><span class="sl">OBD Pin 14</span><span class="sv">CAN_L - ISO 15765-4</span></div>
   <div class="tsec" style="color:#22C55E">SPI BUS (STM32 to MCP2515)</div>
@@ -2044,7 +2044,7 @@ var COMP={
        ['Crystal','8 MHz → CNF1 / CNF2 / CNF3 registers'],
        ['INT Pin','Active LOW → EXTI0 falling edge on PB0'],
        ['TJA1050','5 V differential CAN bus transceiver'],
-       ['Termination','120 Ω integrated in TJA1050']],
+       ['Termination','120 Ω on the module (jumper J1) = R2, VCI end of the bus; R1 120 Ω is inside the model box']],
     tip_en:'WARNING: If the module runs at 5 V but the STM32 is 3.3 V, check whether CS / SCK / MOSI need a level shifter. Confirm the crystal frequency matches the CNF1/CNF2/CNF3 values in firmware.',
     tip_vi:'CẢNH BÁO: Nếu module chạy 5 V nhưng STM32 là 3.3 V, kiểm tra xem CS / SCK / MOSI có cần level-shift không. Xác nhận tần số thạch anh khớp với giá trị CNF1/CNF2/CNF3 trong firmware.'
   },
@@ -2140,8 +2140,8 @@ var WIRE={
     t:'MISO — PA6',s:'SPI Data: MCP2515 → STM32',
     d:[['Direction','MCP2515 → STM32'],['Data','CAN frames, register values'],
        ['Idle','HIGH (pulled up inside MCP2515)']],
-    tip_en:'If MISO is stuck HIGH or LOW: MCP2515 is not powered correctly or CS is not being asserted. Check VCC and CS with a multimeter.',
-    tip_vi:'Nếu MISO luôn HIGH hoặc LOW: MCP2515 chưa được cấp nguồn đúng hoặc CS không được assert. Kiểm tra VCC và CS bằng đồng hồ đo.'
+    tip_en:'If MISO is stuck HIGH or LOW: MCP2515 is not powered correctly or CS is not being asserted. Check the 3V3/GND jumpers to the module and the CS wire on PB0, then send PING from the app: no reply means the SPI link is still broken.',
+    tip_vi:'Nếu MISO luôn HIGH hoặc LOW: MCP2515 chưa được cấp nguồn đúng hoặc CS không được assert. Kiểm tra dây 3V3/GND tới module và dây CS ở PB0, rồi gửi PING từ app: không có phản hồi là đường SPI vẫn hỏng.'
   },
   spi_mosi:{
     t:'MOSI — PA7',s:'SPI Data: STM32 → MCP2515',
@@ -2169,8 +2169,8 @@ var WIRE={
     t:'UART RX — PA10 from CP2102 TX',s:'UART Receive',
     d:[['Pin','PA10 (USART1_RX)'],['Voltage','3.3 V TTL'],
        ['Direction','CP2102 → STM32 (commands from Android)']],
-    tip_en:'Monitor PA10 with a logic analyzer. No signal: check CP2102 TX with a multimeter — it must pulse when Android sends data.',
-    tip_vi:'Monitor PA10 bằng logic analyzer. Không có signal: kiểm tra TX của CP2102 bằng đồng hồ đo — phải pulse khi Android gửi data.'
+    tip_en:'Send PING from the app and watch the CP2102 TX LED and the PC13 LED: both must blink. No blink: check the TX ↔ RX crossover and the USB-OTG cable.',
+    tip_vi:'Gửi PING từ app và nhìn đèn TX trên CP2102 và đèn PC13: cả hai phải nháy. Không nháy: kiểm tra dây TX ↔ RX nối chéo và cáp USB-OTG.'
   },
   gnd:{
     t:'GND — Ground Reference',s:'Common Ground',

@@ -76,8 +76,16 @@
     "section": {
       "overview": "TỔNG QUAN",
       "practice": "THỰC HÀNH",
-      "admin": "QUẢN TRỊ"
-    }
+      "admin": "QUẢN TRỊ",
+      "teach": "GIẢNG DẠY",
+      "debug": "DEBUG & NHẬT KÝ"
+    },
+    "users": "Người dùng",
+    "activityLog": "Nhật ký hoạt động",
+    "canExports": "File CAN đã xuất",
+    "qbank": "Ngân hàng câu hỏi",
+    "labLibrary": "Thư viện lab",
+    "benchSessions": "Phiên trên bench"
   },
   "role": {
     "admin": "Admin",
@@ -1381,7 +1389,7 @@
     },
     "layerDesc": {
       "power": "Nguồn bàn 12 V cấp cho IPC, BCM và khóa điện; 3.3 V logic từ Blue Pill sang MCP2515; mass chung.",
-      "can": "Cặp dây xoắn CAN (500 kbps) (CAN_H vàng, CAN_L cam) nối IPC, BCM và VCI, có điện trở kết cuối 120 Ω ở hai đầu.",
+      "can": "Cặp dây xoắn CAN (500 kbps) (CAN_H vàng, CAN_L cam) nối IPC, BCM và VCI. Bus chỉ có 2 điện trở kết cuối 120 Ω, đều có sẵn: R1 trong hộp mô hình, R2 trên module MCP2515 trong hộp VCI.",
       "spi": "SPI1 của STM32 nối với bộ điều khiển CAN MCP2515, kèm chân INT kích EXTI0 khi có frame mới.",
       "uart": "USART1 giữa STM32 và CP2102. TX và RX nối chéo.",
       "usb": "Cáp USB từ CP2102 qua đầu OTG vào tablet Android (cổng COM ảo)."
@@ -1457,14 +1465,14 @@
         "role": "Module thân xe trên CAN. Trả lời yêu cầu UDS (Active Test / đọc DID) từ app."
       },
       "term1": {
-        "short": "120 Ω",
-        "name": "Điện trở kết cuối R1 (120 Ω)",
-        "role": "Kết cuối một đầu CAN bus để chống phản xạ tín hiệu."
+        "short": "R1 120 Ω (trong hộp)",
+        "name": "Điện trở kết cuối R1 120 Ω (có sẵn trong hộp mô hình)",
+        "role": "Kết cuối đầu bus phía IPC/BCM. Đã lắp sẵn bên trong hộp mô hình, sinh viên không cần gắn thêm điện trở."
       },
       "term2": {
-        "short": "120 Ω",
-        "name": "Điện trở kết cuối R2 (120 Ω)",
-        "role": "Kết cuối đầu còn lại của CAN bus, cạnh VCI."
+        "short": "R2 120 Ω (trên MCP2515)",
+        "name": "Điện trở kết cuối R2 120 Ω (có sẵn trên module MCP2515)",
+        "role": "Kết cuối đầu bus phía VCI. Điện trở 120 Ω hàn sẵn trên module MCP2515 (bật bằng jumper J1), nằm trong hộp VCI."
       },
       "vci": {
         "short": "Hộp VCI",
@@ -1496,6 +1504,15 @@
         "name": "Cloud Supabase",
         "role": "Lưu tài khoản, dữ liệu lab và log hoạt động từ app, được hiển thị trên web này."
       }
+    },
+    "termLegend": {
+      "title": "Điện trở kết cuối CAN: chỉ có 2 con, đều có sẵn",
+      "boxTitle": "Hộp mô hình",
+      "boxSub": "R1 lắp sẵn bên trong",
+      "vciTitle": "Hộp VCI",
+      "vciSub": "R2 trên module MCP2515",
+      "total": "R1 // R2 = 60 Ω giữa CAN_H và CAN_L. IPC và BCM chỉ rẽ nhánh vào bus, không có điện trở riêng.",
+      "note": "Không gắn thêm điện trở 120 Ω nào khác. Bấm vào R1 hoặc R2 để xem vị trí trong cảnh 3D."
     }
   },
   "qbank": {
@@ -1560,5 +1577,80 @@
       "imported": "Đã import {{n}} câu"
     },
     "tab": "Ngân hàng câu hỏi"
+  },
+  "pageSub": {
+    "classes": "Danh sách lớp, nhóm và sinh viên",
+    "sessions": "Mọi phiên chạy trên bench, dữ liệu thô để dò lỗi",
+    "grading": "Chấm bài và xuất bảng điểm Excel",
+    "labs": "Tất cả bài lab: các bước, câu hỏi và thang điểm",
+    "qbank": "Câu hỏi dùng chung cho các bài thí nghiệm",
+    "users": "Tài khoản, vai trò và trạng thái",
+    "logs": "Mọi thao tác trên web và app, dùng khi cần dò lỗi",
+    "exports": "File log CAN sinh viên xuất từ app",
+    "profile": "Thông tin cá nhân, mật khẩu và file đã xuất"
+  },
+  "cls": {
+    "title": "Lớp học",
+    "subtitle": "Tạo lớp, thêm sinh viên, thêm lab rồi chấm điểm.",
+    "newClass": "Tạo lớp",
+    "nStudents_one": "{{count}} sinh viên",
+    "nStudents_other": "{{count}} sinh viên",
+    "nLabs_one": "{{count}} lab",
+    "nLabs_other": "{{count}} lab",
+    "runningLab": "Đang chạy {{lab}}",
+    "notFound": "Không tìm thấy lớp",
+    "backToClasses": "Về danh sách lớp",
+    "editClass": "Sửa thông tin lớp",
+    "deleteClass": "Xoá lớp",
+    "tab": {
+      "students": "Sinh viên",
+      "labs": "Lab",
+      "grades": "Điểm"
+    },
+    "studentId": "MSSV",
+    "addStudent": "Thêm sinh viên",
+    "importExcel": "Nhập từ Excel",
+    "splitGroups": "Chia nhóm",
+    "addAndNext": "Thêm & nhập tiếp",
+    "studentAdded": "Đã thêm {{name}}",
+    "noStudents": "Lớp chưa có sinh viên. Thêm từng bạn hoặc nhập danh sách Excel.",
+    "addLab": "Thêm lab",
+    "labsHint": "Sinh viên làm từng lab trên test bench.",
+    "noLabs": "Lớp chưa có lab. Bấm \"Thêm lab\" để chọn các bài lớp sẽ làm.",
+    "labsAdded_one": "Đã thêm {{count}} lab",
+    "labsAdded_other": "Đã thêm {{count}} lab",
+    "addSelected": "Thêm ({{count}})",
+    "status": {
+      "notStarted": "Chưa làm",
+      "running": "Đang chạy trên bench",
+      "done": "Xong · {{date}}"
+    },
+    "start": "Mở trên bench",
+    "startHint": "Cho phép tablet ở test bench làm bài này",
+    "oneAtATime": "{{lab}} đang chạy, kết thúc bài đó trước.",
+    "startedOnBench": "{{lab}} đã mở trên bench",
+    "liveView": "Theo dõi",
+    "finish": "Kết thúc",
+    "finishConfirm": "Kết thúc {{lab}}?",
+    "finishHint": "Tablet sẽ dừng bài này. Bạn chấm điểm được ngay sau đó.",
+    "grade": "Chấm điểm",
+    "runAgain": "Làm lại",
+    "removeLab": "Gỡ khỏi lớp",
+    "allLabs": "Tất cả lab",
+    "exportExcel": "Xuất Excel",
+    "nothingToExport": "Chưa có lab nào được làm",
+    "noLabsForGrades": "Thêm lab cho lớp trước đã.",
+    "noGradesYet": "Chưa có điểm",
+    "labNotRunYet": "Lab này chưa được làm."
+  },
+  "home": {
+    "classes": "Lớp học",
+    "students": "Sinh viên",
+    "running": "Lab đang chạy",
+    "runningNow": "Đang chạy trên bench",
+    "myClasses": "Lớp của tôi",
+    "errorsAlert_one": "{{count}} lỗi trong 24 giờ qua",
+    "errorsAlert_other": "{{count}} lỗi trong 24 giờ qua",
+    "openLogs": "Xem nhật ký"
   }
 }
