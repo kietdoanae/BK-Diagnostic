@@ -53,9 +53,6 @@ export default function WiringPage() {
               { label: t('wiring3d.mode2d'), value: '2d' },
             ]}
           />
-          <span style={{ color: '#374151', fontSize: 13 }}>
-            {mode === '3d' ? t('wiring3d.subtitle3d') : t('wiring3d.subtitle2d')}
-          </span>
         </div>
         <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
           {mode === '2d' ? (
