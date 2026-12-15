@@ -23,6 +23,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { useTranslation } from 'react-i18next'
 import { reorderQuestions, deleteQuestion } from '../../services/labV3Api'
 import QuestionForm from './QuestionForm'
+import { QUESTION_TYPE_LABEL } from './formLayout'
 
 const { Text } = Typography
 
@@ -57,29 +58,30 @@ function SortableRow({ q, onEdit, onDelete }) {
         {...attributes}
         {...listeners}
         style={{ cursor: 'grab', color: '#9ca3af' }}
-        aria-label="Kéo để sắp xếp"
+        aria-label="Drag to reorder"
       >
         <DragOutlined />
       </span>
       <Tag>#{q.question_order}</Tag>
-      <Tag color={TYPE_COLOR[q.question_type] || 'default'}>{q.question_type}</Tag>
+      <Tag color={TYPE_COLOR[q.question_type] || 'default'}>{QUESTION_TYPE_LABEL[q.question_type] || q.question_type}</Tag>
       <div style={{ flex: 1 }}>
         <Text>{q.question_text}</Text>
         <Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>
-          {q.points} điểm
+          {q.points} {q.points === 1 ? 'pt' : 'pts'}
         </Text>
       </div>
       <Space>
         <Button size="small" icon={<EditOutlined />} onClick={() => onEdit(q)}>
-          Sửa
+          Edit
         </Button>
         <Popconfirm
-          title="Xóa câu hỏi này?"
-          okText="Xóa"
-          cancelText="Hủy"
+          title="Delete this question?"
+          okText="Delete"
+          cancelText="Cancel"
+          okButtonProps={{ danger: true }}
           onConfirm={() => onDelete(q)}
         >
-          <Button size="small" danger icon={<DeleteOutlined />} />
+          <Button size="small" type="text" danger icon={<DeleteOutlined />} aria-label="Delete question" />
         </Popconfirm>
       </Space>
     </div>
@@ -118,7 +120,7 @@ export default function QuestionList({ labId, phase, questions, onChanged }) {
     const { error } = await deleteQuestion(q.id)
     if (error) message.error(error.message)
     else {
-      message.success('Đã xóa')
+      message.success('Deleted')
       onChanged?.()
     }
   }
@@ -150,12 +152,12 @@ export default function QuestionList({ labId, phase, questions, onChanged }) {
             setFormOpen(true)
           }}
         >
-          Thêm câu hỏi
+          Add question
         </Button>
       }
     >
       {sorted.length === 0 ? (
-        <div style={{ padding: 16, color: '#9ca3af' }}>Chưa có câu hỏi</div>
+        <div style={{ padding: 16, color: '#9ca3af' }}>No questions yet</div>
       ) : (
         <DndContext
           sensors={sensors}

@@ -22,6 +22,9 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import { reorderSteps, deleteStep } from '../../services/labV3Api'
 import StepForm from './StepForm'
+import { EVIDENCE_TYPES } from './formLayout'
+
+const EVIDENCE_LABEL = Object.fromEntries(EVIDENCE_TYPES.map((o) => [o.value, o.label]))
 
 const { Text } = Typography
 
@@ -57,31 +60,32 @@ function SortableRow({ step, onEdit, onDelete }) {
         {...attributes}
         {...listeners}
         style={{ cursor: 'grab', color: '#9ca3af' }}
-        aria-label="Kéo để sắp xếp"
+        aria-label="Drag to reorder"
       >
         <DragOutlined />
       </span>
       <Tag>#{step.step_order}</Tag>
       <Tag color={TYPE_COLOR[step.evidence_type] || 'default'}>
-        {step.evidence_type}
+        {EVIDENCE_LABEL[step.evidence_type] || step.evidence_type}
       </Tag>
       <div style={{ flex: 1 }}>
         <Text strong>{step.title}</Text>
         <Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>
-          required = {step.required_count ?? 0}
+          {step.required_count ? `min ${step.required_count}` : ''}
         </Text>
       </div>
       <Space>
         <Button size="small" icon={<EditOutlined />} onClick={() => onEdit(step)}>
-          Sửa
+          Edit
         </Button>
         <Popconfirm
-          title="Xóa step này?"
-          okText="Xóa"
-          cancelText="Hủy"
+          title="Delete this step?"
+          okText="Delete"
+          cancelText="Cancel"
+          okButtonProps={{ danger: true }}
           onConfirm={() => onDelete(step)}
         >
-          <Button size="small" danger icon={<DeleteOutlined />} />
+          <Button size="small" type="text" danger icon={<DeleteOutlined />} aria-label="Delete step" />
         </Popconfirm>
       </Space>
     </div>
@@ -116,7 +120,7 @@ export default function StepList({ labId, steps, onChanged }) {
     const { error } = await deleteStep(step.id)
     if (error) message.error(error.message)
     else {
-      message.success('Đã xóa')
+      message.success('Deleted')
       onChanged?.()
     }
   }
@@ -139,12 +143,12 @@ export default function StepList({ labId, steps, onChanged }) {
             setFormOpen(true)
           }}
         >
-          Thêm step
+          Add step
         </Button>
       }
     >
       {sorted.length === 0 ? (
-        <List locale={{ emptyText: 'Chưa có step' }} dataSource={[]} renderItem={() => null} />
+        <List locale={{ emptyText: 'No steps yet' }} dataSource={[]} renderItem={() => null} />
       ) : (
         <DndContext
           sensors={sensors}

@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "BK Diagnostic",
-    "tagline": "HCMUT · TR4021"
+    "tagline": "HCMUT · FTE"
   },
   "common": {
     "save": "Save",
@@ -1126,16 +1126,16 @@
     },
     "phase": {
       "pre_lab": "Pre-lab quiz",
-      "post_lab": "Post-lab quiz (multiple choice)",
+      "post_lab": "Post-lab quiz",
       "report": "Group report"
     },
     "phaseHint": {
-      "pre_lab": "Multiple choice, each student on the tablet; must pass to practise",
-      "post_lab": "Multiple choice only, each student after the group finishes",
+      "pre_lab": "Single choice, each student on the tablet; must pass to practise",
+      "post_lab": "Single choice, each student after the group finishes",
       "report": "Free text / image, answered once per group, graded by teacher"
     },
     "rubric": {
-      "title": "Rubric (%)",
+      "title": "Score weights (%)",
       "pre_quiz": "Pre-lab quiz",
       "practice": "Practice",
       "post_quiz": "Post-lab quiz",

@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
-import { Modal, Form, Input, InputNumber, Switch, Space, Typography, message } from 'antd'
-import { useTranslation } from 'react-i18next'
+import { Modal, Form, Input, InputNumber, Switch, Typography, message } from 'antd'
 import MarkdownEditor from './MarkdownEditor'
 import { createLab, updateLab } from '../../services/labV3Api'
+import { FORM_MODAL_PROPS, FORM_ROW } from './formLayout'
 
 /**
  * Modal form for creating/editing a Lab.
@@ -14,9 +14,9 @@ import { createLab, updateLab } from '../../services/labV3Api'
  */
 const DEFAULT_RUBRIC = { pre_quiz: 20, practice: 40, post_quiz: 25, report: 15 }
 const RUBRIC_KEYS = ['pre_quiz', 'practice', 'post_quiz', 'report']
+const RUBRIC_LABEL = { pre_quiz: 'Pre-lab quiz', practice: 'Practice', post_quiz: 'Post-lab quiz', report: 'Group report' }
 
 export default function LabForm({ open, lab, onClose, onSaved }) {
-  const { t } = useTranslation()
   const [form] = Form.useForm()
   const isEdit = !!lab
   const rubricWatch = Form.useWatch('rubric', form)
@@ -56,7 +56,7 @@ export default function LabForm({ open, lab, onClose, onSaved }) {
     const values = await form.validateFields()
     const sum = RUBRIC_KEYS.reduce((acc, k) => acc + (Number(values.rubric?.[k]) || 0), 0)
     if (sum !== 100) {
-      message.error(t('lab3.rubric.sumError', { sum }))
+      message.error(`Score weights must add up to 100% (now ${sum}%)`)
       return
     }
     values.rubric = Object.fromEntries(RUBRIC_KEYS.map((k) => [k, Number(values.rubric[k]) || 0]))
@@ -67,84 +67,70 @@ export default function LabForm({ open, lab, onClose, onSaved }) {
       message.error(error.message)
       return
     }
-    message.success(isEdit ? 'Đã cập nhật lab' : 'Đã tạo lab')
+    message.success(isEdit ? 'Lab updated' : 'Lab created')
     onSaved?.(data)
   }
 
   return (
     <Modal
+      {...FORM_MODAL_PROPS}
       open={open}
-      title={isEdit ? `Chỉnh sửa lab: ${lab.code}` : 'Tạo lab mới'}
+      title={isEdit ? `Edit lab ${lab.code}` : 'Create lab'}
       onCancel={onClose}
       onOk={handleOk}
-      okText="Lưu"
-      cancelText="Hủy"
-      width={760}
-      destroyOnClose
+      okText="Save"
+      cancelText="Cancel"
+      width={900}
     >
-      <Form form={form} layout="vertical">
+      <Form form={form} layout="vertical" requiredMark={false}>
+        <div style={FORM_ROW}>
+          <Form.Item name="code" label="Code" rules={[{ required: true, message: 'Required' }]} style={{ width: 150 }}>
+            <Input placeholder="LAB-05" />
+          </Form.Item>
+          <Form.Item name="title" label="Title" rules={[{ required: true, message: 'Required' }]} style={{ flex: 1, minWidth: 260 }}>
+            <Input />
+          </Form.Item>
+          <Form.Item name="order_index" label="Order" style={{ width: 90 }}>
+            <InputNumber min={0} style={{ width: '100%' }} />
+          </Form.Item>
+        </div>
+        <Form.Item name="description" label="Description">
+          <MarkdownEditor height={220} />
+        </Form.Item>
+        <div style={FORM_ROW}>
+          <Form.Item name="pre_quiz_pass_threshold" label="Pre-lab pass mark (%)" rules={[{ required: true }]}>
+            <InputNumber min={0} max={100} style={{ width: 150 }} />
+          </Form.Item>
+          <Form.Item name="max_quiz_attempts" label="Max quiz attempts" rules={[{ required: true }]}>
+            <InputNumber min={1} max={20} style={{ width: 150 }} />
+          </Form.Item>
+          <Form.Item name="quiz_pre_count" label="Pre-lab questions per attempt" rules={[{ required: true }]}
+            tooltip="The tablet draws this many random questions from the Question Bank">
+            <InputNumber min={1} max={50} style={{ width: 150 }} />
+          </Form.Item>
+          <Form.Item name="quiz_post_count" label="Post-lab questions per attempt" rules={[{ required: true }]}>
+            <InputNumber min={1} max={50} style={{ width: 150 }} />
+          </Form.Item>
+        </div>
         <Form.Item
-          name="code"
-          label="Mã lab"
-          rules={[{ required: true, message: 'Bắt buộc' }]}
-        >
-          <Input placeholder="LAB-01-CAN-OBD2" />
-        </Form.Item>
-        <Form.Item
-          name="title"
-          label="Tiêu đề"
-          rules={[{ required: true, message: 'Bắt buộc' }]}
-        >
-          <Input placeholder="CAN BUS & OBD2 Fundamentals" />
-        </Form.Item>
-        <Form.Item name="description" label="Mô tả (markdown)">
-          <MarkdownEditor height={200} />
-        </Form.Item>
-        <Form.Item name="order_index" label="Thứ tự hiển thị">
-          <InputNumber min={0} style={{ width: 140 }} />
-        </Form.Item>
-        <Form.Item
-          name="pre_quiz_pass_threshold"
-          label="Ngưỡng đậu pre-quiz (%)"
-          rules={[{ required: true }]}
-        >
-          <InputNumber min={0} max={100} style={{ width: 140 }} />
-        </Form.Item>
-        <Form.Item
-          name="max_quiz_attempts"
-          label={t('lab3.rubric.maxAttempts')}
-          rules={[{ required: true }]}
-        >
-          <InputNumber min={1} max={20} style={{ width: 140 }} />
-        </Form.Item>
-        <Form.Item label={t('qbank.drawCount')} extra={t('qbank.drawCountHelp')} style={{ marginBottom: 12 }}>
-          <Space size="large">
-            <Form.Item name="quiz_pre_count" label={t('qbank.phase.pre')} rules={[{ required: true }]} noStyle={false} style={{ marginBottom: 0 }}>
-              <InputNumber min={1} max={50} style={{ width: 120 }} />
-            </Form.Item>
-            <Form.Item name="quiz_post_count" label={t('qbank.phase.post')} rules={[{ required: true }]} style={{ marginBottom: 0 }}>
-              <InputNumber min={1} max={50} style={{ width: 120 }} />
-            </Form.Item>
-          </Space>
-        </Form.Item>
-        <Form.Item
-          label={t('lab3.rubric.title')}
+          label="Score weights"
           required
+          tooltip="How the lab score is made up. The four parts must add up to 100%."
           help={
             <Typography.Text type={rubricSum === 100 ? 'secondary' : 'danger'}>
-              {t('lab3.rubric.sumFmt', { sum: rubricSum })}
+              Total {rubricSum}% (must be 100%)
             </Typography.Text>
           }
         >
-          <Space wrap>
+          <div style={FORM_ROW}>
             {RUBRIC_KEYS.map((k) => (
-              <Form.Item key={k} name={['rubric', k]} label={t(`lab3.rubric.${k}`)} rules={[{ required: true }]} style={{ marginBottom: 0 }}>
-                <InputNumber min={0} max={100} addonAfter="%" style={{ width: 120 }} />
+              <Form.Item key={k} name={['rubric', k]} label={RUBRIC_LABEL[k]} rules={[{ required: true }]} style={{ marginBottom: 0 }}>
+                <InputNumber min={0} max={100} suffix="%" style={{ width: 150 }} />
               </Form.Item>
             ))}
-          </Space>
+          </div>
         </Form.Item>
-        <Form.Item name="is_published" label="Đã publish?" valuePropName="checked">
+        <Form.Item name="is_published" label="Published" valuePropName="checked" style={{ marginBottom: 0 }}>
           <Switch />
         </Form.Item>
       </Form>
