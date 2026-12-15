@@ -200,12 +200,11 @@ export default function OverviewPanel({ onOpenProfile }) {
   const exports = useMyExports(isTeach ? null : session?.user?.id)
 
   const fullName = profile?.full_name || profile?.username || ''
-  const today = new Date().toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
   const missingProfile = !profile?.full_name || (!isTeach && !profile?.mssv)
 
   return (
     <div>
-      <PageHero title={`${t(greetingKey())}${fullName ? `, ${fullName}` : ''}`} subtitle={today} />
+      <PageHero title={`${t(greetingKey())}${fullName ? `, ${fullName}` : ''}`}  />
 
       {missingProfile && (
         <Alert type="info" showIcon style={{ marginBottom: 16 }} title={t('overview.completeProfile')}

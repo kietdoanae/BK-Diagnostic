@@ -5,10 +5,10 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, Environment, Lightformer, RoundedBox, Grid, Html, Line } from '@react-three/drei'
 import { useTranslation } from 'react-i18next'
 import { useBench } from './context'
-import { PowerSupply, Ignition, Cluster, Bcm, Terminator, VciBox, Tablet, Cloud } from './models'
+import { PowerSupply, Ignition, Cluster, Bcm, Terminator, VciBox, Tablet, Cloud, ModelBox, Dlc, PowerJacks } from './models'
 import Wires from './Wires'
 import SignalFlow from './SignalFlow'
-import { POS, HALOS, PROTOCOL_LABELS, CLOUD_LINK, CAMERA_PRESETS, COLORS } from './data'
+import { POS, BOX, HALOS, PROTOCOL_LABELS, CLOUD_LINK, CAMERA_PRESETS, COLORS } from './data'
 
 // ── Camera preset animation + pan limits ───────────────────────────────────
 function CameraRig({ preset }) {
@@ -70,15 +70,17 @@ function Halo({ id, strong }) {
 // ── DOM labels ─────────────────────────────────────────────────────────────
 const PART_LABEL_POS = {
   psu: [POS.psu[0], 1.95, POS.psu[2]],
-  ignition: [POS.ignition[0], 1.75, POS.ignition[2]],
-  ipc: [POS.ipc[0], 3.0, POS.ipc[2]],
-  bcm: [POS.bcm[0], 1.15, POS.bcm[2]],
-  term1: [POS.term1[0] - 0.3, 0.85, 0],
+  box: [POS.box[0] - BOX.W / 2 + 0.2, BOX.H + 0.35, POS.box[2] + BOX.D / 2 + 0.2],
+  ipc: [POS.ipc[0], BOX.H + 0.6, POS.ipc[2] - 0.9],
+  dlc: [POS.dlc[0] - 0.5, BOX.H + 0.75, POS.dlc[2] + 0.2],
+  bcm: [POS.bcm[0], 1.25, POS.bcm[2]],
+  ignition: [POS.ignition[0], 1.45, POS.ignition[2] + 0.5],
+  term1: [POS.term1[0], 0.85, POS.term1[2]],
   term2: [POS.term2[0] - 0.55, 1.15, POS.term2[2] + 1.05],
   mcp2515: [POS.mcp2515[0] - 0.3, 1.45, POS.mcp2515[2] - 1.1],
   stm32: [POS.stm32[0], 1.45, POS.stm32[2] - 1.4],
   cp2102: [POS.cp2102[0] + 0.3, 1.45, POS.cp2102[2] - 1.1],
-  tablet: [POS.tablet[0], 3.1, POS.tablet[2] - 0.3],
+  tablet: [POS.tablet[0], 5.0, POS.tablet[2] - 0.3],
   cloud: [POS.cloud[0], POS.cloud[1] + 1.35, POS.cloud[2]],
 }
 
@@ -156,20 +158,23 @@ export default function Scene({ preset, onCycleKey }) {
       </Environment>
 
       {/* bench table + ESD mat */}
-      <RoundedBox args={[26, 0.5, 11.5]} radius={0.12} smoothness={3} position={[1.5, -0.26, -0.3]} receiveShadow onClick={() => bench.select(null)}>
+      <RoundedBox args={[22, 0.5, 11.5]} radius={0.12} smoothness={3} position={[-0.8, -0.26, -0.3]} receiveShadow onClick={() => bench.select(null)}>
         <meshStandardMaterial color="#3b2f2a" roughness={0.75} />
       </RoundedBox>
-      <mesh position={[1.5, 0.004, -0.3]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow onClick={(e) => { e.stopPropagation(); bench.select(null) }}>
-        <planeGeometry args={[24.5, 10.5]} />
+      <mesh position={[-0.8, 0.004, -0.3]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow onClick={(e) => { e.stopPropagation(); bench.select(null) }}>
+        <planeGeometry args={[20.5, 10.5]} />
         <meshStandardMaterial color="#1c3d4f" roughness={0.9} />
       </mesh>
-      <Grid position={[1.5, 0.008, -0.3]} args={[24.5, 10.5]} cellSize={0.5} cellThickness={0.5} cellColor="#2f5d74" sectionSize={2.5} sectionThickness={1} sectionColor="#3f7d99" fadeDistance={60} infiniteGrid={false} />
+      <Grid position={[-0.8, 0.008, -0.3]} args={[20.5, 10.5]} cellSize={0.5} cellThickness={0.5} cellColor="#2f5d74" sectionSize={2.5} sectionThickness={1} sectionColor="#3f7d99" fadeDistance={60} infiniteGrid={false} />
 
       <PowerSupply />
       <Ignition onCycle={onCycleKey} />
+      <ModelBox />
       <Cluster />
+      <Dlc />
+      <PowerJacks />
       <Bcm />
-      <Terminator id="term1" x={POS.term1[0]} side={-1} />
+      <Terminator id="term1" position={POS.term1} />
       <VciBox />
       <Tablet />
       <Cloud />

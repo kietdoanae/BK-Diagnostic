@@ -166,15 +166,6 @@ export default function QuestionBankTab() {
           || KEYS.some((k) => norm(r.options?.[k]).includes(s))))
   }, [rows, q, fLab, fPhase, fStatus])
 
-  // Số câu đang dùng theo lab × loại, so với số câu cần bốc mỗi lượt
-  const summary = useMemo(() => labs.map((l) => {
-    const act = rows.filter((r) => r.lab_id === l.id && r.status === 'active')
-    return {
-      lab: l,
-      pre: act.filter((r) => r.phase === 'pre_lab').length,
-      post: act.filter((r) => r.phase === 'post_lab').length,
-    }
-  }), [labs, rows])
 
   async function bulkStatus(status) {
     const { error } = await setBankStatus(selected, status)
@@ -221,22 +212,6 @@ export default function QuestionBankTab() {
 
   return (
     <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
-      <Card size="small" title={t('qbank.title')} extra={<Text type="secondary">{t('qbank.drawHint')}</Text>}>
-        <Space wrap size={[8, 8]}>
-          {summary.map(({ lab, pre, post }) => {
-            const low = pre < (lab.quiz_pre_count ?? 10) || post < (lab.quiz_post_count ?? 10)
-            return (
-              <Tooltip key={lab.id} title={t('qbank.summaryTip', { pre: lab.quiz_pre_count ?? 10, post: lab.quiz_post_count ?? 10 })}>
-                <Tag color={low ? 'warning' : 'default'} style={{ padding: '4px 10px', cursor: 'pointer' }}
-                  onClick={() => setFLab(lab.id)}>
-                  <b>{lab.code}</b>&nbsp; {t('qbank.phase.pre')} {pre} · {t('qbank.phase.post')} {post}
-                </Tag>
-              </Tooltip>
-            )
-          })}
-        </Space>
-      </Card>
-
       <Card size="small">
         <Space wrap style={{ marginBottom: 12, width: '100%', justifyContent: 'space-between' }}>
           <Space wrap>
@@ -254,7 +229,7 @@ export default function QuestionBankTab() {
             <Button icon={<FileExcelOutlined />}
               onClick={() => exportXlsx(selected.length ? rows.filter((r) => selected.includes(r.id)) : filtered, labsById,
                 `NganHangCauHoi_${new Date().toISOString().slice(0, 10)}.xlsx`)}>
-              {selected.length ? t('qbank.exportSelected', { n: selected.length }) : t('qbank.export', { n: filtered.length })}
+              {selected.length ? t('qbank.exportSelected', { n: selected.length }) : t('qbank.export')}
             </Button>
           </Space>
         </Space>

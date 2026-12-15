@@ -26,7 +26,7 @@ export default function TeachPage() {
   return (
     <AppLayout>
       <div style={{ maxWidth: 1400, margin: '0 auto', width: '100%' }}>
-        <PageHero title={t(label)} subtitle={t(`pageSub.${section}`)} icon={<Icon />} />
+        <PageHero title={t(label)} icon={<Icon />} />
         <Body />
       </div>
     </AppLayout>

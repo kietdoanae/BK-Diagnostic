@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
-import { RoundedBox, Float, Html } from '@react-three/drei'
+import { RoundedBox, Float, Html, useTexture as useImageTexture } from '@react-three/drei'
 import { useBench, interactHandlers } from './context'
 import { Pcb, Chip, PinHeader, Resistor, Connector, LabelPlane } from './primitives'
 import { MAT } from './materials'
@@ -12,7 +12,7 @@ import {
 } from './textures'
 import {
   POS, KEY_ANGLES, TABLET_TILT, TABLET_SCREEN_Y, MCP_HEADER, MCP_TERMINAL,
-  BP_LEFT, BP_RIGHT, CP_HEADER, GTB_X,
+  BP_LEFT, BP_RIGHT, CP_HEADER, GTB_X, BOX, DB9, TABLET_PORT_LOCAL,
 } from './data'
 
 function useTexture(factory) {
@@ -121,79 +121,63 @@ export function Ignition({ onCycle }) {
       invalidate()
     }
   })
-  const lockPos = [0.32, 1.02, 0.82]
+  // Lock assembly sits INSIDE the model box; only the bezel + key show through
+  // the round hole in the front face (owner's description, 2026-12-15).
   return (
-    <group position={POS.ignition}>
-      <Selectable id="ignition" onClickOverride={onCycle} rotation={[0, 0.45, 0]}>
-        {/* bench stand */}
-        <RoundedBox args={[1.5, 0.1, 1.7]} radius={0.03} position={[0, 0.05, -0.2]} receiveShadow castShadow>
-          <meshStandardMaterial color="#374151" metalness={0.5} roughness={0.4} />
-        </RoundedBox>
-        <mesh position={[0, 0.35, -0.6]} castShadow>
-          <boxGeometry args={[0.2, 0.55, 0.2]} />
-          <meshStandardMaterial color="#4b5563" metalness={0.6} roughness={0.35} />
+    <Selectable id="ignition" onClickOverride={onCycle} position={POS.ignition}>
+      {/* lock body + switch inside the box */}
+      <mesh position={[0, 0, -0.55]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+        <cylinderGeometry args={[0.22, 0.22, 1.0, 28]} />
+        <meshStandardMaterial color="#3f444c" metalness={0.7} roughness={0.35} />
+      </mesh>
+      <Connector color="#111827" size={[0.38, 0.22, 0.26]} position={[0, -0.05, -1.12]} />
+      {/* round hole rim in the front wall */}
+      <mesh position={[0, 0, 0.012]}>
+        <ringGeometry args={[0.3, 0.37, 48]} />
+        <meshStandardMaterial color="#0b0c0e" roughness={0.6} side={THREE.DoubleSide} />
+      </mesh>
+      {/* bezel + position ring */}
+      <group position={[0, 0, 0.02]}>
+        <mesh position={[0, 0, -0.005]}>
+          <circleGeometry args={[0.3, 48]} />
+          <meshStandardMaterial map={ring} roughness={0.5} />
         </mesh>
-        {/* steering column tube */}
-        <mesh position={[0, 0.8, -0.9]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-          <cylinderGeometry args={[0.2, 0.2, 1.0, 24]} />
-          <meshStandardMaterial color="#1f2937" metalness={0.6} roughness={0.35} />
+        <mesh>
+          <torusGeometry args={[0.16, 0.035, 16, 48]} />
+          <meshStandardMaterial {...MAT.chrome} />
         </mesh>
-        {/* column shroud (textured black plastic) */}
-        <RoundedBox args={[1.05, 0.8, 1.3]} radius={0.22} smoothness={4} position={[0, 0.9, 0.1]} castShadow>
-          <meshStandardMaterial color="#17191d" roughness={0.75} />
-        </RoundedBox>
-        {/* lock bezel + position ring */}
-        <group position={lockPos}>
-          <mesh position={[0, 0, -0.01]}>
-            <circleGeometry args={[0.3, 48]} />
-            <meshStandardMaterial map={ring} roughness={0.5} />
-          </mesh>
-          <mesh>
-            <torusGeometry args={[0.16, 0.035, 16, 48]} />
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.005]}>
+          <cylinderGeometry args={[0.14, 0.14, 0.04, 32]} />
+          <meshStandardMaterial color="#9ca3af" metalness={0.9} roughness={0.25} />
+        </mesh>
+        {/* key (rotates about the lock axis) */}
+        <group ref={keyRef}>
+          <mesh position={[0, 0, 0.05]}>
+            <boxGeometry args={[0.03, 0.12, 0.06]} />
             <meshStandardMaterial {...MAT.chrome} />
           </mesh>
-          <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.005]}>
-            <cylinderGeometry args={[0.14, 0.14, 0.04, 32]} />
-            <meshStandardMaterial color="#9ca3af" metalness={0.9} roughness={0.25} />
+          <mesh position={[0, 0, 0.12]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.06, 0.07, 0.1, 20]} />
+            <meshStandardMaterial color="#16181c" roughness={0.6} />
           </mesh>
-          {/* key (rotates about the lock axis) */}
-          <group ref={keyRef}>
-            <mesh position={[0, 0, 0.05]}>
-              <boxGeometry args={[0.03, 0.12, 0.06]} />
-              <meshStandardMaterial {...MAT.chrome} />
+          <mesh geometry={head} position={[0, 0, 0.15]} rotation={[0, -Math.PI / 2, 0]} castShadow>
+            <meshStandardMaterial color="#16181c" roughness={0.55} />
+          </mesh>
+          {[1, -1].map((s) => (
+            <mesh key={s} position={[s * 0.079, 0, 0.5]} rotation={[0, s * Math.PI / 2, 0]}>
+              <planeGeometry args={[0.24, 0.24]} />
+              <meshStandardMaterial map={badge} roughness={0.4} />
             </mesh>
-            <mesh position={[0, 0, 0.12]} rotation={[Math.PI / 2, 0, 0]}>
-              <cylinderGeometry args={[0.06, 0.07, 0.1, 20]} />
-              <meshStandardMaterial color="#16181c" roughness={0.6} />
+          ))}
+          {[0.3, 0.4].map((z) => (
+            <mesh key={z} position={[0.08, 0.1, z]} rotation={[0, 0, Math.PI / 2]}>
+              <cylinderGeometry args={[0.035, 0.035, 0.02, 16]} />
+              <meshStandardMaterial color="#2a2d33" roughness={0.7} />
             </mesh>
-            <mesh geometry={head} position={[0, 0, 0.15]} rotation={[0, -Math.PI / 2, 0]} castShadow>
-              <meshStandardMaterial color="#16181c" roughness={0.55} />
-            </mesh>
-            {[1, -1].map((s) => (
-              <mesh key={s} position={[s * 0.079, 0, 0.5]} rotation={[0, s * Math.PI / 2, 0]}>
-                <planeGeometry args={[0.24, 0.24]} />
-                <meshStandardMaterial map={badge} roughness={0.4} />
-              </mesh>
-            ))}
-            {/* remote buttons */}
-            {[0.3, 0.4].map((z) => (
-              <mesh key={z} position={[0.08, 0.1, z]} rotation={[0, 0, Math.PI / 2]}>
-                <cylinderGeometry args={[0.035, 0.035, 0.02, 16]} />
-                <meshStandardMaterial color="#2a2d33" roughness={0.7} />
-              </mesh>
-            ))}
-          </group>
+          ))}
         </group>
-        {/* pigtail to the switch connector */}
-        <mesh position={[0, 0.45, -0.45]} rotation={[0.9, 0, 0]}>
-          <cylinderGeometry args={[0.05, 0.05, 0.7, 10]} />
-          <meshStandardMaterial color="#111" roughness={0.6} />
-        </mesh>
-      </Selectable>
-      <Selectable id="ignition" onClickOverride={onCycle}>
-        <Connector color="#111827" size={[0.42, 0.22, 0.3]} position={[0, 0.3, -0.95]} />
-      </Selectable>
-    </group>
+      </group>
+    </Selectable>
   )
 }
 
@@ -237,30 +221,15 @@ export function Cluster() {
   })
 
   const fz = 0.41
+  const sc = 1.25 // cluster spans almost the whole panel width (photo)
+  // Mounted face-up on the box top panel: rotate the upright model so its face points up.
   return (
-    <Selectable id="ipc" position={POS.ipc}>
-      {/* mounting stand */}
-      {[-1.4, 1.4].map((x) => (
-        <group key={x}>
-          <mesh position={[x, 0.22, -0.05]} castShadow>
-            <boxGeometry args={[0.18, 0.44, 0.5]} />
-            <meshStandardMaterial color="#4b5563" metalness={0.6} roughness={0.35} />
-          </mesh>
-          <mesh position={[x, 0.03, 0]}>
-            <boxGeometry args={[0.5, 0.06, 0.9]} />
-            <meshStandardMaterial color="#374151" metalness={0.6} roughness={0.35} />
-          </mesh>
-        </group>
-      ))}
+    <Selectable id="ipc" position={[POS.ipc[0], POS.ipc[1] + 0.12 - fz * sc, POS.ipc[2]]} rotation={[-Math.PI / 2, 0, 0]} scale={sc}>
+      <group position={[0, -1.35, 0]}>
       {/* housing */}
       <RoundedBox args={[4.3, 1.8, 0.8]} radius={0.22} smoothness={4} position={[0, 1.35, 0]} castShadow receiveShadow>
         <meshStandardMaterial color="#121418" roughness={0.7} />
       </RoundedBox>
-      {/* curved hood / visor */}
-      <mesh position={[0, -0.25, 0.15]} rotation={[-Math.PI / 2, 0, 0]} castShadow>
-        <cylinderGeometry args={[2.95, 2.95, 1.0, 64, 1, true, -0.842, 1.684]} />
-        <meshStandardMaterial color="#0e1013" roughness={0.6} side={THREE.DoubleSide} />
-      </mesh>
       {/* face (backlit texture) */}
       <mesh position={[0, IPC_FACE.cy, fz]}>
         <planeGeometry args={[IPC_FACE.w, IPC_FACE.h]} />
@@ -290,8 +259,7 @@ export function Cluster() {
         <ringGeometry args={[0.6, 0.63, 4, 1, Math.PI / 4]} />
         <meshStandardMaterial {...MAT.chrome} />
       </mesh>
-      {/* harness connector */}
-      <Connector color="#1f2937" size={[0.7, 0.24, 0.3]} position={[0.9, 0.28, 0.4]} />
+      </group>
     </Selectable>
   )
 }
@@ -327,9 +295,10 @@ export function Bcm() {
 // ── R1 120 Ω: built into the model box (IPC/BCM end of the bus) ───────────
 //  Drawn as the resistor on a terminal block inside a translucent box shell, so it
 //  reads as "already inside the box" rather than a part the student adds.
-export function Terminator({ id, x, side }) {
+export function Terminator({ id, position }) {
+  // R1 sits inside the model box (the box itself is the shell)
   return (
-    <Selectable id={id} position={[x + side * 0.25, 0, 0]}>
+    <Selectable id={id} position={position}>
       <RoundedBox args={[0.35, 0.22, 0.5]} radius={0.03} position={[0, 0.11, 0]} castShadow>
         <meshStandardMaterial color="#15803d" roughness={0.5} />
       </RoundedBox>
@@ -339,16 +308,106 @@ export function Terminator({ id, x, side }) {
           <meshStandardMaterial {...MAT.chrome} />
         </mesh>
       ))}
-      <Resistor position={[side * 0.05, 0.42, 0]} rotation={[0, Math.PI / 2, 0]} length={0.36} />
-      {/* box shell — "inside the model box" */}
-      <mesh position={[0, 0.36, 0]}>
-        <boxGeometry args={[0.95, 0.72, 0.95]} />
-        <meshStandardMaterial color="#94a3b8" transparent opacity={0.16} depthWrite={false} />
+      <Resistor position={[0, 0.36, 0]} rotation={[0, Math.PI / 2, 0]} length={0.36} />
+    </Selectable>
+  )
+}
+
+function setupPhotoTexture(tex) {
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 8
+}
+
+// ── Model box (owner's photo): top panel = photo texture, smoked walls show the inside ──
+export function ModelBox() {
+  const top = useImageTexture('/wiring3d/box_top.jpg', setupPhotoTexture)
+  const { W, D, H } = BOX
+  const black = { color: '#141518', roughness: 0.6, metalness: 0.1 }
+  const smoke = { color: '#1e2530', transparent: true, opacity: 0.32, roughness: 0.15, metalness: 0.1, depthWrite: false }
+  return (
+    <group position={POS.box}>
+      <Selectable id="box">
+        {/* top panel: printed photo on the upper face */}
+        <mesh position={[0, H - 0.04, 0]} castShadow receiveShadow>
+          <boxGeometry args={[W, 0.08, D]} />
+          <meshStandardMaterial attach="material-0" {...black} />
+          <meshStandardMaterial attach="material-1" {...black} />
+          <meshStandardMaterial attach="material-2" map={top} roughness={0.55} />
+          <meshStandardMaterial attach="material-3" {...black} />
+          <meshStandardMaterial attach="material-4" {...black} />
+          <meshStandardMaterial attach="material-5" {...black} />
+        </mesh>
+        {/* base plate */}
+        <mesh position={[0, 0.03, 0]} receiveShadow castShadow>
+          <boxGeometry args={[W, 0.06, D]} />
+          <meshStandardMaterial {...black} />
+        </mesh>
+        {/* side walls — drawn see-through so the BCM and the lock inside stay visible */}
+        {[[0, -D / 2, W, 0.05], [0, D / 2, W, 0.05], [-W / 2, 0, 0.05, D], [W / 2, 0, 0.05, D]].map(([x, z, w, d], i) => (
+          <mesh key={i} position={[x, H / 2, z]}>
+            <boxGeometry args={[w, H - 0.12, d]} />
+            <meshStandardMaterial {...smoke} />
+          </mesh>
+        ))}
+        <lineSegments position={[0, H / 2, 0]}>
+          <edgesGeometry args={[new THREE.BoxGeometry(W, H, D)]} />
+          <lineBasicMaterial color="#64748b" transparent opacity={0.8} />
+        </lineSegments>
+        {/* corner posts */}
+        {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz], i) => (
+          <mesh key={i} position={[sx * (W / 2 - 0.05), H / 2, sz * (D / 2 - 0.05)]} castShadow>
+            <boxGeometry args={[0.1, H, 0.1]} />
+            <meshStandardMaterial {...black} />
+          </mesh>
+        ))}
+      </Selectable>
+    </group>
+  )
+}
+
+// DLC (OBD-II) socket on the box top, with the DLC–DB9 cable's plug inserted
+export function Dlc() {
+  const [x, y, z] = POS.dlc
+  return (
+    <Selectable id="dlc" position={[x, y, z]}>
+      <RoundedBox args={[1.05, 0.1, 0.5]} radius={0.03} position={[0, 0.05, 0]} castShadow>
+        <meshStandardMaterial color="#0f1012" roughness={0.6} />
+      </RoundedBox>
+      {[-0.62, 0.62].map((dx) => (
+        <mesh key={dx} position={[dx, 0.04, 0]}>
+          <cylinderGeometry args={[0.07, 0.07, 0.06, 16]} />
+          <meshStandardMaterial {...MAT.chrome} />
+        </mesh>
+      ))}
+      {/* OBD plug of the cable */}
+      <RoundedBox args={[0.86, 0.34, 0.4]} radius={0.06} position={[0, 0.27, 0]} castShadow>
+        <meshStandardMaterial color="#2a2d33" roughness={0.55} />
+      </RoundedBox>
+      <mesh position={[0, 0.48, 0]}>
+        <cylinderGeometry args={[0.1, 0.12, 0.12, 16]} />
+        <meshStandardMaterial color="#1b1d22" roughness={0.6} />
       </mesh>
-      <lineSegments position={[0, 0.36, 0]}>
-        <edgesGeometry args={[new THREE.BoxGeometry(0.95, 0.72, 0.95)]} />
-        <lineBasicMaterial color="#cbd5e1" transparent opacity={0.7} />
-      </lineSegments>
+      <LabelPlane lines={['DLC']} size={[0.34, 0.14]} opts={{ w: 256, h: 104, bg: '#2a2d33', fg: '#fde68a', size: 64 }} position={[0, 0.445, 0.05]} rotation={[-Math.PI / 2, 0, 0]} />
+    </Selectable>
+  )
+}
+
+// 4 mm power jacks on the box top (red +12 V, black GND) with banana plugs inserted
+export function PowerJacks() {
+  return (
+    <Selectable id="box">
+      {[[POS.jackPos, '#dc2626'], [POS.jackNeg, '#111111']].map(([p, c]) => (
+        <group key={c} position={p}>
+          <mesh position={[0, 0.04, 0]}>
+            <cylinderGeometry args={[0.13, 0.13, 0.08, 20]} />
+            <meshStandardMaterial color={c} roughness={0.4} />
+          </mesh>
+          <mesh position={[0, 0.24, 0]} castShadow>
+            <cylinderGeometry args={[0.075, 0.09, 0.34, 16]} />
+            <meshStandardMaterial color={c} roughness={0.35} />
+          </mesh>
+        </group>
+      ))}
     </Selectable>
   )
 }
@@ -537,11 +596,22 @@ export function VciBox() {
           </group>
         ))}
         <PinTags show={bench.selected === 'vci'} pins={MCP_TERMINAL.map((n, i) => [n, [tbX - 0.45, 0.62, -0.25 + i * 0.25]])} />
-        {/* cable glands: CAN in (left), USB out (right) */}
-        <mesh position={[-W / 2 - 0.06, 0.35, -0.12]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.12, 0.14, 0.14, 20]} />
-          <meshStandardMaterial color="#26282d" roughness={0.5} />
-        </mesh>
+        {/* DB9 port on the left wall: the DLC–DB9 cable plugs in here */}
+        <group position={[DB9[0] - POS.vci[0] - 0.02, DB9[1], DB9[2] - POS.vci[2]]}>
+          <RoundedBox args={[0.08, 0.3, 0.62]} radius={0.02} castShadow>
+            <meshStandardMaterial {...MAT.chrome} />
+          </RoundedBox>
+          <RoundedBox args={[0.38, 0.28, 0.56]} radius={0.04} position={[-0.23, 0, 0]} castShadow>
+            <meshStandardMaterial color="#2a2d33" roughness={0.55} />
+          </RoundedBox>
+          {[-0.33, 0.33].map((z) => (
+            <mesh key={z} position={[-0.08, 0, z]} rotation={[0, 0, Math.PI / 2]}>
+              <cylinderGeometry args={[0.035, 0.035, 0.16, 10]} />
+              <meshStandardMaterial {...MAT.chrome} />
+            </mesh>
+          ))}
+        </group>
+        <PinTags show={bench.selected === 'vci'} pins={[['DB9', [DB9[0] - POS.vci[0] - 0.4, 0.85, DB9[2] - POS.vci[2]]]]} />
         <mesh position={[W / 2 + 0.06, 0.3, 0]} rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.1, 0.12, 0.14, 20]} />
           <meshStandardMaterial color="#26282d" roughness={0.5} />
@@ -579,8 +649,8 @@ export function Tablet() {
       <RoundedBox args={[1.8, 0.08, 1.2]} radius={0.03} position={[0, 0.04, -0.1]} castShadow receiveShadow>
         <meshStandardMaterial color="#9ca3af" metalness={0.8} roughness={0.3} />
       </RoundedBox>
-      <mesh position={[0, 0.75, -0.45]} rotation={[TABLET_TILT, 0, 0]} castShadow>
-        <boxGeometry args={[0.5, 1.4, 0.06]} />
+      <mesh position={[0, 1.35, -0.6]} rotation={[TABLET_TILT, 0, 0]} castShadow>
+        <boxGeometry args={[0.5, 2.6, 0.06]} />
         <meshStandardMaterial color="#9ca3af" metalness={0.8} roughness={0.3} />
       </mesh>
       <group position={[0, TABLET_SCREEN_Y, 0]} rotation={[TABLET_TILT, 0, 0]}>
@@ -591,11 +661,11 @@ export function Tablet() {
           <planeGeometry args={[3.42, 2.14]} />
           <meshStandardMaterial map={screen} emissiveMap={screen} emissive="#ffffff" emissiveIntensity={0.9} roughness={0.15} toneMapped={false} />
         </mesh>
-        <mesh position={[-1.8, -0.45, 0]}>
+        <mesh position={[TABLET_PORT_LOCAL[0] + 0.02, TABLET_PORT_LOCAL[1], 0]}>
           <boxGeometry args={[0.04, 0.05, 0.14]} />
           <meshStandardMaterial color="#000" />
         </mesh>
-        <mesh position={[-1.9, -0.45, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <mesh position={[TABLET_PORT_LOCAL[0] + 0.12, TABLET_PORT_LOCAL[1], 0]} rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.07, 0.07, 0.18, 16]} />
           <meshStandardMaterial color="#e5e7eb" metalness={0.4} roughness={0.4} />
         </mesh>

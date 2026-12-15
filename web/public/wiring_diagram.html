@@ -119,7 +119,7 @@ svg#dia{
 <body>
 
 <div id="topbar">
-  <div id="brand">&#x2699; OBD-II &middot; MCP2515 &middot; STM32 &middot; CP2102 &middot; Android</div>
+  <div id="brand">&#x2699; Model box &middot; DLC&ndash;DB9 &middot; MCP2515 &middot; STM32 &middot; CP2102 &middot; Android</div>
   <button class="btn" id="btnFlow" onclick="toggleFlow()">&#x26A1; Data Flow</button>
   <button class="btn" id="btnLearn" onclick="toggleLearn()">&#x1F4DA; Layer Mode</button>
   <button class="btn" id="btnTbl" onclick="openTbl()">&#x1F4CB; Protocol Table</button>
@@ -234,15 +234,19 @@ svg#dia{
 
 <!-- ══ WIRES (Bezier — drawn before components) ══ -->
 
-<!-- CAN Bus: Car to MCP2515 -->
-<path id="w_pwr"  class="wire" stroke="#ff5555" stroke-width="3"
-  d="M 162,175 C 196,175 215,175 250,175" onclick="wInfo('pwr12v')"/>
+<!-- CAN Bus: model box DLC -> DLC-DB9 cable -> VCI (MCP2515) -->
+<g id="dlcCable" onclick="wInfo('cable')" style="cursor:pointer">
+  <path d="M 140,210 C 196,210 205,210 238,210" fill="none" stroke="#1b1d22" stroke-width="30" stroke-linecap="round"/>
+  <path d="M 140,210 C 196,210 205,210 238,210" fill="none" stroke="#3a3f47" stroke-width="30" stroke-linecap="round" stroke-dasharray="1,5" opacity=".6"/>
+  <rect x="226" y="192" width="24" height="36" rx="4" fill="#2a2d33" stroke="#9ca3af" stroke-width="1"/>
+  <text x="238" y="213" text-anchor="middle" fill="#e5e7eb" font-size="6" font-weight="bold">DB9</text>
+  <text x="190" y="186" text-anchor="middle" fill="#cbd5e1" font-size="7" font-weight="bold">DLC–DB9</text>
+  <text x="190" y="240" text-anchor="middle" fill="#8b949e" font-size="5.5">cable → VCI</text>
+</g>
 <path id="w_canh" class="wire" stroke="#FFD700" stroke-width="2.5"
-  d="M 162,200 C 200,200 212,200 250,200" onclick="wInfo('can_h')"/>
+  d="M 131,203 C 190,203 212,203 250,203" onclick="wInfo('can_h')"/>
 <path id="w_canl" class="wire" stroke="#FFA500" stroke-width="2.5"
-  d="M 162,220 C 200,220 212,220 250,220" onclick="wInfo('can_l')"/>
-<path id="w_gnd0" class="wire" stroke="#6b7280" stroke-width="2"
-  d="M 162,245 C 200,250 212,249 250,248" onclick="wInfo('gnd')"/>
+  d="M 131,217 C 190,217 212,217 250,217" onclick="wInfo('can_l')"/>
 
 <!-- SPI Bus: MCP2515 to STM32 -->
 <path id="w_33v"  class="wire" stroke="#ff5555" stroke-width="2" stroke-dasharray="7,4"
@@ -295,248 +299,87 @@ svg#dia{
 </g>
 
 <!-- ══════════════════════════════════════
-     COMPONENT 1: VEHICLE / OBD-II
-     translate(20,120), right pins at x=142
+     COMPONENT 1: MODEL BOX (Ford Ranger IPC + BCM)
+     translate(18,63.4) scale .78 · DLC CAN_H/CAN_L exit at x=130, y=203/217
+     Top panel: IPC, DLC socket, 12 V jacks · inside: BCM, ignition lock, R1
      ══════════════════════════════════════ -->
-<g class="comp" transform="translate(20,120)" onclick="cInfo('car')">
+<g class="comp" transform="translate(18,63.4) scale(0.78)" onclick="cInfo('box')">
+  <rect x="0" y="0" width="144" height="452" rx="8" fill="#141518" stroke="#4b5563" stroke-width="1.5"/>
+  <text x="72" y="15" text-anchor="middle" fill="rgba(255,255,255,.72)" font-size="8.5" font-weight="bold" letter-spacing="1.2">MODEL BOX</text>
+  <text x="72" y="25" text-anchor="middle" fill="rgba(255,255,255,.32)" font-size="5">≈ 12 cm tall · Ford Ranger IPC + BCM</text>
 
-  <!-- ── Car dashboard / interior background ── -->
-  <rect x="0" y="0" width="142" height="270" rx="8"
-    fill="url(#gCar)" stroke="#37474F" stroke-width="1.5"/>
-  <!-- Dashboard plastic surface grain -->
-  <g stroke="rgba(255,255,255,.022)" stroke-width=".8" fill="none">
-    <path d="M 0,50 Q 71,45 142,50"/>
-    <path d="M 0,160 Q 71,155 142,160"/>
-    <path d="M 0,220 Q 71,217 142,220"/>
+  <!-- top panel -->
+  <rect x="6" y="32" width="132" height="226" rx="5" fill="#0b0c0e" stroke="#2f3540" stroke-width=".8"/>
+  <text x="12" y="42" fill="rgba(255,255,255,.4)" font-size="5.5" font-weight="bold" letter-spacing=".8">TOP PANEL</text>
+  <!-- IPC face-up -->
+  <g onclick="event.stopPropagation();cInfo('ipc')" style="cursor:pointer">
+    <rect x="14" y="48" width="116" height="62" rx="10" fill="#101214" stroke="#374151" stroke-width="1"/>
+    <circle cx="40" cy="79" r="20" fill="#0a0b0d" stroke="#9ca3af" stroke-width="1.2"/>
+    <circle cx="104" cy="79" r="20" fill="#0a0b0d" stroke="#9ca3af" stroke-width="1.2"/>
+    <line x1="40" y1="79" x2="29" y2="70" stroke="#ef4444" stroke-width="1.4"/>
+    <line x1="104" y1="79" x2="93" y2="72" stroke="#ef4444" stroke-width="1.4"/>
+    <rect x="62" y="64" width="20" height="28" rx="2" fill="#0f2a44" stroke="#1e3a55" stroke-width=".6"/>
+    <text x="72" y="120" text-anchor="middle" fill="rgba(255,255,255,.55)" font-size="6" font-weight="bold">IPC (face-up)</text>
   </g>
-  <!-- Subtle ribs on side (door-panel style) -->
-  <rect x="0" y="0" width="6" height="270" rx="2" fill="rgba(0,0,0,.18)"/>
-  <rect x="136" y="0" width="6" height="270" rx="2" fill="rgba(0,0,0,.18)"/>
-
-  <!-- ── Mounting panel (dark plastic fascia recess) ── -->
-  <rect x="4" y="12" width="134" height="148" rx="6"
-    fill="#0e0e0e" stroke="#232323" stroke-width="1.2"/>
-  <rect x="6" y="14" width="130" height="144" rx="5" fill="none"
-    stroke="rgba(255,255,255,.04)" stroke-width=".6"/>
-
-  <!-- ══════════════════════════════
-       OBD-II CONNECTOR SAE J1962
-       Trapezoidal shape — wider at bottom
-       Top (y=34): x=15 → x=113  (98 px)
-       Bottom (y=118): x=6 → x=122  (116 px)
-  ══════════════════════════════ -->
-
-  <!-- 3D depth shadow (offset) -->
-  <path d="M 17,37 L 115,37 L 125,121 L 8,121 Z"
-    fill="#040404" transform="translate(2,2)"/>
-
-  <!-- Housing top-surface "roof" (3D isometric top face) -->
-  <path d="M 15,34 L 113,34 L 118,25 L 20,25 Z"
-    fill="#272727" stroke="#404040" stroke-width=".8"/>
-  <!-- Roof surface highlight (reflection streak) -->
-  <path d="M 20,25 L 118,25 L 116,28 L 22,28 Z"
-    fill="rgba(255,255,255,.06)"/>
-
-  <!-- ── Locking latch / ejection lever (center-top) ── -->
-  <!-- Lever arm from roof to above -->
-  <path d="M 52,25 L 76,25 L 78,14 L 50,14 Z"
-    fill="#202020" stroke="#383838" stroke-width=".8"/>
-  <!-- Latch body -->
-  <rect x="50" y="11" width="28" height="5" rx="2"
-    fill="#2a2a2a" stroke="#585858" stroke-width=".7"/>
-  <!-- Grip serrations -->
-  <g stroke="rgba(255,255,255,.15)" stroke-width=".6">
-    <line x1="55" y1="12" x2="55" y2="24"/>
-    <line x1="59" y1="12" x2="59" y2="24"/>
-    <line x1="63" y1="12" x2="63" y2="24"/>
-    <line x1="67" y1="12" x2="67" y2="24"/>
-    <line x1="71" y1="12" x2="71" y2="24"/>
-    <line x1="75" y1="12" x2="75" y2="24"/>
+  <!-- internal CAN bus (printed on the panel) -->
+  <path d="M 72,110 L 72,130 L 114,130 L 114,179" fill="none" stroke="#FFD700" stroke-width="1.1" opacity=".75"/>
+  <path d="M 78,110 L 78,126 L 120,126 L 120,197" fill="none" stroke="#FFA500" stroke-width="1.1" opacity=".75"/>
+  <!-- DLC socket -->
+  <g onclick="event.stopPropagation();cInfo('dlc')" style="cursor:pointer">
+    <path d="M 24,160 L 120,160 L 126,202 L 18,202 Z" fill="#1a1a1a" stroke="#555" stroke-width="1.2"/>
+    <g fill="#3a3a3a">
+      <circle cx="34" cy="172" r="2.4"/><circle cx="45" cy="172" r="2.4"/><circle cx="56" cy="172" r="2.4"/><circle cx="67" cy="172" r="2.4"/>
+      <circle cx="78" cy="172" r="2.4"/><circle cx="100" cy="172" r="2.4"/><circle cx="111" cy="172" r="2.4"/>
+      <circle cx="31" cy="190" r="2.4"/><circle cx="43" cy="190" r="2.4"/><circle cx="55" cy="190" r="2.4"/><circle cx="67" cy="190" r="2.4"/>
+      <circle cx="79" cy="190" r="2.4"/><circle cx="91" cy="190" r="2.4"/><circle cx="114" cy="190" r="2.4"/>
+    </g>
+    <circle cx="89" cy="172" r="3" fill="#FFD700"/>
+    <circle cx="103" cy="190" r="3" fill="#FFA500"/>
+    <text x="89" y="167" text-anchor="middle" fill="#FFD700" font-size="5">6</text>
+    <text x="103" y="199" text-anchor="middle" fill="#FFA500" font-size="5">14</text>
+    <text x="72" y="212" text-anchor="middle" fill="rgba(255,255,255,.55)" font-size="6" font-weight="bold">DLC (OBD-II) · SAE J1962</text>
   </g>
-  <!-- Spring bar above latch -->
-  <rect x="48" y="8" width="32" height="4" rx="2"
-    fill="#181818" stroke="#686868" stroke-width=".6"/>
-  <!-- Latch pivot pins (small circles) -->
-  <circle cx="52" cy="16" r="1.5" fill="#444" stroke="#666" stroke-width=".4"/>
-  <circle cx="76" cy="16" r="1.5" fill="#444" stroke="#666" stroke-width=".4"/>
+  <path d="M 89,172 L 114,179 L 144,179" fill="none" stroke="#FFD700" stroke-width="1.4"/>
+  <path d="M 103,190 L 120,197 L 144,197" fill="none" stroke="#FFA500" stroke-width="1.4"/>
+  <!-- 12 V jacks -->
+  <circle cx="34" cy="234" r="7" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/>
+  <circle cx="56" cy="234" r="7" fill="#111" stroke="#4b5563" stroke-width="1"/>
+  <text x="34" y="236.5" text-anchor="middle" fill="#fff" font-size="6" font-weight="bold">+</text>
+  <text x="56" y="236.5" text-anchor="middle" fill="#fff" font-size="6" font-weight="bold">−</text>
+  <text x="68" y="232" fill="rgba(255,255,255,.5)" font-size="5.5">12 V jacks</text>
+  <text x="68" y="240" fill="rgba(255,255,255,.3)" font-size="5">← bench PSU</text>
 
-  <!-- ── Guide / keying notch (top-left, SAE J1962 Type A) ── -->
-  <rect x="15" y="24" width="22" height="11" rx="2"
-    fill="#161616" stroke="#2c2c2c" stroke-width=".7"/>
-  <rect x="17" y="26" width="18" height="7" rx="1.5" fill="#0a0a0a"/>
-  <!-- Rib inside key notch -->
-  <line x1="26" y1="26" x2="26" y2="33" stroke="rgba(255,255,255,.08)" stroke-width=".8"/>
-
-  <!-- Right side wall (3D depth) -->
-  <path d="M 113,34 L 122,118 L 128,115 L 118,25 Z"
-    fill="#131313" stroke="#222" stroke-width=".5"/>
-  <!-- Bottom ledge (3D depth) -->
-  <path d="M 6,118 L 122,118 L 128,124 L 2,124 Z"
-    fill="#0f0f0f" stroke="#1c1c1c" stroke-width=".5"/>
-  <!-- Left side wall (3D depth) -->
-  <path d="M 15,34 L 6,118 L 2,115 L 20,25 Z"
-    fill="#181818" stroke="#262626" stroke-width=".5"/>
-
-  <!-- ── Main connector face (trapezoidal) ── -->
-  <path d="M 15,34 L 113,34 L 122,118 L 6,118 Z"
-    fill="#1c1c1c" stroke="#3c3c3c" stroke-width="1.2"/>
-  <!-- Face top highlight reflection -->
-  <path d="M 15,34 L 113,34 L 116,43 L 12,43 Z"
-    fill="rgba(255,255,255,.04)"/>
-  <!-- Mounting rib bumps on sides -->
-  <rect x="4" y="60" width="5" height="18" rx="1.5"
-    fill="#151515" stroke="#222" stroke-width=".5"/>
-  <rect x="4" y="84" width="5" height="18" rx="1.5"
-    fill="#151515" stroke="#222" stroke-width=".5"/>
-  <rect x="119" y="64" width="4" height="15" rx="1.5"
-    fill="#121212" stroke="#1e1e1e" stroke-width=".4"/>
-
-  <!-- ── Inner cavity opening (the dark hole you plug into) ── -->
-  <path d="M 21,47 L 107,47 L 115,110 L 13,110 Z"
-    fill="#060606" stroke="#141414" stroke-width=".7"/>
-  <!-- Cavity inner highlight rim -->
-  <path d="M 22,48 L 106,48 L 114,109 L 14,109 Z"
-    fill="none" stroke="rgba(255,255,255,.04)" stroke-width=".6"/>
-
-  <!-- ══════════════════════════════
-       16 PIN CAVITIES  (2 rows × 8)
-       Row 1 (pins 1–8):  y-center = 65, rect y = 59–73
-       Row 2 (pins 9–16): y-center = 88, rect y = 82–96
-       Pin x-centers: 22, 34, 46, 58, 70, 82, 94, 106
-       Cavity: 9 × 14 px, rx=1.5
-  ══════════════════════════════ -->
-
-  <!-- ROW 1 — Pins 1–8 -->
-  <!-- 1 -->
-  <rect x="18" y="59" width="9" height="14" rx="1.5" fill="#202020" stroke="#161616" stroke-width=".4"/>
-  <rect x="19.5" y="60.5" width="6" height="11" rx="1" fill="#080808"/>
-  <!-- 2 -->
-  <rect x="30" y="59" width="9" height="14" rx="1.5" fill="#202020" stroke="#161616" stroke-width=".4"/>
-  <rect x="31.5" y="60.5" width="6" height="11" rx="1" fill="#080808"/>
-  <!-- 3 -->
-  <rect x="42" y="59" width="9" height="14" rx="1.5" fill="#202020" stroke="#161616" stroke-width=".4"/>
-  <rect x="43.5" y="60.5" width="6" height="11" rx="1" fill="#080808"/>
-  <!-- 4 Signal-GND -->
-  <rect x="54" y="59" width="9" height="14" rx="1.5" fill="#2a2a2a" stroke="#404040" stroke-width=".5"/>
-  <rect x="55.5" y="60.5" width="6" height="11" rx="1" fill="#101010"/>
-  <!-- 5 Signal-GND -->
-  <rect x="66" y="59" width="9" height="14" rx="1.5" fill="#2a2a2a" stroke="#404040" stroke-width=".5"/>
-  <rect x="67.5" y="60.5" width="6" height="11" rx="1" fill="#101010"/>
-  <!-- 6 CAN_H  ★ highlighted gold -->
-  <rect x="78" y="57" width="9" height="16" rx="1.5" fill="#282000" stroke="#b09000" stroke-width=".9"/>
-  <rect x="79.5" y="58.5" width="6" height="13" rx="1" fill="#121000"/>
-  <circle cx="82.5" cy="65" r="3.2" fill="rgba(195,155,0,.7)" filter="url(#sglow)"/>
-  <text x="82.5" y="56" text-anchor="middle" fill="#FFD700" font-size="4" font-weight="bold">6</text>
-  <!-- 7 -->
-  <rect x="90" y="59" width="9" height="14" rx="1.5" fill="#202020" stroke="#161616" stroke-width=".4"/>
-  <rect x="91.5" y="60.5" width="6" height="11" rx="1" fill="#080808"/>
-  <!-- 8 -->
-  <rect x="102" y="59" width="9" height="14" rx="1.5" fill="#202020" stroke="#161616" stroke-width=".4"/>
-  <rect x="103.5" y="60.5" width="6" height="11" rx="1" fill="#080808"/>
-
-  <!-- Row 1 pin numbers -->
-  <text x="22.5" y="57.5" text-anchor="middle" fill="rgba(255,255,255,.25)" font-size="3.5">1</text>
-  <text x="34.5" y="57.5" text-anchor="middle" fill="rgba(255,255,255,.25)" font-size="3.5">2</text>
-  <text x="46.5" y="57.5" text-anchor="middle" fill="rgba(255,255,255,.25)" font-size="3.5">3</text>
-  <text x="58.5" y="57.5" text-anchor="middle" fill="rgba(180,180,180,.45)" font-size="3.5">4</text>
-  <text x="70.5" y="57.5" text-anchor="middle" fill="rgba(180,180,180,.45)" font-size="3.5">5</text>
-  <text x="94.5" y="57.5" text-anchor="middle" fill="rgba(255,255,255,.25)" font-size="3.5">7</text>
-  <text x="106.5" y="57.5" text-anchor="middle" fill="rgba(255,255,255,.25)" font-size="3.5">8</text>
-
-  <!-- ROW 2 — Pins 9–16 -->
-  <!-- 9 -->
-  <rect x="18" y="82" width="9" height="14" rx="1.5" fill="#202020" stroke="#161616" stroke-width=".4"/>
-  <rect x="19.5" y="83.5" width="6" height="11" rx="1" fill="#080808"/>
-  <!-- 10 -->
-  <rect x="30" y="82" width="9" height="14" rx="1.5" fill="#202020" stroke="#161616" stroke-width=".4"/>
-  <rect x="31.5" y="83.5" width="6" height="11" rx="1" fill="#080808"/>
-  <!-- 11 -->
-  <rect x="42" y="82" width="9" height="14" rx="1.5" fill="#202020" stroke="#161616" stroke-width=".4"/>
-  <rect x="43.5" y="83.5" width="6" height="11" rx="1" fill="#080808"/>
-  <!-- 12 -->
-  <rect x="54" y="82" width="9" height="14" rx="1.5" fill="#202020" stroke="#161616" stroke-width=".4"/>
-  <rect x="55.5" y="83.5" width="6" height="11" rx="1" fill="#080808"/>
-  <!-- 13 -->
-  <rect x="66" y="82" width="9" height="14" rx="1.5" fill="#202020" stroke="#161616" stroke-width=".4"/>
-  <rect x="67.5" y="83.5" width="6" height="11" rx="1" fill="#080808"/>
-  <!-- 14 CAN_L  ★ highlighted orange -->
-  <rect x="78" y="80" width="9" height="16" rx="1.5" fill="#1e0c00" stroke="#a05000" stroke-width=".9"/>
-  <rect x="79.5" y="81.5" width="6" height="13" rx="1" fill="#0e0600"/>
-  <circle cx="82.5" cy="88" r="3.2" fill="rgba(195,90,0,.7)" filter="url(#sglow)"/>
-  <text x="82.5" y="79" text-anchor="middle" fill="#FFA500" font-size="4" font-weight="bold">14</text>
-  <!-- 15 -->
-  <rect x="90" y="82" width="9" height="14" rx="1.5" fill="#202020" stroke="#161616" stroke-width=".4"/>
-  <rect x="91.5" y="83.5" width="6" height="11" rx="1" fill="#080808"/>
-  <!-- 16 Battery+  ★ highlighted red -->
-  <rect x="102" y="80" width="9" height="16" rx="1.5" fill="#1e0000" stroke="#a00000" stroke-width=".9"/>
-  <rect x="103.5" y="81.5" width="6" height="13" rx="1" fill="#0e0000"/>
-  <circle cx="106.5" cy="88" r="3.2" fill="rgba(195,0,0,.7)" filter="url(#sglow)"/>
-  <text x="106.5" y="79" text-anchor="middle" fill="#ff5555" font-size="4" font-weight="bold">16</text>
-
-  <!-- Row 2 pin numbers -->
-  <text x="22.5" y="80.5" text-anchor="middle" fill="rgba(255,255,255,.25)" font-size="3.5">9</text>
-  <text x="34.5" y="80.5" text-anchor="middle" fill="rgba(255,255,255,.25)" font-size="3.5">10</text>
-  <text x="46.5" y="80.5" text-anchor="middle" fill="rgba(255,255,255,.25)" font-size="3.5">11</text>
-  <text x="58.5" y="80.5" text-anchor="middle" fill="rgba(255,255,255,.25)" font-size="3.5">12</text>
-  <text x="70.5" y="80.5" text-anchor="middle" fill="rgba(255,255,255,.25)" font-size="3.5">13</text>
-  <text x="94.5" y="80.5" text-anchor="middle" fill="rgba(255,255,255,.25)" font-size="3.5">15</text>
-
-  <!-- ── Wire stubs: colored wires from key pins to right-edge signal circles ── -->
-  <!-- +12V red: pin 16 (x≈107, y≈88) → cy=55 -->
-  <path d="M 111,83 Q 128,83 130,70 Q 133,60 142,55"
-    fill="none" stroke="#cc2222" stroke-width="1.8" stroke-linecap="round"/>
-  <!-- CAN_H yellow: pin 6 (x≈83, y≈65) → cy=80 -->
-  <path d="M 87,65 Q 118,65 126,73 Q 134,77 142,80"
-    fill="none" stroke="#b89800" stroke-width="1.8" stroke-linecap="round"/>
-  <!-- CAN_L orange: pin 14 (x≈83, y≈88) → cy=100 -->
-  <path d="M 87,88 Q 118,88 126,95 Q 134,98 142,100"
-    fill="none" stroke="#b86000" stroke-width="1.8" stroke-linecap="round"/>
-  <!-- GND gray: pin 4 (x≈59, y≈65) → cy=125 -->
-  <path d="M 58,73 Q 58,118 100,118 Q 118,118 130,120 Q 137,122 142,125"
-    fill="none" stroke="#484848" stroke-width="1.8" stroke-linecap="round"/>
-
-  <!-- ── Signal circles (RIGHT EDGE — PRESERVED) ── -->
-  <!-- 12V cy=55 -->
-  <circle cx="142" cy="55"  r="4.5" fill="#ff5555" filter="url(#sglow)"/>
-  <text x="130" y="53"  text-anchor="end" fill="#ff5555" font-size="5.5">12V</text>
-  <!-- CAN_H cy=80 -->
-  <circle cx="142" cy="80"  r="4.5" fill="#FFD700" filter="url(#sglow)"/>
-  <text x="130" y="78"  text-anchor="end" fill="#FFD700" font-size="5.5">CAN_H</text>
-  <!-- CAN_L cy=100 -->
-  <circle cx="142" cy="100" r="4.5" fill="#FFA500" filter="url(#sglow)"/>
-  <text x="130" y="98"  text-anchor="end" fill="#FFA500" font-size="5.5">CAN_L</text>
-  <!-- GND cy=125 -->
-  <circle cx="142" cy="125" r="4.5" fill="#6b7280" filter="url(#sglow)"/>
-  <text x="130" y="123" text-anchor="end" fill="#6b7280" font-size="5.5">GND</text>
-
-  <!-- ── SAE J1962 label on connector face ── -->
-  <text x="64" y="106" text-anchor="middle" fill="rgba(255,255,255,.22)"
-    font-size="4.5" font-weight="bold" letter-spacing="1">SAE J1962</text>
-
-  <!-- ── ECU info box (lower) ── -->
-  <rect x="8" y="163" width="126" height="76" rx="5"
-    fill="#111c22" stroke="#1e3040" stroke-width=".8"/>
-  <!-- ECU chip icon -->
-  <rect x="28" y="173" width="24" height="18" rx="2" fill="#0d1520" stroke="#1e3a55" stroke-width=".7"/>
-  <g fill="#1e3a55">
-    <rect x="24" y="175" width="5" height="3" rx=".5"/>
-    <rect x="24" y="180" width="5" height="3" rx=".5"/>
-    <rect x="24" y="185" width="5" height="3" rx=".5"/>
-    <rect x="51" y="175" width="5" height="3" rx=".5"/>
-    <rect x="51" y="180" width="5" height="3" rx=".5"/>
-    <rect x="51" y="185" width="5" height="3" rx=".5"/>
+  <!-- inside the box -->
+  <rect x="6" y="266" width="132" height="178" rx="5" fill="none" stroke="#4b5563" stroke-width=".9" stroke-dasharray="5,3"/>
+  <text x="12" y="277" fill="rgba(255,255,255,.4)" font-size="5.5" font-weight="bold" letter-spacing=".8">INSIDE</text>
+  <!-- BCM -->
+  <g onclick="event.stopPropagation();cInfo('bcm')" style="cursor:pointer">
+    <rect x="14" y="284" width="80" height="50" rx="4" fill="#1a1c20" stroke="#6b7280" stroke-width="1"/>
+    <text x="54" y="305" text-anchor="middle" fill="#e5e7eb" font-size="8" font-weight="bold">BCM</text>
+    <text x="54" y="316" text-anchor="middle" fill="rgba(255,255,255,.35)" font-size="5">C2280B/J5 pin 9 · 10</text>
+    <text x="54" y="325" text-anchor="middle" fill="rgba(255,255,255,.3)" font-size="5">12 V · C2280A pin 18</text>
   </g>
-  <text x="40" y="185" text-anchor="middle" fill="rgba(255,255,255,.3)" font-size="5.5" font-weight="bold">ECU</text>
-  <text x="90" y="179" text-anchor="middle" fill="rgba(255,255,255,.28)" font-size="5.5">Engine Control Unit</text>
-  <text x="90" y="190" text-anchor="middle" fill="rgba(255,255,255,.2)" font-size="5">ISO 15765-4 · CAN Bus</text>
-  <text x="90" y="200" text-anchor="middle" fill="rgba(255,255,255,.2)" font-size="5">500 kbps · 11-bit ID</text>
-  <text x="67" y="226" text-anchor="middle" fill="rgba(255,255,255,.13)" font-size="4.5">Tap to view pin map</text>
-
-  <!-- ── Bottom label ── -->
-  <text x="71" y="250" text-anchor="middle" fill="rgba(255,255,255,.5)"
-    font-size="7.5" font-weight="bold" letter-spacing="1">OBD-II PORT</text>
-  <text x="71" y="262" text-anchor="middle" fill="rgba(255,255,255,.25)"
-    font-size="6">Pin 6/14: CAN | Pin 16: 12V</text>
+  <path d="M 94,300 L 114,300 L 114,258" fill="none" stroke="#FFD700" stroke-width="1.1" opacity=".75"/>
+  <path d="M 94,310 L 120,310 L 120,258" fill="none" stroke="#FFA500" stroke-width="1.1" opacity=".75"/>
+  <!-- R1 -->
+  <g onclick="event.stopPropagation();cInfo('r1')" style="cursor:pointer">
+    <rect x="100" y="345" width="34" height="34" rx="3" fill="#15803d" stroke="#166534" stroke-width=".8"/>
+    <path d="M 106,362 l 4,-4 l 4,8 l 4,-8 l 4,8 l 4,-4" fill="none" stroke="#fde68a" stroke-width="1.2"/>
+    <text x="117" y="374" text-anchor="middle" fill="#fff" font-size="5.5" font-weight="bold">R1 120 Ω</text>
+  </g>
+  <path d="M 114,345 L 114,310" fill="none" stroke="#FFD700" stroke-width="1" opacity=".6"/>
+  <path d="M 128,345 L 128,316 L 120,316" fill="none" stroke="#FFA500" stroke-width="1" opacity=".6"/>
+  <!-- ignition lock + key (front face hole) -->
+  <g onclick="event.stopPropagation();cInfo('ignition')" style="cursor:pointer">
+    <circle cx="44" cy="384" r="22" fill="#0b0c0e" stroke="#9ca3af" stroke-width="1.4"/>
+    <circle cx="44" cy="384" r="12" fill="#6b7280" stroke="#d1d5db" stroke-width="1"/>
+    <rect x="41" y="364" width="6" height="40" rx="2" fill="#16181c" stroke="#4b5563" stroke-width=".8" transform="rotate(-35 44 384)"/>
+    <text x="44" y="418" text-anchor="middle" fill="rgba(255,255,255,.55)" font-size="6" font-weight="bold">Ignition key</text>
+    <text x="44" y="427" text-anchor="middle" fill="rgba(255,255,255,.3)" font-size="5">through front-face hole</text>
+  </g>
+  <path d="M 66,384 L 80,384 L 80,334" fill="none" stroke="#f472b6" stroke-width="1.1" stroke-dasharray="3,2"/>
+  <text x="84" y="398" fill="rgba(255,255,255,.3)" font-size="5">IGN → BCM</text>
+  <text x="84" y="406" fill="rgba(255,255,255,.22)" font-size="4.5">C2280G/2 · B/J1</text>
 </g>
 
 <!-- ══════════════════════════════════════
@@ -1955,13 +1798,13 @@ svg#dia{
     <span style="color:#5bc8f5;font-size:11px;font-weight:bold;letter-spacing:2px">PROTOCOL SPECS</span>
     <button onclick="closeTbl()" style="background:#1e2d3d;border:none;color:#8b949e;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:12px">&#x2715;</button>
   </div>
-  <div class="tsec" style="color:#FFD700">CAN BUS (OBD-II to MCP2515)</div>
+  <div class="tsec" style="color:#FFD700">CAN BUS (model box DLC → DB9 → MCP2515)</div>
   <div class="sr"><span class="sl">Standard</span><span class="sv">ISO 11898-2 High-Speed CAN</span></div>
-  <div class="sr"><span class="sl">Baud Rate</span><span class="sv">500 kbps (OBD-II default)</span></div>
+  <div class="sr"><span class="sl">Baud Rate</span><span class="sv">500 kbps</span></div>
   <div class="sr"><span class="sl">Voltage dominant</span><span class="sv">CAN_H 3.5V / CAN_L 1.5V</span></div>
   <div class="sr"><span class="sl">Termination</span><span class="sv">2 × 120 Ω built in: R1 in model box + R2 on MCP2515 module → 60 Ω</span></div>
-  <div class="sr"><span class="sl">OBD Pin 6</span><span class="sv">CAN_H - ISO 15765-4</span></div>
-  <div class="sr"><span class="sl">OBD Pin 14</span><span class="sv">CAN_L - ISO 15765-4</span></div>
+  <div class="sr"><span class="sl">DLC Pin 6</span><span class="sv">CAN_H → DLC–DB9 cable → VCI</span></div>
+  <div class="sr"><span class="sl">DLC Pin 14</span><span class="sv">CAN_L → DLC–DB9 cable → VCI</span></div>
   <div class="tsec" style="color:#22C55E">SPI BUS (STM32 to MCP2515)</div>
   <div class="sr"><span class="sl">Mode</span><span class="sv">SPI Mode 0,0 (CPOL=0 CPHA=0)</span></div>
   <div class="sr"><span class="sl">Speed</span><span class="sv">10 MHz max</span></div>
@@ -2022,18 +1865,46 @@ var UI={
 
 /* ── Component data ──────────────────────────────────── */
 var COMP={
-  car:{
-    t:'VEHICLE ECU / OBD-II',
-    s:'Automotive On-Board Diagnostics Port',
-    d:[['Standard','OBD-II / ISO 15765-4'],
-       ['Connector','SAE J1962 (16-pin)'],
-       ['Pin 6','CAN_H — dominant 3.5 V, recessive 2.5 V'],
-       ['Pin 14','CAN_L — dominant 1.5 V, recessive 2.5 V'],
-       ['Pin 16','Battery+ (9–16 V DC)'],
-       ['Pin 4/5','Chassis / Signal GND'],
-       ['Protocol','ISO 15765-4 CAN 500 kbps']],
-    tip_en:'TIP: Use an oscilloscope in differential mode (CAN_H − CAN_L). Normal: 2 V peak dominant, 0 V recessive. If differential is always 0 V: missing 120 Ω termination or no CAN traffic on the bus.',
-    tip_vi:'MẸO: Dùng dao động ký ở chế độ vi sai (CAN_H − CAN_L). Hoạt động bình thường: 2 V đỉnh dominant. Nếu luôn 0 V: thiếu điện trở kết cuối 120 Ω hoặc không có CAN traffic trên bus.'
+  box:{
+    t:isVi?'HỘP MÔ HÌNH':'MODEL BOX',
+    s:isVi?'IPC + BCM Ford Ranger trong hộp chữ nhật cao ~12 cm':'Ford Ranger IPC + BCM in a ~12 cm tall box',
+    d:isVi?[['Mặt trên','IPC (gắn ngửa) · giắc DLC · giắc nguồn 12 V · sơ đồ dây in sẵn'],
+       ['Bên trong','BCM · ổ khóa · R1 120 Ω'],
+       ['Chìa khóa','Thò ra qua lỗ tròn ở mặt trước để vặn'],
+       ['Nguồn','12 V từ bộ nguồn bàn qua giắc 4 mm đỏ/đen'],
+       ['Ra ngoài','Giắc DLC chân 6/14 → dây DLC–DB9 → VCI dưới tablet']]
+      :[['Top face','IPC (face-up) · DLC socket · 12 V jacks · printed wiring'],
+       ['Inside','BCM · ignition lock · R1 120 Ω'],
+       ['Key','Comes out through a round hole in the front face'],
+       ['Power','12 V bench supply into the red/black 4 mm jacks'],
+       ['Out','DLC pins 6/14 → DLC–DB9 cable → VCI under the tablet']],
+    tip_en:'TIP: Check the 12 V reading on the bench supply display first, then turn the key to RUN: the IPC lights up when the box is powered correctly.',
+    tip_vi:'MẸO: Xem số 12 V trên màn hình bộ nguồn trước, rồi vặn chìa sang RUN: IPC sáng là hộp đã có nguồn đúng.'
+  },
+  ipc:{
+    t:'IPC — FORD RANGER',s:isVi?'Đồng hồ táp-lô gắn ngửa trên mặt hộp':'Instrument cluster, face-up on the box top',
+    d:[['CAN','500 kbps · DLC 6/14'],['UDS','0x720'],['Gauges','0x204 RPM · 0x202 speed · 0x156 coolant']],
+    tip_en:'',tip_vi:''
+  },
+  dlc:{
+    t:'DLC (OBD-II) — SAE J1962',s:isVi?'Giắc chẩn đoán 16 chân trên mặt hộp':'16-pin diagnostic socket on the box top',
+    d:[['Pin 6','CAN_H'],['Pin 14','CAN_L'],[isVi?'Dây nối':'Cable',isVi?'Dây DLC–DB9 sang cổng DB9 của VCI':'DLC–DB9 cable to the VCI DB9 port']],
+    tip_en:'',tip_vi:''
+  },
+  bcm:{
+    t:'BCM — FORD RANGER',s:isVi?'Module thân xe nằm trong hộp':'Body Control Module inside the box',
+    d:[['CAN','C2280B/J5 pin 9 · 10'],['UDS','0x7A0 / 0x7A8'],['DIDs','0xD000 – 0xDFFF'],['12 V','C2280A pin 18 (≥ 11 V)']],
+    tip_en:'',tip_vi:''
+  },
+  ignition:{
+    t:isVi?'Ổ KHÓA + CHÌA':'IGNITION LOCK + KEY',s:isVi?'Trong hộp, chìa thò ra qua lỗ tròn mặt trước':'Inside the box, key through the round front-face hole',
+    d:[[isVi?'Vị trí':'Positions','LOCK · ACC · RUN · START'],[isVi?'Nối':'Wiring',isVi?'Bật khóa → BCM (C2280G/2 · C2280B/J1, theo sơ đồ in trên mặt hộp)':'Switched ignition → BCM (C2280G/2 · C2280B/J1, per panel print)']],
+    tip_en:'',tip_vi:''
+  },
+  r1:{
+    t:'R1 120 Ω',s:isVi?'Điện trở kết cuối gắn sẵn trong hộp':'Termination built into the box',
+    d:[[isVi?'Vị trí':'Placement',isVi?'Đầu IPC/BCM của bus':'IPC/BCM end of the bus'],[isVi?'Kết cuối':'Termination','R1 ∥ R2 = 60 Ω']],
+    tip_en:'',tip_vi:''
   },
   mcp2515:{
     t:'MCP2515 MODULE',
@@ -2093,15 +1964,15 @@ var COMP={
 
 /* ── Wire data ───────────────────────────────────────── */
 var WIRE={
-  pwr12v:{
-    t:'12 V Power — OBD-II Pin 16',s:'Power Supply Line',
-    d:[['Voltage','9–16 V DC (battery)'],['Current','Max 1 A (fused OBD port)'],
-       ['Usage','Powers MCP2515 module via 5 V LDO']],
-    tip_en:'Add a 100 µF electrolytic + 100 nF ceramic capacitor at MCP2515 VCC to absorb voltage spikes from the vehicle ignition system.',
-    tip_vi:'Thêm tụ 100 µF điện phân + 100 nF ceramic tại VCC của MCP2515 để hấp thu voltage spike từ hệ thống đánh lửa xe.'
+  cable:{
+    t:isVi?'DÂY DLC–DB9':'DLC–DB9 CABLE',s:isVi?'Nối hộp mô hình với VCI':'Links the model box to the VCI',
+    d:[[isVi?'Đầu 1':'End 1',isVi?'Phích OBD-II cắm vào giắc DLC trên mặt hộp':'OBD-II plug into the DLC socket on the box top'],
+       [isVi?'Đầu 2':'End 2',isVi?'Phích DB9 cắm vào cạnh trái VCI dưới tablet':'DB9 plug into the left side of the VCI under the tablet'],
+       [isVi?'Tín hiệu':'Signals','CAN_H (DLC 6) · CAN_L (DLC 14)']],
+    tip_en:'',tip_vi:''
   },
   can_h:{
-    t:'CAN_H — OBD Pin 6 to MCP2515',s:'CAN High Signal',
+    t:'CAN_H — DLC Pin 6 to MCP2515',s:'CAN High Signal',
     d:[['Dominant','3.5 V (bit = 0)'],['Recessive','2.5 V (bit = 1)'],
        ['Differential','CAN_H − CAN_L = 2 V dominant / 0 V recessive'],
        ['Protocol','ISO 11898-2 CAN 2.0B']],
@@ -2109,7 +1980,7 @@ var WIRE={
     tip_vi:'Dùng dao động ký ở chế độ vi sai. Bình thường: 2 V đỉnh dominant. Nếu vi sai luôn 0 V: không có CAN traffic hoặc thiếu điện trở kết cuối 120 Ω.'
   },
   can_l:{
-    t:'CAN_L — OBD Pin 14 to MCP2515',s:'CAN Low Signal',
+    t:'CAN_L — DLC Pin 14 to MCP2515',s:'CAN Low Signal',
     d:[['Dominant','1.5 V'],['Recessive','2.5 V'],
        ['Note','Always runs parallel to CAN_H as a twisted pair']],
     tip_en:'CAN_H and CAN_L should be twisted together at ≥ 20 turns/meter to reject EMI from the automotive environment.',
@@ -2174,10 +2045,10 @@ var WIRE={
   },
   gnd:{
     t:'GND — Ground Reference',s:'Common Ground',
-    d:[['OBD Pin 4','Chassis Ground'],['OBD Pin 5','Signal Ground'],
-       ['Note','Connect both pins for a stable reference']],
-    tip_en:'Poor ground is the #1 cause of CAN communication failures. Keep the ground path short with sufficient cross-section from OBD-II to MCP2515.',
-    tip_vi:'Ground kém là nguyên nhân hàng đầu gây lỗi CAN communication. Đảm bảo đường ground ngắn, tiết diện lớn từ OBD-II đến MCP2515.'
+    d:[['Path','STM32 GND ↔ CP2102 GND'],
+       ['Note','Common ground for the UART link']],
+    tip_en:'Poor ground is the #1 cause of CAN communication failures. Keep the ground path short between the boards.',
+    tip_vi:'Ground kém là nguyên nhân hàng đầu gây lỗi CAN communication. Giữ đường ground giữa các board ngắn.'
   },
   usb_data:{
     t:'USB DATA — CP2102 to Android OTG',s:'USB Full Speed',
