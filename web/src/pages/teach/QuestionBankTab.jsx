@@ -269,6 +269,8 @@ export default function QuestionBankTab() {
 
         <Table rowKey="id" size="middle" loading={loading} dataSource={filtered} columns={columns}
           className="qbank-table" tableLayout="fixed"
+          // Only the question rows scroll; the filters and the table header stay in place.
+          scroll={{ y: 'calc(100vh - 300px)' }}
           expandable={{
             expandedRowRender, expandRowByClick: true, columnWidth: 40,
             expandIcon: ({ expanded, onExpand, record }) => (
@@ -278,7 +280,7 @@ export default function QuestionBankTab() {
             ),
           }}
           rowSelection={{ selectedRowKeys: selected, onChange: setSelected }}
-          pagination={{ defaultPageSize: 20, showSizeChanger: true, pageSizeOptions: [20, 50, 100],
+          pagination={{ pageSize: 10, showSizeChanger: false,
             showTotal: (n) => t('qbank.total', { n }) }} />
       </Card>
 
