@@ -6,14 +6,14 @@ BEGIN;
 INSERT INTO public.labs (code, title, description, order_index, pre_quiz_pass_threshold, is_published)
 VALUES ('LAB-01', $md$Thiết bị chẩn đoán & mạng CAN trên bench$md$, $md$### Chuẩn đầu ra
 - **CĐR01**: đo và đọc các thông số đặc trưng của mạng CAN: tốc độ bus, chu kỳ frame, số ID, chiều truyền; so sánh chìa OFF / ON.
-- **CĐR02**: kết nối và sử dụng đúng thiết bị chẩn đoán (tablet + VCI STM32/MCP2515), VOM và Raw Monitor.
+- **CĐR02**: kết nối và sử dụng đúng thiết bị chẩn đoán (tablet + VCI STM32/MCP2515) và Raw Monitor; đọc điện áp trên màn hình nguồn bench.
 - **CĐR03, CĐR04**: phân vai trong nhóm; báo cáo có bảng số liệu và nhận xét.
 - **CĐR05**: kiểm tra an toàn điện trước khi cấp nguồn cho bench (cực tính, điện áp 12 V); 5S khi kết thúc.
 
 ### Thiết bị
 - Bench Ford Ranger: cụm đồng hồ (IPC) + BCM + cụm chìa khóa
 - VCI: CP2102 + STM32F103 + MCP2515, tablet chạy app BK Diagnostic
-- Đồng hồ VOM
+- Nguồn bench 12 V có màn hình hiển thị điện áp
 
 ### Thời lượng (3 giờ, kể cả chuẩn bị)
 Chuẩn bị bench 15' → Pre-quiz 15' → Lý thuyết 25' → Thực hành 1,5 h → Post-quiz 15' → Báo cáo nhóm 20'$md$, 1, 60, true)
@@ -43,7 +43,7 @@ Nắm cấu trúc mạng CAN trên bench và cách thiết bị chẩn đoán "n
 - **Chiều truyền**: **▲ REQUEST** = frame app gửi xuống bus (TX); **▼ RESPONSE** = frame VCI nhận từ bus (RX).
 
 ### An toàn điện (CĐR05)
-- Đo điện áp và **cực tính** nguồn 12 V bằng VOM (thang DC V) **trước** khi cấp nguồn. Đảo cực có thể làm hỏng BCM/IPC ngay.
+- Đọc điện áp trên màn hình nguồn bench và kiểm tra **cực tính** (dây đỏ ở cọc +, dây đen ở cọc −) **trước** khi cấp nguồn. Đảo cực có thể làm hỏng BCM/IPC ngay.
 - Chỉ tháo/lắp giắc khi đã **ngắt nguồn**. Không để dây hở chạm khung kim loại.$md$, 'none', 0, $md$Đọc kỹ phần chuỗi thiết bị và ý nghĩa ▲ REQUEST / ▼ RESPONSE — sẽ dùng ở mọi bước sau.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
@@ -54,13 +54,13 @@ Xác nhận bench an toàn trước khi cấp điện.
 ### Các bước
 1. Ngắt nguồn bench, chìa khóa ở **OFF**.
 2. Kiểm tra dây nguồn: dây đỏ (+) và đen (−) đúng cực, không hở, không chạm khung.
-3. Đặt VOM thang **DC V (20 V)**, que đỏ vào (+), que đen vào (−) của nguồn cấp. Ghi điện áp đo được.
+3. Chìa khóa vẫn ở **OFF**, bật nguồn bench và đọc điện áp trên màn hình nguồn. Ghi giá trị đọc được.
 4. Kiểm tra giắc CAN-H / CAN-L tại VCI cắm chắc, không lỏng.
 5. Sắp xếp khu vực làm việc gọn gàng (5S): dụng cụ không dùng để ngoài bàn.
 
 ### Kết quả cần ghi
-- Điện áp nguồn đo được (V) và cực tính (đúng / sai).
-- Chụp ảnh màn hình VOM để nộp ở phần báo cáo nhóm.$md$, 'none', 0, $md$Điện áp nguồn 12 V hợp lý nằm khoảng 12–14 V. Giá trị âm trên VOM = đang đặt que ngược cực.$md$)
+- Điện áp nguồn đọc được (V) và cực tính (đúng / sai).
+- Chụp ảnh màn hình nguồn bench và chỗ đấu dây ở cọc nguồn để nộp ở phần báo cáo nhóm.$md$, 'none', 0, $md$Điện áp nguồn 12 V hợp lý nằm khoảng 12–14 V. Nếu màn hình nguồn báo quá dòng hoặc điện áp tụt mạnh, ngắt nguồn ngay và kiểm tra lại dây.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
@@ -151,7 +151,7 @@ Kết thúc an toàn, trả bench về trạng thái ban đầu.
 1. Tắt mọi icon đang bật trong Active Test.
 2. Chìa khóa về **OFF**, rút cáp USB OTG.
 3. Ngắt nguồn bench.
-4. Thu dọn dây đo, VOM về vị trí; vệ sinh bàn (5S).
+4. Thu dọn dây, cáp về vị trí; vệ sinh bàn (5S).
 
 ### Kết quả cần ghi
 - Checklist kết thúc đã đủ 4 mục.$md$, 'none', 0, $md$Luôn ngắt nguồn trước khi tháo bất kỳ giắc nào.$md$)
@@ -173,7 +173,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 3, 'multi
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 4, 'multiple_choice', $md$Trước khi cấp nguồn bench, thao tác an toàn đúng là gì?$md$, $md${"A": "Cấp nguồn rồi mới kiểm tra đèn VCI", "B": "Đo điện trở nguồn bằng VOM khi đang cấp điện", "C": "Tháo giắc IPC khi đang có điện để kiểm tra", "D": "Đo điện áp và cực tính nguồn 12 V bằng VOM thang DC V"}$md$::jsonb, 'D', 1, $md$Đảo cực 12 V có thể làm hỏng BCM/IPC ngay — phải kiểm tra trước khi cấp nguồn.$md$)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 4, 'multiple_choice', $md$Trước khi cấp nguồn bench, thao tác an toàn đúng là gì?$md$, $md${"A": "Cấp nguồn rồi mới kiểm tra đèn VCI", "B": "Vặn nguồn lên 18 V để bench chắc chắn đủ điện", "C": "Tháo giắc IPC khi đang có điện để kiểm tra", "D": "Đọc điện áp trên màn hình nguồn và kiểm tra đúng cực 12 V"}$md$::jsonb, 'D', 1, $md$Đảo cực 12 V có thể làm hỏng BCM/IPC ngay — phải kiểm tra trước khi cấp nguồn.$md$)
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
@@ -201,11 +201,11 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 10, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 11, 'multiple_choice', $md$Để đo điện áp nguồn cấp bench trước khi cấp điện, đặt VOM ở thang nào?$md$, $md${"A": "DC V, thang 20 V", "B": "AC V, thang 200 V", "C": "Điện trở Ω, thang 2 kΩ", "D": "Dòng DC, thang 200 mA"}$md$::jsonb, 'A', 1, $md$Nguồn bench là 12 V một chiều → dùng thang DC V 20 V.$md$)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 11, 'multiple_choice', $md$Trong bài này, điện áp nguồn 12 V được kiểm tra bằng cách nào trước khi cấp điện cho bench?$md$, $md${"A": "Đọc trên màn hình hiển thị của nguồn bench", "B": "Đọc giá trị RATE trong Raw Monitor", "C": "Nhìn độ sáng đèn nền IPC", "D": "Đếm số frame trên bus mỗi giây"}$md$::jsonb, 'A', 1, $md$Nguồn bench có màn hình hiển thị điện áp ngõ ra, đọc trực tiếp trên đó.$md$)
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 12, 'multiple_choice', $md$Khi đo nguồn bench, VOM hiển thị −12,5 V. Điều này cho biết gì?$md$, $md${"A": "Nguồn bị sụt áp, cần thay bộ nguồn", "B": "VOM đang đặt nhầm thang AC V", "C": "Bench đang bị chập dây CAN-H", "D": "Que đo đang đặt ngược cực (+)/(−)"}$md$::jsonb, 'D', 1, $md$Giá trị âm trên VOM nghĩa là que đỏ/đen đang đặt ngược cực so với nguồn.$md$)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 12, 'multiple_choice', $md$Khi nối nguồn, dây đỏ của bench bị bắt vào cọc (−) của nguồn. Điều gì có thể xảy ra khi cấp điện?$md$, $md${"A": "Không sao, ECU tự đổi cực", "B": "Chỉ đổi chiều hiển thị ▲/▼ trong Raw Monitor", "C": "Bus CAN tự chuyển sang 250 kbps", "D": "Bench bị đảo cực, có thể hỏng BCM/IPC ngay"}$md$::jsonb, 'D', 1, $md$Dây đỏ luôn vào cọc (+), dây đen vào cọc (−); kiểm tra trước khi cấp điện.$md$)
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
@@ -325,7 +325,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'report', 1, 'free_t
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'report', 2, 'image_upload', $md$Ảnh VOM đo điện áp nguồn 12 V trước khi cấp nguồn bench, ghi giá trị đo. (CĐR05)$md$, NULL, NULL, 1, $md$Ảnh rõ màn hình VOM và vị trí que đo.$md$)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'report', 2, 'image_upload', $md$Ảnh màn hình nguồn bench (điện áp 12 V) và chỗ đấu dây đỏ/đen ở cọc nguồn trước khi cấp điện, ghi giá trị đọc được. (CĐR05)$md$, NULL, NULL, 1, $md$Ảnh rõ số trên màn hình nguồn và hai cọc (+)/(−).$md$)
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
@@ -1160,14 +1160,14 @@ ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUD
 INSERT INTO public.labs (code, title, description, order_index, pre_quiz_pass_threshold, is_published)
 VALUES ('LAB-04', $md$Quy trình chẩn đoán và chẩn đoán lỗi trên mạng CAN$md$, $md$### Chuẩn đầu ra
 - **CĐR01**: áp dụng quy trình chẩn đoán 5 bước; dùng số liệu Raw Monitor (FRAMES, RATE, UNIQUE IDs, ▲/▼) và Active Test để khoanh vùng lỗi trong chuỗi Tablet → USB → VCI → bus CAN → IPC; vẽ lưu đồ chẩn đoán.
-- **CĐR02**: đo điện áp, cực tính nguồn bench bằng VOM; dùng đúng thiết bị chẩn đoán.
+- **CĐR02**: kiểm tra điện áp (màn hình nguồn bench) và cực tính trước khi cấp nguồn; dùng đúng thiết bị chẩn đoán.
 - **CĐR03**: phân vai, phối hợp khi chẩn đoán lỗi chưa biết trước.
 - **CĐR04**: báo cáo có bảng số liệu từng lỗi, lưu đồ và nhận xét.
 - **CĐR05**: 5S và an toàn điện 12 V trong suốt buổi.
 
 ### Thiết bị
 - Bench IPC + BCM + cụm chìa khóa Ford Ranger, VCI (STM32 + MCP2515), tablet có app BK Diagnostic
-- Đồng hồ VOM, phiếu kiểm tra 5S, giấy A3 vẽ lưu đồ
+- Phiếu kiểm tra 5S, giấy A3 vẽ lưu đồ
 
 ### Thời lượng (4 giờ, kể cả chuẩn bị)
 Chuẩn bị + 5S 15' → Pre-quiz 15' → Lý thuyết 15' → 3 lỗi mẫu có hướng dẫn 60' → 2 case bốc thăm 50' → Trả bench 10' → Post-quiz 15' → Báo cáo nhóm 30'$md$, 4, 60, true)
@@ -1183,14 +1183,14 @@ Nắm quy tắc an toàn và quy trình chẩn đoán dùng trong buổi.
 
 ### 5S tại bench
 - **Sàng lọc**: chỉ để trên bàn dụng cụ cần cho bài
-- **Sắp xếp**: tablet, VCI, VOM, cáp đặt cố định, dây không vắt ngang lối đi
+- **Sắp xếp**: tablet, VCI, cáp đặt cố định, dây không vắt ngang lối đi
 - **Sạch sẽ**: không để nước, đồ ăn gần bench
 - **Săn sóc**: kiểm tra cáp, giắc trước và sau buổi
 - **Sẵn sàng**: trả bench về trạng thái chuẩn khi kết thúc
 
 ### An toàn điện 12 V
 - **Tắt nguồn** bench trước khi tháo hoặc cắm giắc, dây CAN, cầu chì
-- Kiểm tra **đúng cực** (+/−) bằng VOM trước khi cấp nguồn; đảo cực có thể hỏng ECU
+- Kiểm tra **đúng cực** (+/−) và điện áp trên màn hình nguồn trước khi cấp nguồn; đảo cực có thể hỏng ECU
 - Không chập dây, không tháo điện trở đầu cuối của bus
 
 ### Quy trình chẩn đoán 5 bước
@@ -1211,7 +1211,7 @@ INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_t
 VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 2, $md$An toàn, 5S và ghi baseline$md$, $md$### Chuẩn đầu ra: CĐR02, CĐR05
 ### Các bước
 1. Thực hiện 5S tại bench; kiểm tra bằng mắt giắc IPC, BCM, VCI và dây.
-2. Dùng VOM (DC V, thang 20 V) đo điện áp nguồn bench 3 lần, xác nhận đúng cực, rồi cấp nguồn.
+2. Đọc điện áp trên màn hình nguồn bench, xác nhận dây đỏ ở cọc (+), dây đen ở cọc (−), rồi cấp nguồn cho bench.
 3. Kết nối tablet với VCI, mở Raw Monitor ở 500 kbps, filter **▼ RESPONSE**.
 4. Ghi FRAMES, RATE, UNIQUE IDs; dùng **Ghi N giây** (30 giây) lưu baseline.
 5. Active Test: bật rồi tắt 1 đèn báo, xác nhận IPC phản ứng; filter **▲ REQUEST** thấy frame app gửi.
@@ -1337,7 +1337,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 7, 'multi
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 8, 'multiple_choice', $md$Trước khi cấp nguồn cho bench, dùng đồng hồ VOM để làm gì?$md$, $md${"A": "Đo điện áp nguồn và xác nhận đúng cực (+/−)", "B": "Đo tốc độ truyền của bus CAN", "C": "Đếm số frame trên bus mỗi giây", "D": "Kiểm tra dung lượng pin tablet"}$md$::jsonb, 'A', 1, $md$Đảo cực có thể hỏng ECU, nên phải đo điện áp và cực tính trước.$md$)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 8, 'multiple_choice', $md$Trước khi cấp nguồn cho bench, cần kiểm tra gì ở nguồn 12 V?$md$, $md${"A": "Điện áp trên màn hình nguồn và đúng cực (+/−)", "B": "Đo tốc độ truyền của bus CAN", "C": "Đếm số frame trên bus mỗi giây", "D": "Kiểm tra dung lượng pin tablet"}$md$::jsonb, 'A', 1, $md$Đảo cực có thể hỏng ECU, nên phải xem điện áp và cực tính trước.$md$)
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
@@ -1421,7 +1421,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 28, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 29, 'multiple_choice', $md$Ở bước kiểm tra an toàn đầu buổi, đồng hồ VOM dùng để làm gì trước khi cấp nguồn?$md$, $md${"A": "Đo tốc độ bit của bus CAN", "B": "Đo chu kỳ gửi frame của app", "C": "Đo nhiệt độ nước làm mát trên IPC", "D": "Đo điện áp nguồn bench và xác nhận đúng cực"}$md$::jsonb, 'D', 1, $md$An toàn điện 12 V: đo điện áp, xác nhận đúng cực (+/−) rồi mới cấp nguồn.$md$)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 29, 'multiple_choice', $md$Ở bước kiểm tra an toàn đầu buổi, cần xác nhận gì ở nguồn bench trước khi cấp điện?$md$, $md${"A": "Đo tốc độ bit của bus CAN", "B": "Đo chu kỳ gửi frame của app", "C": "Đo nhiệt độ nước làm mát trên IPC", "D": "Điện áp trên màn hình nguồn và dây đúng cực"}$md$::jsonb, 'D', 1, $md$An toàn điện 12 V: xem điện áp, xác nhận đúng cực (+/−) rồi mới cấp nguồn.$md$)
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)

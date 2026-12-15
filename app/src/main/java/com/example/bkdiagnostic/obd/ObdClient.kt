@@ -113,7 +113,7 @@ class ObdClient(
 
                 when (val ev = rx.feed(frame.effectiveData())) {
                     is IsoTp.Event.NeedFlowControl -> {
-                        log.rx(frame, "ISO-TP First Frame từ 0x%03X".format(frame.id))
+                        log.rx(frame, "ISO-TP First Frame from 0x%03X".format(frame.id))
                         val fc = CanFrame(physicalRequestId(frame.id), 8, IsoTp.FLOW_CONTROL_CTS.copyOf())
                         log.tx(fc, "ISO-TP Flow Control → 0x%03X".format(fc.id))
                         link.send(fc)
@@ -123,7 +123,7 @@ class ObdClient(
                         log.rx(frame, "ISO-TP Consecutive Frame")
                         deadline = maxOf(deadline, now() + timing.consecutiveMs)
                     }
-                    is IsoTp.Event.Error -> log.rx(frame, "ISO-TP lỗi: ${ev.reason}")
+                    is IsoTp.Event.Error -> log.rx(frame, "ISO-TP error: ${ev.reason}")
                     is IsoTp.Event.Ignored -> log.rx(frame, "—")
                     is IsoTp.Event.Complete -> {
                         val p = ev.payload
@@ -141,12 +141,12 @@ class ObdClient(
                                 replies[frame.id] = ObdReply.Negative(frame.id, sid, nrc)
                             }
                             first == sid + 0x40 -> {
-                                log.rx(frame, "Phản hồi ${hex(p, 8)} (${p.size} byte)")
+                                log.rx(frame, "Response ${hex(p, 8)} (${p.size} bytes)")
                                 pending -= frame.id
                                 replies[frame.id] = ObdReply.Positive(frame.id, p)
                             }
                             else -> {
-                                log.rx(frame, "Phản hồi không khớp SID 0x%02X".format(sid))
+                                log.rx(frame, "Response does not match SID 0x%02X".format(sid))
                                 continue
                             }
                         }

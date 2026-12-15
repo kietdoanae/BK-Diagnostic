@@ -4,22 +4,26 @@
  */
 import { Skeleton } from 'antd'
 
-/** Navy blueprint hero at the top of a page. `children` renders under the title (e.g. stat tiles). */
+/**
+ * Compact page header: small icon, title, one-line subtitle, actions on the right.
+ * (Replaces the old navy hero box — kept the same props so every page switches at once.)
+ * `eyebrow` is accepted for compatibility but no longer shown; `children` renders below.
+ */
+// eslint-disable-next-line no-unused-vars
 export function PageHero({ eyebrow, title, subtitle, icon, extra, children }) {
   return (
-    <section className="bk-hero">
-      <div className="bk-hero-top">
-        <div style={{ display: 'flex', gap: 16, alignItems: 'center', minWidth: 0, flex: 1 }}>
-          {icon && <div className="bk-hero-icon">{icon}</div>}
+    <section className="bk-pagehead">
+      <div className="bk-pagehead-row">
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center', minWidth: 0, flex: 1 }}>
+          {icon && <div className="bk-pagehead-icon">{icon}</div>}
           <div style={{ minWidth: 0 }}>
-            {eyebrow && <div className="bk-hero-eyebrow">{eyebrow}</div>}
-            <h1 className="bk-hero-title">{title}</h1>
-            {subtitle && <div className="bk-hero-sub">{subtitle}</div>}
+            <h1 className="bk-pagehead-title">{title}</h1>
+            {subtitle && <div className="bk-pagehead-sub">{subtitle}</div>}
           </div>
         </div>
         {extra && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{extra}</div>}
       </div>
-      {children && <div className="bk-hero-stats">{children}</div>}
+      {children && <div style={{ marginTop: 14 }}>{children}</div>}
     </section>
   )
 }

@@ -74,7 +74,7 @@ const PART_LABEL_POS = {
   ipc: [POS.ipc[0], 3.0, POS.ipc[2]],
   bcm: [POS.bcm[0], 1.15, POS.bcm[2]],
   term1: [POS.term1[0] - 0.3, 0.85, 0],
-  term2: [POS.term2[0] + 0.3, 0.85, 0],
+  term2: [POS.term2[0] - 0.55, 1.15, POS.term2[2] + 1.05],
   mcp2515: [POS.mcp2515[0] - 0.3, 1.45, POS.mcp2515[2] - 1.1],
   stm32: [POS.stm32[0], 1.45, POS.stm32[2] - 1.4],
   cp2102: [POS.cp2102[0] + 0.3, 1.45, POS.cp2102[2] - 1.1],
@@ -170,7 +170,6 @@ export default function Scene({ preset, onCycleKey }) {
       <Cluster />
       <Bcm />
       <Terminator id="term1" x={POS.term1[0]} side={-1} />
-      <Terminator id="term2" x={POS.term2[0]} side={1} />
       <VciBox />
       <Tablet />
       <Cloud />

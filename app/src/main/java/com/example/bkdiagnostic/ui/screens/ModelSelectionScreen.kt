@@ -79,7 +79,7 @@ fun ModelSelectionScreen(
     onBack: () -> Unit
 ) {
     val brand = remember(brandId) { carBrands.find { it.id == brandId } }
-    val models = remember(brandId) { brandModels[brandId] ?: emptyList() }
+    val models = remember(brandId) { (brandModels[brandId] ?: emptyList()).sortedByDescending { it.id in availableModelIds } }
 
     var comingSoonModel by remember { mutableStateOf<CarModel?>(null) }
     val brandColor = brand?.primaryColor ?: Color(0xFF003087)
@@ -169,7 +169,6 @@ fun ModelSelectionScreen(
             .background(appColors.screenBackground)
     ) {
         // ─── Header ──────────────────────────────────────────────────────────
-        val readyCount = models.count { it.id in availableModelIds }
         TechHeader(
             title = stringResource(R.string.model_selection_title),
             subtitle = stringResource(R.string.model_selection_subtitle),
@@ -179,11 +178,6 @@ fun ModelSelectionScreen(
                 TechStatusChip(
                     label = "${brand?.name ?: brandId} ›",
                     value = stringResource(R.string.model_selection_breadcrumb)
-                )
-                TechStatusChip(
-                    label = stringResource(R.string.dash_status_ready),
-                    value = "$readyCount/${models.size}",
-                    led = TechColors.LedGreen
                 )
                 Spacer(Modifier.width(56.dp)) // chừa chỗ nút trợ năng nổi ở mép phải
             }
@@ -253,14 +247,6 @@ private fun ModelCard(
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
             // ── Mã + năm + đèn trạng thái ────────────────────────────────────
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    code,
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = tone
-                )
-                Spacer(Modifier.width(8.dp))
                 Text(
                     model.years.replace(" ", ""),
                     fontFamily = FontFamily.Monospace,

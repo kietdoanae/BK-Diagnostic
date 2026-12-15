@@ -72,7 +72,7 @@ class ObdViewModel(application: Application) : AndroidViewModel(application) {
         val year get() = online?.year ?: offline?.modelYear
         val engine get() = online?.engine
         val ymme: String
-            get() = listOfNotNull(year?.toString(), make, model, engine).joinToString(" ").ifEmpty { "Không xác định" }
+            get() = listOfNotNull(year?.toString(), make, model, engine).joinToString(" ").ifEmpty { "Unknown" }
     }
 
     sealed class ModeResult {
@@ -152,12 +152,12 @@ class ObdViewModel(application: Application) : AndroidViewModel(application) {
         stopLive()
         _ui.value = UiState(
             steps = listOf(
-                Step("Kết nối VCI"),
-                Step("Dừng Active Test"),
-                Step("Bộ lọc CAN 0x7E8–0x7EF"),
-                Step("Tìm ECU OBD (500 kbps)"),
-                Step("Đọc VIN (Mode 09)"),
-                Step("Giải mã YMME"),
+                Step("Connect VCI"),
+                Step("Stop Active Test"),
+                Step("CAN filter 0x7E8–0x7EF"),
+                Step("Find OBD ECUs (500 kbps)"),
+                Step("Read VIN (Mode 09)"),
+                Step("Decode YMME"),
             ),
             demo = demo,
         )
@@ -231,17 +231,17 @@ class ObdViewModel(application: Application) : AndroidViewModel(application) {
         }
         // Bước chưa chạy tới → "Bỏ qua" để thanh tiến trình đầy
         _ui.update { s -> s.copy(steps = s.steps.map {
-            if (it.state == StepState.WAITING || it.state == StepState.RUNNING) it.copy(state = StepState.SKIPPED, detail = "Bỏ qua") else it
+            if (it.state == StepState.WAITING || it.state == StepState.RUNNING) it.copy(state = StepState.SKIPPED, detail = "Skipped") else it
         }) }
         _ui.update { it.copy(phase = Phase.RESULT, identifyOk = ok, resultTitle = title, resultMessage = msg) }
     }
 
     private suspend fun runIdentify(demo: Boolean) {
         if (demo) {
-            step(S.VCI, StepState.OK, "ECU giả lập (DEMO — dữ liệu không thật)")
-            step(S.STOP, StepState.OK, "Không gửi gì ra bus thật")
-            step(S.FILTER, StepState.OK, "Không áp dụng")
-            _ui.update { it.copy(filterNote = "DEMO — không dùng VCI") }
+            step(S.VCI, StepState.OK, "Simulated ECU (DEMO — data is not real)")
+            step(S.STOP, StepState.OK, "Nothing is sent to the real bus")
+            step(S.FILTER, StepState.OK, "Not applicable")
+            _ui.update { it.copy(filterNote = "DEMO — VCI not used") }
         } else if (!runVciSteps()) return
         runEcuAndVin(demo)
     }
@@ -260,10 +260,10 @@ class ObdViewModel(application: Application) : AndroidViewModel(application) {
         }
         val cs = usb.connectionState.value
         if (cs !is UsbSerialManager.ConnectionState.Connected) {
-            val why = ((cs as? UsbSerialManager.ConnectionState.Error)?.message ?: "Chưa cắm VCI hoặc chưa cấp quyền USB")
+            val why = ((cs as? UsbSerialManager.ConnectionState.Error)?.message ?: "VCI not plugged in or USB permission not granted")
                 .trimEnd('.')
             step(S.VCI, StepState.FAIL, why)
-            finishIdentify(false, "Không kết nối được VCI", "$why.\nCắm VCI (CP2102) rồi bấm \"Thử lại\".")
+            finishIdentify(false, "Cannot connect to VCI", "$why.\nPlug in the VCI (CP2102), then tap \"Retry\".")
             return false
         }
         step(S.VCI, StepState.OK, cs.deviceName)
@@ -272,7 +272,7 @@ class ObdViewModel(application: Application) : AndroidViewModel(application) {
         step(S.STOP, StepState.RUNNING)
         val stopped = withContext(Dispatchers.Main) { ActiveTransmitters.stopAll() }
         _ui.update { it.copy(stoppedSources = stopped) }
-        step(S.STOP, StepState.OK, if (stopped.isEmpty()) "Không có luồng nào đang phát" else "Đã dừng: ${stopped.joinToString()}")
+        step(S.STOP, StepState.OK, if (stopped.isEmpty()) "No active transmitter" else "Stopped: ${stopped.joinToString()}")
 
         // ── 3. Bộ lọc ─────────────────────────────────────────────────────
         step(S.FILTER, StepState.RUNNING)
@@ -280,16 +280,16 @@ class ObdViewModel(application: Application) : AndroidViewModel(application) {
         delay(50)
         val fr = usb.setCanFilter(0x7E8, 0x7F8)
         val filterNote = when (fr) {
-            FilterResult.APPLIED -> "VCI chỉ nhận 0x7E8–0x7EF"
-            FilterResult.UNSUPPORTED -> "Firmware cũ không có lệnh lọc — app tự lọc (UART có thể nghẽn trên xe thật)"
-            FilterResult.FAILED -> "VCI báo lỗi khi đặt lọc — app tự lọc"
-            FilterResult.TIMEOUT -> "VCI không phản hồi lệnh lọc — app tự lọc"
-            FilterResult.NOT_CONNECTED -> "Mất kết nối VCI"
+            FilterResult.APPLIED -> "VCI accepts 0x7E8–0x7EF only"
+            FilterResult.UNSUPPORTED -> "Old firmware has no filter command — app filters (UART may overflow on a real vehicle)"
+            FilterResult.FAILED -> "VCI rejected the filter — app filters"
+            FilterResult.TIMEOUT -> "VCI did not answer the filter command — app filters"
+            FilterResult.NOT_CONNECTED -> "VCI disconnected"
         }
         _ui.update { it.copy(filterNote = filterNote) }
         step(S.FILTER, if (fr == FilterResult.APPLIED) StepState.OK else StepState.WARN, filterNote)
         if (fr == FilterResult.NOT_CONNECTED) {
-            finishIdentify(false, "Mất kết nối VCI", filterNote); return false
+            finishIdentify(false, "VCI disconnected", filterNote); return false
         }
         return true
     }
@@ -301,13 +301,13 @@ class ObdViewModel(application: Application) : AndroidViewModel(application) {
         val sup = session.supportedPids(0x01)
         if (sup.values.isEmpty()) {
             val nrc = sup.notes.joinToString { "0x%03X: %s".format(it.ecu, it.text) }
-            val detail = if (nrc.isNotEmpty()) nrc else "Không ECU nào trả lời 01 00"
+            val detail = if (nrc.isNotEmpty()) nrc else "No ECU answered 01 00"
             step(S.ECU, StepState.FAIL, detail)
-            finishIdentify(false, "Không tìm thấy ECU OBD",
-                "Không có ECU nào trả lời request OBD-II (0x7DF) ở 500 kbps.\n" +
-                "• Bật khoá điện ON (hoặc nổ máy).\n" +
-                "• Bench chỉ có IPC/BCM sẽ không trả lời — J1979 chỉ do ECU động cơ/hộp số (PCM/TCM) đáp.\n" +
-                "• Xe có gateway chặn cổng OBD hoặc CAN 250 kbps/29-bit thì VCI hiện tại chưa hỗ trợ.")
+            finishIdentify(false, "No OBD ECU found",
+                "No ECU answered the OBD-II request (0x7DF) at 500 kbps.\n" +
+                "• Turn the ignition ON (or start the engine).\n" +
+                "• A bench with only IPC/BCM will not answer — J1979 is answered by engine/transmission ECUs (PCM/TCM).\n" +
+                "• Vehicles with a gateway blocking the OBD port, or CAN 250 kbps/29-bit, are not supported by this VCI yet.")
             return
         }
         val ecuNames = sup.values.keys.sorted().associateWith { J1979.defaultEcuName(it) }.toMutableMap()
@@ -322,25 +322,25 @@ class ObdViewModel(application: Application) : AndroidViewModel(application) {
         step(S.VIN, StepState.RUNNING)
         val vin = session.readVin()
         if (vin == null) {
-            step(S.VIN, StepState.FAIL, "ECU không trả VIN (09 02)")
+            step(S.VIN, StepState.FAIL, "No ECU returned the VIN (09 02)")
             ActivityLogger.event("obd", "OBD_VIN_FAILED", mapOf("ecus" to ecuNames.size),
                 ActivityLogger.Level.WARN)
-            step(S.YMME, StepState.FAIL, "Không có VIN")
+            step(S.YMME, StepState.FAIL, "No VIN")
             _ui.update { it.copy(vehicle = Vehicle(null, null, null, null)) }
-            finishIdentify(false, "Không đọc được VIN",
-                "Đã tìm thấy ${ecuNames.size} ECU nhưng không ECU nào trả VIN.\n" +
-                "Xe đời cũ (trước ~2005) có thể không hỗ trợ Mode 09. Vẫn có thể dùng các mode còn lại.")
+            finishIdentify(false, "Cannot read VIN",
+                "Found ${ecuNames.size} ECU(s) but none returned a VIN.\n" +
+                "Older vehicles (before ~2005) may not support Mode 09. The other modes can still be used.")
             return
         }
-        step(S.VIN, StepState.OK, "${vin.second} (từ 0x%03X)".format(vin.first))
+        step(S.VIN, StepState.OK, "${vin.second} (from 0x%03X)".format(vin.first))
 
         // ── 6. YMME ───────────────────────────────────────────────────────
-        step(S.YMME, StepState.RUNNING, "Giải mã offline + NHTSA vPIC…")
+        step(S.YMME, StepState.RUNNING, "Offline decode + NHTSA vPIC…")
         val offline = VinDecoder.decode(vin.second)
         val online = if (demo) null else NhtsaVpic.decode(offline.vin)
         val vehicle = Vehicle(vin.second, vin.first, offline, online?.takeIf { it.make != null || it.model != null })
         _ui.update { it.copy(vehicle = vehicle) }
-        val src = if (demo) "offline (DEMO)" else if (vehicle.online != null) "offline + NHTSA" else "offline (không có mạng / NHTSA không có dữ liệu)"
+        val src = if (demo) "offline (DEMO)" else if (vehicle.online != null) "offline + NHTSA" else "offline (no network / no NHTSA data)"
         val ymmeState = if (vehicle.make != null && vehicle.year != null) StepState.OK else StepState.WARN
         step(S.YMME, ymmeState, "${vehicle.ymme} — $src")
         ActivityLogger.event("obd", "OBD_VIN_READ", mapOf(
@@ -348,7 +348,7 @@ class ObdViewModel(application: Application) : AndroidViewModel(application) {
             "make" to vehicle.make, "model" to vehicle.model, "year" to vehicle.year,
             "engine" to vehicle.engine, "source" to src, "demo" to demo,
         ))
-        finishIdentify(true, if (demo) "Đã nhận dạng xe (DEMO)" else "Đã nhận dạng xe", vehicle.ymme)
+        finishIdentify(true, if (demo) "Vehicle identified (DEMO)" else "Vehicle identified", vehicle.ymme)
     }
 
     // ════════════════════════════════════════════════════════════════════════
@@ -361,8 +361,12 @@ class ObdViewModel(application: Application) : AndroidViewModel(application) {
         ActivityLogger.event("obd", "OBD_MODE_OPEN", mapOf("mode" to mode.code, "name" to mode.name))
         stopLive()
         _ui.update { it.copy(selectedMode = mode, modeResult = null, modeError = null, liveValues = emptyMap()) }
-        // Mode 04 chờ người dùng xác nhận trên UI; Mode 01 tự đọc readiness
-        if (mode != J1979.Mode.CLEAR_DTC) runMode(mode)
+        // Mode 04 chờ người dùng xác nhận trên UI; Mode 01 tự chạy live data (không có nút Start)
+        when (mode) {
+            J1979.Mode.CLEAR_DTC -> Unit
+            J1979.Mode.CURRENT_DATA -> startLive()
+            else -> runMode(mode)
+        }
     }
 
     fun closeMode() {
@@ -373,7 +377,10 @@ class ObdViewModel(application: Application) : AndroidViewModel(application) {
 
     fun confirmClearDtc() = runMode(J1979.Mode.CLEAR_DTC)
 
-    fun refreshMode() { _ui.value.selectedMode?.let { runMode(it) } }
+    fun refreshMode() {
+        val m = _ui.value.selectedMode ?: return
+        if (m == J1979.Mode.CURRENT_DATA) { stopLive(); startLive() } else runMode(m)
+    }
 
     private fun runMode(mode: J1979.Mode) {
         modeJob?.cancel()
@@ -383,7 +390,7 @@ class ObdViewModel(application: Application) : AndroidViewModel(application) {
             val result = runCatching {
                 when (mode) {
                     J1979.Mode.CURRENT_DATA -> ModeResult.Monitor(session.readMonitorStatus())
-                    J1979.Mode.FREEZE_FRAME -> ModeResult.Freeze(session.readFreezeFrame())
+                    J1979.Mode.FREEZE_FRAME -> ModeResult.Freeze(session.readFreezeFrame(session.readDtcs(0x03).values))
                     J1979.Mode.STORED_DTC, J1979.Mode.PENDING_DTC, J1979.Mode.PERMANENT_DTC ->
                         ModeResult.Dtcs(mode, session.readDtcs(mode.sid))
                     J1979.Mode.CLEAR_DTC -> ModeResult.Cleared(session.clearDtcs())
@@ -398,7 +405,7 @@ class ObdViewModel(application: Application) : AndroidViewModel(application) {
                 else it.copy(
                     busy = false,
                     modeResult = result.getOrNull(),
-                    modeError = result.exceptionOrNull()?.let { e -> "Lỗi: ${e.message ?: e.javaClass.simpleName}" },
+                    modeError = result.exceptionOrNull()?.let { e -> "Error: ${e.message ?: e.javaClass.simpleName}" },
                 )
             }
         }
@@ -435,7 +442,7 @@ class ObdViewModel(application: Application) : AndroidViewModel(application) {
     private fun startLive() {
         val pids = livePids()
         if (pids.isEmpty()) {
-            _ui.update { it.copy(modeError = "ECU không báo PID live data nào") }
+            _ui.update { it.copy(modeError = "The ECU reports no live data PIDs") }
             return
         }
         _ui.update { it.copy(liveRunning = true, modeError = null) }

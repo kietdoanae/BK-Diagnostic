@@ -605,3 +605,40 @@ body:has(.bk-shell) { margin: 0; }
   color: #8A96A8;
   margin: 4px 0 10px;
 }
+
+/* Debug & logs group: kept apart at the bottom of the sidebar, amber accent */
+.bk-nav-group-debug {
+  margin-top: 14px;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(255, 193, 7, 0.28);
+}
+.bk-nav-group-debug .bk-nav-section { color: rgba(255, 193, 7, 0.7); }
+.bk-nav-group-debug .bk-nav-item { color: rgba(255, 224, 150, 0.85); }
+
+/* Compact page header (2026-12-15) */
+.bk-pagehead { margin-bottom: 18px; }
+.bk-pagehead-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.bk-pagehead-icon {
+  width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: #E8F1FC; color: #1565C0; font-size: 19px;
+}
+.bk-pagehead-title { margin: 0; font-size: 22px; font-weight: 700; color: #0F172A; line-height: 1.25; }
+.bk-pagehead-sub { margin-top: 2px; font-size: 13.5px; color: #64748B; }
+
+/* Simple cards for classes / labs */
+.bk-tile {
+  background: #fff; border: 1px solid #E5EAF2; border-radius: 12px; padding: 16px;
+  transition: border-color .15s, box-shadow .15s; height: 100%;
+}
+.bk-tile.is-click { cursor: pointer; }
+.bk-tile.is-click:hover { border-color: #90B8E8; box-shadow: 0 4px 14px rgba(21,101,192,.08); }
+.bk-tile-code { font-family: var(--font-mono); font-size: 12px; color: #1565C0; font-weight: 600; }
+.bk-tile-title { font-size: 15.5px; font-weight: 700; color: #0F172A; margin-top: 2px; }
+.bk-tile-meta { font-size: 13px; color: #64748B; margin-top: 8px; display: flex; gap: 14px; flex-wrap: wrap; }
+.bk-tile-new {
+  border: 1.5px dashed #B8CBE4; background: #F8FBFF; color: #1565C0; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 120px;
+}
+.bk-num { font-size: 26px; font-weight: 700; color: #0F172A; line-height: 1.1; }
+.bk-num-label { font-size: 13px; color: #64748B; }

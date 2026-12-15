@@ -6,12 +6,17 @@ import {
   LogoutOutlined,
   MenuOutlined,
   ApartmentOutlined,
-  ReadOutlined,
   HomeOutlined,
   UserOutlined,
   DoubleLeftOutlined,
   DoubleRightOutlined,
   DownOutlined,
+  TeamOutlined,
+  PlayCircleOutlined,
+  ExperimentOutlined,
+  DatabaseOutlined,
+  ProfileOutlined,
+  FolderOpenOutlined,
 } from '@ant-design/icons'
 import { motion } from 'framer-motion'
 import { useNavigate, useLocation } from 'react-router-dom'
@@ -60,8 +65,10 @@ function readCollapsePref() {
   }
 }
 
-/** Navigation model — `show` decides visibility by role. Keys are routes. */
+/** Navigation model — `show` decides visibility by role. Keys are routes (one page per item, no tabs). */
 function buildNav(role, t) {
+  const teach = TEACH_PLUS.includes(role)
+  const admin = ADMIN_PLUS.includes(role)
   return [
     {
       section: t('nav.section.overview'),
@@ -72,10 +79,24 @@ function buildNav(role, t) {
       items: [{ key: '/wiring', Icon: ApartmentOutlined, label: t('nav.wiringDiagram'), show: true }],
     },
     {
-      section: t('nav.section.admin'),
+      section: t('nav.section.teach'),
       items: [
-        { key: '/teach', Icon: ReadOutlined, label: t('nav.teach'), show: TEACH_PLUS.includes(role) },
-        { key: '/admin', Icon: CrownOutlined, label: t('nav.adminPanel'), show: ADMIN_PLUS.includes(role) },
+        { key: '/classes', Icon: TeamOutlined, label: t('cls.title'), show: teach },
+        { key: '/teach/labs', Icon: ExperimentOutlined, label: t('nav.labLibrary'), show: teach },
+        { key: '/teach/qbank', Icon: DatabaseOutlined, label: t('nav.qbank'), show: teach },
+      ],
+    },
+    {
+      section: t('nav.section.admin'),
+      items: [{ key: '/admin/users', Icon: CrownOutlined, label: t('nav.users'), show: admin }],
+    },
+    {
+      section: t('nav.section.debug'),
+      debug: true,
+      items: [
+        { key: '/debug/logs', Icon: ProfileOutlined, label: t('nav.activityLog'), show: admin },
+        { key: '/debug/exports', Icon: FolderOpenOutlined, label: t('nav.canExports'), show: admin },
+        { key: '/debug/sessions', Icon: PlayCircleOutlined, label: t('nav.benchSessions'), show: admin },
       ],
     },
   ]
@@ -117,7 +138,7 @@ function SidebarContent({ collapsed, nav, activeKey, onNavigate, onToggle, profi
 
       <nav className="bk-nav">
         {nav.map((group, gi) => (
-          <div key={group.section}>
+          <div key={group.section} className={group.debug ? 'bk-nav-group-debug' : undefined}>
             {collapsed
               ? gi > 0 && <div className="bk-nav-divider" />
               : <div className="bk-nav-section">{group.section}</div>}
@@ -216,9 +237,9 @@ export default function AppLayout({ children }) {
   const collapsed = collapsePref ?? autoCollapsed
 
   const nav = buildNav(role, t)
-  const activeKey = location.pathname
+  const activeKey = location.pathname.startsWith('/classes') ? '/classes' : location.pathname
   const current = nav.flatMap((g) => g.items.map((it) => ({ ...it, section: g.section }))).find((it) => it.key === activeKey)
-  const onProfile = activeKey === '/dashboard' && new URLSearchParams(location.search).get('tab') === 'profile'
+  const onProfile = activeKey === '/profile'
 
   const username = profile?.username ?? '…'
   const fullName = profile?.full_name || profile?.username || '…'
@@ -255,7 +276,7 @@ export default function AppLayout({ children }) {
   ]
 
   async function handleUserMenu({ key }) {
-    if (key === 'profile') { navigate('/dashboard?tab=profile'); return }
+    if (key === 'profile') { navigate('/profile'); return }
     if (key === 'home') { navigate('/'); return }
     if (key === 'logout') { await logActivity('LOGOUT'); await logout(); navigate('/') }
   }
@@ -302,8 +323,7 @@ export default function AppLayout({ children }) {
               <div className="bk-crumbs">
                 <span>{t('app.name')}</span>
                 {current?.section && <><span className="sep">/</span><span>{current.section}</span></>}
-                {onProfile && <><span className="sep">/</span><span>{t('nav.dashboard')}</span></>}
-              </div>
+                              </div>
               <div className="bk-page-title">
                 {PageIcon && <PageIcon />}
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{pageTitle}</span>

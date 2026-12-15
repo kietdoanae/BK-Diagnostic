@@ -70,15 +70,21 @@ class ObdSession(private val client: ObdClient) {
 
     // ── Mode 02 ─────────────────────────────────────────────────────────────
 
-    data class FreezeFrame(val dtc: String?, val values: List<Pair<Int, String>>)
+    data class FreezeFrame(val dtc: String?, val values: List<Pair<Int, String>>, val note: String? = null)
 
-    /** Freeze frame #0: DTC gây ra (PID 02) + các PID mà ECU báo hỗ trợ trong Mode 02. */
-    suspend fun readFreezeFrame(): PerEcu<FreezeFrame> {
+    /**
+     * Freeze frame #0: DTC gây ra (PID 02) + các PID mà ECU báo hỗ trợ trong Mode 02.
+     * J1979: PID 02 = 00 00 nghĩa là KHÔNG có freeze frame — khi đó các PID còn lại
+     * chỉ là giá trị đệm, không hiển thị như dữ liệu thật.
+     * [storedDtcs] = DTC Mode 03 theo ECU, để báo khi freeze frame thuộc lỗi không nằm trong Mode 03.
+     */
+    suspend fun readFreezeFrame(storedDtcs: Map<Int, List<String>> = emptyMap()): PerEcu<FreezeFrame> {
         val supported = supportedPids(0x02)
         val out = HashMap<Int, FreezeFrame>()
         val notes = supported.notes.toMutableList()
         for ((ecu, pids) in supported.values) {
             var dtc: String? = null
+            var dtcRead = false
             val vals = mutableListOf<Pair<Int, String>>()
             for (pid in pids) {
                 if (J1979.isSupportBitmapPid(pid)) continue
@@ -89,14 +95,26 @@ class ObdSession(private val client: ObdClient) {
                 if (r.data.size < 4 || (r.data[1].toInt() and 0xFF) != pid) continue
                 val body = r.data.copyOfRange(3, r.data.size)
                 if (pid == 0x02) {
+                    dtcRead = body.size >= 2
                     dtc = if (body.size >= 2) J1979.decodeDtc(body[0].toInt() and 0xFF, body[1].toInt() and 0xFF) else null
                 } else {
                     vals += pid to (J1979.decodePid(pid, body) ?: hex(body))
                 }
             }
-            if (dtc == null && vals.isEmpty()) {
-                notes += EcuNote(ecu, "Không có freeze frame (chưa có lỗi được lưu)")
-            } else out[ecu] = FreezeFrame(dtc, vals)
+            when {
+                dtcRead && dtc == null ->
+                    notes += EcuNote(ecu, "No freeze frame stored (PID 02 = 0000). ${vals.size} PID(s) returned placeholder data only.")
+                dtc == null && vals.isEmpty() ->
+                    notes += EcuNote(ecu, "No freeze frame stored")
+                else -> {
+                    val stored = storedDtcs[ecu].orEmpty()
+                    val note = if (dtc != null && dtc !in stored)
+                        "$dtc is not in Mode 03 (stored DTCs). It may be a pending DTC (check Mode 07) " +
+                            "or the DTC has healed while the freeze frame is still kept."
+                    else null
+                    out[ecu] = FreezeFrame(dtc, vals, note)
+                }
+            }
         }
         return PerEcu(out, notes)
     }
@@ -104,7 +122,7 @@ class ObdSession(private val client: ObdClient) {
     // ── Mode 03 / 07 / 0A ───────────────────────────────────────────────────
 
     suspend fun readDtcs(sid: Int): PerEcu<List<String>> {
-        val replies = client.request(byteArrayOf(sid.toByte()), desc = "Mode %02X (đọc DTC)".format(sid))
+        val replies = client.request(byteArrayOf(sid.toByte()), desc = "Mode %02X (read DTCs)".format(sid))
         val values = replies.filterIsInstance<ObdReply.Positive>()
             .associate { it.ecu to J1979.parseDtcResponse(it.data) }
         return PerEcu(values, nrcNotes(replies))
@@ -114,7 +132,7 @@ class ObdSession(private val client: ObdClient) {
 
     /** Xoá DTC. Trả về danh sách ECU đã xác nhận (0x44) + NRC (vd 0x22 khi động cơ đang chạy). */
     suspend fun clearDtcs(): PerEcu<Boolean> {
-        val replies = client.request(byteArrayOf(0x04), desc = "Mode 04 (xoá DTC)")
+        val replies = client.request(byteArrayOf(0x04), desc = "Mode 04 (clear DTCs)")
         val values = replies.filterIsInstance<ObdReply.Positive>().associate { it.ecu to true }
         return PerEcu(values, nrcNotes(replies))
     }

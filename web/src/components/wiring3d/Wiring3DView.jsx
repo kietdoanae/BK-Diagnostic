@@ -79,7 +79,7 @@ function InfoPanel({ id, keyPos, setKey, onClose }) {
         </div>
       )}
       {wire?.ign && <div style={{ marginTop: 10, fontSize: 12, color: '#fda4af' }}>{t('wiring3d.ignNote')}</div>}
-      <Rows rows={wire ? LAYER_ROWS[layer] : PART_ROWS[id.startsWith('term') ? 'term' : id]} t={t} />
+      <Rows rows={wire ? LAYER_ROWS[layer] : PART_ROWS[id]} t={t} />
       {id === 'ignition' && (
         <div style={{ marginTop: 14 }}>
           <div style={{ fontSize: 12, color: '#94a3b8', marginBottom: 6 }}>{t('wiring3d.keyPosition')}</div>
@@ -88,6 +88,63 @@ function InfoPanel({ id, keyPos, setKey, onClose }) {
         </div>
       )}
     </motion.div>
+  )
+}
+
+// Termination legend — the bus has exactly two 120 Ω resistors, both already built in:
+// R1 inside the model box, R2 on the MCP2515 module in the VCI → 60 Ω across CAN_H–CAN_L.
+function TermLegend({ onPick }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(true)
+  const box = (x, w, title, sub, rLabel, id) => {
+    const r = x + w / 2
+    return (
+      <g style={{ cursor: 'pointer' }} onClick={() => onPick(id)}>
+        <rect x={x} y={4} width={w} height={110} rx={8} fill="rgba(30,41,59,0.9)" stroke="#64748b" />
+        <text x={r} y={20} textAnchor="middle" fill="#f1f5f9" fontSize="11" fontWeight="700">{title}</text>
+        <text x={r} y={33} textAnchor="middle" fill="#94a3b8" fontSize="9">{sub}</text>
+        <rect x={r - 6} y={57} width={12} height={22} rx={2} fill="#d9c59a" stroke="#7c4a1e" />
+        <line x1={r} y1={50} x2={r} y2={57} stroke="#e2e8f0" strokeWidth="1.5" />
+        <line x1={r} y1={79} x2={r} y2={86} stroke="#e2e8f0" strokeWidth="1.5" />
+        <text x={r} y={106} textAnchor="middle" fill="#fde68a" fontSize="11" fontWeight="700">{rLabel}</text>
+      </g>
+    )
+  }
+  return (
+    <div style={{ ...glass, position: 'absolute', zIndex: 55, top: 64, left: 12, width: open ? 360 : 'auto', padding: '10px 12px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }} onClick={() => setOpen((o) => !o)}>
+        <span style={{ fontSize: 12.5, fontWeight: 700, color: '#fde68a' }}>{t('wiring3d.termLegend.title')}</span>
+        <div style={{ flex: 1 }} />
+        <span style={{ fontSize: 11, color: '#94a3b8' }}>{open ? '▾' : '▸'}</span>
+      </div>
+      {open && (
+        <>
+          <svg viewBox="0 0 340 118" width="100%" style={{ display: 'block', marginTop: 6 }}>
+            {box(2, 112, t('wiring3d.termLegend.boxTitle'), t('wiring3d.termLegend.boxSub'), 'R1 120 Ω', 'term1')}
+            {box(226, 112, t('wiring3d.termLegend.vciTitle'), t('wiring3d.termLegend.vciSub'), 'R2 120 Ω', 'term2')}
+            {/* CAN_H / CAN_L rails */}
+            <line x1={58} y1={50} x2={282} y2={50} stroke={COLORS.canh} strokeWidth="3" />
+            <line x1={58} y1={86} x2={282} y2={86} stroke={COLORS.canl} strokeWidth="3" />
+            <text x={170} y={45} textAnchor="middle" fill={COLORS.canh} fontSize="9.5" fontWeight="700">CAN_H</text>
+            <text x={170} y={99} textAnchor="middle" fill={COLORS.canl} fontSize="9.5" fontWeight="700">CAN_L</text>
+            {/* IPC / BCM taps */}
+            {[[144, 'IPC'], [198, 'BCM']].map(([x, n]) => (
+              <g key={n}>
+                <line x1={x} y1={50} x2={x} y2={86} stroke="#475569" strokeDasharray="2 2" />
+                <rect x={x - 17} y={60} width={34} height={16} rx={3} fill="#0f172a" stroke="#64748b" />
+                <text x={x} y={71.5} textAnchor="middle" fill="#e2e8f0" fontSize="9.5" fontWeight="600">{n}</text>
+              </g>
+            ))}
+          </svg>
+          <div style={{ fontSize: 12, color: '#e2e8f0', marginTop: 6, lineHeight: 1.5 }}>
+            {t('wiring3d.termLegend.total')}
+          </div>
+          <div style={{ fontSize: 11.5, color: '#94a3b8', marginTop: 2, lineHeight: 1.45 }}>
+            {t('wiring3d.termLegend.note')}
+          </div>
+        </>
+      )}
+    </div>
   )
 }
 
@@ -221,6 +278,9 @@ export default function Wiring3DView() {
           {t('wiring3d.keyPosition')}: <b style={{ color: keyPos === 'LOCK' ? '#94a3b8' : '#4ade80' }}>{keyPos}</b>
         </span>
       </div>
+
+      {/* termination legend */}
+      <TermLegend onPick={(id) => setSelected(id)} />
 
       {/* hint */}
       <div style={{ position: 'absolute', right: 14, bottom: 16, fontSize: 11.5, color: 'rgba(203,213,225,0.75)', pointerEvents: 'none', textAlign: 'right' }}>

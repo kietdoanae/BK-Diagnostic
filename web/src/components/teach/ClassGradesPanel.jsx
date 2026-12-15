@@ -1,0 +1,129 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Table, Segmented, Button, Empty, Spin, message } from 'antd'
+import { FileExcelOutlined, ArrowLeftOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
+import { listClassLabs, listSessions, listGradesForClass } from '../../services/labV3Api'
+import { exportGradesXlsx } from '../../services/labV3Export'
+import GradingTab from '../../pages/teach/GradingTab'
+
+function fmt(v) {
+  return v === null || v === undefined ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 1 })
+}
+
+/**
+ * Class → Grades. "All labs" = one row per student, one column per lab (total /100 of the
+ * latest run of that lab). Pick a lab to grade it (report score, notes, evidence per group).
+ */
+export default function ClassGradesPanel({ classRow, labId, onLabChange }) {
+  const { t } = useTranslation()
+  const [labs, setLabs] = useState([])
+  const [sessions, setSessions] = useState([])
+  const [rows, setRows] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [exporting, setExporting] = useState(false)
+
+  const reload = useCallback(async () => {
+    const [a, s, g] = await Promise.all([listClassLabs(classRow.id), listSessions({ classId: classRow.id }), listGradesForClass(classRow.id)])
+    setLoading(false)
+    const err = a.error || s.error || g.error
+    if (err) message.error(err.message)
+    setLabs((a.data || []).map((r) => r.lab).filter(Boolean).sort((x, y) => (x.order_index ?? 0) - (y.order_index ?? 0)))
+    setSessions(s.data || [])
+    setRows(g.data || [])
+  }, [classRow.id])
+
+  useEffect(() => {
+    reload()
+  }, [reload])
+
+  const lastByLab = useMemo(() => {
+    const m = {}
+    for (const s of sessions) if (!m[s.lab_id]) m[s.lab_id] = s
+    return m
+  }, [sessions])
+
+  const matrix = useMemo(() => {
+    const wanted = new Set(Object.values(lastByLab).map((s) => s.id))
+    const byStudent = {}
+    for (const r of rows) {
+      if (!wanted.has(r.session_id)) continue
+      const st = (byStudent[r.student_id] ||= { key: r.student_id, mssv: r.mssv, full_name: r.full_name, group_no: r.group_no })
+      st[r.lab_id] = r.total_score
+    }
+    return Object.values(byStudent).sort((a, b) => a.mssv.localeCompare(b.mssv))
+  }, [rows, lastByLab])
+
+  async function exportAll() {
+    setExporting(true)
+    try {
+      const bySession = {}
+      for (const r of rows) (bySession[r.session_id] ||= []).push(r)
+      const list = labs.map((l) => lastByLab[l.id]).filter(Boolean)
+      if (!list.length) { message.info(t('cls.nothingToExport')); return }
+      await exportGradesXlsx(
+        list.map((s) => ({ session: s, rows: bySession[s.id] || [] })),
+        `Grades_${(classRow.code || 'class').replace(/[^A-Za-z0-9_-]+/g, '_')}`,
+      )
+    } catch (e) { message.error(e.message) } finally { setExporting(false) }
+  }
+
+  if (loading) return <div style={{ padding: 40, textAlign: 'center' }}><Spin /></div>
+  if (!labs.length) return <Empty description={t('cls.noLabsForGrades')} style={{ padding: 32 }} />
+
+  const selectedSession = labId ? lastByLab[labId] : null
+
+  const options = [
+    { value: 'all', label: t('cls.allLabs') },
+    ...labs.map((l) => ({ value: l.id, label: l.code, disabled: !lastByLab[l.id] })),
+  ]
+
+  return (
+    <div>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
+        <Segmented value={labId || 'all'} options={options} onChange={(v) => onLabChange(v === 'all' ? null : v)} />
+        {!labId && (
+          <Button icon={<FileExcelOutlined />} loading={exporting} onClick={exportAll} style={{ marginLeft: 'auto' }}>
+            {t('cls.exportExcel')}
+          </Button>
+        )}
+      </div>
+
+      {!labId ? (
+        <Table
+          rowKey="key"
+          size="middle"
+          dataSource={matrix}
+          pagination={false}
+          scroll={{ x: 'max-content' }}
+          locale={{ emptyText: <Empty description={t('cls.noGradesYet')} /> }}
+          columns={[
+            { title: t('cls.studentId'), dataIndex: 'mssv', width: 120, fixed: 'left' },
+            { title: t('lab3.roster.fullName'), dataIndex: 'full_name', width: 220 },
+            { title: t('lab3.common.group'), dataIndex: 'group_no', width: 70, align: 'center', render: (v) => v ?? '—' },
+            ...labs.map((l) => ({
+              title: (
+                <Button type="link" size="small" style={{ padding: 0, fontWeight: 600 }} disabled={!lastByLab[l.id]} onClick={() => onLabChange(l.id)}>
+                  {l.code}
+                </Button>
+              ),
+              key: l.id,
+              dataIndex: l.id,
+              width: 90,
+              align: 'right',
+              render: (v) => (lastByLab[l.id] ? fmt(v) : <span style={{ color: '#CBD5E1' }}>—</span>),
+            })),
+          ]}
+        />
+      ) : selectedSession ? (
+        <>
+          <Button type="link" icon={<ArrowLeftOutlined />} style={{ paddingInline: 0, marginBottom: 4 }} onClick={() => onLabChange(null)}>
+            {t('cls.allLabs')}
+          </Button>
+          <GradingTab key={selectedSession.id} fixedSessionId={selectedSession.id} />
+        </>
+      ) : (
+        <Empty description={t('cls.labNotRunYet')} style={{ padding: 32 }} />
+      )}
+    </div>
+  )
+}

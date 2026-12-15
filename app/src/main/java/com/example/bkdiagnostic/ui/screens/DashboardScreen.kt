@@ -199,12 +199,6 @@ fun DashboardScreen(
                             color = Color.White,
                             letterSpacing = 2.sp
                         )
-                        Text(
-                            stringResource(R.string.app_tagline),
-                            fontSize = 15.sp,
-                            fontFamily = FontFamily.Monospace,
-                            color = Color.White.copy(alpha = 0.70f)
-                        )
                     }
 
                     Column(horizontalAlignment = Alignment.End) {
