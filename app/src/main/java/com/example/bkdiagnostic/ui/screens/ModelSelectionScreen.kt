@@ -51,7 +51,7 @@ data class CarModel(
 
 // ── Ford model list ──────────────────────────────────────────────────────────
 val fordModels = listOf(
-    CarModel("ranger",        "Ford Ranger",       R.string.model_category_pickup,       "2022 – 2024", R.drawable.ford_ranger),
+    CarModel("ranger",        "Ford Ranger",       R.string.model_category_pickup,       "2019", R.drawable.ford_ranger),
     CarModel("ranger_raptor", "Ranger Raptor",     R.string.model_category_pickup,       "2022 – 2024", R.drawable.ford_ranger_raptor),
     CarModel("everest",       "Ford Everest",      R.string.model_category_suv_7seat,    "2022 – 2024", R.drawable.ford_everest),
     CarModel("territory",     "Ford Territory",    R.string.model_category_suv_5seat,    "2021 – 2024", R.drawable.ford_territory),
