@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Table, Segmented, Button, Empty, Spin, message } from 'antd'
-import { FileExcelOutlined, ArrowLeftOutlined } from '@ant-design/icons'
+import { FileExcelOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { listClassLabs, listSessions, listGradesForClass } from '../../services/labV3Api'
 import { exportGradesXlsx } from '../../services/labV3Export'
@@ -120,12 +120,7 @@ export default function ClassGradesPanel({ classRow, labId, onLabChange }) {
         />
         </div>
       ) : selectedSession ? (
-        <>
-          <Button type="link" icon={<ArrowLeftOutlined />} style={{ paddingInline: 0, marginBottom: 4 }} onClick={() => onLabChange(null)}>
-            {t('cls.allLabs')}
-          </Button>
-          <GradingTab key={selectedSession.id} fixedSessionId={selectedSession.id} />
-        </>
+        <GradingTab key={selectedSession.id} fixedSessionId={selectedSession.id} />
       ) : (
         <Empty description={t('cls.labNotRunYet')} style={{ padding: 32 }} />
       )}
