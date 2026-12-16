@@ -36,7 +36,7 @@ Trong bước này: nắm cấu trúc mạng CAN trên bench và cách thiết b
 - App gửi lệnh đặt tốc độ CAN ngay khi kết nối USB (mặc định 500 kbps).
 
 ### Thông số đặc trưng cần đọc (Ch.3)
-- **Chu kỳ frame**: phần lớn ECU phát frame **định kỳ (broadcast)**. Cột **DELAY** trong Raw Monitor là thời gian giữa 2 frame liên tiếp; DELAY đều khoảng 100 ms nghĩa là ~10 frame/s.
+- **Chu kỳ frame**: phần lớn ECU phát frame **định kỳ (broadcast)**. Cột **DELAY** trong Raw Monitor là thời gian tính từ frame trước có cùng CAN ID và cùng chiều; DELAY đều khoảng 100 ms nghĩa là ~10 frame/s.
 - **RATE**: tổng số frame/giây trên bus. **UNIQUE IDs**: số CAN ID khác nhau đang có.
 - **Chiều truyền**: **▲ REQUEST** = frame app gửi xuống bus (TX); **▼ RESPONSE** = frame VCI nhận từ bus (RX).
 
