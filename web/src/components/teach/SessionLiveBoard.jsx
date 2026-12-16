@@ -33,7 +33,6 @@ function GroupCard({ groupNo, members, run, steps, evidenceCount, preMap, postMa
       style={{ borderRadius: 6, height: '100%', borderTop: '3px solid #1565C0' }}
       title={<Space><b>{groupNo ? t('lab3.common.groupN', { n: groupNo }) : t('lab3.roster.unassigned')}</b>
         <Tag color={RUN_STATUS_COLOR[status]}>{t(`lab3.runStatus.${status}`)}</Tag></Space>}
-      extra={<Text type="secondary" style={{ fontSize: 12 }}>{t('lab3.board.quizPassedFmt', { a: passedCount, b: members.length })}</Text>}
     >
       {groupNo ? (
         <>
@@ -50,6 +49,11 @@ function GroupCard({ groupNo, members, run, steps, evidenceCount, preMap, postMa
         </>
       ) : null}
       <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: 6 }}>
+        {/* Quiz count sits here, not in the card header: in a 4-column board the header is too narrow
+            and antd cut the status tag ("Not starte…"). */}
+        <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 2 }}>
+          {t('lab3.board.quizPassedFmt', { a: passedCount, b: members.length })}
+        </Text>
         {members.length === 0 && <Text type="secondary">{t('lab3.board.noMembers')}</Text>}
         {members.map((m) => {
           const pre = preMap[m.id]

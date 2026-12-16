@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Table, Segmented, Button, Empty, Spin, message } from 'antd'
+import { Table, Segmented, Select, Button, Empty, Spin, message } from 'antd'
 import { FileExcelOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { listClassLabs, listSessions, listGradesForClass } from '../../services/labV3Api'
@@ -8,8 +8,9 @@ import GradingTab from '../../pages/teach/GradingTab'
 import { useFillHeight } from '../../hooks/useFillHeight'
 import PageToolbar from '../shell/PageToolbar'
 
-function fmt(v) {
-  return v === null || v === undefined ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 1 })
+// Same rounding as the per-lab grade table and the Excel file (2 decimals), separator follows the UI language.
+function fmt(v, lang) {
+  return v === null || v === undefined ? '—' : Number(v).toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-US', { maximumFractionDigits: 2 })
 }
 
 /**
@@ -17,8 +18,11 @@ function fmt(v) {
  * latest run of that lab). Pick a lab to grade it (report score, notes, evidence per group).
  */
 export default function ClassGradesPanel({ classRow, labId, onLabChange }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const lang = (i18n.language || 'en').slice(0, 2)
   const [fillRef, fillY] = useFillHeight()
+  /** lab_id → session_id picked in the "Run" select (default = latest run of that lab) */
+  const [pickedRun, setPickedRun] = useState({})
   const [labs, setLabs] = useState([])
   const [sessions, setSessions] = useState([])
   const [rows, setRows] = useState([])
@@ -73,7 +77,9 @@ export default function ClassGradesPanel({ classRow, labId, onLabChange }) {
   if (loading) return <div style={{ padding: 40, textAlign: 'center' }}><Spin /></div>
   if (!labs.length) return <Empty description={t('cls.noLabsForGrades')} style={{ padding: 32 }} />
 
-  const selectedSession = labId ? lastByLab[labId] : null
+  // A lab can be run more than once ("Run again"); older runs stay gradable through the Run select.
+  const labRuns = labId ? sessions.filter((s) => s.lab_id === labId) : []
+  const selectedSession = labId ? (labRuns.find((s) => s.id === pickedRun[labId]) || lastByLab[labId]) : null
 
   const options = [
     { value: 'all', label: t('cls.allLabs') },
@@ -83,7 +89,22 @@ export default function ClassGradesPanel({ classRow, labId, onLabChange }) {
   return (
     <div>
       <PageToolbar
-        left={<Segmented value={labId || 'all'} options={options} onChange={(v) => onLabChange(v === 'all' ? null : v)} />}
+        left={<>
+          <Segmented value={labId || 'all'} options={options} onChange={(v) => onLabChange(v === 'all' ? null : v)} />
+          {labRuns.length > 1 && (
+            <Select
+              aria-label={t('cls.runPick')}
+              style={{ minWidth: 220 }}
+              value={selectedSession?.id}
+              onChange={(v) => setPickedRun((m) => ({ ...m, [labId]: v }))}
+              options={labRuns.map((s, i) => ({
+                value: s.id,
+                label: t('cls.runOption', { n: labRuns.length - i, date: new Date(s.opened_at).toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB') })
+                  + (i === 0 ? ` (${t('cls.runLatest')})` : ''),
+              }))}
+            />
+          )}
+        </>}
         right={!labId && (
           <Button icon={<FileExcelOutlined />} loading={exporting} onClick={exportAll}>
             {t('cls.exportExcel')}
@@ -114,7 +135,7 @@ export default function ClassGradesPanel({ classRow, labId, onLabChange }) {
               dataIndex: l.id,
               width: 90,
               align: 'right',
-              render: (v) => (lastByLab[l.id] ? fmt(v) : <span style={{ color: '#CBD5E1' }}>—</span>),
+              render: (v) => (lastByLab[l.id] ? fmt(v, lang) : <span style={{ color: '#CBD5E1' }}>—</span>),
             })),
           ]}
         />

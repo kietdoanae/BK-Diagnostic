@@ -52,13 +52,8 @@ DROP POLICY IF EXISTS "lab_questions_staff_all" ON public.lab_questions;
 
 CREATE POLICY "lab_questions_select"
     ON public.lab_questions FOR SELECT TO authenticated
-    USING (
-        public.is_staff()
-        OR EXISTS (
-            SELECT 1 FROM public.labs l
-            WHERE l.id = lab_questions.lab_id AND l.is_published = true
-        )
-    );
+    -- 2026-12-16: chỉ GV/admin đọc được (có cột correct_answer); SV nhận đề qua RPC start_quiz_attempt
+    USING (public.is_teacher());
 
 CREATE POLICY "lab_questions_staff_all"
     ON public.lab_questions FOR ALL TO authenticated

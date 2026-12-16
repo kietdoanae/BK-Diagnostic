@@ -1687,7 +1687,10 @@
     "nothingToExport": "Chưa có lab nào được làm",
     "noLabsForGrades": "Thêm lab cho lớp trước đã.",
     "noGradesYet": "Chưa có điểm",
-    "labNotRunYet": "Lab này chưa được làm."
+    "labNotRunYet": "Lab này chưa được làm.",
+    "runPick": "Lượt làm",
+    "runOption": "Lượt {{n}} · {{date}}",
+    "runLatest": "mới nhất"
   },
   "home": {
     "classes": "Lớp học",

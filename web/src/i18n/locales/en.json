@@ -1687,7 +1687,10 @@
     "nothingToExport": "No lab has been run yet",
     "noLabsForGrades": "Add labs to this class first.",
     "noGradesYet": "No grades yet",
-    "labNotRunYet": "This lab has not been run yet."
+    "labNotRunYet": "This lab has not been run yet.",
+    "runPick": "Run",
+    "runOption": "Run {{n}} · {{date}}",
+    "runLatest": "latest"
   },
   "home": {
     "classes": "Classes",
