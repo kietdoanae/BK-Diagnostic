@@ -675,8 +675,8 @@
       "eyebrow": "CONTEXT",
       "title": "Why is this project needed?",
       "p1": "Commercial vehicle diagnostic devices (Autel, Launch, Bosch ESI…) are expensive\nand closed-source. Automotive Engineering students have limited access to the low-level\nCAN protocol, unable to observe raw data frames or modify\ndecoding algorithms.",
-      "p2": "This project builds an open system for the laboratory: self-designed hardware using\nreadily available components, fully provided source code, accompanied by practice documentation\nfor 6 sessions from basic to advanced.",
-      "p3": "The implementation scope includes a Ford Ranger 2.0L Bi-Turbo (2018–2024) as the\ntest subject, supporting OBD-II standard and extending to UDS Mode 22 with Ford-specific\nDIDs.",
+      "p2": "This project builds an open system for the laboratory: self-designed hardware using\nreadily available components, fully provided source code, accompanied by practice documentation\nfor 4 lab sessions from basic to advanced.",
+      "p3": "The implementation scope is a Ford Ranger 2019 (2.0L Bi-Turbo) body-electronics bench\n(IPC + BCM) as the test subject, using UDS Mode 22 with Ford-specific DIDs. OBD-II is\nprogrammed in the app but not yet tested on a real engine ECU; it can support other\ncourses or be developed further.",
       "imgAlt": "Context diagram: Problem → Solution → Goal",
       "imgCaption": ""
     },
@@ -705,7 +705,7 @@
     "hardware": {
       "eyebrow": "PILLAR 1 · HARDWARE",
       "title": "Custom CAN bus Interface Board",
-      "sub": "CAN ↔ USB converter with binary data frames, checksum validation, and auto-detect baudrate.",
+      "sub": "CAN ↔ USB converter with binary data frames and checksum validation (CAN 500 kbps, UART 460800 8N1).",
       "componentsTitle": "Components",
       "components": [
         "STM32F103C8T6 — Cortex-M3 MCU, 72 MHz, 64 KB Flash",
@@ -716,9 +716,9 @@
       "specsTitle": "Technical Specifications",
       "specs": {
         "canBaudrate": "CAN baudrate",
-        "canBaudrateVal": "250 / 500 kbps (auto-detect)",
+        "canBaudrateVal": "500 kbps (MCP2515, 8.000 MHz crystal)",
         "uartBaud": "UART baud",
-        "uartBaudVal": "115200 8N1",
+        "uartBaudVal": "460800 8N1",
         "frameProtocol": "Frame protocol",
         "frameProtocolVal": "[0xAA][TYPE][LEN][PAYLOAD][XOR][0x55]",
         "powerIn": "Power input",
@@ -733,8 +733,8 @@
       "uartDesc": "XOR checksum across the PAYLOAD ensures transmission error detection. Fixed SOF/EOF\n(0xAA / 0x55) allows quick re-synchronization on frame loss.",
       "protocolsTitle": "Supported Protocols",
       "protocols": [
-        "OBD-II Mode 01 — Live data (ISO 15765-4 standard)",
-        "OBD-II Mode 03/04 — Read / clear DTC fault codes",
+        "OBD-II Mode 01 — Live data (ISO 15765-4 standard) — programmed, not yet tested on a real engine ECU",
+        "OBD-II Mode 03/04 — Read / clear DTC fault codes — programmed, not yet tested on a real engine ECU",
         "UDS ISO 14229 — Diagnostic & Communication Management",
         "Ford UDS Mode 22 — Read Data By Identifier (proprietary DIDs)",
         "ISO-TP 15765-2 — Payload transmission >8 bytes over CAN"
@@ -896,7 +896,7 @@
     "labCatalog": {
       "eyebrow": "TR4021 CURRICULUM",
       "title": "Four 3–4 hour labs",
-      "sub": "A standardized teaching path for TR4021 — Automotive Diagnostic Systems. Every lab ships with a pre-quiz, guided practice, post-lab, and an auto-generated PDF report.",
+      "sub": "A standardized teaching path for TR4021 — Automotive Diagnostics and Maintenance Engineering. Every lab ships with a pre-quiz, guided practice, post-lab, and an auto-generated PDF report.",
       "items": [
         {
           "code": "LAB-01",
@@ -1171,7 +1171,7 @@
       "editTitle": "Edit class {{code}}",
       "code": "Class code",
       "name": "Class name",
-      "namePlaceholder": "Automotive diagnostics lab — L01",
+      "namePlaceholder": "Automotive Diagnostics and Maintenance Engineering — L01",
       "semester": "Semester",
       "groupCount": "Groups",
       "groupCountHint": "Groups are shared by all labs of the class",

@@ -675,8 +675,8 @@
       "eyebrow": "BỐI CẢNH",
       "title": "Vì sao cần đồ án này?",
       "p1": "Các thiết bị chẩn đoán xe thương mại (Autel, Launch, Bosch ESI…) có giá thành cao\nvà đóng kín mã nguồn. Sinh viên ngành Kỹ thuật Ô tô khó tiếp cận tầng thấp của giao\nthức CAN, không thể quan sát trực tiếp khung dữ liệu thô hay can thiệp vào thuật\ntoán giải mã.",
-      "p2": "Đồ án xây dựng một hệ thống mở cho phòng thí nghiệm: phần cứng tự thiết kế dùng\nlinh kiện phổ thông, mã nguồn được cung cấp đầy đủ, đi kèm tài liệu thực hành 6\nbuổi học từ cơ bản đến nâng cao.",
-      "p3": "Phạm vi triển khai bao gồm xe Ford Ranger 2.0L Bi-Turbo (2018–2024) làm đối tượng\nthực nghiệm, hỗ trợ chuẩn OBD-II và mở rộng sang UDS Mode 22 với các DID đặc thù\ncủa Ford.",
+      "p2": "Đồ án xây dựng một hệ thống mở cho phòng thí nghiệm: phần cứng tự thiết kế dùng\nlinh kiện phổ thông, mã nguồn được cung cấp đầy đủ, đi kèm tài liệu thực hành 4\nbài thí nghiệm từ cơ bản đến nâng cao.",
+      "p3": "Phạm vi triển khai là bench điện tử thân xe Ford Ranger 2019 (2.0L Bi-Turbo, gồm IPC +\nBCM) làm đối tượng thực nghiệm, dùng UDS Mode 22 với các DID đặc thù của Ford. Chức\nnăng OBD-II đã được lập trình trong ứng dụng nhưng chưa kiểm trên ECU động cơ thật; có\nthể dùng bổ trợ cho học phần khác hoặc phát triển tiếp.",
       "imgAlt": "Sơ đồ bối cảnh: Vấn đề → Giải pháp → Mục tiêu",
       "imgCaption": ""
     },
@@ -705,7 +705,7 @@
     "hardware": {
       "eyebrow": "TRỤ CỘT 1 · PHẦN CỨNG",
       "title": "Mạch giao tiếp CAN bus tự thiết kế",
-      "sub": "Bộ chuyển đổi CAN ↔ USB với khung dữ liệu nhị phân, xác thực checksum và auto-detect baudrate.",
+      "sub": "Bộ chuyển đổi CAN ↔ USB với khung dữ liệu nhị phân và xác thực checksum (CAN 500 kbps, UART 460800 8N1).",
       "componentsTitle": "Thành phần",
       "components": [
         "STM32F103C8T6 — Vi điều khiển Cortex-M3, 72 MHz, 64 KB Flash",
@@ -716,9 +716,9 @@
       "specsTitle": "Bảng thông số kỹ thuật",
       "specs": {
         "canBaudrate": "CAN baudrate",
-        "canBaudrateVal": "250 / 500 kbps (auto-detect)",
+        "canBaudrateVal": "500 kbps (MCP2515, thạch anh 8.000 MHz)",
         "uartBaud": "UART baud",
-        "uartBaudVal": "115200 8N1",
+        "uartBaudVal": "460800 8N1",
         "frameProtocol": "Frame protocol",
         "frameProtocolVal": "[0xAA][TYPE][LEN][PAYLOAD][XOR][0x55]",
         "powerIn": "Nguồn vào",
@@ -733,8 +733,8 @@
       "uartDesc": "XOR checksum xuyên suốt PAYLOAD đảm bảo phát hiện lỗi truyền. SOF/EOF cố định\n(0xAA / 0x55) cho phép đồng bộ lại nhanh khi mất frame.",
       "protocolsTitle": "Giao thức hỗ trợ",
       "protocols": [
-        "OBD-II Mode 01 — Live data (tiêu chuẩn ISO 15765-4)",
-        "OBD-II Mode 03/04 — Đọc / xóa mã lỗi DTC",
+        "OBD-II Mode 01 — Live data (tiêu chuẩn ISO 15765-4) — đã lập trình, chưa kiểm trên ECU động cơ thật",
+        "OBD-II Mode 03/04 — Đọc / xóa mã lỗi DTC — đã lập trình, chưa kiểm trên ECU động cơ thật",
         "UDS ISO 14229 — Diagnostic & Communication Management",
         "Ford UDS Mode 22 — Read Data By Identifier (DID độc quyền)",
         "ISO-TP 15765-2 — Truyền payload >8 byte qua CAN"
@@ -896,7 +896,7 @@
     "labCatalog": {
       "eyebrow": "CHƯƠNG TRÌNH HỌC TR4021",
       "title": "Bốn bài thí nghiệm 3–4 giờ",
-      "sub": "Lộ trình giảng dạy chuẩn hóa cho học phần TR4021 — Hệ thống Chẩn đoán Ô tô. Mỗi Lab có pre-quiz, hướng dẫn thực hành, post-lab và báo cáo PDF tự động.",
+      "sub": "Lộ trình giảng dạy chuẩn hóa cho học phần TR4021 — Kỹ thuật Chẩn đoán và Bảo dưỡng Ô tô. Mỗi Lab có pre-quiz, hướng dẫn thực hành, post-lab và báo cáo PDF tự động.",
       "items": [
         {
           "code": "LAB-01",
@@ -1171,7 +1171,7 @@
       "editTitle": "Sửa lớp {{code}}",
       "code": "Mã lớp",
       "name": "Tên lớp",
-      "namePlaceholder": "Thực hành Chẩn đoán ô tô — L01",
+      "namePlaceholder": "Kỹ thuật Chẩn đoán và Bảo dưỡng Ô tô — L01",
       "semester": "Học kỳ",
       "groupCount": "Số nhóm",
       "groupCountHint": "Nhóm dùng chung cho mọi lab của lớp",

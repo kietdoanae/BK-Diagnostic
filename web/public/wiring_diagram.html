@@ -1747,7 +1747,7 @@ svg#dia{
   <rect x="67" y="190" width="50" height="14" rx="3" fill="#1e3a5f"/>
   <text x="92" y="200" text-anchor="middle" fill="#5bc8f5" font-size="5.5">Log Data</text>
   <rect x="13" y="208" width="104" height="6" rx="2" fill="#1e3a5f" opacity=".4"/>
-  <text x="18" y="213" fill="#5bc8f5" font-size="4">USB Connected - 115200 baud</text>
+  <text x="18" y="213" fill="#5bc8f5" font-size="4">USB Connected - 460800 baud</text>
 
   <!-- USB-C bottom -->
   <rect x="40" y="327" width="50" height="10" rx="3"
@@ -1775,7 +1775,7 @@ svg#dia{
 <!-- Flow labels -->
 <text x="206"  y="490" text-anchor="middle" fill="#FFD700" font-size="7.5" opacity=".55" letter-spacing="1">CAN Bus 500kbps</text>
 <text x="505"  y="490" text-anchor="middle" fill="#22C55E" font-size="7.5" opacity=".55" letter-spacing="1">SPI 10MHz</text>
-<text x="774"  y="490" text-anchor="middle" fill="#60A5FA" font-size="7.5" opacity=".55" letter-spacing="1">UART 115200</text>
+<text x="774"  y="490" text-anchor="middle" fill="#60A5FA" font-size="7.5" opacity=".55" letter-spacing="1">UART 460800</text>
 <text x="1050" y="490" text-anchor="middle" fill="#A78BFA" font-size="7.5" opacity=".55" letter-spacing="1">USB CDC FS</text>
 
 </svg>
@@ -1816,7 +1816,7 @@ svg#dia{
   <div class="sr"><span class="sl">INT - PB0</span><span class="sv">Falling edge EXTI ISR</span></div>
   <div class="tsec" style="color:#60A5FA">UART (STM32 to CP2102)</div>
   <div class="sr"><span class="sl">Port</span><span class="sv">USART1 (PA9 TX / PA10 RX)</span></div>
-  <div class="sr"><span class="sl">Baud Rate</span><span class="sv">115200 bps</span></div>
+  <div class="sr"><span class="sl">Baud Rate</span><span class="sv">460800 bps</span></div>
   <div class="sr"><span class="sl">Frame</span><span class="sv">8N1 (8 data, no parity, 1 stop)</span></div>
   <div class="sr"><span class="sl">Voltage</span><span class="sv">3.3V TTL</span></div>
   <div class="sr"><span class="sl">Flow Control</span><span class="sv">None</span></div>
@@ -1926,7 +1926,7 @@ var COMP={
        ['Clock','72 MHz (HSE 8 MHz × PLL 9)'],
        ['Flash / RAM','64 KB / 20 KB'],
        ['SPI1','PA4(CS)  PA5(SCK)  PA6(MISO)  PA7(MOSI)'],
-       ['USART1','PA9(TX)  PA10(RX)  @  115200 bps'],
+       ['USART1','PA9(TX)  PA10(RX)  @  460800 bps'],
        ['EXTI0','PB0 — INT from MCP2515 (falling edge)'],
        ['LED','PC13 (active-low, onboard)'],
        ['VIO','3.3 V (all GPIO)']],
@@ -1956,7 +1956,7 @@ var COMP={
        ['Data Parse','CAN Frame → OBD-II PID decode'],
        ['Min SDK','API 24 (Android 7.0+)'],
        ['USB Mode','OTG Host (android.hardware.usb.host)'],
-       ['Baud Rate','115200 bps']],
+       ['Baud Rate','460800 bps']],
     tip_en:'DATA FLOW: Android receives raw UART bytes over USB CDC. The app decodes OBD-II PIDs — e.g. 0x41 0x0C = RPM, Value = ((A×256)+B)/4. Filter Logcat by tag BKDiagnostic to see the hex dump.',
     tip_vi:'DATA FLOW: Android nhận raw UART bytes qua USB CDC. App decode OBD-II PID — ví dụ 0x41 0x0C = RPM, Value = ((A×256)+B)/4. Lọc Logcat theo tag BKDiagnostic để xem hex dump.'
   }
@@ -2032,7 +2032,7 @@ var WIRE={
   uart_tx:{
     t:'UART TX — PA9 to CP2102 RX',s:'UART Transmit',
     d:[['Pin','PA9 (USART1_TX)'],['Voltage','3.3 V TTL'],
-       ['Baud','115200 bps, 8N1'],['Direction','STM32 → CP2102']],
+       ['Baud','460800 bps, 8N1'],['Direction','STM32 → CP2102']],
     tip_en:'TX of the STM32 must connect to RX of the CP2102 (crossed wires). Common mistake: wiring TX-to-TX causes complete data loss.',
     tip_vi:'TX của STM32 phải nối với RX của CP2102 (crossed). Lỗi phổ biến: nối TX-TX gây mất hoàn toàn dữ liệu.'
   },
