@@ -6,6 +6,7 @@ import {
   FileExcelOutlined, ReloadOutlined, CheckCircleFilled, CloseCircleFilled, EditOutlined, TeamOutlined,
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
+import i18n from '../../i18n'
 import {
   listClasses, listSessions, listGrades, listGradesForClass, upsertGrades,
 } from '../../services/labV3Api'
@@ -17,8 +18,10 @@ import PageToolbar from '../../components/shell/PageToolbar'
 
 const { Text } = Typography
 
+// Decimal separator follows the UI language (English UI showed "91,25" before).
 function fmt(v) {
-  return v === null || v === undefined ? '—' : Number(v).toLocaleString('vi-VN', { maximumFractionDigits: 2 })
+  const loc = (i18n.language || 'en').startsWith('vi') ? 'vi-VN' : 'en-US'
+  return v === null || v === undefined ? '—' : Number(v).toLocaleString(loc, { maximumFractionDigits: 2 })
 }
 
 export default function GradingTab({ initialSessionId, fixedSessionId }) {
