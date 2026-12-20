@@ -1,5 +1,7 @@
 
 /* Every table: page bar in the middle (total + pages together). */
+/* Không dùng bộ chọn số dòng mỗi trang (10/25/50) */
+.ant-pagination .ant-pagination-options { display: none; }
 .ant-table-wrapper .ant-table-pagination.ant-pagination {
   justify-content: center;
 }

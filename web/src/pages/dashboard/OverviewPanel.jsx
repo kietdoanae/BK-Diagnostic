@@ -27,15 +27,6 @@ function ListSkeleton({ rows = 3 }) {
   )
 }
 
-function ViewAll({ onClick }) {
-  const { t } = useTranslation()
-  return (
-    <Button type="link" size="small" onClick={onClick} style={{ paddingInline: 0 }}>
-      {t('overview.viewAll')} <RightOutlined style={{ fontSize: 10 }} />
-    </Button>
-  )
-}
-
 // ── Student widgets ──────────────────────────────────────────────────────────
 function AppHowTo() {
   const { t } = useTranslation()
@@ -47,7 +38,6 @@ function AppHowTo() {
       bodyStyle={{ padding: '16px 18px 6px' }}
       style={{ height: '100%' }}
     >
-      <p style={{ color: '#475569', marginTop: 0, marginBottom: 16, fontSize: 13.5 }}>{t('overview.app.desc')}</p>
       <ol className="bk-steps">
         <li>{t('overview.app.step1')}</li>
         <li>{t('overview.app.step2')}</li>
@@ -58,13 +48,12 @@ function AppHowTo() {
   )
 }
 
-function RecentExports({ records, loading, lang, onViewAll }) {
+function RecentExports({ records, loading, lang }) {
   const { t } = useTranslation()
   return (
     <ShellCard
       icon={<FileTextOutlined />}
       title={t('overview.recentExports')}
-      extra={<ViewAll onClick={onViewAll} />}
       style={{ height: '100%' }}
     >
       {loading && records.length === 0 ? <ListSkeleton /> : records.length === 0 ? (
@@ -155,9 +144,6 @@ function TeachHome({ lang }) {
 
       <div style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}>
         <div className="bk-section-label" style={{ margin: 0 }}>{t('home.myClasses')}</div>
-        <Button type="link" size="small" style={{ marginLeft: 'auto' }} onClick={() => navigate('/classes')}>
-          {t('overview.viewAll')} <RightOutlined style={{ fontSize: 10 }} />
-        </Button>
       </div>
       {!data ? <ListSkeleton /> : (
         <Row gutter={[14, 14]}>
@@ -186,7 +172,6 @@ function TeachHome({ lang }) {
 
 export default function OverviewPanel({ onOpenProfile }) {
   const { t, i18n } = useTranslation()
-  const navigate = useNavigate()
   const { session, profile, role } = useAuth()
   const lang = (i18n.language || 'en').slice(0, 2)
   const isTeach = TEACH_PLUS.includes(role)
@@ -205,7 +190,7 @@ export default function OverviewPanel({ onOpenProfile }) {
         <Row gutter={[16, 16]}>
           <Col xs={24} lg={12}><AppHowTo /></Col>
           <Col xs={24} lg={12}>
-            <RecentExports records={exports.records} loading={exports.loading} lang={lang} onViewAll={() => navigate('/profile')} />
+            <RecentExports records={exports.records} loading={exports.loading} lang={lang} />
           </Col>
         </Row>
       )}

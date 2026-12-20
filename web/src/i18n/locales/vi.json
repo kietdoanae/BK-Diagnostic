@@ -1293,7 +1293,7 @@
       "exportSession": "Xuất Excel buổi này",
       "exportClass": "Xuất Excel cả lớp (mọi buổi)",
       "rubricLine": "Rubric: Quiz đầu buổi {{pre}}% · Thực hành {{practice}}% · Quiz cuối buổi {{post}}% · Báo cáo {{report}}%",
-      "groupsTitle": "Nhóm — bấm để xem bằng chứng & chấm báo cáo",
+      "groupsTitle": "Nhóm",
       "groupCardFmt": "Có mặt {{present}}/{{total}} · Thực hành {{pct}}% · {{ev}} bằng chứng",
       "openGroup": "Xem & chấm →",
       "tableTitle": "Bảng điểm",

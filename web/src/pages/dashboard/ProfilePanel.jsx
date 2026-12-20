@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { Avatar, Typography, Tag, Row, Col, Form, Input, Button, Alert, Table, Space, Tooltip } from 'antd'
 import {
   UserOutlined, CalendarOutlined, SafetyOutlined, MailOutlined, LockOutlined, DownloadOutlined,
-  FileTextOutlined, ReloadOutlined, IdcardOutlined, CheckCircleOutlined, ContactsOutlined,
+  FileTextOutlined, IdcardOutlined, CheckCircleOutlined, ContactsOutlined,
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../hooks/useAuth'
@@ -76,7 +76,7 @@ function ExportHistoryCard({ session }) {
   // Profile forms sit above this card, so the page may scroll; the header still stays fixed over the rows.
   const [fillRef, fillY] = useFillHeight({ min: 320 })
   const userId = session?.user?.id
-  const { records, loading, error, reload, getDownloadUrl } = useMyExports(userId)
+  const { records, loading, error, getDownloadUrl } = useMyExports(userId)
   const [downloading, setDownloading] = useState({})
 
   async function handleDownload(storagePath, filename) {
@@ -137,7 +137,6 @@ function ExportHistoryCard({ session }) {
           <span className="bk-code-chip">{t('dashboardPage.export.fileCount', { count: records.length })}</span>
         </Space>
       }
-      extra={<Button icon={<ReloadOutlined />} size="small" onClick={reload} loading={loading}>{t('common.refresh')}</Button>}
       style={{ marginTop: 16 }}
     >
       {error && <Alert type="error" title={error} style={{ margin: 12 }} />}
@@ -328,7 +327,6 @@ export default function ProfilePanel() {
             title={
               <div style={{ lineHeight: 1.25 }}>
                 <div>{t('dashboard.changePassword')}</div>
-                <div style={{ fontSize: 12, fontWeight: 400, color: '#374151' }}>{t('dashboard.changePasswordDesc')}</div>
               </div>
             }
             style={{ height: '100%' }}

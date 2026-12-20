@@ -3,12 +3,12 @@ import {
   Card, Select, Table, Button, Space, Tag, Typography, Modal, InputNumber, Input, Empty, Tooltip, message,
 } from 'antd'
 import {
-  FileExcelOutlined, ReloadOutlined, CheckCircleFilled, CloseCircleFilled, EditOutlined, TeamOutlined,
+  FileExcelOutlined, CheckCircleFilled, CloseCircleFilled, EditOutlined, TeamOutlined,
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import i18n from '../../i18n'
 import {
-  listClasses, listSessions, listGrades, listGradesForClass, upsertGrades,
+  listClasses, listSessions, listGrades, upsertGrades,
 } from '../../services/labV3Api'
 import { useSessionBoard } from '../../hooks/useSessionBoard'
 import { exportGradesXlsx } from '../../services/labV3Export'
@@ -109,23 +109,6 @@ export default function GradingTab({ initialSessionId, fixedSessionId }) {
     setExporting(false)
   }
 
-  async function exportClass() {
-    const cid = session?.class_id
-    if (!cid) return
-    setExporting(true)
-    try {
-      const classSessions = sessions.filter((s) => s.class_id === cid).sort((a, b) => a.opened_at.localeCompare(b.opened_at))
-      const { data, error } = await listGradesForClass(cid)
-      if (error) throw error
-      const bySession = {}
-      for (const r of data || []) (bySession[r.session_id] ||= []).push(r)
-      await exportGradesXlsx(
-        classSessions.map((s) => ({ session: s, rows: bySession[s.id] || [] })),
-        `BangDiem_${(session.class?.code || 'lop').replace(/[^A-Za-z0-9_-]+/g, '_')}_tat-ca`,
-      )
-    } catch (e) { message.error(e.message) }
-    setExporting(false)
-  }
 
   const columns = [
     { title: 'MSSV', dataIndex: 'mssv', width: 110, fixed: 'left', render: (v) => <Text code>{v}</Text> },
@@ -169,18 +152,12 @@ export default function GradingTab({ initialSessionId, fixedSessionId }) {
     },
   ]
 
-  const rubric = session?.lab?.rubric || {}
   const drawerRun = drawerGroup ? runs.find((r) => r.group_no === drawerGroup) : null
-  const rubricLine = (
-    <Text type="secondary">
-      {t('lab3.grade.rubricLine', { pre: rubric.pre_quiz ?? 0, practice: rubric.practice ?? 0, post: rubric.post_quiz ?? 0, report: rubric.report ?? 0 })}
-    </Text>
-  )
 
   return (
     <Space direction="vertical" size={16} style={{ width: '100%' }}>
-      <Card style={{ borderRadius: 6 }}>
-        <PageToolbar style={{ marginBottom: 0 }} left={fixedSessionId ? (session && rubricLine) : <>
+      {!fixedSessionId && <Card style={{ borderRadius: 6 }}>
+        <PageToolbar style={{ marginBottom: 0 }} left={<>
           <Select aria-label={t('lab3.grade.filterClass')}
             allowClear
             style={{ width: 240 }}
@@ -202,17 +179,12 @@ export default function GradingTab({ initialSessionId, fixedSessionId }) {
             }))}
           />
         </>} right={<>
-          <Button icon={<ReloadOutlined />} onClick={() => { loadLists(); board.reload(); loadGrades() }}>{t('common.refresh')}</Button>
           <Button type="primary" icon={<FileExcelOutlined />} disabled={!session} loading={exporting} onClick={exportSession}
             style={{ background: '#2E7D32' }}>
-            {t('lab3.grade.exportSession')}
-          </Button>
-          <Button icon={<FileExcelOutlined />} disabled={!session} loading={exporting} onClick={exportClass}>
-            {t('lab3.grade.exportClass')}
+            {t('common.export')}
           </Button>
         </>} />
-        {session && !fixedSessionId && <div style={{ marginTop: 10 }}>{rubricLine}</div>}
-      </Card>
+      </Card>}
 
       {!sessionId ? (
         <Card style={{ borderRadius: 6 }}><Empty description={t('lab3.grade.pickSessionHint')} /></Card>

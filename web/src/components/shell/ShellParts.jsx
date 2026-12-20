@@ -18,7 +18,6 @@ export function PageHero({ eyebrow, title, subtitle, icon, extra, children }) {
           {icon && <div className="bk-pagehead-icon">{icon}</div>}
           <div style={{ minWidth: 0 }}>
             <h1 className="bk-pagehead-title">{title}</h1>
-            {subtitle && <div className="bk-pagehead-sub">{subtitle}</div>}
           </div>
         </div>
         {extra && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{extra}</div>}

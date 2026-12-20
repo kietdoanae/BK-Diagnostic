@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Table, Tag, Button, Input, Select, Space, Typography, Row, Col, Card, Modal, Alert } from 'antd'
 import {
-  SearchOutlined, ReloadOutlined, ExportOutlined, DownloadOutlined, FileTextOutlined,
+  SearchOutlined, ExportOutlined, DownloadOutlined, FileTextOutlined,
   TeamOutlined, UserOutlined, CrownOutlined,
   StarOutlined, CheckCircleOutlined, StopOutlined,
 } from '@ant-design/icons'
@@ -20,6 +20,7 @@ const STATUS_COLOR = { active: 'success', inactive: 'default', banned: 'error', 
 const ROLE_COLOR   = { admin: 'purple', moderator: 'blue', instructor: 'cyan', student: 'green', user: 'default', guest: 'default' }
 
 function UsersTab() {
+  const { t } = useTranslation()
   const {
     users, loading, error, stats,
     search, setSearch, filterRole, setFilterRole, filterStatus, setFilterStatus,
@@ -128,14 +129,14 @@ function UsersTab() {
           <Select aria-label="All Statuses" value={filterStatus || undefined} onChange={v => setFilterStatus(v ?? '')} placeholder="All Statuses" allowClear style={{ width: 150 }}>
             {['active','inactive','pending','suspended','banned'].map(s => <Option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</Option>)}
           </Select>
-        </>} right={<Button icon={<ExportOutlined />} onClick={exportCSV}>Export CSV</Button>} />
+        </>} right={<Button icon={<ExportOutlined />} onClick={exportCSV}>{t('common.export')}</Button>} />
         {error && <Alert message={error} type="warning" style={{ margin: '8px 16px' }} />}
         <div ref={fillRef} className="bk-fill">
           <Table
             columns={columns} dataSource={users} rowKey="id" loading={loading}
             size="small"
             scroll={{ x: 800, y: fillY }}
-            pagination={{ current: page, pageSize, total: users.length, onChange: (p, ps) => { setPage(p); setPageSize(ps) }, showSizeChanger: true, pageSizeOptions: ['10','25','50'] }}
+            pagination={{ current: page, pageSize, total: users.length, onChange: (p, ps) => { setPage(p); setPageSize(ps) }, showSizeChanger: false }}
           />
         </div>
       </Card>
@@ -174,7 +175,7 @@ function formatBytes(bytes) {
 export function ExportsTab() {
   const { t } = useTranslation()
   const [fillRef, fillY] = useFillHeight()
-  const { records, loading, error, reload, getDownloadUrl, setFilterUser } = useAllExports()
+  const { records, loading, error, getDownloadUrl, setFilterUser } = useAllExports()
   const [downloading, setDownloading] = useState({})
   const [userInput, setUserInput] = useState('')
 
@@ -280,11 +281,7 @@ export function ExportsTab() {
         <Text strong style={{ fontSize: 14 }}>
           {t('admin.exportsTab.totalLabel')} <Text style={{ color: '#1565C0' }}>{records.length}</Text> {t('admin.exportsTab.files')}
         </Text>
-      </>} right={
-        <Button icon={<ReloadOutlined />} onClick={reload} loading={loading}>
-          {t('admin.exportsTab.refresh')}
-        </Button>
-      } />
+      </>} />
       {error && <Alert message={error} type="error" style={{ margin: '8px 16px' }} />}
       <div ref={fillRef} className="bk-fill">
         <Table
@@ -308,7 +305,7 @@ export default function AdminPage() {
   return (
     <AppLayout>
       <div style={{ maxWidth: 1400, margin: '0 auto', width: '100%' }}>
-        <PageHero eyebrow={t('nav.section.admin')} title={t('nav.users')} subtitle={t('pageSub.users')} icon={<CrownOutlined />} />
+        <PageHero eyebrow={t('nav.section.admin')} title={t('nav.users')} icon={<CrownOutlined />} />
         <UsersTab />
       </div>
     </AppLayout>

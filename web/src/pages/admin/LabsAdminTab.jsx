@@ -17,7 +17,6 @@ import {
   EditOutlined,
   DeleteOutlined,
   SearchOutlined,
-  ReloadOutlined,
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import {
@@ -168,9 +167,6 @@ export default function LabsAdminTab() {
           />
         }
         right={<>
-          <Button icon={<ReloadOutlined />} onClick={reload}>
-            {t('common.refresh')}
-          </Button>
           <Button
             type="primary"
             icon={<PlusOutlined />}

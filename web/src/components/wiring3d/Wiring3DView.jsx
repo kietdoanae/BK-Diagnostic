@@ -84,7 +84,6 @@ function InfoPanel({ id, keyPos, setKey, onClose }) {
         <div style={{ marginTop: 14 }}>
           <div style={{ fontSize: 12, color: '#94a3b8', marginBottom: 6 }}>{t('wiring3d.keyPosition')}</div>
           <Segmented size="small" block value={keyPos} onChange={setKey} options={KEY_POSITIONS.map((p) => ({ label: p, value: p }))} />
-          <div style={{ fontSize: 11.5, color: '#94a3b8', marginTop: 6 }}>{t('wiring3d.keyHint')}</div>
         </div>
       )}
     </motion.div>

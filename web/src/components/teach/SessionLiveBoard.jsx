@@ -201,9 +201,6 @@ export default function SessionLiveBoard({ sessionId, onClosed, onGoGrading }) {
           )}
         </Row>
       )}
-      <Text type="secondary" style={{ fontSize: 12 }}>
-        {isOpen ? t('lab3.board.liveHint') : ''}
-      </Text>
     </Space>
   )
 }

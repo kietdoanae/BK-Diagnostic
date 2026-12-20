@@ -60,6 +60,19 @@ export default function ClassGradesPanel({ classRow, labId, onLabChange }) {
     return Object.values(byStudent).sort((a, b) => a.mssv.localeCompare(b.mssv))
   }, [rows, lastByLab])
 
+  // One lab: the run shown below (latest run, or the one picked in the Run select).
+  async function exportOne() {
+    if (!selectedSession) return
+    setExporting(true)
+    try {
+      // Fresh read: scores may have been edited in the grade table below since this panel loaded.
+      const { data, error } = await listGradesForClass(classRow.id)
+      if (error) throw error
+      setRows(data || [])
+      await exportGradesXlsx([{ session: selectedSession, rows: (data || []).filter((r) => r.session_id === selectedSession.id) }])
+    } catch (e) { message.error(e.message) } finally { setExporting(false) }
+  }
+
   async function exportAll() {
     setExporting(true)
     try {
@@ -114,11 +127,12 @@ export default function ClassGradesPanel({ classRow, labId, onLabChange }) {
             />
           )}
         </>}
-        right={!labId && (
-          <Button icon={<FileExcelOutlined />} loading={exporting} onClick={exportAll}>
+        right={
+          <Button icon={<FileExcelOutlined />} loading={exporting} onClick={labId ? exportOne : exportAll}
+            disabled={labId ? !selectedSession : false}>
             {t('common.export')}
           </Button>
-        )}
+        }
       />
 
       {!labId ? (

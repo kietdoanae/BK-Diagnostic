@@ -162,7 +162,6 @@ export default function GroupDetailDrawer({ open, onClose, session, groupNo, stu
             </Tag>
           ))}
         </div>
-        <Text type="secondary" style={{ fontSize: 12 }}>{t('lab3.grade.overrideHint')}</Text>
       </Card>
 
       <Divider orientation="left">{t('lab3.grade.stepsTitle', { k: done.size, n: steps.length })}</Divider>

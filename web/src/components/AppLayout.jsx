@@ -143,8 +143,7 @@ function SidebarContent({ collapsed, nav, activeKey, onNavigate, onToggle, profi
                       <span className="bk-nav-active-bar" />
                     </motion.span>
                   )}
-                  <Icon />
-                  {!collapsed && <span className="bk-nav-label">{label}</span>}
+                  {collapsed ? <Icon /> : <span className="bk-nav-label">{label}</span>}
                 </button>
               )
               return collapsed

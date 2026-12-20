@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Card, Form, Select, InputNumber, Button, Table, Tag, Space, Typography, Segmented, Popconfirm, Empty, message,
 } from 'antd'
-import { PlayCircleOutlined, ReloadOutlined, EyeOutlined, DeleteOutlined } from '@ant-design/icons'
+import { PlayCircleOutlined, EyeOutlined, DeleteOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { listClasses, listLabs, listSessions, openSession, deleteSession } from '../../services/labV3Api'
 import SessionLiveBoard from '../../components/teach/SessionLiveBoard'
@@ -74,9 +74,8 @@ export default function SessionsTab({ onGoGrading }) {
       title: t('common.actions'), key: 'act', align: 'right',
       render: (_, s) => (
         <Space>
-          <Button size="small" icon={<EyeOutlined />} onClick={() => { setSelectedId(s.id); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
-            {t('common.view')}
-          </Button>
+          <Button size="small" icon={<EyeOutlined />} aria-label={t('common.view')} title={t('common.view')}
+            onClick={() => { setSelectedId(s.id); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />
           {onGoGrading && <Button size="small" onClick={() => onGoGrading(s.id)}>{t('lab3.session.goGrading')}</Button>}
           <Popconfirm title={t('lab3.session.deleteConfirm')} okText={t('common.delete')} cancelText={t('common.cancel')}
             okButtonProps={{ danger: true }} onConfirm={() => handleDelete(s.id)}>
@@ -89,8 +88,7 @@ export default function SessionsTab({ onGoGrading }) {
 
   return (
     <Space direction="vertical" size={16} style={{ width: '100%' }}>
-      <Card style={{ borderRadius: 6 }} title={<Space><PlayCircleOutlined style={{ color: '#1565C0' }} />{t('lab3.session.openTitle')}</Space>}
-        extra={<Button icon={<ReloadOutlined />} onClick={reload}>{t('common.refresh')}</Button>}>
+      <Card style={{ borderRadius: 6 }} title={<Space><PlayCircleOutlined style={{ color: '#1565C0' }} />{t('lab3.session.openTitle')}</Space>}>
         <Form form={form} layout="inline" style={{ rowGap: 8 }}>
           <Form.Item name="class_id" label={t('lab3.common.class')} rules={[{ required: true, message: t('common.required') }]}>
             <Select aria-label={t('lab3.session.pickClass')}

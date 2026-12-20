@@ -5,7 +5,7 @@ import {
   Spin, Statistic, Switch, Table, Tag, Timeline, Tooltip, Typography, message,
 } from 'antd'
 import {
-  DownloadOutlined, ReloadOutlined, FieldTimeOutlined, ClearOutlined, BugOutlined,
+  DownloadOutlined, FieldTimeOutlined, ClearOutlined, BugOutlined,
   TeamOutlined, ThunderboltOutlined, WarningOutlined, DownOutlined, SearchOutlined,
 } from '@ant-design/icons'
 import { useActivityLogs, fetchAllForExport, fetchSessionTimeline } from '../../hooks/useActivityLogs'
@@ -241,7 +241,7 @@ export default function ActivityLogTab() {
   const [fillRef, fillY] = useFillHeight()
   const {
     filters, updateFilters, resetFilters, page, setPage, pageSize, setPageSize,
-    rows, total, loading, error, stats, live, setLive, reload,
+    rows, total, loading, error, stats, live, setLive,
   } = useActivityLogs()
   const [searchInput, setSearchInput] = useState('')
   const [userInput, setUserInput] = useState('')
@@ -352,7 +352,6 @@ export default function ActivityLogTab() {
             <Tooltip title={t('activityLog.liveTailHint')}>
               <Space size={4}><Switch size="small" checked={live} onChange={setLive} aria-label={t('activityLog.liveTail')} /><Text style={{ fontSize: 12 }}>{t('activityLog.liveTail')}</Text></Space>
             </Tooltip>
-            <Button icon={<ReloadOutlined />} onClick={reload}>{t('common.refresh')}</Button>
             <Tooltip title={t('activityLog.exportHint', { n: EXPORT_CAP.toLocaleString() })}>
               <Space.Compact>
                 <Button type="primary" icon={<DownloadOutlined />} loading={exporting} onClick={() => handleExport('xlsx')}>
@@ -381,7 +380,7 @@ export default function ActivityLogTab() {
           locale={{ emptyText: t('activityLog.noData') }}
           pagination={{
             current: page, pageSize, total,
-            showSizeChanger: true, pageSizeOptions: ['10', '25', '50', '100', '200'],
+            showSizeChanger: false,
             showTotal: n => t('activityLog.totalRows', { n: n.toLocaleString() }),
             onChange: (p, ps) => { if (ps !== pageSize) { setPageSize(ps); setPage(1) } else setPage(p) },
           }}

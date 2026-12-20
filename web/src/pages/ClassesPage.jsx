@@ -52,8 +52,7 @@ export function ClassFormModal({ open, classRow, onClose, onSaved }) {
         <Form.Item name="semester" label={t('lab3.class.semester')}>
           <Input placeholder="HK1 2026-2027" />
         </Form.Item>
-        <Form.Item name="group_count" label={t('lab3.class.groupCount')} rules={[{ required: true }]}
-          extra={t('lab3.class.groupCountHint')}>
+        <Form.Item name="group_count" label={t('lab3.class.groupCount')} rules={[{ required: true }]}>
           <InputNumber min={1} max={20} style={{ width: 120 }} />
         </Form.Item>
       </Form>

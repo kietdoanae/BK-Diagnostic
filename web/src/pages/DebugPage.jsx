@@ -22,7 +22,7 @@ export default function DebugPage() {
   return (
     <AppLayout>
       <div style={{ maxWidth: 1400, margin: '0 auto', width: '100%' }}>
-        <PageHero eyebrow={t('nav.section.debug')} title={t(label)} subtitle={t(`pageSub.${section}`)} icon={<Icon />} />
+        <PageHero eyebrow={t('nav.section.debug')} title={t(label)} icon={<Icon />} />
         <Body />
       </div>
     </AppLayout>
