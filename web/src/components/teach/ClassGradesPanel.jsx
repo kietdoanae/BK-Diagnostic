@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Table, Segmented, Select, Button, Empty, Spin, message } from 'antd'
+import { Table, Select, Button, Space, Empty, Spin, message } from 'antd'
 import { FileExcelOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { listClassLabs, listSessions, listGradesForClass } from '../../services/labV3Api'
@@ -81,16 +81,25 @@ export default function ClassGradesPanel({ classRow, labId, onLabChange }) {
   const labRuns = labId ? sessions.filter((s) => s.lab_id === labId) : []
   const selectedSession = labId ? (labRuns.find((s) => s.id === pickedRun[labId]) || lastByLab[labId]) : null
 
-  const options = [
-    { value: 'all', label: t('cls.allLabs') },
-    ...labs.map((l) => ({ value: l.id, label: l.code, disabled: !lastByLab[l.id] })),
-  ]
 
   return (
     <div>
       <PageToolbar
         left={<>
-          <Segmented value={labId || 'all'} options={options} onChange={(v) => onLabChange(v === 'all' ? null : v)} />
+          {/* No "All labs" option: clicking the selected lab again goes back to the overview. */}
+          <Space.Compact>
+            {labs.map((l) => (
+              <Button
+                key={l.id}
+                type={labId === l.id ? 'primary' : 'default'}
+                aria-pressed={labId === l.id}
+                disabled={!lastByLab[l.id]}
+                onClick={() => onLabChange(labId === l.id ? null : l.id)}
+              >
+                {l.code}
+              </Button>
+            ))}
+          </Space.Compact>
           {labRuns.length > 1 && (
             <Select
               aria-label={t('cls.runPick')}
