@@ -1,0 +1,5 @@
+
+/* Every table: page bar in the middle (total + pages together). */
+.ant-table-wrapper .ant-table-pagination.ant-pagination {
+  justify-content: center;
+}

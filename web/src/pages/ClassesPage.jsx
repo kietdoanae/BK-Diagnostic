@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Row, Col, Input, InputNumber, Modal, Form, Tag, Empty, Spin, message } from 'antd'
-import { PlusOutlined, SearchOutlined, UserOutlined, ExperimentOutlined } from '@ant-design/icons'
+import { Row, Col, Input, InputNumber, Modal, Form, Tag, Empty, Spin, Button, Dropdown, message } from 'antd'
+import { PlusOutlined, SearchOutlined, UserOutlined, ExperimentOutlined, MoreOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import AppLayout from '../components/AppLayout'
-import { listClasses, createClass, updateClass, countClassLabs, listSessions } from '../services/labV3Api'
+import { listClasses, createClass, updateClass, deleteClass, countClassLabs, listSessions } from '../services/labV3Api'
 import PageToolbar from '../components/shell/PageToolbar'
 
 export function ClassFormModal({ open, classRow, onClose, onSaved }) {
@@ -71,6 +71,7 @@ export default function ClassesPage() {
   const [search, setSearch] = useState('')
   const [params] = useSearchParams()
   const [formOpen, setFormOpen] = useState(params.get('new') === '1')
+  const [editRow, setEditRow] = useState(null)
 
   const reload = useCallback(async () => {
     const [c, n, s] = await Promise.all([listClasses(), countClassLabs(), listSessions({ status: 'OPEN' })])
@@ -86,6 +87,21 @@ export default function ClassesPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     reload()
   }, [reload])
+
+  function confirmDelete(c) {
+    Modal.confirm({
+      title: t('lab3.class.deleteConfirm'),
+      okText: t('common.delete'),
+      okButtonProps: { danger: true },
+      cancelText: t('common.cancel'),
+      onOk: async () => {
+        const { error } = await deleteClass(c.id)
+        if (error) { message.error(error.message); return }
+        message.success(t('lab3.class.deleted'))
+        reload()
+      },
+    })
+  }
 
   const q = search.toLowerCase()
   const shown = (classes || []).filter((c) => !q || [c.code, c.name, c.semester].some((x) => (x || '').toLowerCase().includes(q)))
@@ -110,9 +126,26 @@ export default function ClassesPage() {
             {shown.map((c) => (
               <Col xs={24} sm={12} lg={8} key={c.id}>
                 <div className="bk-tile is-click" role="button" tabIndex={0} onClick={() => navigate(`/classes/${c.id}`)}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                     <span className="bk-tile-code">{c.code}</span>
-                    {running[c.id] && <Tag color="processing" bordered={false} style={{ margin: 0 }}>{t('cls.runningLab', { lab: running[c.id] })}</Tag>}
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                      {running[c.id] && <Tag color="processing" bordered={false} style={{ margin: 0 }}>{t('cls.runningLab', { lab: running[c.id] })}</Tag>}
+                      {/* Stop clicks/keys here so opening the menu does not open the class. */}
+                      <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                        <Dropdown
+                          trigger={['click']}
+                          menu={{
+                            items: [
+                              { key: 'edit', icon: <EditOutlined />, label: t('cls.editClass') },
+                              { key: 'delete', icon: <DeleteOutlined />, label: t('cls.deleteClass'), danger: true },
+                            ],
+                            onClick: ({ key, domEvent }) => { domEvent.stopPropagation(); key === 'edit' ? setEditRow(c) : confirmDelete(c) },
+                          }}
+                        >
+                          <Button type="text" size="small" icon={<MoreOutlined />} aria-label={t('common.actions')} style={{ marginTop: -4, marginRight: -6 }} />
+                        </Dropdown>
+                      </span>
+                    </span>
                   </div>
                   <div className="bk-tile-title">{c.name}</div>
                   <div className="bk-tile-meta">
@@ -132,6 +165,12 @@ export default function ClassesPage() {
         classRow={null}
         onClose={() => setFormOpen(false)}
         onSaved={(row) => { setFormOpen(false); if (row?.id) navigate(`/classes/${row.id}`); else reload() }}
+      />
+      <ClassFormModal
+        open={!!editRow}
+        classRow={editRow}
+        onClose={() => setEditRow(null)}
+        onSaved={() => { setEditRow(null); reload() }}
       />
     </AppLayout>
   )

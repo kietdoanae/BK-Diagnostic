@@ -8,7 +8,7 @@ import {
 } from 'antd'
 import {
   PlusOutlined, UploadOutlined, DownloadOutlined, FileExcelOutlined, EditOutlined,
-  InboxOutlined, DeleteOutlined, RollbackOutlined, SwapOutlined, CheckCircleFilled, RightOutlined,
+  InboxOutlined, DeleteOutlined, RollbackOutlined, SwapOutlined, CheckCircleFilled, RightOutlined, SearchOutlined,
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import {
@@ -232,8 +232,8 @@ export default function QuestionBankTab() {
     <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
       <Card size="small">
         <PageToolbar left={<>
-          <Input.Search allowClear placeholder={t('qbank.search')} style={{ width: 200 }}
-            onSearch={setQ} onChange={(e) => !e.target.value && setQ('')} />
+          <Input prefix={<SearchOutlined />} allowClear placeholder={t('qbank.search')} style={{ width: 200 }}
+            value={q} onChange={(e) => setQ(e.target.value)} />
           <Select aria-label="Lab" allowClear placeholder="Lab" style={{ width: 96 }} value={fLab} onChange={setFLab}
             options={labFilterOptions} popupMatchSelectWidth={false}
             optionRender={(o) => <span><b>{o.label}</b> <Text type="secondary">{o.data.title}</Text></span>} />
@@ -244,13 +244,13 @@ export default function QuestionBankTab() {
             popupMatchSelectWidth={false}
             options={[{ value: 'active', label: t('qbank.status.active') }, { value: 'archived', label: t('qbank.status.archived') }]} />
         </>} right={<>
-            <Button icon={<UploadOutlined />} onClick={() => setImportOpen(true)}>{t('qbank.import')}</Button>
+            <Button icon={<UploadOutlined />} onClick={() => setImportOpen(true)}>{t('common.import')}</Button>
             <Button icon={<FileExcelOutlined />}
               onClick={() => exportXlsx(selected.length ? rows.filter((r) => selected.includes(r.id)) : filtered, labsById,
                 `NganHangCauHoi_${new Date().toISOString().slice(0, 10)}.xlsx`)}>
-              {selected.length ? t('qbank.exportSelected', { n: selected.length }) : t('qbank.export')}
+              {selected.length ? t('qbank.exportSelected', { n: selected.length }) : t('common.export')}
             </Button>
-            <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing({})}>{t('qbank.add')}</Button>
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing({})}>{t('common.add')}</Button>
         </>} />
 
         {selected.length > 0 && (

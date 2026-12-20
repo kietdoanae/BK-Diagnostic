@@ -107,7 +107,7 @@ export default function ClassGradesPanel({ classRow, labId, onLabChange }) {
         </>}
         right={!labId && (
           <Button icon={<FileExcelOutlined />} loading={exporting} onClick={exportAll}>
-            {t('cls.exportExcel')}
+            {t('common.export')}
           </Button>
         )}
       />

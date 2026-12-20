@@ -6,7 +6,7 @@ import {
 } from 'antd'
 import {
   DownloadOutlined, ReloadOutlined, FieldTimeOutlined, ClearOutlined, BugOutlined,
-  TeamOutlined, ThunderboltOutlined, WarningOutlined, DownOutlined,
+  TeamOutlined, ThunderboltOutlined, WarningOutlined, DownOutlined, SearchOutlined,
 } from '@ant-design/icons'
 import { useActivityLogs, fetchAllForExport, fetchSessionTimeline } from '../../hooks/useActivityLogs'
 import { logEvent } from '../../services/activityLog'
@@ -245,6 +245,19 @@ export default function ActivityLogTab() {
   } = useActivityLogs()
   const [searchInput, setSearchInput] = useState('')
   const [userInput, setUserInput] = useState('')
+  // Filter as you type: the log is queried on the server, so wait 300 ms after the last key.
+  useEffect(() => {
+    const h = setTimeout(() => {
+      if ((filters.search || '') !== searchInput) updateFilters({ search: searchInput })
+    }, 300)
+    return () => clearTimeout(h)
+  }, [searchInput]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const h = setTimeout(() => {
+      if ((filters.user || '') !== userInput) updateFilters({ user: userInput })
+    }, 300)
+    return () => clearTimeout(h)
+  }, [userInput]) // eslint-disable-line react-hooks/exhaustive-deps
   const [timelineSession, setTimelineSession] = useState(null)
   const [exporting, setExporting] = useState(false)
 
@@ -309,9 +322,8 @@ export default function ActivityLogTab() {
 
       <Card style={{ borderRadius: 6 }} styles={{ body: { padding: 0 } }}>
         <PageToolbar bordered left={<>
-          <Input.Search allowClear placeholder={t('activityLog.searchPlaceholder')} style={{ width: 220 }}
-            value={searchInput} onChange={e => { setSearchInput(e.target.value); if (!e.target.value) updateFilters({ search: '' }) }}
-            onSearch={v => updateFilters({ search: v })} />
+          <Input prefix={<SearchOutlined />} allowClear placeholder={t('activityLog.searchPlaceholder')} style={{ width: 220 }}
+            value={searchInput} onChange={e => setSearchInput(e.target.value)} />
           <Select aria-label="Time range" value={filters.preset} style={{ width: 130 }} onChange={v => updateFilters({ preset: v })}
             options={[
               { value: '1h', label: t('activityLog.range1h') },
@@ -328,9 +340,8 @@ export default function ActivityLogTab() {
                 customTo: v?.[1] ? v[1].toDate().toISOString() : null,
               })} />
           )}
-          <Input.Search allowClear placeholder={t('activityLog.userPlaceholder')} style={{ width: 170 }}
-            value={userInput} onChange={e => { setUserInput(e.target.value); if (!e.target.value) updateFilters({ user: '' }) }}
-            onSearch={v => updateFilters({ user: v })} />
+          <Input prefix={<SearchOutlined />} allowClear placeholder={t('activityLog.userPlaceholder')} style={{ width: 170 }}
+            value={userInput} onChange={e => setUserInput(e.target.value)} />
           <Select aria-label={t('activityLog.allCategories')} allowClear placeholder={t('activityLog.allCategories')} style={{ width: 140 }}
             value={filters.category ?? undefined} onChange={v => updateFilters({ category: v ?? null })}
             options={facets.categories.map(c => ({ value: c, label: c }))} />
@@ -357,7 +368,7 @@ export default function ActivityLogTab() {
             <Tooltip title={t('activityLog.exportHint', { n: EXPORT_CAP.toLocaleString() })}>
               <Space.Compact>
                 <Button type="primary" icon={<DownloadOutlined />} loading={exporting} onClick={() => handleExport('xlsx')}>
-                  {t('activityLog.export')}
+                  {t('common.export')}
                 </Button>
                 <Dropdown disabled={exporting} menu={{ items: [
                   { key: 'xlsx', label: 'Excel (.xlsx)' },

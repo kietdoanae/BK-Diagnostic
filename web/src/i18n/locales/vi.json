@@ -59,7 +59,12 @@
     "warning": "Cảnh báo",
     "info": "Thông tin",
     "comingSoon": "Sắp ra mắt",
-    "underDev": "Đang phát triển"
+    "underDev": "Đang phát triển",
+    "split": "Chia nhóm",
+    "import": "Nhập",
+    "add": "Thêm",
+    "manage": "Quản lý",
+    "export": "Xuất"
   },
   "nav": {
     "dashboard": "Bảng điều khiển",
@@ -1576,7 +1581,7 @@
     "add": "Thêm câu hỏi",
     "import": "Import Excel",
     "export": "Xuất Excel",
-    "exportSelected": "Xuất {{n}} câu đã chọn",
+    "exportSelected": "Xuất ({{n}})",
     "template": "Tải template",
     "selected": "Đã chọn {{n}} câu",
     "move": "Chuyển lab/loại",
@@ -1662,7 +1667,7 @@
     "studentAdded": "Đã thêm {{name}}",
     "noStudents": "Lớp chưa có sinh viên. Thêm từng bạn hoặc nhập danh sách Excel.",
     "addLab": "Thêm lab",
-    "noLabs": "Lớp chưa có lab. Bấm \"Thêm lab\" để chọn các bài lớp sẽ làm.",
+    "noLabs": "Lớp chưa có lab. Bấm \"Thêm\" để chọn các bài lớp sẽ làm.",
     "labsAdded_one": "Đã thêm {{count}} lab",
     "labsAdded_other": "Đã thêm {{count}} lab",
     "addSelected": "Thêm ({{count}})",

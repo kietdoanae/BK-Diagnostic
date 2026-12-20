@@ -127,7 +127,7 @@ export default function LabsAdminTab() {
       render: (_, lab) => (
         <Space size={4}>
           <Button size="small" type="primary" ghost onClick={() => openDrawer(lab)}>
-            {t('admin.labsTab.manageContent')}
+            {t('common.manage')}
           </Button>
           <Button
             size="small"
@@ -179,7 +179,7 @@ export default function LabsAdminTab() {
               setLabFormOpen(true)
             }}
           >
-            {t('admin.lab.createBtn')}
+            {t('common.create')}
           </Button>
         </>}
       />

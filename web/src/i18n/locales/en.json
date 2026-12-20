@@ -59,7 +59,12 @@
     "warning": "Warning",
     "info": "Info",
     "comingSoon": "Coming soon",
-    "underDev": "Under development"
+    "underDev": "Under development",
+    "split": "Split",
+    "import": "Import",
+    "add": "Add",
+    "manage": "Manage",
+    "export": "Export"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -1576,7 +1581,7 @@
     "add": "Add question",
     "import": "Import Excel",
     "export": "Export Excel",
-    "exportSelected": "Export {{n}} selected",
+    "exportSelected": "Export ({{n}})",
     "template": "Download template",
     "selected": "{{n}} selected",
     "move": "Move lab/type",
@@ -1662,7 +1667,7 @@
     "studentAdded": "Added {{name}}",
     "noStudents": "No students yet. Add them one by one or import an Excel list.",
     "addLab": "Add lab",
-    "noLabs": "No labs yet. Click \"Add lab\" to choose the labs this class will do.",
+    "noLabs": "No labs yet. Click \"Add\" to choose the labs this class will do.",
     "labsAdded_one": "{{count}} lab added",
     "labsAdded_other": "{{count}} labs added",
     "addSelected": "Add ({{count}})",

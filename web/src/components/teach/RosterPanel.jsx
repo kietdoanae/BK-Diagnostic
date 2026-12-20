@@ -127,10 +127,10 @@ export default function RosterPanel({ classRow, onChanged }) {
             onClick: ({ key }) => handleAuto(key),
           }}
         >
-          <Button icon={<ThunderboltOutlined />}>{t('cls.splitGroups')}</Button>
+          <Button icon={<ThunderboltOutlined />}>{t('common.split')}</Button>
         </Dropdown>
-        <Button icon={<UploadOutlined />} onClick={() => setImportOpen(true)}>{t('cls.importExcel')}</Button>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setAddOpen(true)}>{t('cls.addStudent')}</Button>
+        <Button icon={<UploadOutlined />} onClick={() => setImportOpen(true)}>{t('common.import')}</Button>
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => setAddOpen(true)}>{t('common.add')}</Button>
         </>}
       />
 

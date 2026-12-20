@@ -103,7 +103,7 @@ export default function ClassLabsPanel({ classRow, onGrade, onChanged }) {
       <PageToolbar
         right={
           <Button type="primary" icon={<PlusOutlined />} onClick={() => setAddOpen(true)} disabled={!addable.length}>
-            {t('cls.addLab')}
+            {t('common.add')}
           </Button>
         }
       />
