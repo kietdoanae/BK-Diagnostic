@@ -474,6 +474,12 @@ body:has(.bk-shell) { margin: 0; }
   padding-top: 4px;
   border-top: 1px dashed #CFCFCF;
 }
+/* Ranh giới giữa các vùng menu (Overview / Practice / Teaching / Administration) */
+.bk-sidebar:not(.is-collapsed) .bk-nav-group + .bk-nav-group:not(.bk-nav-group-debug) {
+  margin-top: 10px;
+  padding-top: 2px;
+  border-top: 1px solid var(--bk-line, #E5E7EB);
+}
 .bk-nav-group-debug .bk-nav-item:not(.is-active) { color: var(--bk-ink-2); }
 
 /* Page header: plain title like the mockup (.ctitle) */

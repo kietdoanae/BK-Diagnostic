@@ -119,7 +119,7 @@ function SidebarContent({ collapsed, nav, activeKey, onNavigate, onToggle, profi
 
       <nav className="bk-nav">
         {nav.map((group, gi) => (
-          <div key={group.section} className={group.debug ? 'bk-nav-group-debug' : undefined}>
+          <div key={group.section} className={`bk-nav-group${group.debug ? ' bk-nav-group-debug' : ''}`}>
             {collapsed
               ? gi > 0 && <div className="bk-nav-divider" />
               : <div className="bk-nav-section">{group.section}</div>}

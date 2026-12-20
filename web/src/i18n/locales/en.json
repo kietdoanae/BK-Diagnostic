@@ -86,11 +86,11 @@
       "debug": "DEBUG & LOGS"
     },
     "users": "Users",
-    "activityLog": "Activity log",
-    "canExports": "CAN exports",
+    "activityLog": "Activity Log",
+    "canExports": "CAN Exports",
     "qbank": "Question Bank",
     "labLibrary": "Lab Library",
-    "benchSessions": "Bench sessions"
+    "benchSessions": "Bench Sessions"
   },
   "role": {
     "admin": "Admin",
