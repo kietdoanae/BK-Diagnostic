@@ -241,7 +241,7 @@ export default function ActivityLogTab() {
   const [fillRef, fillY] = useFillHeight()
   const {
     filters, updateFilters, resetFilters, page, setPage, pageSize, setPageSize,
-    rows, total, loading, error, stats, facets, live, setLive, reload,
+    rows, total, loading, error, stats, live, setLive, reload,
   } = useActivityLogs()
   const [searchInput, setSearchInput] = useState('')
   const [userInput, setUserInput] = useState('')
@@ -342,18 +342,6 @@ export default function ActivityLogTab() {
           )}
           <Input prefix={<SearchOutlined />} allowClear placeholder={t('activityLog.userPlaceholder')} style={{ width: 170 }}
             value={userInput} onChange={e => setUserInput(e.target.value)} />
-          <Select aria-label={t('activityLog.allCategories')} allowClear placeholder={t('activityLog.allCategories')} style={{ width: 140 }}
-            value={filters.category ?? undefined} onChange={v => updateFilters({ category: v ?? null })}
-            options={facets.categories.map(c => ({ value: c, label: c }))} />
-          <Select aria-label={t('activityLog.allLevels')} mode="multiple" allowClear placeholder={t('activityLog.allLevels')} style={{ minWidth: 150 }}
-            value={filters.levels} onChange={v => updateFilters({ levels: v })} maxTagCount="responsive"
-            options={['DEBUG', 'INFO', 'WARN', 'ERROR'].map(l => ({ value: l, label: <Tag color={LEVEL_COLOR[l]} style={{ margin: 0 }}>{l}</Tag> }))} />
-          <Select aria-label={t('activityLog.allPlatforms')} allowClear placeholder={t('activityLog.allPlatforms')} style={{ width: 110 }}
-            value={filters.platform ?? undefined} onChange={v => updateFilters({ platform: v ?? null })}
-            options={[{ value: 'app', label: 'App' }, { value: 'web', label: 'Web' }]} />
-          <Select aria-label={t('activityLog.allActions')} allowClear showSearch placeholder={t('activityLog.allActions')} style={{ width: 190 }}
-            value={filters.action ?? undefined} onChange={v => updateFilters({ action: v ?? null })}
-            options={facets.actions.map(a => ({ value: a, label: a }))} />
           {filters.session && (
             <Tag closable color="processing" onClose={() => updateFilters({ session: null })}>
               {t('activityLog.colSession')}: {filters.session.slice(0, 10)}…

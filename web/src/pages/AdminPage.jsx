@@ -174,9 +174,8 @@ function formatBytes(bytes) {
 export function ExportsTab() {
   const { t } = useTranslation()
   const [fillRef, fillY] = useFillHeight()
-  const { records, loading, error, reload, getDownloadUrl, setFilterBrand, setFilterUser } = useAllExports()
+  const { records, loading, error, reload, getDownloadUrl, setFilterUser } = useAllExports()
   const [downloading, setDownloading] = useState({})
-  const [brandInput, setBrandInput] = useState('')
   const [userInput, setUserInput] = useState('')
 
   async function handleDownload(storagePath, filename) {
@@ -278,17 +277,6 @@ export function ExportsTab() {
           style={{ width: 200 }}
           allowClear
         />
-        <Select aria-label={t('admin.exportsTab.allBrands')}
-          value={brandInput || undefined}
-          onChange={v => { setBrandInput(v ?? ''); setFilterBrand(v || null) }}
-          placeholder={t('admin.exportsTab.allBrands')}
-          allowClear
-          style={{ width: 160 }}
-        >
-          <Option value="ford">Ford</Option>
-          <Option value="toyota">Toyota</Option>
-          <Option value="honda">Honda</Option>
-        </Select>
         <Text strong style={{ fontSize: 14 }}>
           {t('admin.exportsTab.totalLabel')} <Text style={{ color: '#1565C0' }}>{records.length}</Text> {t('admin.exportsTab.files')}
         </Text>
