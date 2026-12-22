@@ -24,7 +24,7 @@ export default function UseCase() {
       initial="hidden"
       animate={inView ? 'visible' : 'hidden'}
       variants={fadeUp}
-      id="lab"
+      id="quy-trinh"
       className="landing-section"
       style={{ background: 'var(--paper-soft)' }}
     >
@@ -40,9 +40,10 @@ export default function UseCase() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
+          className="usecase-grid"
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
             gap: 20,
             position: 'relative',
           }}
@@ -112,6 +113,12 @@ export default function UseCase() {
           })}
         </motion.div>
       </div>
+      <style>{`
+        @media (max-width: 767px) {
+          .usecase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
+          .usecase-grid > div { padding: 18px 12px !important; }
+        }
+      `}</style>
     </motion.section>
   )
 }

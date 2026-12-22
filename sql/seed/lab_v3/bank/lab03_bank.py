@@ -31,7 +31,7 @@ PRE_EXTRA = [
         "hint": "0x202 = tốc độ, 0x204 = RPM, 0x156 = nhiệt độ nước, 0x171 = cần số.",
     },
     {
-        "text": "Theo bảng tra 3 đoạn, khi đặt nhiệt độ từ 120 °C trở lên, byte B0 của frame 0x156 là bao nhiêu?",
+        "text": "Theo hàm truyền của kim nhiệt độ, khi đặt nhiệt độ từ 120 °C trở lên, byte B0 của frame 0x156 là bao nhiêu?",
         "options": {"A": "0xB6", "B": "0x6E", "C": "0x91", "D": "0x78"},
         "answer": "A", "lo": "CĐR01",
         "hint": "T ≥ 120 °C → 182 = 0xB6 (giá trị bão hòa).",
@@ -39,13 +39,13 @@ PRE_EXTRA = [
     {
         "text": "Đặt RPM = 3000, kim chỉ 2900 rpm. Sai số tuyệt đối là bao nhiêu?",
         "options": {"A": "+100 rpm", "B": "−3,3 %", "C": "−100 rpm", "D": "+3,3 %"},
-        "answer": "C", "lo": "CĐR02",
+        "answer": "C", "lo": "CĐR01",
         "hint": "Sai số tuyệt đối = kim chỉ − giá trị đặt = 2900 − 3000 = −100 rpm.",
     },
     {
         "text": "Trước khi cấp nguồn cho bench, việc nào bắt buộc phải làm?",
         "options": {
-            "A": "Bấm Start trong Gauge Control để thử kim",
+            "A": "Bấm START trong GAUGE CONTROL để thử kim",
             "B": "Kiểm tra nguồn 12 V đúng cực và dây không chạm chập",
             "C": "Đặt slider RPM ở 7000 rpm để thử dải đo",
             "D": "Mở Frame Composer và gửi thử frame 0x204",
@@ -54,14 +54,14 @@ PRE_EXTRA = [
         "hint": "Checklist an toàn: đúng cực 12 V, không chạm chập, rồi mới cấp nguồn.",
     },
     {
-        "text": "Trong Raw Monitor, muốn chỉ xem các frame do app gửi xuống bus thì chọn Filter nào?",
+        "text": "Trong Raw Monitor, muốn chỉ xem các frame do app gửi xuống bus thì chọn bộ lọc nào?",
         "options": {
             "A": "Lọc theo CAN ID 0x3B3",
             "B": "Chỉ hiện frame có DLC nhỏ hơn 8",
             "C": "Lọc theo cột DELAY lớn hơn 100 ms",
             "D": "▲ REQUEST",
         },
-        "answer": "D", "lo": "CĐR01",
+        "answer": "D", "lo": "CĐR02",
         "hint": "Frame app gửi đều hiện với chiều ▲ REQUEST.",
     },
     {
@@ -87,9 +87,9 @@ PRE_EXTRA = [
         "hint": "R39: tốc độ hiển thị không được nhỏ hơn tốc độ thật.",
     },
     {
-        "text": "Kim RPM lệch cố định +50 rpm ở mọi điểm đo. Sai số tương đối lớn nhất ở điểm nào?",
+        "text": "Đo kim RPM tại 5 điểm 1000, 2000, 3000, 5000, 7000 rpm, kim lệch cố định +50 rpm ở mọi điểm. Sai số tương đối lớn nhất ở điểm nào?",
         "options": {"A": "7000 rpm", "B": "1000 rpm", "C": "3000 rpm", "D": "Bằng nhau ở mọi điểm"},
-        "answer": "B", "lo": "CĐR02",
+        "answer": "B", "lo": "CĐR01",
         "hint": "Cùng sai số tuyệt đối, chia cho giá trị đặt nhỏ nhất cho % lớn nhất: 50/1000 = 5 %.",
     },
     {
@@ -106,13 +106,13 @@ PRE_EXTRA = [
     {
         "text": "Hàm truyền của kim nhiệt độ nước khác hàm truyền của kim RPM ở điểm nào?",
         "options": {
-            "A": "Nhiệt độ dùng bảng tra nhiều đoạn, RPM là hệ số tuyến tính",
+            "A": "Nhiệt độ là hàm từng đoạn: hai đoạn gần tuyến tính, bão hòa ở 60 °C và 120 °C; RPM chỉ có một hệ số 0,5",
             "B": "Nhiệt độ dùng 2 byte, RPM chỉ dùng 1 byte",
             "C": "Nhiệt độ gửi mỗi 10 ms, RPM gửi mỗi 100 ms",
             "D": "Nhiệt độ dùng ID 29-bit, RPM dùng ID 11-bit",
         },
         "answer": "A", "lo": "CĐR01",
-        "hint": "RPM: raw = RPM × 0,5 (tuyến tính); nhiệt độ: bảng tra 3 đoạn, có bão hòa 2 đầu.",
+        "hint": "RPM: raw = INT(RPM × 0,5) trên cả dải. Nhiệt độ: B0 tăng khoảng 1,17/°C ở 60–90 °C, khoảng 1,23/°C ở 90–120 °C, giữ 110 khi T ≤ 60 °C và 182 khi T ≥ 120 °C.",
     },
     {
         "text": "Vì sao kiểm tra đồng hồ là một hạng mục trong bảo dưỡng định kỳ?",
@@ -126,15 +126,15 @@ PRE_EXTRA = [
         "hint": "Người lái dựa vào kim để biết tốc độ, vòng tua, nhiệt độ động cơ.",
     },
     {
-        "text": "Ở bước kiểm tra kim RPM, bằng chứng (≥ 200 frame) được tạo bằng cách nào?",
+        "text": "Ở bước kiểm tra kim RPM, bằng chứng (≥ 1000 frame) được tạo bằng cách nào?",
         "options": {
-            "A": "Bấm Start trong Gauge Control, app tự tính là bằng chứng",
-            "B": "Bấm Ghi N giây trong panel bước trong lúc gauge đang gửi",
+            "A": "Bấm START trong GAUGE CONTROL, app tự tính là bằng chứng",
+            "B": "Bấm Record N s trong panel bước trong lúc gauge đang gửi",
             "C": "Gửi frame 0x204 bằng Frame Composer 200 lần",
             "D": "Chụp ảnh kim đồng hồ ở 5 điểm đo",
         },
-        "answer": "B", "lo": "CĐR01",
-        "hint": "Gauge Start không tự thành bằng chứng; panel đếm frame trong bản ghi Ghi N giây.",
+        "answer": "B", "lo": "CĐR02",
+        "hint": "Bấm START không tự thành bằng chứng; panel cộng số frame trong các bản ghi Record N s.",
     },
 ]
 
@@ -202,7 +202,7 @@ POST_EXTRA = [
             "A": "Data phải nhập ở dạng thập phân",
             "B": "Interval 100 ms là quá chậm",
             "C": "Ô CAN ID đã là hex, frame bị gửi tới ID 0x516",
-            "D": "Phải bấm GỬI 1 LẦN thay vì LẶP LẠI",
+            "D": "Phải bấm SEND ONCE thay vì REPEAT",
         },
         "answer": "C", "lo": "CĐR02",
         "hint": "Ô CAN ID nhận hex, chỉ cần nhập 204.",
@@ -216,7 +216,7 @@ POST_EXTRA = [
             "D": "Frame do app gửi hay do BCM gửi",
         },
         "answer": "A", "lo": "CĐR01",
-        "hint": "DELAY = thời gian giữa 2 frame liên tiếp, dùng để kiểm tra chu kỳ gửi.",
+        "hint": "DELAY = thời gian tính từ frame trước có cùng CAN ID và cùng chiều, nên đọc ở dòng 0x204 / 0x202 / 0x156 là ra chu kỳ gửi của frame đó.",
     },
     {
         "text": "Muốn kim chỉ 3000 rpm, nhóm gửi bằng Frame Composer: 00 00 00 DC 05 00 00 00. Lỗi trong frame này là gì?",
@@ -230,13 +230,13 @@ POST_EXTRA = [
         "hint": "Đúng là B3 = 05 (byte cao), B4 = DC (byte thấp); 0xDC05 = 56325 vượt dải.",
     },
     {
-        "text": "Gauge đang Start, chỉ có app gửi frame. Ghi 10 giây với filter ▲ REQUEST, số frame gauge xấp xỉ bao nhiêu?",
+        "text": "Gauge đang START. Trong bản ghi Record 10 s, số frame có ID 0x204, 0x202 và 0x156 cộng lại xấp xỉ bao nhiêu?",
         "options": {"A": "30", "B": "100", "C": "300", "D": "1000"},
-        "answer": "C", "lo": "CĐR01",
+        "answer": "C", "lo": "CĐR02",
         "hint": "3 frame mỗi 100 ms ≈ 30 frame/s; 30 × 10 s = 300 frame.",
     },
     {
-        "text": "Đặt tốc độ 25,5 km/h. Hai byte B6–B7 của frame 0x202 là gì?",
+        "text": "Thanh trượt SPEED chỉ đặt được số nguyên km/h. Muốn gửi 25,5 km/h bằng FRAME COMPOSER, hai byte B6–B7 của frame 0x202 là gì?",
         "options": {"A": "09 F6", "B": "00 FF", "C": "F6 09", "D": "00 19"},
         "answer": "A", "lo": "CĐR01",
         "hint": "25,5 × 100 = 2550 = 0x09F6 → B6 = 09, B7 = F6.",

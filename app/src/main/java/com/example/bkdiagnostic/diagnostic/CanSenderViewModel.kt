@@ -290,15 +290,15 @@ internal fun parseBytes(input: String): ByteArray {
 
 internal fun validateInputs(canId: String, data: String): String? {
     val id = canId.trim()
-    val idInt = id.toIntOrNull(16) ?: return "CAN ID không hợp lệ (ví dụ: 7DF)"
-    if (idInt > 0x7FF) return "CAN ID vượt quá 11-bit (max 7FF)"
+    val idInt = id.toIntOrNull(16) ?: return "Invalid CAN ID (e.g. 7DF)"
+    if (idInt > 0x7FF) return "CAN ID exceeds 11 bits (max 7FF)"
     if (data.isNotBlank()) {
         val tokens = data.trim().split("\\s+".toRegex()).filter { it.isNotEmpty() }
         tokens.forEachIndexed { i, t ->
             if (!t.matches(Regex("[0-9A-Fa-f]{2}")))
-                return "Byte không hợp lệ tại vị trí ${i + 1}"
+                return "Invalid byte at position ${i + 1}"
         }
-        if (tokens.size > 8) return "Tối đa 8 bytes (DLC ≤ 8)"
+        if (tokens.size > 8) return "Maximum 8 bytes"
     }
     return null
 }

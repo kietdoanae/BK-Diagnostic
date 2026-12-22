@@ -201,19 +201,6 @@ fun SettingsScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
         ) {
 
-            // ── Profile header ───────────────────────────────────────────────
-            item {
-                ProfileHeaderCard(
-                    username     = username,
-                    email        = userEmail,
-                    isAdmin      = isAdmin,
-                    isModerator  = isModerator,
-                    isStudent    = isStudent,
-                    isInstructor = isInstructor
-                )
-                Spacer(Modifier.height(28.dp))
-            }
-
             // ── Section: Account ─────────────────────────────────────────────
             item {
                 SectionLabel(strAccount)
@@ -319,58 +306,6 @@ fun SettingsScreen(
                 Spacer(Modifier.height(28.dp))
             }
 
-            // ── Section: Diagnostics ─────────────────────────────────────────
-            item {
-                SectionLabel(strDiagnostics)
-                Spacer(Modifier.height(6.dp))
-                SettingsCard {
-                    SettingsRow(
-                        icon         = Icons.Filled.Refresh,
-                        iconBg       = Color(0xFF00695C),
-                        label        = strRefreshRate,
-                        trailingText = "${diagSettings.pollIntervalMs} $strMs",
-                        showChevron  = true,
-                        onClick      = { showPollPicker = true }
-                    )
-                    SettingsDivider()
-                    SettingsRow(
-                        icon         = Icons.Filled.Timer,
-                        iconBg       = Color(0xFF283593),
-                        label        = strTimeout,
-                        trailingText = "${diagSettings.responseTimeoutMs} $strMs",
-                        showChevron  = true,
-                        onClick      = { showTimeoutPicker = true }
-                    )
-                    SettingsDivider()
-                    SettingsToggleRow(
-                        icon    = Icons.Filled.Language,
-                        iconBg  = Color(0xFF6A1B9A),
-                        label   = strImperial,
-                        subLabel = strImperialSub,
-                        checked = diagSettings.useImperial,
-                        onCheckedChange = { enabled ->
-                            settingsViewModel.saveDiagnosticsSettings(
-                                diagSettings.copy(useImperial = enabled)
-                            )
-                        }
-                    )
-                    SettingsDivider()
-                    SettingsToggleRow(
-                        icon     = Icons.Filled.DeleteSweep,
-                        iconBg   = Color(0xFFC62828),
-                        label    = strAutoClearDtc,
-                        subLabel = strAutoClearDtcSub,
-                        checked  = diagSettings.autoClearDtc,
-                        onCheckedChange = { enabled ->
-                            settingsViewModel.saveDiagnosticsSettings(
-                                diagSettings.copy(autoClearDtc = enabled)
-                            )
-                        }
-                    )
-                }
-                Spacer(Modifier.height(28.dp))
-            }
-
             // ── Section: Display ─────────────────────────────────────────────
             item {
                 SectionLabel(strDisplay)
@@ -400,15 +335,6 @@ fun SettingsScreen(
                                 dispSettings.copy(keepScreenOn = enabled)
                             )
                         }
-                    )
-                    SettingsDivider()
-                    SettingsRow(
-                        icon         = Icons.Filled.Translate,
-                        iconBg       = Color(0xFF00695C),
-                        label        = strLanguage,
-                        trailingText = if (dispSettings.language == "vi") strLangVi else strLangEn,
-                        showChevron  = true,
-                        onClick      = { showLanguagePicker = true }
                     )
                 }
                 Spacer(Modifier.height(28.dp))
@@ -534,7 +460,7 @@ fun SettingsScreen(
     if (showCanPicker) {
         RadioPickerDialog(
             title    = strPickerCan,
-            options  = listOf(125, 250, 500, 1000),
+            options  = listOf(125, 250, 500),  // 1000: MCP2515 8 MHz không đạt 1 Mbit/s (CNF cũ cho ra 800 kbps)
             selected = connSettings.canSpeedKbps,
             label    = { "$it $strKbps" },
             onSelect = { kbps ->
@@ -694,20 +620,12 @@ private fun SettingsRow(
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier         = Modifier
-                .size(32.dp)
-                .clip(RoundedCornerShape(7.dp))
-                .background(iconBg),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector        = icon,
-                contentDescription = null,
-                tint               = Color.White,
-                modifier           = Modifier.size(18.dp)
-            )
-        }
+        Icon(
+            imageVector        = icon,
+            contentDescription = null,
+            tint               = appColors.secondaryText,
+            modifier           = Modifier.size(22.dp)
+        )
         Spacer(Modifier.width(12.dp))
         Text(
             text       = label,
@@ -904,15 +822,7 @@ private fun SettingsToggleRow(
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier         = Modifier
-                .size(32.dp)
-                .clip(RoundedCornerShape(7.dp))
-                .background(iconBg),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
-        }
+        Icon(icon, contentDescription = null, tint = appColors.secondaryText, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(label, color = appColors.primaryText, fontSize = 15.sp)

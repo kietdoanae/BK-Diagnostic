@@ -1,12 +1,18 @@
-import { motion } from 'framer-motion'
+import { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { useInViewAnimation, fadeUp, fadeUpStagger, fadeUpItem } from '../shared/useInViewAnimation'
 import SectionHeader from '../shared/SectionHeader'
 import PlaceholderImage from '../shared/PlaceholderImage'
 
+// Real tablet screenshots (current app UI), framed for the page — see public/landing/app/
+const SCREEN_IMGS = ['app/active-test.webp', 'app/gauge-control.webp', 'app/lab-station.webp', 'app/prelab-quiz.webp']
+
 export default function MobilePillar() {
   const { ref, inView } = useInViewAnimation()
   const { t } = useTranslation()
+  const [shot, setShot] = useState(0)
+  const SCREENS = t('landing.mobile.screens', { returnObjects: true })
 
   const FEATURES = t('landing.mobile.features', { returnObjects: true })
   const LAB_STEPS = t('landing.mobile.labSteps', { returnObjects: true })
@@ -218,10 +224,10 @@ export default function MobilePillar() {
           </div>
         </motion.div>
 
-        {/* Hàng trên: Tính năng + 3 screenshot */}
+        {/* Hàng trên: Tính năng + ảnh màn hình ứng dụng */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: '7fr 5fr',
+          gridTemplateColumns: '5fr 7fr',
           gap: 32,
           alignItems: 'start',
           marginBottom: 48,
@@ -259,11 +265,49 @@ export default function MobilePillar() {
             </motion.div>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <PlaceholderImage path="app/screen-data-logger.png"   alt="Data Logger" ratio="9/19.5" />
-            <PlaceholderImage path="app/screen-actuator-test.png" alt="Actuator Test" ratio="9/19.5" />
-            <PlaceholderImage path="app/screen-lab-session.png"   alt="Lab Session" ratio="9/19.5"
-              caption={t('landing.mobile.screensCaption')} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={shot}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.25 }}
+              >
+                <PlaceholderImage path={SCREEN_IMGS[shot]} alt={SCREENS[shot]?.title} ratio="16/10" />
+              </motion.div>
+            </AnimatePresence>
+            <div role="group" aria-label={t('landing.mobile.featuresTitle')} style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8 }}>
+              {SCREEN_IMGS.map((src, i) => (
+                <button
+                  key={src}
+                  type="button"
+                  aria-pressed={shot === i}
+                  onClick={() => setShot(i)}
+                  style={{
+                    padding: 0,
+                    border: shot === i ? '2px solid var(--bk-blue-500)' : '1px solid var(--rule)',
+                    borderRadius: 10,
+                    overflow: 'hidden',
+                    background: 'var(--paper)',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    boxShadow: shot === i ? '0 6px 16px -8px rgba(21,101,192,0.6)' : 'none',
+                    transition: 'all 0.2s ease',
+                  }}
+                >
+                  <img src={`/landing/${src}`} alt="" loading="lazy" style={{ display: 'block', width: '100%', aspectRatio: '16/10', objectFit: 'cover' }} />
+                  <span style={{
+                    display: 'block',
+                    padding: '6px 8px',
+                    fontSize: 11.5,
+                    fontWeight: shot === i ? 700 : 500,
+                    color: shot === i ? 'var(--bk-navy-700)' : 'var(--ink-700)',
+                    lineHeight: 1.3,
+                  }}>{SCREENS[i]?.title}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 

@@ -156,6 +156,8 @@ private fun LabStepPanel(
     val step = st.currentStep
     val total = st.steps.size
     val k = (st.currentIndex + 1).coerceAtMost(total)
+    // Thông báo của bước trước (vd "Screenshot saved") không mang sang bước mới
+    LaunchedEffect(st.currentIndex) { message = null }
 
     val strNoFrames = stringResource(R.string.lab_panel_no_frames)
     val strFramesFmt = stringResource(R.string.lab_panel_frames_recorded)
@@ -175,21 +177,21 @@ private fun LabStepPanel(
                 Modifier
                     .width(76.dp)
                     .clip(RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp))
-                    .background(TechColors.Navy.copy(alpha = 0.95f))
-                    .border(2.dp, TechColors.Cyan, RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp))
+                    .background(Color.White)
+                    .border(1.dp, PanelLine, RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp))
                     .clickable { expanded = true }
                     .padding(vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = Color.White, modifier = Modifier.size(36.dp))
-                Icon(Icons.Filled.Science, null, tint = TechColors.Cyan, modifier = Modifier.size(28.dp))
-                Text(if (step == null) "✓" else "$k/$total", color = Color.White, fontSize = 20.sp,
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = PanelInk, modifier = Modifier.size(36.dp))
+                Icon(Icons.Filled.Science, null, tint = TechColors.Blue, modifier = Modifier.size(28.dp))
+                Text(if (step == null) "✓" else "$k/$total", color = PanelInk, fontSize = 20.sp,
                     fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace)
                 if (capture is CaptureState.RecordingFrames) {
                     Icon(Icons.Filled.FiberManualRecord, null, tint = TechColors.LedRed, modifier = Modifier.size(20.dp))
                 }
-                if (pending > 0) Text("⇡$pending", color = TechColors.LedAmber, fontSize = 15.sp, fontFamily = FontFamily.Monospace)
+                if (pending > 0) Text("⇡$pending", color = PanelAmber, fontSize = 15.sp, fontFamily = FontFamily.Monospace)
             }
             return@Box
         }
@@ -199,56 +201,56 @@ private fun LabStepPanel(
                 .width(420.dp)
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp))
-                .background(TechColors.Navy.copy(alpha = 0.97f))
-                .border(2.dp, TechColors.Cyan.copy(alpha = 0.8f), RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp))
+                .background(Color.White)
+                .border(1.dp, PanelLine, RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp))
         ) {
             // ── Header ────────────────────────────────────────────────────
             Row(
-                Modifier.fillMaxWidth().blueprintGrid().padding(horizontal = 14.dp, vertical = 10.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "LAB · " + stringResource(R.string.lab_group_n, st.run.groupNo).uppercase(),
-                        color = TechColors.Cyan, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 15.sp
+                        stringResource(R.string.lab_group_n, st.run.groupNo),
+                        color = PanelMuted, fontWeight = FontWeight.Medium, fontSize = 15.sp
                     )
                     Text(
                         if (step == null) stringResource(R.string.lab_panel_all_done_short)
                         else stringResource(R.string.lab_panel_step_k_n, k, total),
-                        color = Color.White, fontWeight = FontWeight.Black, fontSize = 26.sp
+                        color = PanelInk, fontWeight = FontWeight.SemiBold, fontSize = 24.sp
                     )
                 }
                 if (pending > 0) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.CloudUpload, null, tint = TechColors.LedAmber, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Filled.CloudUpload, null, tint = PanelAmber, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text(pending.toString(), color = TechColors.LedAmber, fontFamily = FontFamily.Monospace, fontSize = 16.sp)
+                        Text(pending.toString(), color = PanelAmber, fontFamily = FontFamily.Monospace, fontSize = 16.sp)
                     }
                     Spacer(Modifier.width(8.dp))
                 }
                 Surface(
                     onClick = { expanded = false },
                     shape = RoundedCornerShape(8.dp),
-                    color = Color.White.copy(alpha = 0.10f),
-                    border = BorderStroke(1.dp, TechColors.Cyan),
+                    color = PanelSoft,
+                    border = BorderStroke(1.dp, PanelLine),
                     modifier = Modifier.size(56.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.lab_panel_collapse),
-                            tint = Color.White, modifier = Modifier.size(36.dp))
+                            tint = PanelInk, modifier = Modifier.size(36.dp))
                     }
                 }
             }
             LinearProgressIndicator(
                 progress = { if (total == 0) 0f else st.run.completedStepIds.size.toFloat() / total },
                 modifier = Modifier.fillMaxWidth().height(6.dp),
-                color = TechColors.LedGreen, trackColor = Color.White.copy(alpha = 0.15f),
+                color = TechColors.LedGreen, trackColor = PanelSoft,
             )
 
             if (step == null) {
                 Column(Modifier.fillMaxWidth().weight(1f).padding(18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Icon(Icons.Filled.CheckCircle, null, tint = TechColors.LedGreen, modifier = Modifier.size(64.dp))
-                    Text(stringResource(R.string.lab_panel_all_done), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.lab_panel_all_done), color = PanelInk, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     LabBigButton(stringResource(R.string.lab_panel_go_report), onReport,
                         color = TechColors.LedGreen.copy(alpha = 0.95f), modifier = Modifier.fillMaxWidth())
                 }
@@ -258,10 +260,10 @@ private fun LabStepPanel(
                     Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text(step.title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 28.sp)
-                    Text(labMarkdown(step.instruction), color = Color.White.copy(alpha = 0.88f), fontSize = 17.sp, lineHeight = 24.sp)
+                    Text(step.title, color = PanelInk, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 28.sp)
+                    Text(labMarkdown(step.instruction), color = PanelInk2, fontSize = 17.sp, lineHeight = 24.sp)
                     if (!step.hint.isNullOrBlank()) {
-                        Text(labMarkdown("💡 " + step.hint), color = TechColors.LedAmber, fontSize = 16.sp, lineHeight = 22.sp)
+                        Text(labMarkdown("💡 " + step.hint), color = PanelAmber, fontSize = 16.sp, lineHeight = 22.sp)
                     }
                     EvidenceBox(st, step, capture,
                         onRecord = { LabStation.recordFrames(it) },
@@ -281,10 +283,10 @@ private fun LabStepPanel(
                             }
                         }
                     )
-                    message?.let { Text(it, color = TechColors.Cyan, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
+                    message?.let { Text(it, color = TechColors.Blue, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
 
                     // Công cụ
-                    Text(stringResource(R.string.lab_panel_tools), color = Color.White.copy(alpha = 0.6f),
+                    Text(stringResource(R.string.lab_panel_tools), color = PanelMuted,
                         fontSize = 14.sp, fontFamily = FontFamily.Monospace)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ToolButton(stringResource(R.string.lab_panel_open_raw), Icons.Filled.Terminal, Modifier.weight(1f), onOpenRaw)
@@ -323,14 +325,14 @@ private fun LabStepPanel(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (!satisfied) {
                             TextButton(onClick = { confirmOverride = true }, modifier = Modifier.heightIn(min = 56.dp)) {
-                                Text(stringResource(R.string.lab_panel_teacher_override), color = TechColors.LedAmber, fontSize = 16.sp)
+                                Text(stringResource(R.string.lab_panel_teacher_override), color = PanelAmber, fontSize = 16.sp)
                             }
                         }
                         Spacer(Modifier.weight(1f))
                         TextButton(onClick = { confirmPause = true }, modifier = Modifier.heightIn(min = 56.dp)) {
-                            Icon(Icons.Filled.Pause, null, tint = Color.White, modifier = Modifier.size(24.dp))
+                            Icon(Icons.Filled.Pause, null, tint = PanelInk, modifier = Modifier.size(24.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.lab_panel_pause), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.lab_panel_pause), color = PanelInk, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -375,11 +377,11 @@ private fun EvidenceBox(
     val have = LabRules.currentAmount(step, st.evidence)
     val need = LabRules.requiredAmount(step)
     val ok = LabRules.isStepSatisfied(step, st.evidence)
-    val color = if (ok) TechColors.LedGreen else TechColors.LedAmber
+    val color = if (ok) TechColors.LedGreen else PanelAmber
     Column(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .background(Color.White.copy(alpha = 0.07f))
+            .background(PanelSoft)
             .border(1.dp, color.copy(alpha = 0.7f), RoundedCornerShape(8.dp))
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -390,7 +392,7 @@ private fun EvidenceBox(
             EvidenceType.SCREENSHOT -> stringResource(R.string.lab_ev_screenshot, need) to stringResource(R.string.lab_unit_images)
             else -> stringResource(R.string.lab_ev_none) to ""
         }
-        Text(req, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text(req, color = PanelInk, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         if (step.evidenceType != EvidenceType.NONE) {
             Text("${if (ok) "✓" else "•"} $have / $need $unit", color = color, fontSize = 20.sp,
                 fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black)
@@ -408,7 +410,7 @@ private fun EvidenceBox(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.FiberManualRecord, null, tint = TechColors.LedRed, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.lab_panel_recording, left), color = Color.White, fontSize = 18.sp,
+                        Text(stringResource(R.string.lab_panel_recording, left), color = PanelInk, fontSize = 18.sp,
                             fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                         TextButton(onClick = onCancelRecord, modifier = Modifier.heightIn(min = 56.dp)) {
                             Text(stringResource(R.string.lab_cancel), color = TechColors.LedRed, fontSize = 16.sp)
@@ -422,12 +424,12 @@ private fun EvidenceBox(
                             Box(
                                 Modifier.size(width = 64.dp, height = 56.dp)
                                     .clip(RoundedCornerShape(6.dp))
-                                    .background(if (sel) TechColors.Cyan else Color.Transparent)
-                                    .border(1.5.dp, TechColors.Cyan, RoundedCornerShape(6.dp))
+                                    .background(if (sel) TechColors.Blue else Color.Transparent)
+                                    .border(1.5.dp, TechColors.Blue, RoundedCornerShape(6.dp))
                                     .clickable { seconds = s },
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("${s}s", color = if (sel) TechColors.Navy else Color.White, fontSize = 18.sp,
+                                Text("${s}s", color = if (sel) Color.White else PanelInk, fontSize = 18.sp,
                                     fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
                             }
                         }
@@ -435,11 +437,11 @@ private fun EvidenceBox(
                     LabBigButton(stringResource(R.string.lab_panel_record_n, seconds), { onRecord(seconds) },
                         icon = Icons.Filled.FiberManualRecord, color = TechColors.LedRed, height = 60.dp,
                         modifier = Modifier.fillMaxWidth(), fontSize = 18)
-                    Text(stringResource(R.string.lab_panel_record_hint), color = Color.White.copy(alpha = 0.6f), fontSize = 14.sp)
+                    Text(stringResource(R.string.lab_panel_record_hint), color = PanelMuted, fontSize = 14.sp)
                 }
             }
             EvidenceType.ACTIVE_TEST ->
-                Text(stringResource(R.string.lab_panel_active_hint), color = Color.White.copy(alpha = 0.7f), fontSize = 15.sp)
+                Text(stringResource(R.string.lab_panel_active_hint), color = PanelMuted, fontSize = 15.sp)
             EvidenceType.SCREENSHOT ->
                 LabBigButton(stringResource(R.string.lab_panel_screenshot), onScreenshot,
                     icon = Icons.Filled.CameraAlt, color = TechColors.Violet, height = 60.dp,
@@ -455,12 +457,12 @@ private fun ToolButton(label: String, icon: androidx.compose.ui.graphics.vector.
         onClick = onClick,
         modifier = modifier.heightIn(min = 72.dp),
         shape = RoundedCornerShape(8.dp),
-        color = Color.White.copy(alpha = 0.08f),
-        border = BorderStroke(1.5.dp, TechColors.Cyan.copy(alpha = 0.8f)),
+        color = PanelSoft,
+        border = BorderStroke(1.dp, PanelLine),
     ) {
         Column(Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Icon(icon, null, tint = TechColors.Cyan, modifier = Modifier.size(28.dp))
-            Text(label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineHeight = 16.sp)
+            Icon(icon, null, tint = TechColors.Blue, modifier = Modifier.size(28.dp))
+            Text(label, color = PanelInk, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineHeight = 16.sp)
         }
     }
 }
@@ -478,7 +480,7 @@ internal fun labMarkdown(src: String): androidx.compose.ui.text.AnnotatedString 
             val heading = headingRe.find(line)
             if (heading != null) {
                 line = line.substring(heading.range.last + 1)
-                pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.ExtraBold, color = TechColors.Cyan))
+                pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.ExtraBold, color = TechColors.Blue))
                 append(line.replace("**", ""))
                 pop()
                 return@forEachIndexed
@@ -490,3 +492,11 @@ internal fun labMarkdown(src: String): androidx.compose.ui.text.AnnotatedString 
             }
         }
     }
+
+// Bảng màu sáng cho panel bước (cùng tông với web)
+private val PanelInk = Color(0xFF1F2937)
+private val PanelInk2 = Color(0xFF37474F)
+private val PanelMuted = Color(0xFF607D8B)
+private val PanelSoft = Color(0xFFF1F5F9)
+private val PanelLine = Color(0xFFCFD8DC)
+private val PanelAmber = Color(0xFFB26A00)

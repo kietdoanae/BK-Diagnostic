@@ -1,20 +1,17 @@
 import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
-import { useInViewAnimation, fadeUp, fadeUpStagger, fadeUpItem } from '../shared/useInViewAnimation'
+import { useInViewAnimation, fadeUp, fadeUpItem } from '../shared/useInViewAnimation'
 import SectionHeader from '../shared/SectionHeader'
 
 /**
- * Showcase the vehicle support story: one shipped model (Ford Ranger 2019)
- * rendered as a hero card with a subtle aurora glow, plus a horizontally
- * marquee-ing strip of "coming soon" brands underneath.
+ * Vehicle support: the one configured model (Ford Ranger 2019 body-electronics
+ * bench) as a card with a subtle aurora glow, plus a one-line note that other
+ * models are added as JSON configs.
  */
 export default function VehicleSupport() {
   const { ref, inView } = useInViewAnimation()
   const { t } = useTranslation()
   const ready = t('landing.vehicles.ready', { returnObjects: true })
-  const roadmap = t('landing.vehicles.roadmap', { returnObjects: true })
-  // Duplicate for seamless loop
-  const roadmapRun = [...roadmap, ...roadmap]
 
   return (
     <motion.section
@@ -139,16 +136,6 @@ export default function VehicleSupport() {
                     {ready.label}
                   </span>
                 </div>
-                <div
-                  style={{
-                    fontSize: 11,
-                    color: 'rgba(255,255,255,0.55)',
-                    letterSpacing: 2,
-                    fontWeight: 700,
-                  }}
-                >
-                  {ready.year}
-                </div>
               </div>
 
               {/* Brand + model */}
@@ -169,13 +156,23 @@ export default function VehicleSupport() {
                     fontSize: 'clamp(28px, 4vw, 36px)',
                     fontWeight: 800,
                     lineHeight: 1.1,
-                    marginBottom: 18,
+                    marginBottom: 8,
                     background: 'linear-gradient(135deg, #fff 0%, #BFDBFE 100%)',
                     WebkitBackgroundClip: 'text',
                     WebkitTextFillColor: 'transparent',
                   }}
                 >
                   {ready.model}
+                </div>
+                <div
+                  style={{
+                    fontSize: 14,
+                    color: 'rgba(255,255,255,0.72)',
+                    fontWeight: 500,
+                    marginBottom: 18,
+                  }}
+                >
+                  {ready.sub}
                 </div>
 
                 {/* Tags row */}
@@ -207,62 +204,17 @@ export default function VehicleSupport() {
           </div>
         </motion.div>
 
-        {/* ───────── Roadmap marquee ───────── */}
-        <div style={{ marginTop: 48 }}>
-          <div
-            style={{
-              textAlign: 'center',
-              fontSize: 11,
-              fontWeight: 800,
-              letterSpacing: 2.4,
-              color: 'var(--ink-500)',
-              marginBottom: 18,
-            }}
-          >
-            {t('landing.vehicles.roadmapLabel')}
-          </div>
-
-          <div
-            style={{
-              position: 'relative',
-              overflow: 'hidden',
-              maskImage:
-                'linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent)',
-              WebkitMaskImage:
-                'linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent)',
-            }}
-          >
-            <motion.div
-              animate={{ x: ['0%', '-50%'] }}
-              transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
-              style={{ display: 'flex', gap: 14, width: 'max-content' }}
-            >
-              <motion.div
-                variants={fadeUpStagger}
-                style={{ display: 'flex', gap: 14 }}
-              >
-                {roadmapRun.map((v, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      padding: '10px 18px',
-                      borderRadius: 999,
-                      background: 'var(--paper)',
-                      border: '1px dashed var(--rule)',
-                      color: 'var(--ink-700)',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      whiteSpace: 'nowrap',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {v}
-                  </div>
-                ))}
-              </motion.div>
-            </motion.div>
-          </div>
-        </div>
+        <p
+          style={{
+            textAlign: 'center',
+            fontSize: 14,
+            color: 'var(--ink-500)',
+            margin: '28px auto 0',
+            maxWidth: 640,
+          }}
+        >
+          {t('landing.vehicles.moreNote')}
+        </p>
       </div>
 
       <style>{`

@@ -58,3 +58,7 @@ tr4021.pdf
 
 # Local website mockup
 website/
+
+# Local caches and backups (not source)
+.kotlin/
+_backup/

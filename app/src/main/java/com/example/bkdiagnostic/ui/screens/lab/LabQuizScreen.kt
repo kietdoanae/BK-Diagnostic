@@ -197,7 +197,7 @@ private fun PickName(ui: QuizUi, phase: String, onPick: (ClassStudent) -> Unit) 
                     passedPre -> stringResource(R.string.lab_quiz_already_passed) to TechColors.LedGreen
                     noLeft -> stringResource(R.string.lab_err_no_attempts) to TechColors.LedRed
                     phase == "post" && used > 0 -> stringResource(R.string.lab_quiz_done_post) to TechColors.Violet
-                    used > 0 -> stringResource(R.string.lab_quiz_not_passed) to TechColors.LedAmber
+                    used > 0 -> stringResource(R.string.lab_quiz_not_passed) to TechColors.AmberText
                     else -> stringResource(R.string.lab_quiz_not_taken) to c.secondaryText
                 }
                 Card(
@@ -364,7 +364,7 @@ private fun Result(ui: QuizUi, phase: String, onNext: () -> Unit) {
             }
             Text(stringResource(R.string.lab_quiz_attempts_left, left), fontSize = 20.sp, color = c.secondaryText)
             if (phase == "pre" && !passed && left > 0) {
-                Text(stringResource(R.string.lab_quiz_retry_hint), fontSize = 18.sp, color = TechColors.LedAmber)
+                Text(stringResource(R.string.lab_quiz_retry_hint), fontSize = 18.sp, color = TechColors.AmberText)
             }
             LabBigButton(stringResource(R.string.lab_quiz_next_student), onNext, height = 80.dp,
                 modifier = Modifier.width(560.dp), fontSize = 22)

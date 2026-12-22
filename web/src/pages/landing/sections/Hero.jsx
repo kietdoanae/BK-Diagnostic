@@ -34,8 +34,10 @@ function useTypewriter(texts, speed = 60, pause = 2000) {
         setDisplay(current.slice(0, charIdx - 1))
       }, speed / 2)
     } else if (isDeleting && charIdx === 0) {
-      setIsDeleting(false)
-      setTextIdx((textIdx + 1) % texts.length)
+      timer = setTimeout(() => {
+        setIsDeleting(false)
+        setTextIdx((textIdx + 1) % texts.length)
+      }, speed)
     }
 
     return () => clearTimeout(timer)
@@ -45,26 +47,27 @@ function useTypewriter(texts, speed = 60, pause = 2000) {
 }
 
 /* ── Floating particles ─────────────────────────────────── */
-function FloatingParticles() {
-  const particles = useMemo(() =>
-    Array.from({ length: 20 }, (_, i) => ({
-      id: i,
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: Math.random() * 4 + 2,
-      duration: Math.random() * 8 + 6,
-      delay: Math.random() * 3,
-      opacity: Math.random() * 0.3 + 0.1,
-    })), [])
+// Generated once at module load (not during render) so the component stays pure.
+const PARTICLES = Array.from({ length: 20 }, (_, i) => ({
+  id: i,
+  x: Math.random() * 100,
+  y: Math.random() * 100,
+  size: Math.random() * 4 + 2,
+  duration: Math.random() * 8 + 6,
+  delay: Math.random() * 3,
+  opacity: Math.random() * 0.3 + 0.1,
+  drift: Math.random() * 20 - 10,
+}))
 
+function FloatingParticles() {
   return (
     <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
-      {particles.map((p) => (
+      {PARTICLES.map((p) => (
         <motion.div
           key={p.id}
           animate={{
             y: [0, -30, 0],
-            x: [0, Math.random() * 20 - 10, 0],
+            x: [0, p.drift, 0],
             opacity: [p.opacity, p.opacity * 2, p.opacity],
           }}
           transition={{
@@ -113,11 +116,11 @@ function GradientText({ children, style }) {
 export default function Hero() {
   const { t } = useTranslation()
   const typewriterTexts = useMemo(() => [
-    'CAN Bus',
+    'CAN',
     'OBD-II',
-    'STM32',
+    'ISO-TP',
     'UART',
-    'MCP2515',
+    'SPI',
   ], [])
   const typewriterDisplay = useTypewriter(typewriterTexts, 80, 1500)
 
@@ -174,20 +177,19 @@ export default function Hero() {
         </motion.div>
 
         <motion.h1 variants={fadeUpItem} style={{
-          fontSize: 'clamp(36px, 6vw, 56px)',
+          fontSize: 'clamp(30px, 5vw, 50px)',
           fontWeight: 800,
           lineHeight: 1.15,
           margin: '0 0 20px',
           letterSpacing: '-0.02em',
-          maxWidth: 800,
+          maxWidth: 1080,
+          textWrap: 'balance',
           marginLeft: 'auto',
           marginRight: 'auto',
         }}>
-          <GradientText>
-            {t('landing.hero.title').split('\n').map((line, i) => (
-              <span key={i}>{line}{i === 0 && <br />}</span>
-            ))}
-          </GradientText>
+          {t('landing.hero.title').split('\n').map((line, i) => (
+            <GradientText key={i} style={{ display: 'block', textWrap: 'balance' }}>{line}</GradientText>
+          ))}
         </motion.h1>
 
         {/* Typewriter subtitle */}
@@ -198,7 +200,7 @@ export default function Hero() {
           marginBottom: 16,
           minHeight: '1.5em',
         }}>
-          <span style={{ color: 'var(--ink-500, #4B5563)', fontWeight: 500 }}>Protocols: </span>
+          <span style={{ color: 'var(--ink-500, #4B5563)', fontWeight: 500 }}>{t('landing.hero.protocolsLabel')} </span>
           <span style={{ fontFamily: 'var(--font-mono)' }}>{typewriterDisplay}</span>
           <motion.span
             animate={{ opacity: [1, 0, 1] }}
@@ -213,6 +215,7 @@ export default function Hero() {
           color: 'var(--ink-700)',
           maxWidth: 720,
           margin: '0 auto 32px',
+          textWrap: 'balance',
         }}>
           {t('landing.hero.desc')}
         </motion.p>
@@ -263,7 +266,7 @@ export default function Hero() {
           transition={{ duration: 0.3 }}
         >
           <PlaceholderImage
-            path="hero/sa-ban-overview.jpg"
+            path="hero/bk-diagnostic-system.webp"
             alt={t('landing.hero.imgAlt')}
             ratio="16/9"
             caption={t('landing.hero.imgCaption')}

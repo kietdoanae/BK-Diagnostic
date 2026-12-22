@@ -106,7 +106,12 @@ class LabSessionViewModel(private val sessionId: String) : ViewModel() {
 
     private var shownOnce = false
     /** Gọi mỗi lần màn hình hiện lại (vd quay về từ quiz / thực hành) — lần đầu đã tải trong init. */
-    fun onShown() { if (shownOnce) refresh() else shownOnce = true }
+    fun onShown() {
+        if (!shownOnce) { shownOnce = true; return }
+        refresh()
+        // Lệnh tạm dừng/kết thúc nhóm có thể ghi lên server chậm hơn lúc quay lại màn này: tải lại thêm một lần.
+        viewModelScope.launch { kotlinx.coroutines.delay(1500); refresh() }
+    }
 
     fun refresh() {
         _ui.update { it.copy(loading = it.session == null, error = null) }

@@ -2,22 +2,23 @@
 -- TR4021 Lab Content v3 (Active Test + Raw Monitor). Spec: docs/superpowers/specs/2026-12-12-lab-content-tr4021-v3-design.md
 BEGIN;
 
--- ═══ LAB-01 — Thiết bị chẩn đoán & mạng CAN trên bench ═══
+-- ═══ LAB-01 — Thiết bị chẩn đoán và mạng CAN trên bench ═══
 INSERT INTO public.labs (code, title, description, order_index, pre_quiz_pass_threshold, is_published)
-VALUES ('LAB-01', $md$Thiết bị chẩn đoán & mạng CAN trên bench$md$, $md$### Chuẩn đầu ra
-- **CĐR01** – Đo, kiểm tra được tín hiệu điện áp của các cảm biến/phần tử chấp hành và thông số vận hành của động cơ. Trong bài này: đo và đọc các thông số đặc trưng của mạng CAN trên bench như tốc độ bus, chu kỳ frame, số ID, chiều truyền; so sánh chìa OFF và ON. Ứng với CĐR1.3, CĐR1.5, CĐR1.6, CĐR1.9, CĐR1.10.
-- **CĐR02** – Sử dụng an toàn, đúng kỹ thuật các dụng cụ/thiết bị đo. Trong bài này: kết nối và sử dụng đúng thiết bị chẩn đoán gồm tablet, VCI STM32/MCP2515 và Raw Monitor; đọc điện áp trên màn hình nguồn bench. Ứng với CĐR2.1, CĐR2.2.
-- **CĐR03** – Cải thiện khả năng làm việc nhóm. Trong bài này: phân vai đo, thao tác app, ghi số liệu trong nhóm. Ứng với CĐR3.1, CĐR3.2.
-- **CĐR04** – Viết được một bài báo cáo thí nghiệm hoàn chỉnh. Trong bài này: báo cáo có bảng số liệu và nhận xét. Ứng với CĐR4.1, CĐR4.3.
-- **CĐR05** – Tuân thủ các quy định đặt ra khi thực hiện thí nghiệm. Trong bài này: kiểm tra an toàn điện trước khi cấp nguồn cho bench về cực tính và điện áp 12 V; làm 5S khi kết thúc. Ứng với CĐR5.1, CĐR5.3.
+VALUES ('LAB-01', $md$Thiết bị chẩn đoán và mạng CAN trên bench$md$, $md$### Chuẩn đầu ra
+- **CĐR01** – Đo, kiểm tra được tín hiệu điện áp của các cảm biến/phần tử chấp hành và thông số vận hành của động cơ. Trong bài này: đo và giải thích tốc độ bus, chu kỳ frame, số CAN ID, chiều truyền của frame khi chìa khóa OFF và ON; tính tải bus; làm đúng trình tự thí nghiệm. Ứng với CĐR1.3, CĐR1.5, CĐR1.6, CĐR1.8, CĐR1.9, CĐR1.10.
+- **CĐR02** – Sử dụng an toàn, đúng kỹ thuật các dụng cụ/thiết bị đo. Trong bài này: kết nối đúng chuỗi máy tính bảng – CP2102 – STM32 – MCP2515 – bus CAN; dùng đúng VCI và Raw Monitor; nhận biết sai lệch của chu kỳ đo so với chu kỳ danh định. Ứng với CĐR2.1, CĐR2.2, CĐR2.3.
+- **CĐR03** – Cải thiện khả năng làm việc nhóm. Trong bài này: phân vai trong nhóm khi đo và ghi số liệu. Ứng với CĐR3.1, CĐR3.2.
+- **CĐR04** – Viết được một bài báo cáo thí nghiệm hoàn chỉnh. Trong bài này: trình bày bảng số liệu, biểu đồ và nhận xét trong báo cáo. Ứng với CĐR4.1, CĐR4.2, CĐR4.3.
+- **CĐR05** – Tuân thủ các quy định đặt ra khi thực hiện thí nghiệm. Trong bài này: kiểm tra điện áp và cực tính nguồn 12 V trước khi cấp nguồn; thực hiện 5S khi kết thúc. Ứng với CĐR5.1, CĐR5.3.
 
 ### Thiết bị
 - Bench Ford Ranger: cụm đồng hồ (IPC) + BCM + cụm chìa khóa
-- VCI: CP2102 + STM32F103 + MCP2515, tablet chạy app BK Diagnostic
+- VCI: CP2102 + STM32F103 + MCP2515, máy tính bảng chạy app BK Diagnostic
 - Nguồn bench 12 V có màn hình hiển thị điện áp
 
 ### Thời lượng (3 giờ, kể cả chuẩn bị)
-Chuẩn bị bench 15' → Pre-quiz 15' → Lý thuyết 25' → Thực hành 1,5 h → Post-quiz 15' → Báo cáo nhóm 20'$md$, 1, 60, true)
+Chuẩn bị bench, phân vai 15' → Kiểm tra đầu vào 15' → Ôn lý thuyết nền 25' → Thực hành 1,5 giờ → Câu hỏi báo cáo nhóm + kiểm tra cuối giờ 25' → Thu dọn, trả bench 10'.
+Thời lượng tính cho một nhóm trên một bench. Mỗi nhóm cần một bench; lớp có nhiều nhóm mà chỉ có một bench thì chia thành nhiều buổi.$md$, 1, 60, true)
 ON CONFLICT (code) DO UPDATE SET title = EXCLUDED.title, description = EXCLUDED.description,
   order_index = EXCLUDED.order_index, pre_quiz_pass_threshold = EXCLUDED.pre_quiz_pass_threshold,
   is_published = EXCLUDED.is_published, updated_at = now();
@@ -25,132 +26,152 @@ DELETE FROM public.lab_steps s WHERE s.lab_id = (SELECT id FROM public.labs WHER
   AND NOT EXISTS (SELECT 1 FROM public.run_evidence e WHERE e.step_id = s.id)
   AND NOT EXISTS (SELECT 1 FROM public.group_runs r WHERE r.current_step_id = s.id OR s.id = ANY(r.completed_step_ids));
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 1, $md$Lý thuyết nền$md$, $md$### Chuẩn đầu ra: CĐR1.2, CĐR1.3, CĐR2.1, CĐR5.3
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 1, $md$Lý thuyết nền$md$, $md$### Chuẩn đầu ra: CĐR1.3, CĐR2.1, CĐR5.3
 Trong bước này: nắm cấu trúc mạng CAN trên bench và cách thiết bị chẩn đoán "nghe" mạng trước khi thực hành.
 
 ### Mạng CAN trên bench
-- Bench gồm **IPC + BCM + cụm chìa khóa**, nối chung 1 bus CAN gồm 2 dây **CAN-H** và **CAN-L**.
-- Tốc độ bus: **500 kbps**, ID **11-bit** (0x000–0x7FF), mỗi frame có **DLC = 8 byte** dữ liệu.
-- Tín hiệu vi sai: ở trạng thái lặn (recessive) cả CAN-H và CAN-L khoảng **2,5 V**; trạng thái trội (dominant) CAN-H khoảng **3,5 V**, CAN-L khoảng **1,5 V**.
-- Mọi nút trên bus phải cùng tốc độ. Sai tốc độ → không đọc được frame hoặc chỉ thấy lỗi.
+- Bench gồm cụm đồng hồ IPC, BCM và cụm chìa khóa, nối chung một bus CAN hai dây **CAN-H** và **CAN-L**.
+- Bus có sẵn hai **điện trở đầu cuối 120 Ω**, một trong hộp mô hình và một trên module MCP2515. Hai điện trở mắc song song nên điện trở tương đương giữa CAN-H và CAN-L khoảng 60 Ω. Trong bài chỉ quan sát, không gắn thêm điện trở.
+- Bus chạy ở tốc độ **500 kbps**, nên mỗi bit dài 1/500 000 s, tức **2 µs**. Bench dùng ID chuẩn **11 bit**, có giá trị từ 0x000 đến 0x7FF. Phần lớn frame trên bench có DLC bằng 8, tức mang **8 byte dữ liệu**.
+- CAN truyền tín hiệu vi sai. Ở trạng thái lặn (recessive), CAN-H và CAN-L cùng khoảng **2,5 V**. Ở trạng thái trội (dominant), CAN-H lên khoảng **3,5 V** và CAN-L xuống khoảng **1,5 V**. Bộ thu chỉ xét hiệu điện áp giữa hai dây, nên nhiễu tác động đồng thời lên cả hai dây gần như bị triệt tiêu.
+- Mọi nút trên bus phải chạy cùng tốc độ. Nút đặt sai tốc độ không đọc được frame nào, chỉ thấy lỗi.
+- Bench không có ECU động cơ, nên bài này chỉ dùng Raw Monitor và Active Test.
+
+### Cấu trúc frame CAN 2.0A
+- Một frame dữ liệu chuẩn gồm lần lượt: bit bắt đầu SOF; trường phân xử gồm 11 bit ID và bit RTR; trường điều khiển gồm bit IDE, bit dự trữ r0 và 4 bit DLC; trường dữ liệu từ 0 đến 8 byte; trường CRC 15 bit kèm 1 bit phân cách; trường ACK 2 bit; cuối cùng là 7 bit kết thúc EOF.
+- Với 8 byte dữ liệu, frame dài 1 + 12 + 6 + 64 + 16 + 2 + 7 = 108 bit. Giữa hai frame còn có 3 bit nghỉ, nên mỗi frame chiếm 111 bit thời gian trên bus.
+- Khi nhiều nút cùng phát, bus phân xử theo từng bit của ID. Bit trội 0 thắng bit lặn 1. Nút nào phát bit lặn mà đọc về bit trội sẽ dừng phát và chờ lượt sau. Vì vậy ID có giá trị nhỏ hơn được ưu tiên cao hơn, còn frame thắng vẫn truyền tiếp mà không bị hỏng.
+- Sau 5 bit liên tiếp cùng mức, bộ phát chèn thêm một bit ngược mức để bộ thu giữ đồng bộ. Đó là bit nhồi. Quy tắc này áp dụng từ SOF đến hết trường CRC, nên frame 8 byte có thể dài thêm tối đa 24 bit.
 
 ### Chuỗi thiết bị chẩn đoán (VCI)
-- **Tablet** (app BK Diagnostic) → cáp USB OTG → **CP2102** (chuyển USB sang UART) → **STM32F103** (vi điều khiển, xử lý lệnh) → SPI → **MCP2515** (bộ điều khiển CAN) → bus CAN của bench.
-- App gửi lệnh đặt tốc độ CAN ngay khi kết nối USB (mặc định 500 kbps).
+- Lệnh đi từ **máy tính bảng** chạy app BK Diagnostic qua cáp USB OTG tới **CP2102**. CP2102 chuyển USB sang UART 460 800 bps để nối với vi điều khiển **STM32F103**. STM32 điều khiển **MCP2515** qua SPI. MCP2515 là bộ điều khiển CAN, cùng bộ thu phát **TJA1050** nối ra bus CAN của bench.
+- VCI lấy nguồn từ máy tính bảng qua cáp USB OTG, không có nguồn riêng.
+- Tốc độ CAN chọn trong **Settings → CAN Bus Speed**, mặc định 500 kbps. App chỉ gửi lệnh đặt tốc độ cho VCI lúc kết nối, nên sau khi đổi tốc độ phải bấm **Disconnect** rồi **Connect** thì VCI mới chạy tốc độ mới.
 
-### Thông số đặc trưng cần đọc (Ch.3)
-- **Chu kỳ frame**: phần lớn ECU phát frame **định kỳ (broadcast)**. Cột **DELAY** trong Raw Monitor là thời gian tính từ frame trước có cùng CAN ID và cùng chiều; DELAY đều khoảng 100 ms nghĩa là ~10 frame/s.
-- **RATE**: tổng số frame/giây trên bus. **UNIQUE IDs**: số CAN ID khác nhau đang có.
-- **Chiều truyền**: **▲ REQUEST** = frame app gửi xuống bus (TX); **▼ RESPONSE** = frame VCI nhận từ bus (RX).
+### Thông số đặc trưng cần đọc
+- **Chu kỳ frame**: phần lớn ECU phát frame theo chu kỳ cố định, gọi là phát định kỳ (broadcast). Cột **DELAY** trong Raw Monitor là thời gian tính từ frame trước có cùng CAN ID và cùng chiều. Nếu DELAY của một ID luôn khoảng 100 ms thì ID đó phát khoảng 10 frame mỗi giây.
+- **Chiều truyền**: bộ lọc **ALL** hiện mọi frame. Bộ lọc **▲ REQUEST** chỉ hiện frame app gửi xuống bus, gọi là frame TX. Bộ lọc **▼ RESPONSE** chỉ hiện frame VCI nhận từ bus, gọi là frame RX.
+- **FRAMES** là số frame đang hiện theo bộ lọc, đếm từ lần bấm **CLEAR** gần nhất.
+- **RATE** là số frame mỗi giây của danh sách đang hiện, tính trung bình trong 2 s gần nhất. Khi chọn ALL, RATE gồm cả frame nhận từ bus lẫn frame app gửi. Khi bấm **PAUSE**, ô RATE chỉ hiện dấu gạch ngang.
+- **UNIQUE IDs** là số CAN ID khác nhau trong danh sách đang hiện, cộng dồn từ lần CLEAR gần nhất.
+- Raw Monitor chỉ giữ **50.000 frame gần nhất**. Nên bấm CLEAR trước mỗi lần đo để số liệu gọn.
+- **Tải bus** là phần trăm thời gian bus bận truyền frame. Bỏ qua bit nhồi, tải bus (%) ≈ RATE × 111 / 500 000 × 100. Bit nhồi làm frame dài thêm nên tải thật cao hơn con số này một ít.
 
-### An toàn điện (CĐR05)
-- Đọc điện áp trên màn hình nguồn bench và kiểm tra **cực tính** (dây đỏ ở cọc +, dây đen ở cọc −) **trước** khi cấp nguồn. Đảo cực có thể làm hỏng BCM/IPC ngay.
-- Chỉ tháo/lắp giắc khi đã **ngắt nguồn**. Không để dây hở chạm khung kim loại.$md$, 'none', 0, $md$Đọc kỹ phần chuỗi thiết bị và ý nghĩa ▲ REQUEST / ▼ RESPONSE — sẽ dùng ở mọi bước sau.$md$)
+### An toàn điện và 5S
+- Trước khi cấp điện cho bench, đọc điện áp trên màn hình nguồn và kiểm tra **cực tính**: dây đỏ ở cọc +, dây đen ở cọc −. Đảo cực có thể làm hỏng BCM hoặc IPC ngay.
+- Chỉ tháo, lắp giắc khi đã **ngắt nguồn**. Không để dây hở chạm khung kim loại.
+- 5S gồm Sàng lọc, Sắp xếp, Sạch sẽ, Săn sóc và Sẵn sàng.$md$, 'none', 0, $md$RATE và UNIQUE IDs luôn tính theo bộ lọc đang chọn. Đổi bộ lọc thì hai số này đổi theo, dù lưu lượng trên bus không đổi.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 2, $md$Kiểm tra an toàn trước khi cấp nguồn$md$, $md$### Chuẩn đầu ra: CĐR5.1, CĐR5.3
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 2, $md$Kiểm tra an toàn trước khi cấp nguồn$md$, $md$### Chuẩn đầu ra: CĐR1.8, CĐR2.2, CĐR5.1, CĐR5.3
 Trong bước này: xác nhận bench an toàn trước khi cấp điện.
 
 ### Các bước
 1. Ngắt nguồn bench, chìa khóa ở **OFF**.
-2. Kiểm tra dây nguồn: dây đỏ (+) và đen (−) đúng cực, không hở, không chạm khung.
-3. Chìa khóa vẫn ở **OFF**, bật nguồn bench và đọc điện áp trên màn hình nguồn. Ghi giá trị đọc được.
-4. Kiểm tra giắc CAN-H / CAN-L tại VCI cắm chắc, không lỏng.
-5. Sắp xếp khu vực làm việc gọn gàng (5S): dụng cụ không dùng để ngoài bàn.
+2. Kiểm tra dây nguồn: dây đỏ ở cọc +, dây đen ở cọc −, không hở, không chạm khung.
+3. Kiểm tra giắc CAN-H, CAN-L tại VCI và tại hộp mô hình cắm chắc, không lỏng. Quan sát hai điện trở 120 Ω gắn sẵn, không gắn thêm.
+4. Đọc điện áp không tải. Nếu bộ nguồn có nút bật/tắt ngõ ra riêng, bật bộ nguồn nhưng giữ ngõ ra ở OFF rồi đọc điện áp. Nếu không có nút này, rút giắc nguồn bench ra, bật bộ nguồn, đọc điện áp không tải rồi tắt bộ nguồn. Ghi giá trị đọc được.
+5. Sàng lọc theo 5S: trên bàn chỉ để dụng cụ dùng cho bài.
 
 ### Kết quả cần ghi
 - Điện áp nguồn đọc được (V) và cực tính (đúng / sai).
-- Chụp ảnh màn hình nguồn bench và chỗ đấu dây ở cọc nguồn để nộp ở phần báo cáo nhóm.$md$, 'none', 0, $md$Điện áp nguồn 12 V hợp lý nằm khoảng 12–14 V. Nếu màn hình nguồn báo quá dòng hoặc điện áp tụt mạnh, ngắt nguồn ngay và kiểm tra lại dây.$md$)
+- Tình trạng dây nguồn, giắc CAN và điện trở đầu cuối.$md$, 'none', 0, $md$Điện áp nguồn 12 V hợp lý nằm khoảng 12–14 V. Nếu màn hình nguồn báo quá dòng hoặc điện áp tụt mạnh, ngắt nguồn ngay và kiểm tra lại dây.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
 VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 3, $md$Kết nối VCI và kiểm tra trạng thái$md$, $md$### Chuẩn đầu ra: CĐR2.1, CĐR2.2
-Trong bước này: kết nối đúng chuỗi tablet → CP2102 → STM32 → MCP2515 → bus.
+Trong bước này: kết nối đúng chuỗi máy tính bảng → CP2102 → STM32 → MCP2515 → bus.
 
 ### Các bước
-1. Cấp nguồn bench. Quan sát đèn trên STM32 và MCP2515.
-2. Cắm cáp USB OTG từ tablet vào VCI. Cho phép app truy cập thiết bị USB nếu được hỏi.
-3. Mở **Raw Monitor**. Kiểm tra thanh trạng thái hiện **USB CONNECTED / ONLINE**.
-4. Kiểm tra tốc độ CAN đang là **500 kbps**.
-5. Bấm **Chụp màn hình** trong panel lab.
+1. Cấp điện cho bench: bật ngõ ra của bộ nguồn. Nếu ở bước trước đã rút giắc nguồn bench thì cắm lại giắc khi bộ nguồn đang tắt, rồi mới bật bộ nguồn. Đọc lại điện áp trên màn hình nguồn khi bench đã có tải.
+2. Cắm cáp USB OTG từ máy tính bảng vào VCI, cho phép app truy cập thiết bị USB nếu Android hỏi. VCI lấy nguồn qua cáp này; quan sát đèn báo trên VCI nếu có.
+3. Bấm **Connect** cạnh ô trạng thái VCI trên thanh tiêu đề, rồi trên panel bấm **Open Raw Monitor**. Kiểm tra Raw Monitor hiện **VCI Online**.
+4. Vào **Settings → CAN Bus Speed**, xác nhận đang là **500 kbps**. Nếu phải đổi, bấm **Disconnect** rồi **Connect** để VCI nhận tốc độ mới.
+5. Quay lại Raw Monitor, bấm **Take screenshot** trên panel.
 
 ### Kết quả cần ghi
-- Trạng thái kết nối và tốc độ CAN.
-- Mô tả đèn báo trên STM32 / MCP2515 khi có nguồn.$md$, 'screenshot', 1, $md$Không thấy USB CONNECTED: rút cắm lại cáp OTG, kiểm tra nguồn VCI.$md$)
+- Trạng thái VCI, Online hay Offline, và tốc độ CAN.
+- Đèn báo trên VCI sau khi cắm cáp (nếu có).$md$, 'screenshot', 1, $md$Vẫn hiện VCI Offline: rút ra cắm lại cáp OTG, kiểm tra đầu cắm rồi bấm Connect lần nữa. Cáp lỏng thì VCI mất cả nguồn lẫn kết nối.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 4, $md$Nghe lưu lượng nền: chìa khóa OFF và ON$md$, $md$### Chuẩn đầu ra: CĐR1.5, CĐR1.6, CĐR1.10
-Trong bước này: so sánh lưu lượng CAN khi chìa khóa OFF và ON — chỉ nghe, không gửi gì.
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 4, $md$Nghe lưu lượng nền: chìa khóa OFF và ON$md$, $md$### Chuẩn đầu ra: CĐR1.5, CĐR1.6, CĐR1.10, CĐR3.1, CĐR3.2
+Trong bước này: so sánh lưu lượng CAN khi chìa khóa OFF và ON. Chỉ nghe, không gửi gì.
 
 ### Các bước
-1. Trong Raw Monitor chọn filter **▼ RESPONSE**, bấm **CLEAR**.
-2. Chìa khóa **OFF**: quan sát 30 giây. Ghi lại **FRAMES**, **RATE**, **UNIQUE IDs**.
-3. Bấm **CLEAR**, xoay chìa khóa sang **ON**.
-4. Trong panel lab bấm **Ghi N giây**, chọn **30 giây**.
-5. Ghi lại FRAMES, RATE, UNIQUE IDs khi chìa ON.
+1. Phân vai: một bạn xoay chìa khóa, một bạn thao tác máy tính bảng, một bạn bấm giờ và ghi số liệu.
+2. Chìa khóa **OFF**. Trong Raw Monitor chọn bộ lọc **▼ RESPONSE**, bấm **CLEAR** và bắt đầu bấm giờ.
+3. Trong 30 giây, đọc **RATE** 3 lần khi màn hình đang LIVE (khoảng giây 10, 20, 30), lấy trung bình.
+4. Tới giây 30 bấm **PAUSE**, đọc **FRAMES** và **UNIQUE IDs**. Đọc xong bấm **RESUME**.
+5. Xoay chìa khóa sang **ON**, chờ khoảng 5 giây, bấm **CLEAR** rồi làm lại bước 3 và 4.
+6. Giữ chìa ON. Trên panel chọn **30s** rồi bấm **Record 30 s**. Ghi số frame app báo khi ghi xong.
 
 ### Kết quả cần ghi
-- Bảng so sánh OFF / ON: số frame, RATE, UNIQUE IDs.
-- Nhận xét: trạng thái chìa khóa ảnh hưởng thế nào đến lưu lượng bus?$md$, 'raw_frames', 20, $md$Nếu bus im lặng khi chìa ON, kiểm tra tốc độ 500 kbps và giắc CAN; báo GV nếu vẫn không có frame.$md$)
+- Bảng so sánh OFF / ON: FRAMES, RATE trung bình, UNIQUE IDs.
+- Số frame của bản ghi Record 30 s khi chìa ON.
+- Nhận xét: trạng thái chìa khóa ảnh hưởng thế nào đến lưu lượng bus?$md$, 'raw_frames', 20, $md$RATE chỉ tính các frame đang hiện theo bộ lọc. Nếu bus im lặng khi chìa ON, kiểm tra CAN Bus Speed 500 kbps và giắc CAN; báo GV nếu vẫn không có frame.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 5, $md$Xác định chu kỳ và danh sách ID$md$, $md$### Chuẩn đầu ra: CĐR1.3, CĐR1.9 · Ch.3
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 5, $md$Xác định chu kỳ và danh sách ID$md$, $md$### Chuẩn đầu ra: CĐR1.3, CĐR1.9, CĐR4.1, CĐR4.2
 Trong bước này: đọc thông số đặc trưng của các frame định kỳ do các ECU trên bench phát ra.
 
 ### Các bước
-1. Giữ chìa ON, filter **▼ RESPONSE**.
-2. Chọn **5 CAN ID** xuất hiện nhiều nhất.
-3. Với mỗi ID, xem cột **DELAY** của nhiều frame liên tiếp, ghi chu kỳ trung bình (ms).
-4. Ghi byte nào thay đổi theo thời gian, byte nào luôn cố định.
-5. Chụp màn hình Raw Monitor có thanh thống kê.
+1. Giữ chìa ON, bộ lọc **▼ RESPONSE**.
+2. Bấm **PAUSE**, đếm số lần mỗi ID xuất hiện trong một màn hình, chọn **5 CAN ID** xuất hiện nhiều nhất.
+3. Vẫn để PAUSE. Với mỗi ID, đọc cột **DELAY** ở 3 frame khác nhau, tính chu kỳ trung bình (ms) và số frame/s = 1000 / chu kỳ.
+4. So các frame của cùng một ID trên màn hình, ghi byte nào thay đổi theo thời gian, byte nào luôn cố định. Đọc xong bấm **RESUME**.
+5. Bấm **Take screenshot** khi màn hình có thanh thống kê và các ID đã chọn.
 
 ### Kết quả cần ghi
 - Bảng: CAN ID, chu kỳ (ms), số frame/giây, byte thay đổi.
-- ID nào có chu kỳ nhanh nhất? Chậm nhất?$md$, 'screenshot', 1, $md$Số frame/giây ≈ 1000 / chu kỳ (ms). Chỉ ghi các ID bạn thật sự thấy trên màn hình.$md$)
+- ID nào có chu kỳ nhanh nhất? Chậm nhất? Biểu đồ cột vẽ ở báo cáo.$md$, 'screenshot', 1, $md$DELAY của một ID dao động mạnh giữa 3 lần đọc thì đọc thêm vài frame rồi lấy trung bình. Chỉ ghi các ID thật sự thấy trên màn hình.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 6, $md$Phân biệt frame TX của app và RX từ bus$md$, $md$### Chuẩn đầu ra: CĐR2.1
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 6, $md$Phân biệt frame TX của app và RX từ bus$md$, $md$### Chuẩn đầu ra: CĐR2.1, CĐR2.3
 Trong bước này: phân biệt frame do app gửi (▲ REQUEST) và frame nhận từ bus (▼ RESPONSE).
 
 ### Các bước
-1. Mở **Active Test**, bấm icon **Bật tắt taplo** (wakeup_taplo) để bật.
-2. Quay lại Raw Monitor, chọn filter **▲ REQUEST**.
-3. Quan sát CAN ID **0x3B3** và cột DELAY (app gửi lặp khoảng **10 ms**/frame).
-4. Trong panel lab bấm **Ghi N giây**, chọn **5 giây**.
-5. Chuyển filter về **▼ RESPONSE** rồi so sánh với ▲ REQUEST.
-6. Tắt icon Bật tắt taplo trong Active Test.
+1. Trên panel bấm **Open Active Test**. Bấm icon **Cluster wake-up** (biểu tượng ON/OFF) để bật. Lệnh bật được lưu làm bằng chứng của bước.
+2. Bấm **Open Raw Monitor**, chọn bộ lọc **▲ REQUEST**, bấm **CLEAR**.
+3. Quan sát CAN ID **0x3B3** và ghi 8 byte dữ liệu. App gửi lặp frame này với chu kỳ danh định **10 ms**.
+4. Bấm **PAUSE**, đọc DELAY của 3 frame 0x3B3, tính chu kỳ trung bình và sai lệch so với 10 ms (%). Bấm **RESUME**.
+5. Đọc RATE ở **▲ REQUEST**, rồi chuyển sang **▼ RESPONSE** đọc RATE để so sánh.
+6. Trở lại Active Test, bấm icon Cluster wake-up lần nữa để tắt. Về Raw Monitor, chọn ▲ REQUEST, ghi 8 byte của 0x3B3. Bấm **PAUSE** đọc DELAY của 3 frame 0x3B3, rồi bấm **RESUME** và đọc RATE.
+
+### Lưu ý
+- Tắt icon không làm app ngừng phát. App chuyển sang gửi frame OFF của 0x3B3, có B0 bằng 0x10, vẫn lặp mỗi 10 ms. Các luồng phát chỉ dừng khi rút cáp OTG hoặc khi vào màn OBD-II; trong bài này không dùng OBD-II.
+- Khi mở Active Test lúc VCI đã kết nối, app gửi một lần chuỗi frame đánh thức cụm đồng hồ (SOURCE = active_test). Vì vậy ở ▲ REQUEST có thể thấy thêm một số ID khác, mỗi ID chỉ một lần.
 
 ### Kết quả cần ghi
-- Frame 0x3B3 app gửi (8 byte hex) và chu kỳ đo được.
-- RATE khi chỉ xem ▲ REQUEST so với ▼ RESPONSE.$md$, 'raw_frames', 100, $md$Mỗi CAN ID app phát lặp 10 ms ≈ 100 frame/s, nên 5 giây đủ vượt 100 frame.$md$)
+- Frame 0x3B3 app gửi khi bật và khi tắt icon (8 byte hex), chu kỳ đo được và sai lệch so với 10 ms.
+- RATE ở ▲ REQUEST khi icon bật và khi icon tắt; RATE ở ▼ RESPONSE.$md$, 'active_test', 1, $md$Riêng 0x3B3 app gửi khoảng 100 frame/s. Chu kỳ đo được thường dài hơn 10 ms một chút vì máy tính bảng còn mất thời gian xử lý giữa hai lần gửi.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 7, $md$Xuất CSV và kiểm tra dữ liệu$md$, $md$### Chuẩn đầu ra: CĐR2.1
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 7, $md$Xuất CSV và kiểm tra dữ liệu$md$, $md$### Chuẩn đầu ra: CĐR1.9, CĐR1.10, CĐR4.1, CĐR4.3
 Trong bước này: lưu dữ liệu đo để phân tích và làm báo cáo.
 
 ### Các bước
-1. Trong Raw Monitor bấm **EXPORT .CSV**.
-2. Chờ thông báo lưu/đồng bộ thành công. Ghi tên file.
-3. Mở file CSV (tablet hoặc máy tính), kiểm tra có cột chiều truyền (**DIRECTION**) và nguồn (**SOURCE**).
-4. Đếm số dòng của 1 CAN ID bạn đã chọn ở bước 5.
-5. Chụp màn hình thông báo xuất file thành công.
+1. Trong Raw Monitor chọn bộ lọc **ALL**, bấm **CLEAR**. Lúc này app vẫn phát frame OFF của 0x3B3 nên danh sách có cả TX lẫn RX.
+2. Chờ khoảng 30 giây rồi bấm **PAUSE**.
+3. Bấm **EXPORT .CSV**. Thông báo có tên file chỉ hiện vài giây: bấm **Take screenshot** ngay và ghi tên file. Xong bấm **RESUME**.
+4. Mở file CSV trong thư mục Download của máy tính bảng (thông báo ghi Saved to Downloads) hoặc chép sang máy tính. Kiểm tra file có cột chiều truyền **DIRECTION** và cột nguồn **SOURCE**.
+5. Thời gian ghi = (TIMESTAMP_MS dòng cuối − TIMESTAMP_MS dòng đầu) / 1000. Đếm số dòng TX, số dòng RX và số dòng của CAN ID đã chọn ở bước Xác định chu kỳ và danh sách ID (mục 3.7).
 
 ### Kết quả cần ghi
-- Tên file CSV, số dòng, các cột có trong file.$md$, 'screenshot', 1, $md$Dòng app gửi có SOURCE = active_test; dòng nhận từ bus là chiều RX.$md$)
+- Tên file, tổng số dòng, số dòng TX / RX, thời gian ghi, số dòng của CAN ID đã chọn.$md$, 'screenshot', 1, $md$EXPORT .CSV chỉ xuất các frame đang hiện theo bộ lọc, tối đa 50.000 frame gần nhất. Chọn ALL trước khi xuất. Dòng app gửi có DIRECTION = TX, SOURCE = active_test.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 8, $md$Kết thúc buổi: ngắt nguồn và 5S$md$, $md$### Chuẩn đầu ra: CĐR5.1, CĐR5.3
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 8, $md$Kết thúc buổi: ngắt nguồn và 5S$md$, $md$### Chuẩn đầu ra: CĐR1.8, CĐR5.1, CĐR5.3
 Trong bước này: kết thúc an toàn, trả bench về trạng thái ban đầu.
 
 ### Các bước
-1. Tắt mọi icon đang bật trong Active Test.
-2. Chìa khóa về **OFF**, rút cáp USB OTG.
+1. Tắt mọi icon đang bật trong Active Test. Nếu đã đổi CAN Bus Speed thì trả về 500 kbps.
+2. Chìa khóa về **OFF**, rút cáp USB OTG. Lúc này app mới thôi phát frame xuống bus.
 3. Ngắt nguồn bench.
 4. Thu dọn dây, cáp về vị trí; vệ sinh bàn (5S).
 
@@ -166,7 +187,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 1, 'multi
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 2, 'multiple_choice', $md$Trong chuỗi VCI, linh kiện nào là bộ điều khiển CAN, giao tiếp với STM32 qua SPI?$md$, $md${"A": "MCP2515", "B": "CP2102", "C": "Tablet", "D": "Cụm chìa khóa"}$md$::jsonb, 'A', 1, $md$CP2102 chuyển USB ↔ UART; MCP2515 là CAN controller nối với STM32 qua SPI.$md$, 'CĐR02')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 2, 'multiple_choice', $md$Trong chuỗi VCI, linh kiện nào là bộ điều khiển CAN?$md$, $md${"A": "MCP2515", "B": "CP2102", "C": "Máy tính bảng", "D": "Cụm chìa khóa"}$md$::jsonb, 'A', 1, $md$CP2102 chuyển USB sang UART; MCP2515 là bộ điều khiển CAN của VCI.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -174,7 +195,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 3, 'multi
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 4, 'multiple_choice', $md$Trước khi cấp nguồn bench, thao tác an toàn đúng là gì?$md$, $md${"A": "Cấp nguồn rồi mới kiểm tra đèn VCI", "B": "Vặn nguồn lên 18 V để bench chắc chắn đủ điện", "C": "Tháo giắc IPC khi đang có điện để kiểm tra", "D": "Đọc điện áp trên màn hình nguồn và kiểm tra đúng cực 12 V"}$md$::jsonb, 'D', 1, $md$Đảo cực 12 V có thể làm hỏng BCM/IPC ngay — phải kiểm tra trước khi cấp nguồn.$md$, 'CĐR05')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 4, 'multiple_choice', $md$Trước khi cấp nguồn bench, thao tác an toàn đúng là gì?$md$, $md${"A": "Cấp nguồn rồi mới kiểm tra dây và giắc", "B": "Vặn nguồn lên 18 V để bench chắc chắn đủ điện", "C": "Tháo giắc IPC khi đang có điện để kiểm tra", "D": "Đọc điện áp trên màn hình nguồn và kiểm tra đúng cực 12 V"}$md$::jsonb, 'D', 1, $md$Đảo cực 12 V có thể làm hỏng BCM/IPC ngay, phải kiểm tra trước khi cấp nguồn.$md$, 'CĐR05')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -186,11 +207,11 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 6, 'multi
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 7, 'multiple_choice', $md$Trên bench, mỗi frame có DLC = 8. Thông số này cho biết điều gì?$md$, $md${"A": "Frame có 8 byte dữ liệu (B0–B7)", "B": "Frame được gửi lặp 8 lần mỗi giây", "C": "CAN ID của frame dài 8 bit", "D": "Bus có tối đa 8 ECU tham gia"}$md$::jsonb, 'A', 1, $md$DLC (Data Length Code) là số byte dữ liệu của frame; DLC 8 = 8 byte B0…B7.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 7, 'multiple_choice', $md$Phần lớn frame trên bench có DLC = 8. Thông số này cho biết điều gì?$md$, $md${"A": "Frame có 8 byte dữ liệu (B0–B7)", "B": "Frame được gửi lặp 8 lần mỗi giây", "C": "CAN ID của frame dài 8 bit", "D": "Bus có tối đa 8 ECU tham gia"}$md$::jsonb, 'A', 1, $md$DLC (Data Length Code) là số byte dữ liệu của frame; DLC 8 = 8 byte B0…B7.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 8, 'multiple_choice', $md$Trong chuỗi VCI, CP2102 đảm nhận chức năng gì?$md$, $md${"A": "Điều khiển CAN, phát frame lên bus", "B": "Chuyển đổi USB sang UART", "C": "Xử lý lệnh từ app và giải mã frame", "D": "Ổn áp nguồn 12 V cho IPC"}$md$::jsonb, 'B', 1, $md$CP2102 nối tablet (USB OTG) với STM32 qua UART; MCP2515 mới là bộ điều khiển CAN.$md$, 'CĐR02')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 8, 'multiple_choice', $md$Trong chuỗi VCI, CP2102 đảm nhận chức năng gì?$md$, $md${"A": "Điều khiển CAN, phát frame lên bus", "B": "Chuyển đổi USB sang UART", "C": "Xử lý lệnh từ app và giải mã frame", "D": "Ổn áp nguồn 12 V cho IPC"}$md$::jsonb, 'B', 1, $md$CP2102 nối máy tính bảng (USB OTG) với STM32 qua UART; MCP2515 mới là bộ điều khiển CAN.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -202,11 +223,11 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 10, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 11, 'multiple_choice', $md$Trong bài này, điện áp nguồn 12 V được kiểm tra bằng cách nào trước khi cấp điện cho bench?$md$, $md${"A": "Đọc trên màn hình hiển thị của nguồn bench", "B": "Đọc giá trị RATE trong Raw Monitor", "C": "Nhìn độ sáng đèn nền IPC", "D": "Đếm số frame trên bus mỗi giây"}$md$::jsonb, 'A', 1, $md$Nguồn bench có màn hình hiển thị điện áp ngõ ra, đọc trực tiếp trên đó.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 11, 'multiple_choice', $md$Trong bài này, điện áp nguồn 12 V được kiểm tra bằng cách nào trước khi cấp điện cho bench?$md$, $md${"A": "Đọc trên màn hình hiển thị của nguồn bench", "B": "Đọc giá trị RATE trong Raw Monitor", "C": "Nhìn độ sáng đèn nền IPC", "D": "Đếm số frame trên bus mỗi giây"}$md$::jsonb, 'A', 1, $md$Bài không dùng VOM. Nguồn bench có màn hình hiển thị điện áp ngõ ra, đọc trực tiếp trên đó.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 12, 'multiple_choice', $md$Khi nối nguồn, dây đỏ của bench bị bắt vào cọc (−) của nguồn. Điều gì có thể xảy ra khi cấp điện?$md$, $md${"A": "Không sao, ECU tự đổi cực", "B": "Chỉ đổi chiều hiển thị ▲/▼ trong Raw Monitor", "C": "Bus CAN tự chuyển sang 250 kbps", "D": "Bench bị đảo cực, có thể hỏng BCM/IPC ngay"}$md$::jsonb, 'D', 1, $md$Dây đỏ luôn vào cọc (+), dây đen vào cọc (−); kiểm tra trước khi cấp điện.$md$, 'CĐR02')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 12, 'multiple_choice', $md$Bus CAN trên bench có hai điện trở đầu cuối 120 Ω, mắc ở hai đầu bus giữa CAN-H và CAN-L. Điện trở tương đương giữa CAN-H và CAN-L xấp xỉ bao nhiêu?$md$, $md${"A": "240 Ω", "B": "120 Ω", "C": "30 Ω", "D": "60 Ω"}$md$::jsonb, 'D', 1, $md$Hai điện trở 120 Ω mắc song song: 120 × 120 / (120 + 120) = 60 Ω.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -214,7 +235,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 13, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 14, 'multiple_choice', $md$Thời điểm đúng để tháo hoặc lắp giắc CAN-H/CAN-L tại VCI là khi nào?$md$, $md${"A": "Khi chìa khóa ở ON để thấy ngay kết quả", "B": "Sau khi đã ngắt nguồn bench", "C": "Khi Raw Monitor đang ghi N giây", "D": "Khi app đang gửi frame Active Test"}$md$::jsonb, 'B', 1, $md$Quy tắc an toàn CĐR05: chỉ tháo/lắp giắc khi đã ngắt nguồn.$md$, 'CĐR05')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 14, 'multiple_choice', $md$Thời điểm đúng để tháo hoặc lắp giắc CAN-H/CAN-L tại VCI là khi nào?$md$, $md${"A": "Khi chìa khóa ở ON để thấy ngay kết quả", "B": "Sau khi đã ngắt nguồn bench", "C": "Khi đang chạy Record 30 s trên panel", "D": "Khi app đang gửi frame Active Test"}$md$::jsonb, 'B', 1, $md$Quy tắc an toàn CĐR05: chỉ tháo/lắp giắc khi đã ngắt nguồn.$md$, 'CĐR05')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -222,7 +243,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 15, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 16, 'multiple_choice', $md$Thông số RATE trên thanh thống kê của Raw Monitor thể hiện điều gì?$md$, $md${"A": "Tổng số frame mỗi giây trên bus", "B": "Tốc độ bit của bus CAN (kbps)", "C": "Số CAN ID khác nhau đang có", "D": "Thời gian giữa 2 frame liên tiếp"}$md$::jsonb, 'A', 1, $md$RATE = frame/giây; UNIQUE IDs = số ID khác nhau; DELAY = khoảng cách giữa 2 frame.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 16, 'multiple_choice', $md$Thông số RATE trên thanh thống kê của Raw Monitor thể hiện điều gì?$md$, $md${"A": "Số frame mỗi giây (trung bình 2 s gần nhất) của danh sách đang hiện theo bộ lọc", "B": "Tốc độ bit của bus CAN (kbps)", "C": "Số CAN ID khác nhau đang có", "D": "Thời gian giữa 2 frame liên tiếp"}$md$::jsonb, 'A', 1, $md$RATE tính theo bộ lọc đang chọn; UNIQUE IDs = số ID khác nhau từ lần CLEAR; DELAY = thời gian tới frame trước cùng ID, cùng chiều.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -234,7 +255,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 18, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 19, 'multiple_choice', $md$Vì sao bài LAB-01 không dùng màn hình đọc OBD trên bench?$md$, $md${"A": "Bench không có PCM, BCM không trả lời yêu cầu OBD", "B": "OBD chỉ chạy ở tốc độ CAN 125 kbps", "C": "VCI không có bộ điều khiển CAN", "D": "OBD chỉ dùng được khi chìa khóa ở OFF"}$md$::jsonb, 'A', 1, $md$Bench chỉ có IPC + BCM + chìa khóa; không có PCM nên dùng Raw Monitor và Active Test.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 19, 'multiple_choice', $md$Vì sao bài LAB-01 không dùng màn hình OBD-II trên bench?$md$, $md${"A": "Bench không có ECU động cơ nên không có ECU thật nào trả lời OBD-II", "B": "OBD chỉ chạy ở tốc độ CAN 125 kbps", "C": "VCI không có bộ điều khiển CAN", "D": "OBD chỉ dùng được khi chìa khóa ở OFF"}$md$::jsonb, 'A', 1, $md$Bench chỉ có IPC + BCM + chìa khóa. Vào màn OBD-II app còn dừng mọi lệnh đang phát, nên bài dùng Raw Monitor và Active Test.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -242,15 +263,15 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'pre_lab', 20, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 1, 'multiple_choice', $md$Trong Raw Monitor, chọn filter ▼ RESPONSE thì bạn đang xem frame nào?$md$, $md${"A": "Frame do app gửi xuống bus", "B": "Frame VCI nhận được từ bus", "C": "Chỉ frame lỗi", "D": "Chỉ frame wake-up"}$md$::jsonb, 'B', 1, $md$▼ RESPONSE = RX, nhận từ bus; ▲ REQUEST = TX, app gửi.$md$, 'CĐR02')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 1, 'multiple_choice', $md$Trong Raw Monitor, chọn bộ lọc ▼ RESPONSE thì bạn đang xem frame nào?$md$, $md${"A": "Frame do app gửi xuống bus", "B": "Frame VCI nhận được từ bus", "C": "Chỉ frame lỗi", "D": "Chỉ frame wake-up"}$md$::jsonb, 'B', 1, $md$▼ RESPONSE = RX, nhận từ bus; ▲ REQUEST = TX, app gửi.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 2, 'multiple_choice', $md$Bật icon Bật tắt taplo trong Active Test, filter ▲ REQUEST thấy 0x3B3 với DELAY khoảng 10 ms. Tốc độ phát của ID này xấp xỉ?$md$, $md${"A": "100 frame/s", "B": "10 frame/s", "C": "1 frame/s", "D": "1000 frame/s"}$md$::jsonb, 'A', 1, $md$App gửi lặp mỗi 10 ms → 1000 / 10 = 100 frame/s.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 2, 'multiple_choice', $md$Bật icon Cluster wake-up trong Active Test, bộ lọc ▲ REQUEST thấy 0x3B3 với DELAY khoảng 10 ms. Tốc độ phát của ID này xấp xỉ?$md$, $md${"A": "100 frame/s", "B": "10 frame/s", "C": "1 frame/s", "D": "1000 frame/s"}$md$::jsonb, 'A', 1, $md$App gửi lặp khoảng 10 ms một lần, nên 1000 / 10 = 100 frame/s.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 3, 'multiple_choice', $md$Raw Monitor báo USB CONNECTED nhưng ▼ RESPONSE không có frame nào khi chìa ON. Cần kiểm tra gì trước?$md$, $md${"A": "Cài lại app", "B": "Thay tablet khác", "C": "Đổi sang màn hình OBD", "D": "Tốc độ CAN 500 kbps và giắc CAN-H/CAN-L tại VCI"}$md$::jsonb, 'D', 1, $md$Có USB nghĩa là tablet–VCI ổn; mất frame thường do sai tốc độ hoặc dây CAN.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 3, 'multiple_choice', $md$Raw Monitor hiện VCI Online nhưng ▼ RESPONSE không có frame nào khi chìa ON. Cần kiểm tra gì trước?$md$, $md${"A": "Cài lại app", "B": "Thay máy tính bảng khác", "C": "Đổi sang màn hình OBD-II", "D": "Tốc độ CAN 500 kbps và giắc CAN-H/CAN-L tại VCI"}$md$::jsonb, 'D', 1, $md$VCI Online nghĩa là đoạn máy tính bảng – VCI ổn; mất frame thường do sai tốc độ hoặc dây CAN.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -258,15 +279,15 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 4, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 5, 'multiple_choice', $md$Trong file CSV xuất từ Raw Monitor, cột nào giúp tách frame app gửi khỏi frame nhận từ bus?$md$, $md${"A": "DLC", "B": "DIRECTION / SOURCE", "C": "Timestamp", "D": "CAN ID"}$md$::jsonb, 'B', 1, $md$DIRECTION cho biết TX/RX; SOURCE = active_test với frame do Active Test gửi.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 5, 'multiple_choice', $md$Trong file CSV xuất từ Raw Monitor, cột nào giúp tách frame app gửi khỏi frame nhận từ bus?$md$, $md${"A": "DLC", "B": "DIRECTION / SOURCE", "C": "TIMESTAMP_MS", "D": "ADDRESS"}$md$::jsonb, 'B', 1, $md$DIRECTION cho biết TX/RX; SOURCE = active_test với frame do Active Test gửi.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 6, 'multiple_choice', $md$Chìa ON, Ghi N giây trong 30 giây được FRAMES = 3000. RATE trung bình của bus xấp xỉ bao nhiêu?$md$, $md${"A": "30 frame/s", "B": "100 frame/s", "C": "300 frame/s", "D": "3000 frame/s"}$md$::jsonb, 'B', 1, $md$RATE ≈ 3000 frame / 30 s = 100 frame/s.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 6, 'multiple_choice', $md$Chìa ON, chưa bật Active Test. Bấm Record 30 s, app báo đã ghi 8400 frame. Lưu lượng trung bình của bus xấp xỉ bao nhiêu?$md$, $md${"A": "28 frame/s", "B": "280 frame/s", "C": "840 frame/s", "D": "2800 frame/s"}$md$::jsonb, 'B', 1, $md$8400 frame / 30 s = 280 frame/s.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 7, 'multiple_choice', $md$Một CAN ID có DELAY ổn định khoảng 50 ms. ID này phát xấp xỉ bao nhiêu frame mỗi giây?$md$, $md${"A": "5 frame/s", "B": "50 frame/s", "C": "2 frame/s", "D": "20 frame/s"}$md$::jsonb, 'D', 1, $md$Số frame/giây ≈ 1000 / 50 = 20.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 7, 'multiple_choice', $md$Bộ lọc ALL đọc được RATE = 280 frame/s. Mỗi frame khoảng 111 bit, bus 500 kbps. Tải bus xấp xỉ bao nhiêu?$md$, $md${"A": "0,6 %", "B": "62 %", "C": "3,1 %", "D": "6,2 %"}$md$::jsonb, 'D', 1, $md$Tải ≈ 280 × 111 / 500 000 × 100 ≈ 6,2 %.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -274,7 +295,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 8, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 9, 'multiple_choice', $md$Bật Bật tắt taplo, Ghi N giây trong 5 giây. Chỉ tính riêng 0x3B3 (gửi mỗi 10 ms), bản ghi có khoảng bao nhiêu frame?$md$, $md${"A": "50 frame", "B": "100 frame", "C": "500 frame", "D": "5000 frame"}$md$::jsonb, 'C', 1, $md$10 ms/frame → 100 frame/s × 5 s = 500 frame.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 9, 'multiple_choice', $md$Đã tắt icon Cluster wake-up, nhưng bộ lọc ▲ REQUEST vẫn thấy 0x3B3 lặp khoảng 10 ms với B0 = 0x10. Giải thích nào đúng?$md$, $md${"A": "App bị treo, phải cài lại", "B": "IPC đang trả lời lệnh của app", "C": "App chuyển sang gửi frame OFF của 0x3B3 và vẫn lặp mỗi 10 ms", "D": "VCI tự phát lại frame cũ khi mất kết nối"}$md$::jsonb, 'C', 1, $md$Tắt icon thì app gửi frame OFF thay cho frame ON; frame OFF chỉ thôi xuống bus khi rút cáp USB OTG hoặc vào màn OBD-II.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -286,27 +307,27 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 11, 'mul
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 12, 'multiple_choice', $md$Raw Monitor ghi frame 0x3B3: 44 88 C0 0C E6 00 00 00. Giá trị byte B3 là bao nhiêu?$md$, $md${"A": "0xC0", "B": "0x0C", "C": "0xE6", "D": "0x88"}$md$::jsonb, 'B', 1, $md$Đếm từ B0: B0 = 44, B1 = 88, B2 = C0, B3 = 0C.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 12, 'multiple_choice', $md$Khi bật icon Cluster wake-up, ▲ REQUEST ghi frame 0x3B3: 40 88 00 12 E6 00 03 3A. Giá trị byte B3 là bao nhiêu?$md$, $md${"A": "0x00", "B": "0x12", "C": "0xE6", "D": "0x88"}$md$::jsonb, 'B', 1, $md$Đếm từ B0: B0 = 40, B1 = 88, B2 = 00, B3 = 12.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 13, 'multiple_choice', $md$Trong file CSV xuất ra, một dòng có SOURCE = active_test. Dòng này là frame gì?$md$, $md${"A": "Frame IPC phát định kỳ lên bus", "B": "Frame BCM trả lời yêu cầu của app", "C": "Frame app gửi xuống bus qua Active Test", "D": "Frame lỗi do MCP2515 ghi nhận"}$md$::jsonb, 'C', 1, $md$SOURCE = active_test đánh dấu frame do Active Test phát (chiều TX).$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 13, 'multiple_choice', $md$Nhóm để bộ lọc ở ▼ RESPONSE rồi bấm EXPORT .CSV. File CSV thu được có gì?$md$, $md${"A": "Toàn bộ frame của buổi, cả TX lẫn RX", "B": "Chỉ các frame app gửi qua Active Test", "C": "Chỉ các frame RX đang hiện, không có dòng TX nào", "D": "Chỉ 5 CAN ID xuất hiện nhiều nhất"}$md$::jsonb, 'C', 1, $md$EXPORT .CSV xuất danh sách đang hiện theo bộ lọc, tối đa 50.000 frame gần nhất. Muốn có cả TX và RX thì chọn ALL trước khi xuất.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 14, 'multiple_choice', $md$Cắm cáp OTG nhưng Raw Monitor không hiện USB CONNECTED. Bước xử lý đầu tiên hợp lý là gì?$md$, $md${"A": "Đổi tốc độ CAN sang 125 kbps", "B": "Rút cắm lại cáp OTG và kiểm tra nguồn VCI", "C": "Tháo giắc CAN-H khi bench đang có điện", "D": "Xoay chìa khóa về OFF rồi Export CSV"}$md$::jsonb, 'B', 1, $md$Chưa có USB CONNECTED là lỗi khâu tablet–VCI; tốc độ CAN chưa liên quan.$md$, 'CĐR02')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 14, 'multiple_choice', $md$Cắm cáp OTG nhưng góc trên Raw Monitor vẫn hiện VCI Offline. Bước xử lý đầu tiên hợp lý là gì?$md$, $md${"A": "Đổi tốc độ CAN sang 125 kbps", "B": "Rút ra cắm lại cáp OTG, kiểm tra đầu cắm vì VCI lấy nguồn qua cáp này", "C": "Tháo giắc CAN-H khi bench đang có điện", "D": "Xoay chìa khóa về OFF rồi bấm EXPORT .CSV"}$md$::jsonb, 'B', 1, $md$VCI còn Offline là lỗi ở đoạn máy tính bảng – VCI; tốc độ CAN chưa liên quan.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 15, 'multiple_choice', $md$Đo nguồn đạt 12,6 V, đúng cực. Thứ tự kết nối tiếp theo nào đúng với hướng dẫn bài?$md$, $md${"A": "Cắm OTG → mở Raw Monitor → cấp nguồn bench → kiểm tra 500 kbps", "B": "Mở Raw Monitor → kiểm tra 500 kbps → cắm OTG → cấp nguồn bench", "C": "Kiểm tra 500 kbps → cấp nguồn bench → mở Raw Monitor → cắm OTG", "D": "Cấp nguồn bench → cắm OTG → mở Raw Monitor → kiểm tra 500 kbps"}$md$::jsonb, 'D', 1, $md$Cấp nguồn, quan sát đèn VCI, cắm OTG, mở Raw Monitor xác nhận USB CONNECTED rồi kiểm tra tốc độ.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 15, 'multiple_choice', $md$Đọc điện áp nguồn được 12,6 V, đúng cực, giắc CAN đã kiểm tra. Thứ tự kết nối tiếp theo nào đúng với hướng dẫn bài?$md$, $md${"A": "Cắm OTG → mở Raw Monitor → cấp nguồn bench → kiểm tra 500 kbps", "B": "Mở Raw Monitor → kiểm tra 500 kbps → cắm OTG → cấp nguồn bench", "C": "Kiểm tra 500 kbps → cấp nguồn bench → mở Raw Monitor → cắm OTG", "D": "Cấp nguồn bench → cắm OTG → mở Raw Monitor → kiểm tra 500 kbps"}$md$::jsonb, 'D', 1, $md$Cấp điện cho bench, cắm OTG, mở Raw Monitor xác nhận VCI Online rồi kiểm tra CAN Bus Speed.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 16, 'multiple_choice', $md$▲ REQUEST có 0x3B3 lặp đều 10 ms, ▼ RESPONSE vẫn có frame, nhưng IPC không sáng khi bật Bật tắt taplo. Nên khoanh vùng ở đâu?$md$, $md${"A": "Phía IPC: nguồn IPC, chìa khóa, wake-up", "B": "Cáp USB OTG giữa tablet và VCI", "C": "Tốc độ CAN đặt sai trong app", "D": "Chip CP2102 trong VCI bị hỏng"}$md$::jsonb, 'A', 1, $md$Có TX và RX đúng nghĩa là tablet–VCI–bus ổn; lệnh tới nhưng IPC không phản ứng → nghi IPC.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 16, 'multiple_choice', $md$▲ REQUEST có 0x3B3 lặp đều 10 ms, ▼ RESPONSE vẫn có frame, nhưng IPC không sáng khi bật Bật tắt taplo. Nên khoanh vùng ở đâu?$md$, $md${"A": "Phía IPC: nguồn IPC, chìa khóa, wake-up", "B": "Cáp USB OTG giữa máy tính bảng và VCI", "C": "Tốc độ CAN đặt sai trong app", "D": "Chip CP2102 trong VCI bị hỏng"}$md$::jsonb, 'A', 1, $md$Có TX và RX đúng nghĩa là máy tính bảng – VCI – bus ổn; lệnh tới nhưng IPC không phản ứng → nghi IPC.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 17, 'multiple_choice', $md$Bảng so sánh ghi UNIQUE IDs: chìa OFF = 3, chìa ON = 9. Kết luận nào đúng?$md$, $md${"A": "Bus đổi tốc độ khi xoay chìa khóa", "B": "VCI bỏ sót 6 ID khi chìa ở OFF", "C": "Có 6 CAN ID chỉ được phát khi chìa ở ON", "D": "Mỗi ECU phát thêm 6 frame khi chìa ON"}$md$::jsonb, 'C', 1, $md$UNIQUE IDs đếm số ID khác nhau; tăng từ 3 lên 9 nghĩa là thêm 6 ID xuất hiện khi chìa ON.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 17, 'multiple_choice', $md$Bảng so sánh ghi UNIQUE IDs: chìa OFF = 3, chìa ON = 9. Kết luận nào đúng?$md$, $md${"A": "Bus đổi tốc độ khi xoay chìa khóa", "B": "VCI bỏ sót 6 ID khi chìa ở OFF", "C": "Khi chìa ON có thêm ít nhất 6 CAN ID xuất hiện", "D": "Mỗi ECU phát thêm 6 frame khi chìa ON"}$md$::jsonb, 'C', 1, $md$UNIQUE IDs đếm số ID khác nhau; tăng từ 3 lên 9 nghĩa là có thêm ít nhất 6 ID khi chìa ON (nhiều hơn nếu có ID chỉ có lúc OFF).$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -318,41 +339,42 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 19, 'mul
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 20, 'multiple_choice', $md$Kết thúc buổi thực hành, thứ tự thao tác nào đúng?$md$, $md${"A": "Tắt icon Active Test → chìa OFF, rút OTG → ngắt nguồn bench → 5S", "B": "Ngắt nguồn bench → tắt icon Active Test → rút OTG → 5S", "C": "Rút OTG → tháo giắc CAN → tắt icon Active Test → ngắt nguồn", "D": "5S → ngắt nguồn bench → tắt icon Active Test → chìa OFF"}$md$::jsonb, 'A', 1, $md$Tắt lệnh đang phát trước, rồi chìa OFF và rút OTG, ngắt nguồn, cuối cùng dọn dẹp 5S.$md$, 'CĐR05')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'post_lab', 20, 'multiple_choice', $md$Kết thúc buổi thực hành, thứ tự thao tác nào đúng?$md$, $md${"A": "Tắt icon Active Test → chìa OFF, rút OTG → ngắt nguồn bench → 5S", "B": "Ngắt nguồn bench → tắt icon Active Test → rút OTG → 5S", "C": "Rút OTG → tháo giắc CAN → tắt icon Active Test → ngắt nguồn", "D": "5S → ngắt nguồn bench → tắt icon Active Test → chìa OFF"}$md$::jsonb, 'A', 1, $md$Tắt icon trước (app chuyển sang phát frame OFF), chìa OFF và rút OTG để app thôi phát, ngắt nguồn, cuối cùng 5S.$md$, 'CĐR05')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
-INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'report', 1, 'free_text', $md$Bảng thông số mạng CAN quan sát được: so sánh chìa OFF / ON (FRAMES, RATE, UNIQUE IDs) và 5 CAN ID chính (chu kỳ ms, frame/s, byte thay đổi). Nhận xét kết quả. (CĐR01, CĐR04)$md$, NULL, NULL, 1, $md$Chỉ ghi số liệu nhóm đo thật trên bench.$md$)
+INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'report', 1, 'free_text', $md$Bảng thông số mạng CAN quan sát được: so sánh chìa OFF / ON (FRAMES, RATE trung bình, UNIQUE IDs) và 5 CAN ID chính (chu kỳ ms, frame/s, byte thay đổi). Nhận xét kết quả. (CĐR01, CĐR04)$md$, NULL, NULL, 1, $md$Chỉ ghi số liệu nhóm đo thật trên bench.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
-  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
-INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'report', 2, 'image_upload', $md$Ảnh màn hình nguồn bench (điện áp 12 V) và chỗ đấu dây đỏ/đen ở cọc nguồn trước khi cấp điện, ghi giá trị đọc được. (CĐR05)$md$, NULL, NULL, 1, $md$Ảnh rõ số trên màn hình nguồn và hai cọc (+)/(−).$md$)
+  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
+INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'report', 2, 'free_text', $md$Ghi điện áp đọc được trên màn hình nguồn bench trước và sau khi cấp điện cho bench (V), cực tính đúng hay sai, và các điểm an toàn nhóm đã kiểm tra trước khi cấp điện. (CĐR05)$md$, NULL, NULL, 1, $md$Ảnh màn hình nguồn và chỗ đấu dây ở cọc nguồn dán vào báo cáo giấy, không nộp ở đây.$md$, 'CĐR05')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
-  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
-INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'report', 3, 'image_upload', $md$Sơ đồ khối chuỗi thiết bị chẩn đoán: tablet → CP2102 → STM32 → MCP2515 → bus CAN (IPC, BCM, chìa khóa), ghi chuẩn giao tiếp từng đoạn. (CĐR04, CĐR02)$md$, NULL, NULL, 1, $md$Vẽ tay hoặc vẽ máy, ghi USB / UART / SPI / CAN trên từng mũi tên.$md$)
+  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
+INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'report', 3, 'free_text', $md$Liệt kê các khâu của chuỗi thiết bị chẩn đoán từ máy tính bảng tới bus CAN (IPC, BCM, chìa khóa) và chuẩn giao tiếp giữa từng khâu. (CĐR02)$md$, NULL, NULL, 1, $md$Ghi USB, UART 460800 bps, SPI, CAN 500 kbps đúng chỗ. Sơ đồ khối vẽ ở báo cáo giấy.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
-  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
-INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'report', 4, 'free_text', $md$Phân công công việc trong nhóm (ai đo, ai thao tác app, ai ghi số liệu) và các điểm an toàn nhóm đã thực hiện. (CĐR03, CĐR05)$md$, NULL, NULL, 1, $md$Ghi họ tên và vai trò từng thành viên có mặt.$md$)
+  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
+INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'report', 4, 'free_text', $md$Phân công công việc trong nhóm (ai xoay chìa khóa, ai thao tác máy tính bảng, ai bấm giờ và ghi số liệu) và cách nhóm đổi vai giữa các bước. (CĐR03)$md$, NULL, NULL, 1, $md$Ghi họ tên và vai trò từng thành viên có mặt.$md$, 'CĐR03')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
-  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
+  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 
 -- ═══ LAB-02 — Đèn báo và tín hiệu thân xe trên cụm đồng hồ — kiểm tra bằng Active Test ═══
 INSERT INTO public.labs (code, title, description, order_index, pre_quiz_pass_threshold, is_published)
 VALUES ('LAB-02', $md$Đèn báo và tín hiệu thân xe trên cụm đồng hồ — kiểm tra bằng Active Test$md$, $md$### Chuẩn đầu ra
-- **CĐR01** – Đo, kiểm tra được tín hiệu điện áp của các cảm biến/phần tử chấp hành và thông số vận hành của động cơ. Trong bài này: kiểm tra chức năng đèn báo trên cụm đồng hồ (IPC); đọc frame ON/OFF, giải mã byte/bit của đèn, cửa, cần số, nút điều hướng; đo chu kỳ nháy xi-nhan; kết luận tình trạng IPC. Ứng với CĐR1.2, CĐR1.4, CĐR1.5, CĐR1.9, CĐR1.10.
-- **CĐR02** – Sử dụng an toàn, đúng kỹ thuật các dụng cụ/thiết bị đo. Trong bài này: dùng đúng Active Test, Raw Monitor và Frame Composer; nêu nguyên tắc an toàn khi gửi frame CAN. Ứng với CĐR2.1, CĐR2.2.
+- **CĐR01** – Đo, kiểm tra được tín hiệu điện áp của các cảm biến/phần tử chấp hành và thông số vận hành của động cơ. Trong bài này: kiểm tra chức năng đèn báo trên cụm đồng hồ (IPC); đọc frame ON/OFF, giải mã byte/bit của đèn, cửa, cần số, nút điều hướng; đo chu kỳ gửi và chu kỳ nháy xi-nhan; kết luận tình trạng IPC. Ứng với CĐR1.3, CĐR1.5, CĐR1.8, CĐR1.9, CĐR1.10.
+- **CĐR02** – Sử dụng an toàn, đúng kỹ thuật các dụng cụ/thiết bị đo. Trong bài này: dùng đúng Active Test, Raw Monitor và FRAME COMPOSER; nêu nguyên tắc an toàn khi gửi frame CAN; chỉ ra nguồn sai số khi đo chu kỳ. Ứng với CĐR2.1, CĐR2.2, CĐR2.3.
 - **CĐR03** – Cải thiện khả năng làm việc nhóm. Trong bài này: làm việc theo nhóm 3 vai gồm thao tác, quan sát IPC, ghi bảng. Ứng với CĐR3.1, CĐR3.2.
-- **CĐR04** – Viết được một bài báo cáo thí nghiệm hoàn chỉnh. Trong bài này: nộp báo cáo có số liệu và nhận xét. Ứng với CĐR4.1, CĐR4.3.
-- **CĐR05** – Tuân thủ các quy định đặt ra khi thực hiện thí nghiệm. Trong bài này: tuân thủ nội quy phòng thí nghiệm và nguyên tắc an toàn khi gửi frame. Ứng với CĐR5.2, CĐR5.3.
+- **CĐR04** – Viết được một bài báo cáo thí nghiệm hoàn chỉnh. Trong bài này: nộp báo cáo có bảng số liệu, đồ thị DELAY và nhận xét. Ứng với CĐR4.1, CĐR4.2, CĐR4.3.
+- **CĐR05** – Tuân thủ các quy định đặt ra khi thực hiện thí nghiệm. Trong bài này: tuân thủ nội quy phòng thí nghiệm, nguyên tắc an toàn khi gửi frame và trả bench về trạng thái chuẩn. Ứng với CĐR5.1, CĐR5.2, CĐR5.3.
 
 ### Thiết bị
 - Bench Ford Ranger: IPC + BCM + cụm chìa khóa
-- VCI STM32 + MCP2515, tablet chạy app BK Diagnostic (Active Test, Raw Monitor, Frame Composer)
+- VCI STM32 + MCP2515 (lấy nguồn qua cáp USB OTG), máy tính bảng chạy app BK Diagnostic (Active Test, Raw Monitor, FRAME COMPOSER)
 
 ### Thời lượng (3,5 giờ, kể cả chuẩn bị)
-Chuẩn bị bench 15' → Pre-quiz 15' → Lý thuyết 20' → Thực hành 2 h → Post-quiz 15' → Báo cáo nhóm 25'$md$, 2, 60, true)
+Chuẩn bị bench, phân vai 15' → Kiểm tra đầu vào 15' → Ôn lý thuyết nền 20' → Thực hành theo các bước 2 h → Câu hỏi báo cáo nhóm + kiểm tra cuối giờ 30' → Thu dọn, trả bench 10' (tổng 210').
+Thời lượng tính cho một nhóm 4–5 SV trên một bench. Lớp có nhiều nhóm mà chỉ có một bench thì chia thành nhiều buổi.$md$, 2, 60, true)
 ON CONFLICT (code) DO UPDATE SET title = EXCLUDED.title, description = EXCLUDED.description,
   order_index = EXCLUDED.order_index, pre_quiz_pass_threshold = EXCLUDED.pre_quiz_pass_threshold,
   is_published = EXCLUDED.is_published, updated_at = now();
@@ -360,134 +382,168 @@ DELETE FROM public.lab_steps s WHERE s.lab_id = (SELECT id FROM public.labs WHER
   AND NOT EXISTS (SELECT 1 FROM public.run_evidence e WHERE e.step_id = s.id)
   AND NOT EXISTS (SELECT 1 FROM public.group_runs r WHERE r.current_step_id = s.id OR s.id = ANY(r.completed_step_ids));
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 1, $md$Lý thuyết nền — Active Test, bit-field và frame gộp$md$, $md$### Chuẩn đầu ra: CĐR1.2, CĐR1.9, CĐR2.1
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 1, $md$Lý thuyết nền — Active Test, bit-field và frame gộp$md$, $md$### Chuẩn đầu ra: CĐR1.3, CĐR1.5, CĐR2.1
 Trong bước này: hiểu cách Active Test điều khiển IPC và cách đọc trạng thái từ từng bit trong frame CAN.
 
 ### Đèn báo và bulb check
-- Trên xe, các ECU (động cơ, ABS, túi khí…) gửi trạng thái qua CAN; **IPC** đọc frame và bật/tắt đèn báo tương ứng.
-- **Bulb check**: khi bật khóa ON, các đèn cảnh báo sáng vài giây rồi tắt. Đèn không sáng lúc này = hỏng đèn/mạch hiển thị, lỗi thật sẽ bị che giấu.
+- Trên xe, các ECU như ECU động cơ, ABS, túi khí gửi trạng thái qua CAN. **IPC** đọc các frame này rồi bật hoặc tắt đèn báo tương ứng. Ký hiệu đèn báo trên cụm đồng hồ theo tiêu chuẩn ISO 2575.
+- **Bulb check**: khi bật khóa ON, các đèn cảnh báo sáng vài giây rồi tắt. Đèn nào không sáng lúc này thì đèn hoặc mạch hiển thị của nó đã hỏng, và lỗi thật của hệ thống đó sẽ không được báo cho người lái.
+- Bench không có ECU ABS và ECU túi khí. IPC không nhận được tin nhắn của các ECU này, nên một số đèn cảnh báo có thể sáng liên tục sau bulb check. Nếu gặp, nhóm ghi lại đúng như quan sát.
 
 ### Active Test trên bench
-- Bench không có ECU động cơ/ABS thật. App **phát thay** frame broadcast của các ECU đó.
-- Bấm icon → app gửi **frame ON lặp mỗi 10 ms**. Bấm lại → app vẫn gửi **frame OFF mỗi 10 ms** để giữ đèn tắt.
-- Xi-nhan / hazard (0x3B2): bit đèn đổi luân phiên **500 ms**, frame vẫn gửi mỗi 10 ms.
-- Cần số (0x171) gửi lặp mỗi 100 ms. Nút điều hướng (0x081): PRESS, sau 100 ms gửi RELEASE (toàn 00).
-- Mọi frame Active Test hiện trong Raw Monitor với filter **▲ REQUEST**.
+- Bench không có ECU động cơ hay ABS thật, nên app **phát thay** các frame broadcast của những ECU đó.
+- Khi mở màn **Active Test** lúc VCI đã kết nối, app tự gửi một lần chuỗi frame đánh thức cụm đồng hồ. Muốn gửi lại thì thoát ra rồi mở lại Active Test.
+- Bấm một icon thì app gửi **frame ON lặp mỗi 10 ms**. Bấm lại thì app vẫn gửi **frame OFF mỗi 10 ms** để giữ đèn tắt.
+- Với xi-nhan và hazard trên CAN 0x3B2, bit đèn đổi luân phiên mỗi **500 ms** trong khi frame vẫn gửi mỗi 10 ms. Nhịp này ứng với 60 lần nháy mỗi phút, nằm ở biên dưới của khoảng 90 ± 30 lần/phút quy định cho đèn báo rẽ.
+- Cần số trên CAN 0x171 được gửi lặp mỗi 100 ms. Nút điều hướng trên CAN 0x081 gửi một frame PRESS, sau 100 ms gửi frame RELEASE gồm toàn byte 00.
+- Mọi frame Active Test, kể cả từng frame 0x171, đều hiện trong Raw Monitor ở bộ lọc **▲ REQUEST**.
+
+### Đọc Raw Monitor
+- Cột **DELAY** là thời gian tính từ frame trước có cùng CAN ID và cùng chiều. Với một luồng lặp, DELAY chính là chu kỳ gửi.
+- FRAMES, RATE và UNIQUE IDs tính trên các frame đang hiển thị theo bộ lọc, kể từ lần **CLEAR** gần nhất. RATE là số frame mỗi giây, lấy trung bình trong 2 s gần nhất.
+- **PAUSE** chỉ dừng màn hình để đọc, app vẫn gửi frame. **EXPORT .CSV** xuất danh sách đang hiển thị theo bộ lọc, tối đa 50.000 frame gần nhất, vào thư mục Download của máy tính bảng (thông báo ghi Saved to Downloads).
+- Trong file CSV, cột SOURCE cho biết nguồn của frame: dòng do Active Test gửi có SOURCE là active_test, dòng gửi từ FRAME COMPOSER có SOURCE là manual.
 
 ### Bit-field
-- 1 byte = 8 bit (bit 0 … bit 7), mỗi bit có thể là 1 cờ bật/tắt. Ví dụ 0x21 = 0010 0001 → bit 5 và bit 0.
-- Check Engine (0x421): ON 0C 4A 06 12 00 50 00 02, OFF 00 4A 06 12 00 50 00 02 → chỉ **B0** đổi (bit 2 và bit 3).
-- Cửa (0x3B3) nền: 44 88 C0 0C E6 00 00 00. Cần số (0x171): B0 = 36, **B1** = P 00 · R 20 · N 40 · D 60 · S 80.
-- Nút điều hướng (0x081): bit 0 DOWN, 1 LEFT, 2 RIGHT, 3 UP, 4 OK, đặt ở **cả B0 và B2**.
+- Một byte có 8 bit, đánh số từ bit 0 đến bit 7. Mỗi bit có thể là một cờ bật/tắt. Ví dụ 0x21 viết ở dạng nhị phân là 0010 0001, nghĩa là bit 5 và bit 0 đang bật.
+- Đèn Check Engine dùng CAN 0x421. Frame ON là 0C 4A 06 12 00 50 00 02, frame OFF là 00 4A 06 12 00 50 00 02. Chỉ **B0** thay đổi, cụ thể là bit 2 và bit 3.
+- Tín hiệu cửa nằm trong CAN 0x3B3. Frame nền khi mọi cửa đóng là 44 88 C0 0C E6 00 00 00.
+- Cần số dùng CAN 0x171, B0 luôn là 36. Vị trí số nằm ở **B1**: P là 00, R là 20, N là 40, D là 60, S là 80.
+- Nút điều hướng dùng CAN 0x081. Mỗi nút ứng với một bit: bit 0 là DOWN, bit 1 là LEFT, bit 2 là RIGHT, bit 3 là UP, bit 4 là OK. Bit này được đặt ở **cả B0 và B2**.
 
 ### Frame gộp
-- Nhiều tín hiệu cùng 1 CAN ID được gửi trong **1 frame**: app lấy frame OFF làm nền rồi OR thêm bit của từng tín hiệu.
-- Ví dụ ESP + ABS (0x416): 40 00 02 12 00 50 80 02.
+- Nhiều tín hiệu cùng một CAN ID được gửi chung trong **một frame**. App lấy frame OFF của tín hiệu bật sớm nhất làm nền, rồi ghi đè các bit khác nhau giữa frame ON và frame OFF của từng tín hiệu đang bật. Với các đèn và cửa trong bài, kết quả giống phép OR từng byte.
+- Ví dụ khi bật cả ESP và ABS, frame 0x416 là 40 00 02 12 00 50 80 02.
+- Icon **Cluster wake-up** và **Lights on** cũng gửi trên 0x3B3. Khi một trong hai icon này đang bật, frame cửa đọc được sẽ khác bảng trong bài.
 
 ### Ý nghĩa chẩn đoán và an toàn
-- Active Test bật được đèn → IPC và đèn tốt; lỗi trên xe nằm ở phía cảm biến / ECU gửi / mạng.
-- Frame gửi đúng mà đèn không sáng → nghi IPC hoặc đèn.
-- **Không gửi frame chưa hiểu ý nghĩa** lên xe thật. Bench chỉ dùng cho học tập.$md$, 'none', 0, $md$Tập đổi nhanh hex ↔ nhị phân; các bước sau dùng liên tục.$md$)
+- Active Test bật được đèn chứng tỏ IPC và đèn còn tốt. Khi đó lỗi trên xe nằm ở phía cảm biến, ECU gửi tín hiệu hoặc đường mạng.
+- Frame gửi đúng mà đèn không sáng thì nghi IPC hoặc đèn.
+- Trên bench, Active Test và FRAME COMPOSER cùng đi qua một VCI, nên hai nguồn gửi cùng một CAN ID không tranh chấp phân xử mà chỉ xen kẽ nhau trên bus. Trên xe thật, hai nút khác nhau gửi cùng một ID với dữ liệu khác nhau đúng cùng lúc sẽ cùng thắng phân xử, rồi gặp bit sai ở phần dữ liệu. Kết quả là lỗi bit và error frame trên bus.
+- **Không gửi frame chưa hiểu ý nghĩa** lên xe thật. Bench chỉ dùng cho học tập.$md$, 'none', 0, $md$Tập đổi nhanh giữa hex và nhị phân, các bước sau dùng liên tục.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 2, $md$Chuẩn bị: an toàn, wake-up và ghi frame nền$md$, $md$### Chuẩn đầu ra: CĐR2.2, CĐR3.1, CĐR5.3
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 2, $md$Chuẩn bị: an toàn, wake-up và ghi frame nền$md$, $md$### Chuẩn đầu ra: CĐR1.8, CĐR2.2, CĐR3.1, CĐR5.3
 ### Các bước
-1. Kiểm tra bench theo checklist an toàn; phân vai: 1 người thao tác, 1 người quan sát IPC, 1 người ghi bảng.
-2. Chìa khóa **ON**, cắm USB (app tự gửi chuỗi wake-up). Ghi lại các đèn sáng trong lúc bulb check.
-3. Mở **Active Test**, bấm **Bật tắt taplo**; ghi trạng thái IPC trước và sau.
-4. Mở **Raw Monitor**, filter **▲ REQUEST**, bấm **CLEAR**. Bật rồi tắt 1 nút cửa để app bắt đầu gửi 0x3B3.
+1. Kiểm tra bench theo checklist an toàn. Phân vai: một người thao tác, một người quan sát IPC, một người ghi bảng.
+2. Bật chìa khóa **ON**. Đúng lúc xoay chìa, người quan sát nhìn IPC và bấm giờ thời gian sáng của từng đèn. Ghi những đèn sáng lên rồi tự tắt (bulb check) và những đèn sáng liên tục.
+3. Cắm cáp USB OTG nối VCI, bấm **Connect** cạnh ô trạng thái VCI trên thanh tiêu đề, cho phép quyền USB nếu Android hỏi. Khi VCI đã kết nối, mở **Active Test**: app tự gửi chuỗi frame đánh thức cụm đồng hồ.
+4. Bấm icon **Cluster wake-up** (biểu tượng nút nguồn ON/OFF) một lần, ghi trạng thái IPC. Bấm **lần nữa để tắt** icon này; icon phải trở lại mờ. Ghi trạng thái IPC sau khi tắt. Frame OFF của icon này là 10 88 00 00 E6 00 03 38, có B0 báo khóa ở LOCK, nên IPC có thể tối đi; IPC sẽ nhận lại trạng thái ON ở Bước 6.
+5. Mở **Raw Monitor**, chọn bộ lọc **▲ REQUEST**, bấm **CLEAR**.
+6. Quay lại Active Test, bật rồi tắt chip **Driver door**. App chuyển 0x3B3 về frame nền 44 88 C0 0C E6 00 00 00, tức tất cả cửa đóng, và gửi frame này mỗi 10 ms.
+
+### Lưu ý
+- Cluster wake-up và Lights on gửi chung CAN 0x3B3 với tín hiệu cửa. Giữ hai icon này ở trạng thái tắt trong các bước có giải mã cửa. Nếu lỡ bật, tắt nó đi rồi bật, tắt lại một chip cửa.
+- Mỗi lần mở lại màn Active Test khi VCI đang Online, app gửi lại chuỗi đánh thức một lần. Raw Monitor có thể hiện thêm vài dòng lẻ, ví dụ 0x3B3 = 40 88 00 12 E6 00 03 3A. Bỏ qua các dòng này.
 
 ### Kết quả cần ghi
-- Danh sách đèn sáng khi bulb check.
-- Chụp màn hình Raw Monitor có frame nền 0x3B3 (tất cả cửa đóng).$md$, 'screenshot', 1, $md$IPC không sáng: kiểm tra USB CONNECTED và chìa khóa ON, rút cắm lại USB để gửi lại wake-up.$md$)
+- Danh sách đèn sáng khi bulb check và thời gian sáng của từng đèn; trạng thái IPC khi bật và sau khi tắt icon Cluster wake-up.
+- Bấm **Take screenshot** khi Raw Monitor đang hiện frame nền 0x3B3 = 44 88 C0 0C E6 00 00 00.$md$, 'screenshot', 1, $md$IPC không sáng: kiểm tra VCI Online và chìa khóa ON; thoát ra rồi mở lại Active Test để app gửi lại chuỗi đánh thức.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 3, $md$Kiểm tra 6 đèn cảnh báo$md$, $md$### Chuẩn đầu ra: CĐR1.5, CĐR1.10
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 3, $md$Kiểm tra 6 đèn cảnh báo và 4 đèn báo khác$md$, $md$### Chuẩn đầu ra: CĐR1.5, CĐR1.10, CĐR3.2
 ### Các bước
-1. Lần lượt bật rồi tắt: **Check Engine, ABS, ESP, Túi khí, Cảnh báo phanh, Áp suất lốp (TPMS)**. Mỗi lần chỉ bật **1 đèn**.
-2. Xác nhận đèn sáng đúng vị trí trên IPC rồi tắt.
-3. Với mỗi đèn, đọc frame ON và frame OFF trong Raw Monitor (▲ REQUEST); đánh dấu byte khác nhau, đổi sang nhị phân, tìm bit đổi.
+1. Lần lượt bật rồi tắt 6 đèn cảnh báo: **Check Engine, ABS, ESP, Airbag, Brake warning, Tire pressure (TPMS)**. Mỗi lần chỉ bật **1 đèn**.
+2. Làm tiếp với 4 đèn báo khác: **Traction control, High beam, Front fog lamp, Rear fog lamp**. Vẫn mỗi lần 1 đèn.
+3. Xác nhận đèn sáng đúng vị trí trên IPC rồi tắt.
+4. Với mỗi đèn, đọc frame ON và frame OFF trong Raw Monitor (▲ REQUEST); đánh dấu byte khác nhau, đổi sang nhị phân, tìm bit đổi. Có thể bấm **PAUSE** để đứng màn hình khi đọc, đọc xong bấm **RESUME**.
 
 ### Kết quả cần ghi
-- Bảng: tên đèn | CAN ID | frame ON | frame OFF | byte/bit đổi | sáng đúng | tắt đúng.
-- Đèn nào dùng chung CAN ID?$md$, 'active_test', 6, $md$Bằng chứng chỉ đếm lần BẬT icon. Ví dụ ABS 0x416: B6 đổi 0x80 → 0x00 = bit 7.$md$)
+- Bảng 10 đèn: tên đèn | CAN ID | frame ON | frame OFF | byte/bit đổi | sáng đúng | tắt đúng.
+- Đèn nào dùng chung CAN ID?$md$, 'active_test', 10, $md$Bằng chứng chỉ đếm số lần BẬT icon, cần ít nhất 10 lần. Bật lần lượt đủ 10 đèn, mỗi đèn ít nhất một lần.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 4, $md$Đo chu kỳ gửi frame Active Test$md$, $md$### Chuẩn đầu ra: CĐR1.9, CĐR2.1
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 4, $md$Đo chu kỳ gửi frame Active Test$md$, $md$### Chuẩn đầu ra: CĐR1.9, CĐR2.3, CĐR4.2
 ### Các bước
-1. Bật **Check Engine** (0x421). Raw Monitor filter ▲ REQUEST, bấm **CLEAR**.
-2. Trong panel lab bấm **Ghi N giây**, chọn **5 giây**.
-3. Đọc cột **DELAY** của 0x421 ở 10 dòng liên tiếp; tính trung bình, giá trị nhỏ nhất, lớn nhất.
-4. Tắt Check Engine; xác nhận 0x421 vẫn được gửi nhưng là frame OFF.
+1. Bật **Check Engine** (0x421). Raw Monitor chọn bộ lọc ▲ REQUEST, bấm **CLEAR**.
+2. Trong panel bước chọn **5s** rồi bấm **Record 5 s**. Chờ panel báo đã ghi xong.
+3. Bấm **PAUSE** trên Raw Monitor. Đọc cột **DELAY** của 0x421 ở 10 dòng liên tiếp; tính trung bình, giá trị nhỏ nhất, lớn nhất.
+4. Khi màn hình còn đang PAUSE, bấm **EXPORT .CSV**. Trong file, đếm số dòng 0x421 trong 5 s liên tiếp (lọc cột ADDRESS, xem cột TIMESTAMP_MS). Có thể đếm sau buổi trên máy tính.
+5. Bấm **RESUME**. Tắt Check Engine; xác nhận 0x421 vẫn được gửi nhưng là frame OFF.
 
 ### Kết quả cần ghi
-- Bảng 10 giá trị DELAY (ms), trung bình, sai lệch so với 10 ms danh định.
-- Số frame 0x421 ghi được trong 5 giây, so với số lý thuyết (500).$md$, 'raw_frames', 200, $md$App gửi ~100 frame/s mỗi CAN ID; 5 giây đủ 200 frame.$md$)
+- Bảng 10 giá trị DELAY (ms), trung bình, sai lệch so với 10 ms danh định; đồ thị DELAY theo lần đo.
+- Số dòng 0x421 trong 5 s đếm trong CSV, so với số lý thuyết (500). Con số panel báo sau khi Record là tổng mọi CAN ID, cả TX lẫn RX, nên không dùng con số đó.$md$, 'raw_frames', 200, $md$App gửi khoảng 100 frame/s cho mỗi CAN ID đèn/cửa đang dùng; 0x171 chỉ 10 frame/s. 5 giây đủ 200 frame cho bằng chứng.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
 VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 5, $md$Frame gộp: đèn ESP + ABS và cửa xe$md$, $md$### Chuẩn đầu ra: CĐR1.9, CĐR1.10
 ### Các bước
-1. Tắt hết đèn. Bật **ESP**, rồi bật thêm **ABS**. Đọc 0x416, so với dự đoán 40 00 02 12 00 50 80 02. Tắt cả hai.
-2. Lần lượt bật từng cửa (**tài, phụ, sau trái, sau phải**), mỗi lần 1 cửa; ghi B6, B7 của 0x3B3 so với frame nền.
-3. Trên giấy **dự đoán** frame khi cửa tài + cửa phụ cùng mở, rồi khi cả 4 cửa cùng mở. Bật để kiểm chứng.
-4. Tắt hết cửa, xác nhận 0x3B3 trở về frame nền.
+1. Kiểm tra icon **Cluster wake-up** và **Lights on** đang tắt (mờ), vì hai icon này dùng chung 0x3B3 với tín hiệu cửa.
+2. Tắt hết đèn. Bật **ESP**, rồi bật thêm **ABS**. Đọc 0x416, so với dự đoán 40 00 02 12 00 50 80 02. Tắt cả hai.
+3. Lần lượt bật từng chip cửa (**Driver door, Passenger door, Rear left door, Rear right door**), mỗi lần 1 cửa; ghi B6, B7 của 0x3B3 so với frame nền.
+4. Trên giấy **dự đoán** frame khi Driver door và Passenger door cùng mở, rồi khi cả 4 cửa cùng mở. Bật để kiểm chứng.
+5. Tắt hết cửa, xác nhận 0x3B3 trở về frame nền 44 88 C0 0C E6 00 00 00.
 
 ### Kết quả cần ghi
 - Bảng cửa: B6 (hex, nhị phân) | B7 (hex, nhị phân) | bit bật | hiển thị trên IPC.
 - Frame dự đoán và frame đo được cho ESP+ABS, 2 cửa, 4 cửa; đúng/sai, giải thích.
-- Bit nào xuất hiện ở mọi cửa? Nhóm đoán ý nghĩa của bit đó.$md$, 'active_test', 6, $md$Gộp bit = OR từng byte: 0x11 OR 0x21 = 0x31.$md$)
+- Bit nào xuất hiện ở mọi cửa? Nhóm đoán ý nghĩa của bit đó.$md$, 'active_test', 6, $md$Với các tín hiệu trong bài, gộp bit cho kết quả như phép OR từng byte: 0x11 OR 0x21 = 0x31.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
 VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 6, $md$Xi-nhan và hazard: đo chu kỳ nháy$md$, $md$### Chuẩn đầu ra: CĐR1.9, CĐR2.3
 ### Các bước
-1. Bật **xi-nhan trái**. Bấm **Ghi N giây**, chọn **10 giây**.
+1. Raw Monitor chọn bộ lọc ▲ REQUEST, bấm **CLEAR**. Bật **Left turn signal**. Trong panel chọn **10s** rồi bấm **Record 10 s**.
 2. Trong Raw Monitor theo dõi 0x3B2: frame gửi dày (DELAY ≈ 10 ms) nhưng nội dung đổi qua lại giữa 2 giá trị.
-3. **EXPORT .CSV**; từ cột thời gian, đo 5 lần thời điểm nội dung đổi → chu kỳ sáng, chu kỳ tắt.
-4. Tắt xi-nhan trái; lặp nhanh với xi-nhan phải và hazard, ghi frame ON của từng loại.
+3. Ghi xong thì bấm ngay **PAUSE** rồi **EXPORT .CSV**. Từ cột TIMESTAMP_MS, lấy 5 khoảng thời gian liên tiếp giữa hai lần nội dung 0x3B2 đổi; mỗi khoảng là một lần sáng hoặc một lần tắt. Phần tính trong CSV có thể làm sau buổi.
+4. Bấm **RESUME**, tắt xi-nhan trái. Bật lần lượt **Right turn signal** và **Hazard lights**, mỗi loại ghi nội dung 0x3B2 lúc đèn sáng rồi tắt. Không cần đo thời gian cho hai loại này.
+
+### Lưu ý
+- Bộ đệm Raw Monitor chỉ giữ 50.000 frame gần nhất. Các luồng frame OFF của những đèn đã dùng vẫn chạy, nên bộ đệm có thể chỉ còn khoảng một phút gần nhất. Phải xuất CSV ngay sau khi ghi.
 
 ### Kết quả cần ghi
-- Bảng 5 lần đo chu kỳ đổi trạng thái (ms), trung bình, sai số so với 500 ms.
-- Tần số nháy (Hz). Frame ON của trái, phải, hazard; byte nào khác nhau.$md$, 'raw_frames', 300, $md$Sáng 500 ms + tắt 500 ms = 1 chu kỳ 1 s (1 Hz).$md$)
+- Bảng 5 khoảng đổi trạng thái của xi-nhan trái (ms), trung bình, sai số so với 500 ms.
+- Tần số nháy, tính bằng 60 000 / (2 × Δt TB) lần/phút với Δt TB tính bằng ms. Nội dung 0x3B2 lúc đèn sáng của trái, phải, hazard; byte nào khác nhau.$md$, 'raw_frames', 300, $md$Sáng 500 ms và tắt 500 ms là một chu kỳ 1 s, tức 60 lần/phút.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
 VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 7, $md$Cần số và nút điều hướng: suy luận rồi kiểm chứng$md$, $md$### Chuẩn đầu ra: CĐR1.9, CĐR1.10, CĐR2.1
 ### Các bước
-1. Trên ảnh cụm đồng hồ, bấm lần lượt **P, R, N, D, S**. Ghi frame 0x171, đổi B1 sang nhị phân, tìm quy luật.
-2. Bấm **DOWN, LEFT, RIGHT, OK** (chưa bấm UP). Ghi frame PRESS 0x081 của từng nút.
-3. Từ quy luật bit, **dự đoán frame PRESS của UP**.
-4. Mở **Frame Composer**: ID 081, Data = frame UP dự đoán, **GỬI 1 LẦN**; ngay sau đó gửi 1 lần frame RELEASE (00 00 00 00 00 00 00 00). Menu IPC có chuyển như khi bấm UP không?
-5. Bấm UP trong Active Test, so frame app gửi với frame dự đoán.
+1. Chạm lần lượt vào **P, R, N, D, S** trên dải chữ PRNDS ở giữa, phía dưới ảnh cụm đồng hồ. Vùng chạm không có viền nên chạm đúng vào chữ. Ghi frame 0x171, đổi B1 sang nhị phân, tìm quy luật.
+2. Để cần số ở D. Bấm **PAUSE** trên Raw Monitor, đọc cột **DELAY** của 5 dòng 0x171 liên tiếp để có chu kỳ gửi, rồi bấm **RESUME**.
+3. Bấm **DOWN, LEFT, RIGHT, OK** (chưa bấm UP). Các phím này nằm ở phần bên trái ảnh cụm đồng hồ, vùng chạm cũng không có viền. Ghi frame PRESS 0x081 của từng nút và DELAY của dòng RELEASE ngay sau đó.
+4. Từ quy luật bit, **dự đoán frame PRESS của UP**.
+5. Mở tab **SEND** của Raw Monitor, khung **FRAME COMPOSER**: ID 081, Data = frame UP dự đoán, bấm **SEND ONCE**; ngay sau đó gửi 1 lần frame RELEASE (00 00 00 00 00 00 00 00). Menu IPC có chuyển như khi bấm UP không?
+6. Bấm UP trong Active Test, so frame app gửi với frame dự đoán.
+
+### Lưu ý
+- Luồng 0x171 chạy liên tục mỗi 100 ms. Tắt các icon đèn không dừng được luồng này. Các luồng phát chỉ dừng khi rút cáp OTG hoặc khi vào màn OBD-II; trong bài này không dùng OBD-II.
 
 ### Kết quả cần ghi
-- Bảng số: số | frame 0x171 | B1 (hex, nhị phân) | hiển thị. Chu kỳ gửi 0x171 đo ở DELAY.
-- Bảng nút: nút | frame PRESS | bit bật. Frame UP dự đoán và kết quả kiểm chứng.$md$, 'active_test', 9, $md$DOWN = bit 0 → 01 00 01 00 …; UP = bit 3 → 0x08.$md$)
+- Bảng số: số | frame 0x171 | B1 (hex, nhị phân) | hiển thị. Chu kỳ gửi 0x171 đọc ở cột DELAY.
+- Bảng nút: nút | frame PRESS | bit bật. Khoảng PRESS → RELEASE. Frame UP dự đoán và kết quả kiểm chứng.$md$, 'active_test', 9, $md$DOWN = bit 0 → 01 00 01 00 …; UP = bit 3 → 0x08.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 8, $md$Hai nguồn cùng một CAN ID$md$, $md$### Chuẩn đầu ra: CĐR1.10, CĐR5.3
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 8, $md$Hai nguồn cùng một CAN ID$md$, $md$### Chuẩn đầu ra: CĐR1.10, CĐR2.2, CĐR5.3
 ### Các bước
-1. Bật rồi tắt 1 nút cửa để app đang gửi frame nền 0x3B3 mỗi 10 ms.
-2. **Frame Composer**: ID 3B3, Data = 44 88 C0 0C E6 00 00 11 (cửa tài mở), Interval 100 ms, bấm **LẶP LẠI**.
-3. Quan sát cảnh báo cửa trên IPC: ổn định hay chập chờn? Trong Raw Monitor, 0x3B3 xen kẽ những nội dung nào?
-4. Bấm **DỪNG**.
+1. Kiểm tra icon Cluster wake-up và Lights on đang tắt. Bật rồi tắt chip **Driver door** để app đang gửi frame nền 0x3B3 mỗi 10 ms.
+2. Raw Monitor chọn bộ lọc ▲ REQUEST, bấm **CLEAR**.
+3. Mở tab **SEND**, khung **FRAME COMPOSER**: ID 3B3, Data = 44 88 C0 0C E6 00 00 11 (cửa tài mở), Interval (ms) = 100, bấm **REPEAT**.
+4. Quan sát cảnh báo cửa trên IPC: ổn định hay chập chờn? Ở tab MONITOR, 0x3B3 xen kẽ những nội dung nào?
+5. Để hai nguồn cùng chạy ít nhất 10 s. Ở tab MONITOR bấm **PAUSE**, bấm **Take screenshot** khi thấy hai nội dung 0x3B3 xen kẽ, rồi bấm **EXPORT .CSV**.
+6. Quay lại khung FRAME COMPOSER, bấm **STOP**. Ở tab MONITOR bấm **RESUME**.
+7. Trong file CSV, lọc ADDRESS là 3B3 rồi tách hai nguồn theo cột SOURCE: dòng của Active Test có SOURCE là active_test, dòng của FRAME COMPOSER có SOURCE là manual. Đếm số dòng của mỗi nguồn trong 10 s liên tiếp theo TIMESTAMP_MS. Phần đếm này có thể làm sau buổi.
 
 ### Kết quả cần ghi
-- Chụp màn hình Raw Monitor lúc hai nội dung 0x3B3 xen kẽ.
-- Giải thích hiện tượng; liên hệ lỗi trên xe thật khi lắp thêm thiết bị gửi frame.$md$, 'screenshot', 1, $md$IPC dùng frame mới nhất nhận được — frame nào đến sau sẽ ghi đè.$md$)
+- Ảnh chụp màn hình Raw Monitor lúc hai nội dung 0x3B3 xen kẽ.
+- Từ file CSV: số dòng 0x3B3 của mỗi nguồn trong 10 s liên tiếp và tỷ lệ phần trăm.
+- Giải thích hiện tượng; liên hệ lỗi trên xe thật khi lắp thêm thiết bị gửi frame.$md$, 'screenshot', 1, $md$IPC dùng frame mới nhất nhận được, nên frame đến sau ghi đè trạng thái của frame trước.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 9, $md$Kết thúc: tắt toàn bộ, xuất dữ liệu và trả bench$md$, $md$### Chuẩn đầu ra: CĐR4.1, CĐR5.1, CĐR5.3
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 9, $md$Kết thúc: tắt toàn bộ, kiểm tra dữ liệu và trả bench$md$, $md$### Chuẩn đầu ra: CĐR4.1, CĐR4.3, CĐR5.1, CĐR5.2
 ### Các bước
-1. Tắt mọi icon trong Active Test. Xác nhận IPC không còn đèn cảnh báo nào do app bật; chụp màn hình Active Test.
-2. **EXPORT .CSV** dữ liệu Raw Monitor của buổi.
-3. Chìa khóa OFF, rút USB, ngắt nguồn, dọn bàn (5S).
+1. Tắt mọi icon và chip cửa trong Active Test. Xác nhận IPC không còn đèn cảnh báo nào do app bật; bấm **Take screenshot** màn Active Test.
+2. Kiểm tra các file CSV đã xuất ở bước đo chu kỳ, bước xi-nhan và bước hai nguồn có trong thư mục Download của máy tính bảng (thông báo ghi Saved to Downloads). Không cần xuất thêm.
+3. Chìa khóa OFF, rút cáp USB OTG, ngắt nguồn bench, dọn bàn theo 5S.
+
+### Lưu ý
+- Sau khi tắt icon, app vẫn gửi frame OFF mỗi 10 ms, và luồng cần số 0x171 vẫn chạy mỗi 100 ms. Các luồng phát chỉ dừng khi rút cáp OTG hoặc khi vào màn OBD-II; trong bài này không dùng OBD-II.
 
 ### Kết quả cần ghi
 - Kết luận: các đèn và tín hiệu đã kiểm tra Đạt / Không đạt; tình trạng IPC.
@@ -502,7 +558,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 1, 'multi
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 2, 'multiple_choice', $md$Active Test bật được đèn ABS trên IPC bình thường, nhưng trên xe thật đèn ABS không bao giờ sáng khi có lỗi ABS. Lỗi nhiều khả năng nằm ở đâu?$md$, $md${"A": "Bóng đèn ABS trên IPC", "B": "Phần mềm Active Test", "C": "Phía ECU ABS / cảm biến / mạng gửi tín hiệu", "D": "Nguồn tablet"}$md$::jsonb, 'C', 1, $md$Active Test chứng minh IPC + đèn tốt → khoanh vùng lỗi về phía nguồn tín hiệu.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 2, 'multiple_choice', $md$Active Test bật được đèn ABS trên IPC bình thường, nhưng trên xe thật đèn ABS không bao giờ sáng khi có lỗi ABS. Lỗi nhiều khả năng nằm ở đâu?$md$, $md${"A": "Bóng đèn ABS trên IPC", "B": "Phần mềm Active Test", "C": "Phía ECU ABS / cảm biến / mạng gửi tín hiệu", "D": "Nguồn máy tính bảng"}$md$::jsonb, 'C', 1, $md$Active Test chứng minh IPC + đèn tốt → khoanh vùng lỗi về phía nguồn tín hiệu.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -522,15 +578,15 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 6, 'multi
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 7, 'multiple_choice', $md$Ngay khi vừa kết nối USB với VCI, app tự động làm gì để chuẩn bị cho IPC?$md$, $md${"A": "Gửi một chuỗi 22 frame wake-up", "B": "Bật lần lượt mọi đèn cảnh báo", "C": "Đọc mã lỗi đang lưu trong BCM", "D": "Đổi tốc độ CAN về 125 kbps"}$md$::jsonb, 'A', 1, $md$App tự gửi chuỗi 22 frame wake-up khi vừa kết nối để đánh thức cụm đồng hồ.$md$, 'CĐR02')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 7, 'multiple_choice', $md$VCI đã kết nối, nhóm mở màn Active Test. App tự động làm gì để chuẩn bị cho IPC?$md$, $md${"A": "Gửi một chuỗi frame đánh thức (wake-up) cụm đồng hồ", "B": "Bật lần lượt mọi đèn cảnh báo", "C": "Đọc mã lỗi đang lưu trong BCM", "D": "Đổi tốc độ CAN về 125 kbps"}$md$::jsonb, 'A', 1, $md$Mở Active Test lúc VCI đã kết nối thì app tự gửi một lần chuỗi frame đánh thức cụm đồng hồ.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 8, 'multiple_choice', $md$Muốn xem riêng các frame do Active Test gửi ra, cần chọn filter nào trong Raw Monitor?$md$, $md${"A": "▼ RESPONSE", "B": "▲ REQUEST", "C": "Lọc theo DLC = 8", "D": "Không lọc, xem toàn bộ bus"}$md$::jsonb, 'B', 1, $md$Frame Active Test hiện với filter ▲ REQUEST (SOURCE = active_test).$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 8, 'multiple_choice', $md$Muốn xem riêng các frame do Active Test gửi ra, cần chọn bộ lọc nào trong Raw Monitor?$md$, $md${"A": "▼ RESPONSE", "B": "▲ REQUEST", "C": "Lọc theo DLC = 8", "D": "Không lọc, xem toàn bộ bus"}$md$::jsonb, 'B', 1, $md$Frame Active Test là chiều app gửi ra, hiện với bộ lọc ▲ REQUEST (SOURCE = active_test).$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 9, 'multiple_choice', $md$Đã bật bench nhưng IPC không sáng sau khi kết nối. Thao tác kiểm tra đầu tiên hợp lý là gì?$md$, $md${"A": "Thay cụm đồng hồ mới", "B": "Tháo điện trở đầu cuối để đo lại", "C": "Bật đồng thời mọi icon Active Test", "D": "Kiểm tra USB CONNECTED, chìa khóa ON, rồi rút cắm lại USB"}$md$::jsonb, 'D', 1, $md$Rút cắm lại USB khiến app gửi lại chuỗi wake-up; chìa khóa phải ở ON.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 9, 'multiple_choice', $md$Đã bật bench nhưng IPC không sáng sau khi kết nối. Thao tác kiểm tra đầu tiên hợp lý là gì?$md$, $md${"A": "Thay cụm đồng hồ mới", "B": "Tháo điện trở đầu cuối để đo lại", "C": "Bật đồng thời mọi icon Active Test", "D": "Kiểm tra trạng thái Online, chìa khóa ON, rồi thoát ra và mở lại Active Test"}$md$::jsonb, 'D', 1, $md$Mở lại Active Test khi VCI đang kết nối khiến app gửi lại chuỗi đánh thức; chìa khóa phải ở ON.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -570,11 +626,11 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 18, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 19, 'multiple_choice', $md$Vì sao LAB-02 không dùng màn hình đọc mã lỗi OBD trên bench?$md$, $md${"A": "Vì OBD chỉ chạy ở tốc độ 125 kbps", "B": "Vì bench không có PCM, BCM không trả lời yêu cầu OBD", "C": "Vì OBD làm tắt cụm đồng hồ", "D": "Vì app chưa có kết nối USB với VCI"}$md$::jsonb, 'B', 1, $md$Bench chỉ có IPC + BCM + khóa; không có PCM nên không đọc được OBD mode 01/03.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 19, 'multiple_choice', $md$Vì sao LAB-02 không dùng màn hình đọc mã lỗi OBD trên bench?$md$, $md${"A": "Vì OBD chỉ chạy ở tốc độ 125 kbps", "B": "Vì bench không có ECU động cơ (PCM) để trả lời yêu cầu OBD-II, và vào màn OBD-II thì app dừng mọi luồng Active Test", "C": "Vì OBD làm tắt cụm đồng hồ", "D": "Vì app chưa có kết nối USB với VCI"}$md$::jsonb, 'B', 1, $md$Bench chỉ có IPC + BCM + khóa, không có ECU động cơ. Màn OBD-II còn dừng mọi luồng phát của Active Test.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 20, 'multiple_choice', $md$Bước bật/tắt đèn cảnh báo được tính bằng chứng như thế nào?$md$, $md${"A": "Tính cả lần bật và lần tắt, cần 6 lần bấm", "B": "Tính số frame ghi được, cần 200 frame", "C": "Chỉ tính lần BẬT icon, cần bật đủ 6 đèn khác nhau", "D": "Chỉ tính ảnh chụp IPC, cần 6 ảnh"}$md$::jsonb, 'C', 1, $md$Bằng chứng active_test chỉ đếm lần bật icon; tắt không tính.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 20, 'multiple_choice', $md$Bước kiểm tra 10 đèn báo được tính bằng chứng như thế nào?$md$, $md${"A": "Tính cả lần bật và lần tắt, cần 10 lần bấm", "B": "Tính số frame ghi được, cần 200 frame", "C": "Chỉ tính lần BẬT icon trong lúc bước đang mở, cần ít nhất 10 lần (mỗi đèn 1 lần)", "D": "Chỉ tính ảnh chụp IPC, cần 10 ảnh"}$md$::jsonb, 'C', 1, $md$Bằng chứng Active Test chỉ đếm số lần bật icon, tắt không tính. Hệ thống không kiểm tra tên đèn nên nhóm tự bật đủ 10 đèn.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -594,7 +650,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 24, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 25, 'multiple_choice', $md$Vì sao Active Test gửi frame đèn báo / cửa lặp lại liên tục (mỗi 10 ms) thay vì chỉ gửi 1 lần?$md$, $md${"A": "Để tăng tốc độ CAN lên 1 Mbps", "B": "Vì tín hiệu broadcast trên CAN được phát định kỳ; ECU nhận cần thấy frame liên tục để giữ trạng thái", "C": "Vì mỗi frame chỉ chứa được 1 bit", "D": "Để xóa lỗi trong BCM"}$md$::jsonb, 'B', 1, $md$Tín hiệu trạng thái trên CAN là broadcast định kỳ; mất frame thì ECU nhận coi như mất tín hiệu.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 25, 'multiple_choice', $md$Trên 0x416, Đèn báo ESP ghi B5 = 0x50, Cảnh báo chống trơn trượt ghi B5 = 0xE3 (OFF của cả hai là 0x00). Bật cả hai, B5 của frame gộp bằng bao nhiêu?$md$, $md${"A": "0x133", "B": "0x50", "C": "0xB3", "D": "0xF3"}$md$::jsonb, 'D', 1, $md$0101 0000 OR 1110 0011 = 1111 0011 = 0xF3. Bit 6 có ở cả hai nên chỉ tính một lần, không cộng dồn.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -626,11 +682,11 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 32, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 33, 'multiple_choice', $md$Trong LAB-02, Frame Composer của Raw Monitor dùng để làm gì?$md$, $md${"A": "Tự động giải mã ý nghĩa từng bit của frame", "B": "Đọc mã lỗi đang lưu trong BCM và IPC", "C": "Đổi tốc độ CAN của VCI khi đang chạy", "D": "Gửi thủ công frame với CAN ID và dữ liệu tự nhập"}$md$::jsonb, 'D', 1, $md$Composer cho nhập CAN ID, Data, rồi GỬI 1 LẦN hoặc LẶP LẠI theo Interval.$md$, 'CĐR02')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 33, 'multiple_choice', $md$Trong LAB-02, khung FRAME COMPOSER (tab SEND của Raw Monitor) dùng để làm gì?$md$, $md${"A": "Tự động giải mã ý nghĩa từng bit của frame", "B": "Đọc mã lỗi đang lưu trong BCM và IPC", "C": "Đổi tốc độ CAN của VCI khi đang chạy", "D": "Gửi thủ công frame với CAN ID và dữ liệu tự nhập"}$md$::jsonb, 'D', 1, $md$FRAME COMPOSER cho nhập CAN ID, Data, rồi SEND ONCE hoặc REPEAT theo Interval (ms).$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 34, 'multiple_choice', $md$Trong Raw Monitor, chọn Filter ▲ REQUEST để xem loại frame nào?$md$, $md${"A": "Frame do IPC phản hồi về VCI", "B": "Frame do app gửi xuống bus", "C": "Chỉ các frame bị lỗi CRC", "D": "Chỉ các frame của chuỗi wake-up"}$md$::jsonb, 'B', 1, $md$▲ REQUEST là chiều app → VCI → bus, đúng các frame Active Test phát ra.$md$, 'CĐR02')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 34, 'multiple_choice', $md$Icon Bật tắt taplo và icon Đèn ban ngày cũng gửi trên CAN 0x3B3. Vì sao phải để hai icon này tắt khi giải mã tín hiệu cửa?$md$, $md${"A": "Vì hai icon này làm VCI đổi tốc độ CAN", "B": "Vì chúng làm frame 0x3B3 khác frame nền cửa 44 88 C0 0C E6 00 00 00, byte đọc được không còn khớp bảng cửa", "C": "Vì IPC sẽ tắt hẳn khi hai icon cùng bật", "D": "Vì app khóa các chip cửa khi taplo đang bật"}$md$::jsonb, 'B', 1, $md$Ví dụ taplo đang bật rồi bật chip Driver door: app gửi 40 88 00 12 E6 00 03 3B thay vì 44 88 C0 0C E6 00 00 11.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -642,19 +698,19 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 36, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 37, 'multiple_choice', $md$Vào bước chuẩn bị nhưng Raw Monitor chưa thấy CAN ID 0x3B3. Nên làm gì trước?$md$, $md${"A": "Đổi tốc độ CAN của app sang 125 kbps", "B": "Rút điện trở đầu cuối của bus rồi cắm lại", "C": "Gửi frame 0x3B3 tùy ý bằng Frame Composer", "D": "Bật rồi tắt 1 nút cửa để app bắt đầu gửi ID này"}$md$::jsonb, 'D', 1, $md$App chỉ bắt đầu phát 0x3B3 khi có thao tác với nút cửa.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 37, 'multiple_choice', $md$Đã bật rồi tắt icon Cluster wake-up. Raw Monitor thấy 0x3B3 = 10 88 00 00 E6 00 03 38 lặp mỗi 10 ms. Muốn có frame nền cửa 44 88 C0 0C E6 00 00 00 để giải mã cửa, làm gì?$md$, $md${"A": "Đổi tốc độ CAN của app sang 125 kbps", "B": "Bấm Bật tắt taplo để bật lại icon này", "C": "Gửi lặp frame 0x3B3 tùy ý bằng FRAME COMPOSER", "D": "Bật rồi tắt 1 chip cửa để app đặt frame nền cửa cho 0x3B3"}$md$::jsonb, 'D', 1, $md$Bật/tắt 1 chip cửa để app đặt frame nền cửa 44 88 C0 0C E6 00 00 00 cho 0x3B3. Bật lại taplo thì frame còn lệch hơn.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 38, 'multiple_choice', $md$Thứ tự chuẩn bị đúng trước khi giải mã tín hiệu cửa là:$md$, $md${"A": "Cắm USB → bật Frame Composer → chìa khóa ON → kiểm tra bench", "B": "Kiểm tra checklist an toàn → chìa khóa ON → cắm USB → chờ cụm đồng hồ sáng", "C": "Chìa khóa OFF → cắm USB → mở Raw Monitor → bật cửa", "D": "Mở Active Test → bật 4 cửa → cắm USB → chìa khóa ON"}$md$::jsonb, 'B', 1, $md$Kiểm tra an toàn trước, rồi cấp nguồn, kết nối VCI và chờ wake-up hoàn tất.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 38, 'multiple_choice', $md$Thứ tự chuẩn bị đúng trước khi giải mã tín hiệu cửa là:$md$, $md${"A": "Cắm USB → mở FRAME COMPOSER → chìa khóa ON → kiểm tra bench", "B": "Kiểm tra checklist an toàn → chìa khóa ON → cắm USB OTG, bấm Connect → mở Active Test, chờ cụm đồng hồ sáng", "C": "Chìa khóa OFF → cắm USB → mở Raw Monitor → bật cửa", "D": "Mở Active Test → bật 4 cửa → cắm USB → chìa khóa ON"}$md$::jsonb, 'B', 1, $md$Kiểm tra an toàn trước, rồi bật khóa, kết nối VCI và mở Active Test để app gửi chuỗi đánh thức.$md$, 'CĐR05')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 39, 'multiple_choice', $md$Nhóm 3 người làm bước giải mã cửa. Phân công nào đúng với hướng dẫn bài?$md$, $md${"A": "Cả 3 cùng thao tác tablet để làm nhanh hơn", "B": "1 người thao tác, 2 người đọc trước bài lab sau", "C": "1 người thao tác, 1 người quan sát cụm đồng hồ, 1 người ghi bảng bit", "D": "1 người thao tác, 1 người đo điện áp CAN-H, 1 người chụp ảnh"}$md$::jsonb, 'C', 1, $md$Hướng dẫn bước chuẩn bị chia rõ 3 vai: thao tác, quan sát IPC, ghi bảng bit.$md$, 'CĐR03')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 39, 'multiple_choice', $md$Nhóm 3 người làm bước giải mã cửa. Phân công nào đúng với hướng dẫn bài?$md$, $md${"A": "Cả 3 cùng thao tác máy tính bảng để làm nhanh hơn", "B": "1 người thao tác, 2 người đọc trước bài lab sau", "C": "1 người thao tác, 1 người quan sát cụm đồng hồ, 1 người ghi bảng bit", "D": "1 người thao tác, 1 người đo điện áp CAN-H, 1 người chụp ảnh"}$md$::jsonb, 'C', 1, $md$Hướng dẫn bước chuẩn bị chia rõ 3 vai: thao tác, quan sát IPC, ghi bảng bit.$md$, 'CĐR03')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 40, 'multiple_choice', $md$Với tín hiệu cùng 1 CAN ID, app tạo frame gộp theo cách nào?$md$, $md${"A": "Lấy frame OFF làm nền, bật thêm các bit khác nhau giữa ON và OFF của từng tín hiệu", "B": "Gửi lần lượt từng frame ON riêng, mỗi frame dùng 1 CAN ID mới", "C": "Cộng giá trị thập phân các frame ON lại rồi chia đều cho 8 byte", "D": "Chỉ gửi frame ON của tín hiệu bật sau cùng, bỏ qua tín hiệu trước"}$md$::jsonb, 'A', 1, $md$Frame gộp = frame nền OFF + bit riêng của từng tín hiệu đang bật.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'pre_lab', 40, 'multiple_choice', $md$Raw Monitor đang chọn bộ lọc ▲ REQUEST, nhóm bấm EXPORT .CSV. File CSV chứa những frame nào?$md$, $md${"A": "Các frame đang hiển thị theo bộ lọc ▲ REQUEST, tối đa 50.000 frame gần nhất", "B": "Toàn bộ frame của buổi, cả TX lẫn RX", "C": "Chỉ các frame của bước đang mở trong panel", "D": "Chỉ các frame có nội dung thay đổi"}$md$::jsonb, 'A', 1, $md$EXPORT .CSV xuất danh sách đang hiển thị theo bộ lọc. Muốn có cả TX và RX thì chọn ALL trước khi xuất.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -670,11 +726,11 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 3, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 4, 'multiple_choice', $md$Đã tắt hết đèn trên 0x416 nhưng Raw Monitor (▲ REQUEST) vẫn thấy 0x416 gửi mỗi 10 ms. Điều này là gì?$md$, $md${"A": "Lỗi app, phải khởi động lại", "B": "BCM đang phát 0x416", "C": "Bình thường: app tiếp tục gửi frame OFF để giữ đèn tắt", "D": "VCI bị kẹt bộ đệm"}$md$::jsonb, 'C', 1, $md$Sau khi tắt hết icon trên 1 ID, app vẫn gửi frame OFF mỗi 10 ms.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 4, 'multiple_choice', $md$Đã tắt hết đèn trên 0x416 nhưng Raw Monitor (▲ REQUEST) vẫn thấy 0x416 gửi mỗi 10 ms. Điều này là gì?$md$, $md${"A": "Lỗi app, phải khởi động lại", "B": "BCM đang phát 0x416", "C": "Bình thường: app tiếp tục gửi frame OFF để giữ đèn tắt", "D": "VCI bị kẹt bộ đệm"}$md$::jsonb, 'C', 1, $md$Sau khi tắt hết icon trên 1 ID, app vẫn gửi frame OFF mỗi 10 ms.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 5, 'multiple_choice', $md$Active Test gửi đúng frame bật đèn Cảnh báo phanh (thấy trong ▲ REQUEST) nhưng đèn trên IPC không sáng, các đèn khác vẫn sáng. Kết luận hợp lý?$md$, $md${"A": "Nghi đèn/mạch hiển thị của đèn đó trên IPC", "B": "Bus CAN đứt", "C": "Sai tốc độ CAN", "D": "Tablet hỏng"}$md$::jsonb, 'A', 1, $md$Các đèn khác sáng → bus và tốc độ ổn; chỉ 1 đèn lỗi → khoanh vùng tại IPC/đèn đó.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 5, 'multiple_choice', $md$Active Test gửi đúng frame bật đèn Cảnh báo phanh (thấy trong ▲ REQUEST) nhưng đèn trên IPC không sáng, các đèn khác vẫn sáng. Kết luận hợp lý?$md$, $md${"A": "Nghi đèn/mạch hiển thị của đèn đó trên IPC", "B": "Bus CAN đứt", "C": "Sai tốc độ CAN", "D": "Máy tính bảng hỏng"}$md$::jsonb, 'A', 1, $md$Các đèn khác sáng → bus và tốc độ ổn; chỉ 1 đèn lỗi → khoanh vùng tại IPC/đèn đó.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -694,7 +750,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 9, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 10, 'multiple_choice', $md$Chỉ bật Check Engine, bấm Ghi N giây chọn 5 giây. Bản ghi có khoảng bao nhiêu frame 0x421 (▲ REQUEST)?$md$, $md${"A": "Khoảng 500", "B": "Khoảng 50", "C": "Khoảng 10", "D": "Khoảng 5000"}$md$::jsonb, 'A', 1, $md$Gửi mỗi 10 ms = 100 frame/s; 5 s × 100 = 500 frame.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 10, 'multiple_choice', $md$Chỉ bật Check Engine, trong panel bấm Record 5 s. Bản ghi có khoảng bao nhiêu frame 0x421 chiều ▲ REQUEST?$md$, $md${"A": "Khoảng 500", "B": "Khoảng 50", "C": "Khoảng 10", "D": "Khoảng 5000"}$md$::jsonb, 'A', 1, $md$Gửi mỗi 10 ms = 100 frame/s; 5 s × 100 = 500 frame.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -714,7 +770,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 14, 'mul
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 15, 'multiple_choice', $md$Bấm icon Check Engine nhưng ▲ REQUEST không có frame 0x421 nào và IPC không đổi. Bước khoanh vùng tiếp theo?$md$, $md${"A": "Kết luận IPC hỏng và thay mới", "B": "Kết luận bóng đèn Check Engine bị cháy", "C": "Kiểm tra phía phát: kết nối app – VCI (USB CONNECTED)", "D": "Đổi CAN ID sang 0x416 rồi thử lại"}$md$::jsonb, 'C', 1, $md$Chưa có frame được gửi thì chưa thể kết luận về IPC; kiểm tra phía phát trước.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 15, 'multiple_choice', $md$Bấm icon Check Engine nhưng ▲ REQUEST không có frame 0x421 nào và IPC không đổi. Bước khoanh vùng tiếp theo?$md$, $md${"A": "Kết luận IPC hỏng và thay mới", "B": "Kết luận bóng đèn Check Engine bị cháy", "C": "Kiểm tra phía phát: kết nối app – VCI (trạng thái Online)", "D": "Đổi CAN ID sang 0x416 rồi thử lại"}$md$::jsonb, 'C', 1, $md$Chưa có frame được gửi thì chưa thể kết luận về IPC; kiểm tra phía phát trước.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -730,7 +786,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 18, 'mul
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 19, 'multiple_choice', $md$Bật ESP (0x416) và Check Engine (0x421), ghi 5 giây. Tổng số frame Active Test trong bản ghi khoảng bao nhiêu?$md$, $md${"A": "Khoảng 100", "B": "Khoảng 250", "C": "Khoảng 500", "D": "Khoảng 1000"}$md$::jsonb, 'D', 1, $md$2 CAN ID × 100 frame/s × 5 s = 1000 frame.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 19, 'multiple_choice', $md$Vừa kết nối, chưa bật icon nào khác. Bật ESP (0x416) và Check Engine (0x421) rồi bấm Record 5 s. Trong bản ghi, tổng số frame 0x416 và 0x421 khoảng bao nhiêu?$md$, $md${"A": "Khoảng 100", "B": "Khoảng 250", "C": "Khoảng 500", "D": "Khoảng 1000"}$md$::jsonb, 'D', 1, $md$2 CAN ID × 100 frame/s × 5 s = 1000 frame.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -746,11 +802,11 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 22, 'mul
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 23, 'multiple_choice', $md$Frame 0x416 = 40 00 02 12 00 E3 80 02 (Hill descent). Biết Traction ON có B5 = E3, ABS ON có B6 = 80. Frame này là:$md$, $md${"A": "Frame lỗi do CRC sai", "B": "Frame OFF của ESP", "C": "Frame wake-up của cụm đồng hồ", "D": "Frame gộp bit của Traction và ABS"}$md$::jsonb, 'D', 1, $md$B5 từ Traction, B6 từ ABS, các byte còn lại là frame nền 0x416.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 23, 'multiple_choice', $md$Bấm chip Hill descent trong Active Test, app gửi 0x416 = 40 00 02 12 00 E3 80 02. Biết Cảnh báo chống trơn trượt ON có B5 = E3, ABS ON có B6 = 80. Frame này là:$md$, $md${"A": "Frame lỗi do CRC sai", "B": "Frame OFF của ESP", "C": "Frame wake-up của cụm đồng hồ", "D": "Frame gộp bit của Traction và ABS"}$md$::jsonb, 'D', 1, $md$B5 từ Cảnh báo chống trơn trượt, B6 từ ABS, các byte còn lại là frame nền 0x416.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 24, 'multiple_choice', $md$Frame Composer gửi lặp 0x3B3 (cửa tài mở) trong lúc app vẫn gửi frame nền 0x3B3. Cảnh báo cửa chập chờn. Nguyên nhân là gì?$md$, $md${"A": "Tốc độ CAN sai", "B": "Hai nguồn cùng gửi 1 CAN ID với nội dung khác nhau, frame đến sau ghi đè frame trước", "C": "Cụm đồng hồ hỏng", "D": "DLC của frame bằng 0"}$md$::jsonb, 'B', 1, $md$Cùng ID nhưng 2 nội dung xen kẽ → trạng thái đổi liên tục.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 24, 'multiple_choice', $md$FRAME COMPOSER gửi lặp 0x3B3 (cửa tài mở) trong lúc app vẫn gửi frame nền 0x3B3. Cảnh báo cửa chập chờn. Nguyên nhân là gì?$md$, $md${"A": "Tốc độ CAN sai", "B": "Hai nguồn cùng gửi 1 CAN ID với nội dung khác nhau, frame đến sau ghi đè frame trước", "C": "Cụm đồng hồ hỏng", "D": "DLC của frame bằng 0"}$md$::jsonb, 'B', 1, $md$Cùng ID nhưng 2 nội dung xen kẽ → trạng thái đổi liên tục.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -790,15 +846,15 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 33, 'mul
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 34, 'multiple_choice', $md$Đang chọn số D, ghi 10 giây. Raw Monitor (▲ REQUEST) có khoảng bao nhiêu frame 0x171?$md$, $md${"A": "Khoảng 10", "B": "Khoảng 1000", "C": "Khoảng 50", "D": "Khoảng 100"}$md$::jsonb, 'D', 1, $md$0x171 gửi mỗi 100 ms: 10 s / 100 ms = 100 frame.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 34, 'multiple_choice', $md$Đang chọn số D. Bấm CLEAR rồi để Raw Monitor (▲ REQUEST) chạy đúng 10 s. Có khoảng bao nhiêu dòng 0x171?$md$, $md${"A": "Khoảng 10", "B": "Khoảng 1000", "C": "Khoảng 50", "D": "Khoảng 100"}$md$::jsonb, 'D', 1, $md$App gửi 0x171 lặp mỗi 100 ms và ghi từng frame vào Raw Monitor: 10 s / 100 ms = 100 dòng.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 35, 'multiple_choice', $md$Xi-nhan trái bật: 0x3B2 gửi mỗi 10 ms, nội dung đổi mỗi 500 ms. Mỗi nội dung lặp liên tiếp khoảng bao nhiêu frame?$md$, $md${"A": "Khoảng 5 frame", "B": "Khoảng 50 frame", "C": "Khoảng 500 frame", "D": "Khoảng 1000 frame"}$md$::jsonb, 'B', 1, $md$500 ms / 10 ms = 50 frame cùng nội dung rồi mới đổi.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 35, 'multiple_choice', $md$Đèn pha (High Beam): ON 0F 48 00 01 10 00 00 02, OFF 00 48 00 01 10 00 00 02. Đèn này dùng chung CAN ID với đèn nào trong bài, và byte điều khiển là byte nào?$md$, $md${"A": "Chung 0x416 với ABS, byte B6", "B": "Chung 0x3C3 với Cảnh báo phanh, byte B0", "C": "Chung 0x3C3 với Cảnh báo phanh, byte B2", "D": "Chung 0x3B2 với xi-nhan trái, byte B0"}$md$::jsonb, 'B', 1, $md$Đèn pha và Cảnh báo phanh cùng 0x3C3. Đèn pha đổi B0 (0x0F ↔ 0x00), Cảnh báo phanh đổi B2.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 36, 'multiple_choice', $md$Với nhịp đổi trạng thái 500 ms, một chu kỳ nháy đầy đủ (sáng + tắt) của xi-nhan dài bao lâu?$md$, $md${"A": "1 s", "B": "500 ms", "C": "250 ms", "D": "10 ms"}$md$::jsonb, 'A', 1, $md$Sáng 500 ms + tắt 500 ms = 1 s cho một lần nháy.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 36, 'multiple_choice', $md$Frame ON trên 0x3B2: xi-nhan trái 44 88 C0 0C 10 50 40 C0, xi-nhan phải 44 88 C0 0C 18 50 00 00, hazard 00 00 00 00 18 00 40 00. Nhận xét nào đúng về hazard?$md$, $md${"A": "Hazard giống hệt frame xi-nhan trái", "B": "Hazard dùng một CAN ID khác 0x3B2", "C": "Hazard chỉ khác xi-nhan phải ở B7", "D": "Hazard có B4 = 18 giống xi-nhan phải và B6 = 40 giống xi-nhan trái"}$md$::jsonb, 'D', 1, $md$B4: trái 10, phải 18, hazard 18. B6: trái 40, phải 00, hazard 40.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -806,51 +862,55 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 37, 'mul
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 38, 'multiple_choice', $md$Một nhóm soạn frame UP bằng Composer là 08 00 00 00 00 00 00 00. So với frame UP app gửi, frame này sai ở đâu?$md$, $md${"A": "Sai CAN ID, phải dùng 0x171", "B": "Thiếu bit 3 ở B2, app đặt 0x08 ở cả B0 và B2", "C": "Sai giá trị, UP phải là 0x03 ở B0", "D": "Thiếu byte B7 = FF để báo kết thúc"}$md$::jsonb, 'B', 1, $md$Tín hiệu nút điều hướng đặt ở cả B0 và B2: frame UP đúng là 08 00 08 00 00 00 00 00.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 38, 'multiple_choice', $md$Một nhóm soạn frame UP trong FRAME COMPOSER là 08 00 00 00 00 00 00 00. So với frame UP app gửi, frame này sai ở đâu?$md$, $md${"A": "Sai CAN ID, phải dùng 0x171", "B": "Thiếu bit 3 ở B2, app đặt 0x08 ở cả B0 và B2", "C": "Sai giá trị, UP phải là 0x03 ở B0", "D": "Thiếu byte B7 = FF để báo kết thúc"}$md$::jsonb, 'B', 1, $md$Tín hiệu nút điều hướng đặt ở cả B0 và B2: frame UP đúng là 08 00 08 00 00 00 00 00.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 39, 'multiple_choice', $md$App gửi frame nền 0x3B3 mỗi 10 ms, Composer gửi frame cửa tài mở mỗi 100 ms. Trong 1 giây, tỉ lệ frame trên bus xấp xỉ:$md$, $md${"A": "10 frame nền : 100 frame cửa mở", "B": "50 frame nền : 50 frame cửa mở", "C": "1 frame nền : 1 frame cửa mở", "D": "100 frame nền : 10 frame cửa mở"}$md$::jsonb, 'D', 1, $md$1 s / 10 ms = 100 frame nền; 1 s / 100 ms = 10 frame cửa mở.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 39, 'multiple_choice', $md$App gửi frame nền 0x3B3 mỗi 10 ms, FRAME COMPOSER gửi frame cửa tài mở mỗi 100 ms. Trong 1 giây, tỉ lệ frame trên bus xấp xỉ:$md$, $md${"A": "10 frame nền : 100 frame cửa mở", "B": "50 frame nền : 50 frame cửa mở", "C": "1 frame nền : 1 frame cửa mở", "D": "100 frame nền : 10 frame cửa mở"}$md$::jsonb, 'D', 1, $md$1 s / 10 ms = 100 frame nền; 1 s / 100 ms = 10 frame cửa mở, tức khoảng 91 % và 9 %.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 40, 'multiple_choice', $md$Bấm cửa tài: Raw Monitor (▲ REQUEST) thấy 0x3B3 có B7 = 11 đúng chuẩn, nhưng cụm đồng hồ không báo gì. Khoanh vùng hợp lý nhất?$md$, $md${"A": "Phía IPC: nguồn, chìa khóa hoặc chưa wake-up", "B": "App giải mã sai bit cửa tài", "C": "Frame nền 0x3B3 của app bị sai byte B2", "D": "Tablet chưa xuất file CSV của buổi"}$md$::jsonb, 'A', 1, $md$Frame gửi đi đã đúng, nên lỗi nằm sau bus: IPC chưa sẵn sàng.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'post_lab', 40, 'multiple_choice', $md$Bấm cửa tài: Raw Monitor (▲ REQUEST) thấy 0x3B3 có B7 = 11 đúng chuẩn, nhưng cụm đồng hồ không báo gì. Khoanh vùng hợp lý nhất?$md$, $md${"A": "Phía IPC: nguồn, chìa khóa hoặc chưa wake-up", "B": "App giải mã sai bit cửa tài", "C": "Cửa tài cần thêm B6 = 01 thì IPC mới báo", "D": "IPC chỉ báo cửa mở khi tốc độ xe lớn hơn 0"}$md$::jsonb, 'A', 1, $md$Frame gửi đi đã đúng, nên lỗi nằm sau bus: IPC chưa sẵn sàng.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
-INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'report', 1, 'free_text', $md$Bảng kết quả 6 đèn cảnh báo: tên đèn, CAN ID, frame ON, frame OFF, byte/bit thay đổi, Đạt/Không đạt. Viết 1 đoạn nhận xét tình trạng cụm đồng hồ. (CĐR01, CĐR04)$md$, NULL, NULL, 1, $md$Chỉ ghi số liệu nhóm đo được.$md$)
+INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'report', 1, 'free_text', $md$Bảng kết quả 10 đèn báo (6 đèn cảnh báo và 4 đèn báo khác): tên đèn, CAN ID, frame ON, frame OFF, byte/bit thay đổi, Đạt/Không đạt. Viết 1 đoạn nhận xét tình trạng cụm đồng hồ. (CĐR01, CĐR04)$md$, NULL, NULL, 1, $md$Chỉ ghi số liệu nhóm đo được.$md$, 'CĐR04')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
-  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
-INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'report', 2, 'image_upload', $md$Ảnh bảng giải mã bit-field: 4 cửa (B6, B7), cần số (B1), 5 nút điều hướng (B0/B2) — có cột hex, nhị phân và bit bật; kèm ảnh IPC khi bật ESP + ABS. (CĐR01)$md$, NULL, NULL, 1, $md$Mỗi bảng ghi rõ CAN ID.$md$)
+  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
+INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'report', 2, 'free_text', $md$Bảng giải mã bit-field: 4 cửa (B6, B7), cần số (B1), 5 nút điều hướng (B0/B2), có cột hex, nhị phân và bit bật; ghi kèm frame 0x416 đo được khi bật ESP + ABS. (CĐR01)$md$, NULL, NULL, 1, $md$Mỗi bảng ghi rõ CAN ID. Ảnh chụp IPC và bảng vẽ tay nộp trong báo cáo giấy.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
-  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
-INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'report', 3, 'free_text', $md$Số liệu đo thời gian: chu kỳ gửi 0x421 (10 giá trị DELAY), chu kỳ nháy xi-nhan (5 lần đo), chu kỳ 0x171. Tính trung bình, sai số so với giá trị danh định và giải thích nguyên nhân sai lệch. (CĐR01, CĐR02)$md$, NULL, NULL, 1, $md$Sai lệch có thể do bộ đệm USB, thời điểm app ghi nhận frame, độ phân giải đồng hồ tablet.$md$)
+  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
+INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'report', 3, 'free_text', $md$Số liệu đo thời gian: chu kỳ gửi 0x421 (10 giá trị DELAY), chu kỳ nháy xi-nhan trái (5 lần đo), chu kỳ gửi 0x171 (đọc ở cột DELAY). Tính trung bình, sai số so với giá trị danh định và giải thích nguyên nhân sai lệch. (CĐR01, CĐR02)$md$, NULL, NULL, 1, $md$Sai lệch có thể do bộ đệm USB, thời điểm app ghi nhận frame, độ phân giải đồng hồ máy tính bảng.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
-  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
-INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'report', 4, 'free_text', $md$Frame gộp và hai nguồn cùng 0x3B3: so sánh dự đoán với kết quả (ESP+ABS, 2 cửa, 4 cửa, nút UP); giải thích hiện tượng chập chờn và nêu 2 nguyên tắc an toàn khi gửi frame CAN trên xe thật. (CĐR01, CĐR05)$md$, NULL, NULL, 1, $md$Liên hệ thiết bị lắp thêm (camera, định vị…) trên xe thật.$md$)
+  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
+INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'report', 4, 'free_text', $md$Frame gộp và hai nguồn cùng 0x3B3: so sánh dự đoán với kết quả (ESP+ABS, 2 cửa, 4 cửa, nút UP); giải thích hiện tượng chập chờn và nêu 2 nguyên tắc an toàn khi gửi frame CAN trên xe thật. (CĐR01, CĐR05)$md$, NULL, NULL, 1, $md$Liên hệ thiết bị lắp thêm (camera, định vị…) trên xe thật.$md$, 'CĐR05')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
-  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
-INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'report', 5, 'free_text', $md$Phân công trong nhóm (thao tác, quan sát IPC, ghi bảng) và tự đánh giá đóng góp của từng thành viên. (CĐR03)$md$, NULL, NULL, 1, $md$Ghi họ tên và vai trò từng thành viên có mặt.$md$)
+  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
+INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'report', 5, 'free_text', $md$Phân công trong nhóm (thao tác, quan sát IPC, ghi bảng) và tự đánh giá đóng góp của từng thành viên. (CĐR03)$md$, NULL, NULL, 1, $md$Ghi họ tên và vai trò từng thành viên có mặt.$md$, 'CĐR03')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
-  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
+  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 
 -- ═══ LAB-03 — Kiểm tra & hiệu chuẩn đồng hồ RPM / tốc độ / nhiệt độ ═══
 INSERT INTO public.labs (code, title, description, order_index, pre_quiz_pass_threshold, is_published)
 VALUES ('LAB-03', $md$Kiểm tra & hiệu chuẩn đồng hồ RPM / tốc độ / nhiệt độ$md$, $md$### Chuẩn đầu ra
-- **CĐR01** – Đo, kiểm tra được tín hiệu điện áp của các cảm biến/phần tử chấp hành và thông số vận hành của động cơ. Trong bài này: giải thích hàm truyền giá trị vật lý → giá trị thô (raw) → byte trong frame CAN của kim RPM, tốc độ, nhiệt độ nước; đánh giá đồng hồ tốc độ theo tiêu chuẩn sai số cho phép; vẽ lưu đồ kiểm tra khi kim đồng hồ chỉ sai hoặc không chỉ. Ứng với CĐR1.2, CĐR1.5, CĐR1.8, CĐR1.9, CĐR1.10.
-- **CĐR02** – Sử dụng an toàn, đúng kỹ thuật các dụng cụ/thiết bị đo. Trong bài này: dùng đúng Gauge Control, Raw Monitor và Frame Composer; tính sai số tuyệt đối và tương đối của từng kim. Ứng với CĐR2.1, CĐR2.3.
-- **CĐR04** – Viết được một bài báo cáo thí nghiệm hoàn chỉnh. Trong bài này: lập bảng hiệu chuẩn giá trị đặt ↔ kim chỉ ↔ frame ghi được, có sai số và nhận xét. Ứng với CĐR4.1, CĐR4.3.
+- **CĐR01** – Đo, kiểm tra được tín hiệu điện áp của các cảm biến/phần tử chấp hành và thông số vận hành của động cơ. Trong bài này: giải thích hàm truyền giá trị vật lý → giá trị thô (raw) → byte trong frame CAN của kim RPM, tốc độ, nhiệt độ nước; lập bảng hiệu chuẩn, tính sai số và đánh giá đồng hồ tốc độ theo UN ECE R39; vẽ lưu đồ kiểm tra khi kim đồng hồ chỉ sai hoặc không chỉ. Ứng với CĐR1.3, CĐR1.5, CĐR1.8, CĐR1.9, CĐR1.10.
+- **CĐR02** – Sử dụng an toàn, đúng kỹ thuật các dụng cụ/thiết bị đo. Trong bài này: dùng đúng GAUGE CONTROL, Raw Monitor và FRAME COMPOSER; nêu được các nguồn sai số khi đọc kim. Ứng với CĐR2.1, CĐR2.3.
+- **CĐR03** – Cải thiện khả năng làm việc nhóm. Trong bài này: phân vai trong nhóm khi chỉnh kim, đọc kim và ghi số liệu. Ứng với CĐR3.1, CĐR3.2.
+- **CĐR04** – Viết được một bài báo cáo thí nghiệm hoàn chỉnh. Trong bài này: lập bảng hiệu chuẩn giá trị đặt ↔ kim chỉ ↔ frame ghi được, vẽ đồ thị, có sai số và nhận xét. Ứng với CĐR4.1, CĐR4.2, CĐR4.3.
+- **CĐR05** – Tuân thủ các quy định đặt ra khi thực hiện thí nghiệm. Trong bài này: tuân thủ nội quy phòng thí nghiệm, trả bench về trạng thái chuẩn. Ứng với CĐR5.1, CĐR5.2.
 
 ### Thiết bị
-- Bench IPC + BCM + cụm chìa khóa Ford Ranger, VCI (STM32 + MCP2515), tablet chạy app BK Diagnostic
-- Màn hình **Active Test → Gauge Control** và **Raw Monitor**
+- Bench IPC + BCM + cụm chìa khóa Ford Ranger, VCI (STM32 + MCP2515) lấy nguồn qua USB OTG, máy tính bảng chạy app BK Diagnostic
+- Màn hình **Active Test** (panel **GAUGE CONTROL**) và **Raw Monitor** (tab MONITOR và tab SEND)
 
 ### Thời lượng (4 giờ, kể cả chuẩn bị)
-Chuẩn bị bench 15' → Pre-quiz 15' → Lý thuyết 20' → Thực hành 2,5 h → Post-quiz 15' → Báo cáo nhóm 25'$md$, 3, 60, true)
+Chuẩn bị bench, phân vai 15' → Kiểm tra đầu vào 15' → Ôn lý thuyết nền 20' → Thực hành 2,5 h → Câu hỏi báo cáo nhóm + kiểm tra cuối giờ 35' → Thu dọn, trả bench 5' (tổng 240')
+
+Thời lượng tính cho một nhóm trên một bench. Mỗi nhóm dùng một bench; lớp có nhiều nhóm mà chỉ có một bench thì chia thành nhiều buổi.$md$, 3, 60, true)
 ON CONFLICT (code) DO UPDATE SET title = EXCLUDED.title, description = EXCLUDED.description,
   order_index = EXCLUDED.order_index, pre_quiz_pass_threshold = EXCLUDED.pre_quiz_pass_threshold,
   is_published = EXCLUDED.is_published, updated_at = now();
@@ -858,103 +918,131 @@ DELETE FROM public.lab_steps s WHERE s.lab_id = (SELECT id FROM public.labs WHER
   AND NOT EXISTS (SELECT 1 FROM public.run_evidence e WHERE e.step_id = s.id)
   AND NOT EXISTS (SELECT 1 FROM public.group_runs r WHERE r.current_step_id = s.id OR s.id = ANY(r.completed_step_ids));
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 1, $md$Lý thuyết nền — hàm truyền của kim đồng hồ$md$, $md$### Chuẩn đầu ra: CĐR1.2, CĐR1.9, CĐR2.3
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 1, $md$Lý thuyết nền — hàm truyền của kim đồng hồ$md$, $md$### Chuẩn đầu ra: CĐR1.3, CĐR1.5, CĐR2.3
 Trong bước này: hiểu cách cụm đồng hồ (IPC) biến byte trong frame CAN thành vị trí kim, để kiểm tra và hiệu chuẩn đồng hồ.
 
 ### Ba kim trên bench
-- **RPM — CAN 0x204**: raw = RPM × 0,5; **B3 = byte cao, B4 = byte thấp**. Độ phân giải 2 rpm. Dải slider 0–7000 rpm
-- **Tốc độ — CAN 0x202**: raw = km/h × 100; **B6 = byte cao, B7 = byte thấp**, B4 luôn = F0. Độ phân giải 0,01 km/h. Dải 0–220 km/h
-- **Nhiệt độ nước — CAN 0x156**: giá trị ở **B0**, B4 luôn = 07. Bảng tra 3 đoạn: T ≤ 60 °C → 110; 60 < T ≤ 90 → INT(T × 7/6) + 40; 90 < T < 120 → INT((T − 90) × 37/30) + 145; T ≥ 120 °C → 182. Dải 60–120 °C
+- **Kim vòng tua** nhận giá trị từ CAN 0x204. Giá trị thô raw bằng INT(RPM × 0,5), tức app bỏ phần lẻ. Raw nằm ở **B3 là byte cao, B4 là byte thấp**. Độ phân giải là 2 rpm, thanh trượt đặt được từ 0 đến 7000 rpm.
+- **Kim tốc độ** nhận giá trị từ CAN 0x202. Raw bằng tốc độ tính theo km/h nhân 100, nằm ở **B6 là byte cao, B7 là byte thấp**; khi đang phát, B4 luôn là F0. Frame có độ phân giải 0,01 km/h nhưng thanh trượt chỉ đặt được số nguyên km/h, từ 0 đến 220 km/h. Giá trị lẻ phải gửi bằng FRAME COMPOSER.
+- **Kim nhiệt độ nước làm mát** nhận giá trị từ CAN 0x156. Giá trị nằm ở **B0**, còn B4 luôn là 07. Thanh trượt đặt được từ 60 đến 120 °C. B0 là hàm từng đoạn theo nhiệt độ đặt T, gồm hai đoạn gần tuyến tính và bão hòa ở 60 °C và 120 °C:
+- Khi T ≤ 60 °C, B0 bằng 110, đây là mức bão hòa dưới.
+- Khi 60 < T ≤ 90 °C, B0 = INT(T × 7/6) + 40, tức B0 tăng khoảng 1,17 cho mỗi °C.
+- Khi 90 < T < 120 °C, B0 = INT((T − 90) × 37/30) + 145, tức B0 tăng khoảng 1,23 cho mỗi °C.
+- Khi T ≥ 120 °C, B0 bằng 182, đây là mức bão hòa trên.
 
 ### Ví dụ tính
-1. 3000 rpm → raw 1500 = 0x05DC → frame 0x204: **00 00 00 05 DC 00 00 00**
-2. 60 km/h → raw 6000 = 0x1770 → frame 0x202: **00 00 00 00 F0 00 17 70**
-3. 90 °C → INT(105) + 40 = 145 = 0x91 → frame 0x156: **91 00 00 00 07 00 00 00**
+1. 3000 rpm cho raw 1500, tức 0x05DC, nên frame 0x204 là **00 00 00 05 DC 00 00 00**.
+2. 60 km/h cho raw 6000, tức 0x1770, nên frame 0x202 là **00 00 00 00 F0 00 17 70**.
+3. 90 °C cho B0 = INT(105) + 40 = 145, tức 0x91, nên frame 0x156 là **91 00 00 00 07 00 00 00**.
 
 ### Cách app gửi
-- Bấm **Start** trong Gauge Control: app gửi lần lượt RPM → Speed → Coolant, **mỗi 100 ms** (≈ 30 frame/s)
-- Bấm **Stop**: gửi 1 lần RPM = 0, Speed = 0, Coolant = 60 °C (frame 6E 00 00 00 07 00 00 00)
-- Mọi frame app gửi đều hiện trong Raw Monitor với chiều **▲ REQUEST**
+- Bấm nút **GAUGE** trong Active Test để mở panel **GAUGE CONTROL**, có ba thanh trượt RPM, SPEED và COOLANT.
+- Bấm **START** thì cứ mỗi 100 ms app gửi một lượt ba frame theo thứ tự RPM, tốc độ, nhiệt độ. Mỗi ID có chu kỳ 100 ms, cả ba ID cộng lại khoảng 30 frame/s.
+- Bấm **STOP** thì app ngừng phát và gửi một lần ba frame đưa kim về 0 rpm, 0 km/h và 60 °C: frame RPM toàn 00, frame tốc độ toàn 00 với B4 là 00 thay vì F0, và frame nhiệt độ 6E 00 00 00 07 00 00 00. Ba thanh trượt cũng trở về 0, 0 và 60 °C.
+- Mọi frame app gửi đều hiện trong Raw Monitor ở bộ lọc **▲ REQUEST**. Cột DECODED ghi giá trị app đã gửi, ví dụ "Gauge RPM=3000".
+- Kéo thanh trượt đến khi số hiển thị đúng giá trị cần đặt. Nếu không dừng đúng được thì lấy giá trị app hiển thị làm giá trị đặt, rồi tính frame, B0 hoặc giới hạn R39 theo giá trị đó.
+- Cụm đồng hồ thường lọc và giảm chấn chuyển động của kim, nên kim không nhảy ngay theo frame mà đi dần tới vị trí mới. Chờ kim đứng yên rồi mới đọc.
 
 ### Sai số và tiêu chuẩn
-- Sai số tuyệt đối = giá trị kim chỉ − giá trị đặt; sai số tương đối = sai số tuyệt đối / giá trị đặt × 100 %
-- Đồng hồ tốc độ (UN ECE R39): tốc độ hiển thị **không được nhỏ hơn** tốc độ thật và **không lớn hơn 110 % tốc độ thật + 4 km/h**
-- Kiểm tra đồng hồ là một hạng mục trong bảo dưỡng định kỳ: đồng hồ sai làm người lái đánh giá sai tình trạng xe$md$, 'none', 0, $md$Đọc kỹ 3 ví dụ tính — các bước sau đều dùng lại cách tính này.$md$)
+- Sai số tuyệt đối bằng giá trị kim chỉ trừ giá trị đặt. Sai số tương đối bằng sai số tuyệt đối chia cho giá trị đặt, nhân 100 %.
+- **Sai số hệ thống** lặp lại theo cùng một chiều ở mọi lần đo, ví dụ kim luôn chỉ cao hơn giá trị đặt một lượng gần như không đổi. Sai số này đến từ hiệu chuẩn hoặc thiết kế, nên có thể bù được.
+- **Sai số ngẫu nhiên** thay đổi không theo quy luật giữa các lần đo, ví dụ do góc nhìn hoặc do ước lượng giữa hai vạch. Sai số này giảm khi đo nhiều lần rồi lấy trung bình.
+- Theo UN ECE R39, tốc độ hiển thị không được nhỏ hơn tốc độ thật và phải thỏa 0 ≤ Vchỉ − Vthật ≤ 0,1 × Vthật + 4 km/h. Vì vậy đồng hồ tốc độ thường được chỉnh để chỉ cao hơn tốc độ thật một chút.
+- Trên bench, tốc độ thật là giá trị đặt trong frame 0x202. Bất đẳng thức của R39 dùng ở đây để luyện cách đánh giá và kết luận, không thay cho phép thử R39 trên xe, vốn kiểm tra cả cảm biến, lốp và đồng hồ.
+- Kiểm tra đồng hồ là một hạng mục trong bảo dưỡng định kỳ. Đồng hồ chỉ sai làm người lái đánh giá sai tình trạng xe.$md$, 'none', 0, $md$Đọc kỹ 3 ví dụ tính, các bước sau đều dùng lại cách tính này.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 2, $md$Chuẩn bị: wake-up IPC, mở Gauge Control và Raw Monitor$md$, $md$### Các bước
-1. Kiểm tra bench theo checklist an toàn (nguồn 12 V đúng cực, dây không chạm chập), chìa khóa ở vị trí ON
-2. Cắm USB OTG vào VCI, chờ app báo USB CONNECTED — app tự gửi chuỗi wake-up, cụm đồng hồ sáng
-3. Mở **Active Test → Gauge Control**, để mọi slider ở 0 (nhiệt độ 60 °C), chưa bấm Start
-4. Mở **Raw Monitor**, chọn Filter **▲ REQUEST** để chỉ xem frame app gửi
-5. Phân công trong nhóm: 1 người thao tác tablet, 1 người đọc kim, 1 người ghi bảng số liệu
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 2, $md$Chuẩn bị: wake-up IPC, mở GAUGE CONTROL và Raw Monitor$md$, $md$### Chuẩn đầu ra: CĐR2.1, CĐR3.1, CĐR5.2
+
+### Các bước
+1. Kiểm tra bench theo checklist an toàn: nguồn 12 V đúng cực, dây không chạm chập. Chìa khóa ở vị trí ON.
+2. Cắm cáp USB OTG vào VCI, bấm **Connect** cạnh ô trạng thái VCI trên thanh tiêu đề. Khi VCI đã kết nối, mở màn **Active Test**: app tự gửi chuỗi đánh thức cụm đồng hồ và báo "Cluster wake-up sent".
+3. Nếu cụm đồng hồ chưa sáng, thoát ra rồi mở lại Active Test để app gửi lại chuỗi đánh thức.
+4. Bấm nút **GAUGE** để mở panel **GAUGE CONTROL**, để RPM và SPEED ở 0, COOLANT ở 60 °C, chưa bấm START.
+5. Mở **Raw Monitor**, tab MONITOR, chọn bộ lọc **▲ REQUEST** để chỉ xem frame app gửi.
+6. Phân công trong nhóm: một người thao tác máy tính bảng, một người đọc kim, một người ghi bảng số liệu.
 
 ### Kết quả cần ghi
-- Chụp màn hình Raw Monitor (bấm **Chụp màn hình** trong panel bước) khi đã thấy frame wake-up$md$, 'screenshot', 1, $md$Cụm đồng hồ không sáng → kiểm tra chìa khóa ON và cáp USB trước khi báo GV.$md$)
+- Bấm **Take screenshot** trong panel bước khi Raw Monitor đã hiện frame đánh thức.$md$, 'screenshot', 1, $md$Cụm đồng hồ không sáng thì kiểm tra chìa khóa ON, cáp USB, VCI đã Connect, rồi mở lại Active Test. Vẫn không được mới báo GV.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 3, $md$Kiểm tra kim RPM tại 5 điểm$md$, $md$### Các bước
-1. Trên giấy, tính trước frame 0x204 cho 5 điểm: 1000, 2000, 3000, 5000, 7000 rpm (vd 2000 rpm → raw 1000 = 0x03E8 → B3 = 03, B4 = E8)
-2. Đặt slider RPM = 1000, bấm **Start**
-3. Bấm **Ghi N giây** trong panel bước, chọn 10 giây, trong lúc ghi đọc kim RPM
-4. Lặp lại cho 4 điểm còn lại (có thể đổi slider trong khi vẫn Start)
-5. Trong Raw Monitor, so frame 0x204 thực tế với frame bạn tính
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 3, $md$Kiểm tra kim RPM tại 5 điểm$md$, $md$### Chuẩn đầu ra: CĐR1.5, CĐR1.9, CĐR2.1
+
+### Các bước
+1. Trên giấy, tính trước frame 0x204 cho 5 điểm: 1000, 2000, 3000, 5000, 7000 rpm. Ví dụ 2000 rpm cho raw 1000, tức 0x03E8, nên B3 là 03 và B4 là E8.
+2. Trong GAUGE CONTROL, kéo thanh trượt RPM đến 1000 rồi bấm **START**.
+3. Chờ kim ổn định. Trong panel bước chọn chip **10s** rồi bấm **Record 10 s**; trong lúc ghi, đọc kim RPM và ghi vào bảng.
+4. Lặp lại cho 4 điểm còn lại, mỗi điểm một bản ghi Record 10 s. Có thể đổi thanh trượt trong khi vẫn START.
+5. Trong Raw Monitor, so frame 0x204 thực tế với frame đã tính. Cột DECODED cho biết giá trị app đã gửi.
 
 ### Kết quả cần ghi
-- Bảng: RPM đặt | frame 0x204 tính | frame 0x204 ghi được | RPM kim chỉ | sai số tuyệt đối | sai số %
-- Bản ghi frame (panel tự đếm, cần ≥ 200 frame)$md$, 'raw_frames', 200, $md$7000 rpm → raw 3500 = 0x0DAC → 00 00 00 0D AC 00 00 00. Đọc kim theo vạch gần nhất, ghi cả ước lượng.$md$)
+- Bảng: RPM đặt, frame 0x204 tính, frame 0x204 ghi được, RPM kim chỉ, sai số tuyệt đối, sai số %.
+- Các bản ghi frame của 5 điểm. Panel cộng dồn số frame của các bản ghi, cần ít nhất 1000 frame.$md$, 'raw_frames', 1000, $md$7000 rpm cho raw 3500, tức 0x0DAC, frame là 00 00 00 0D AC 00 00 00. Đọc kim theo vạch gần nhất, ghi cả phần ước lượng.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 4, $md$Kiểm tra đồng hồ tốc độ tại 5 điểm$md$, $md$### Các bước
-1. Tính trước frame 0x202 cho 5 điểm: 20, 40, 60, 100, 120 km/h (vd 40 km/h → raw 4000 = 0x0FA0 → B6 = 0F, B7 = A0)
-2. Đặt slider Speed theo từng điểm, giữ Start
-3. Bấm **Ghi N giây** (chọn 10 giây) và đọc kim tốc độ ở mỗi điểm
-4. Kiểm tra trong Raw Monitor: B4 luôn = F0, giá trị nằm ở B6–B7
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 4, $md$Kiểm tra đồng hồ tốc độ tại 5 điểm$md$, $md$### Chuẩn đầu ra: CĐR1.9, CĐR1.10
+
+### Các bước
+1. Tính trước frame 0x202 cho 5 điểm: 20, 40, 60, 100, 120 km/h. Ví dụ 40 km/h cho raw 4000, tức 0x0FA0, nên B6 là 0F và B7 là A0.
+2. Kéo thanh trượt SPEED đến từng điểm, giữ START.
+3. Ở mỗi điểm, chờ kim ổn định, chọn chip **10s** rồi bấm **Record 10 s** và đọc kim tốc độ.
+4. Kiểm tra trong Raw Monitor: khi đang START, B4 luôn là F0, giá trị nằm ở B6 và B7.
 
 ### Kết quả cần ghi
-- Bảng giống bước RPM, thêm cột: **đạt / không đạt** theo UN ECE R39 (hiển thị ≥ tốc độ đặt và ≤ 1,1 × tốc độ đặt + 4 km/h)
-- Bản ghi frame ≥ 200 frame$md$, 'raw_frames', 200, $md$100 km/h → raw 10000 = 0x2710 → 00 00 00 00 F0 00 27 10. Ở 60 km/h, giới hạn trên R39 là 1,1 × 60 + 4 = 70 km/h.$md$)
+- Bảng giống bước RPM, thêm cột **đạt / không đạt** theo UN ECE R39: tốc độ hiển thị không nhỏ hơn tốc độ đặt và không lớn hơn 1,1 × tốc độ đặt + 4 km/h.
+- Các bản ghi frame của 5 điểm, tổng ít nhất 1000 frame.$md$, 'raw_frames', 1000, $md$100 km/h cho raw 10000, tức 0x2710, frame là 00 00 00 00 F0 00 27 10. Ở 60 km/h, giới hạn trên của R39 là 1,1 × 60 + 4 = 70 km/h.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 5, $md$Kiểm tra kim nhiệt độ nước — quan sát tính phi tuyến$md$, $md$### Các bước
-1. Tính trước byte B0 của frame 0x156 cho 60, 70, 80, 90, 100, 110, 120 °C theo bảng tra 3 đoạn
-2. Lần lượt đặt slider nhiệt độ, giữ Start, bấm **Ghi N giây** (chọn 10 giây)
-3. Quan sát vị trí kim ở mỗi điểm: kim có di chuyển đều theo nhiệt độ không? Đoạn nào kim gần như đứng yên, đoạn nào kim đi nhanh?
-4. Đối chiếu byte B0 ghi được trong Raw Monitor với bảng bạn tính
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 5, $md$Kiểm tra kim nhiệt độ nước — hàm truyền từng đoạn$md$, $md$### Chuẩn đầu ra: CĐR1.9, CĐR1.10
+
+### Các bước
+1. Tính trước byte B0 của frame 0x156 cho 7 điểm: 60, 70, 80, 90, 100, 110, 120 °C, theo hàm từng đoạn ở mục 2.4.1.
+2. Kéo thanh trượt COOLANT đến từng điểm, giữ START.
+3. Ở mỗi điểm, chờ kim ổn định, chọn chip **10s** rồi bấm **Record 10 s** và ghi vị trí kim, tính bằng số vạch kể từ vạch C hoặc phần trăm thang từ C đến H.
+4. Đối chiếu byte B0 ghi được trong Raw Monitor với bảng đã tính.
+5. Vẽ vị trí kim theo B0 của 7 điểm rồi nhận xét: vị trí kim có tỉ lệ với B0 không?
 
 ### Kết quả cần ghi
-- Bảng: °C đặt | B0 tính (hex) | B0 ghi được | vị trí kim (C / giữa / H, hoặc số vạch)
-- Nhận xét: có vùng nhiệt độ nào kim không đổi dù giá trị đặt thay đổi không? Ghi lại, sẽ thảo luận trong báo cáo
-- Bản ghi frame ≥ 200 frame$md$, 'raw_frames', 200, $md$70 °C → INT(81,67) + 40 = 121 = 0x79; 100 °C → INT(12,33) + 145 = 157 = 0x9D; ≥ 120 °C → 182 = 0xB6.$md$)
+- Bảng: nhiệt độ đặt, B0 tính (hex), B0 ghi được, vị trí kim.
+- Nhận xét của nhóm về quan hệ giữa vị trí kim và B0, dẫn số liệu ở 7 điểm.
+- Các bản ghi frame của 7 điểm, tổng ít nhất 1400 frame.$md$, 'raw_frames', 1400, $md$70 °C cho B0 = INT(81,67) + 40 = 121, tức 0x79. 100 °C cho B0 = INT(12,33) + 145 = 157, tức 0x9D. Từ 120 °C trở lên, B0 là 182, tức 0xB6.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 6, $md$Kiểm chứng hàm truyền bằng Frame Composer$md$, $md$### Các bước
-1. Trong Gauge Control bấm **Stop** (app ngừng gửi gauge, kim về 0)
-2. Nhóm tự chọn 1 giá trị RPM chưa đo (vd 2500 rpm), tự tính frame 0x204 (2500 → raw 1250 = 0x04E2 → 00 00 00 04 E2 00 00 00)
-3. Mở **Raw Monitor → Frame Composer**: CAN ID = 204, Data = 8 byte vừa tính, Interval = 100 ms, bấm **LẶP LẠI**
-4. Đọc kim RPM, so với giá trị nhóm chọn
-5. Bấm **DỪNG**. Thử thêm: bấm **GỬI 1 LẦN** cùng frame đó và quan sát kim có giữ được giá trị không
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 6, $md$Kiểm chứng hàm truyền bằng Frame Composer$md$, $md$### Chuẩn đầu ra: CĐR1.5, CĐR2.1
+
+### Các bước
+1. Trong GAUGE CONTROL bấm **STOP**: app ngừng phát và gửi một lần ba frame đưa kim về 0 rpm, 0 km/h và 60 °C.
+2. Nhóm tự chọn một giá trị RPM chưa đo, ví dụ 2500 rpm, rồi tự tính frame 0x204. Với 2500 rpm, raw là 1250, tức 0x04E2, frame là 00 00 00 04 E2 00 00 00.
+3. Mở **Raw Monitor**, tab **SEND**. Trong khung **FRAME COMPOSER** nhập CAN ID (hex) là 204, Data là 8 byte vừa tính, Interval (ms) là 100, rồi bấm **REPEAT**.
+4. Đọc kim RPM, so với giá trị nhóm chọn.
+5. Bấm **STOP**. Thử thêm: bấm **SEND ONCE** với cùng frame đó và quan sát kim.
 
 ### Kết quả cần ghi
-- Chụp màn hình Frame Composer đang LẶP LẠI kèm danh sách frame ▲ REQUEST
-- Ghi: giá trị chọn, frame tính, kim chỉ, nhận xét khi chỉ gửi 1 lần so với gửi lặp$md$, 'screenshot', 1, $md$Nếu kim không lên: kiểm tra ô CAN ID nhập 204 (ô đã là hex), Data đủ 8 byte, byte cao ở B3.$md$)
+- Chụp màn hình khung FRAME COMPOSER đang gửi lặp, thấy cả SEND LOG.
+- Ghi giá trị chọn, frame tính, kim chỉ, nhận xét khi chỉ gửi một lần so với khi gửi lặp.$md$, 'screenshot', 1, $md$Kim không lên thì kiểm tra ô CAN ID đã nhập 204 (ô này nhận số hex), Data đủ 8 byte, byte cao ở B3.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 7, $md$Xuất dữ liệu và tổng hợp bảng hiệu chuẩn$md$, $md$### Các bước
-1. Trong Raw Monitor bấm **EXPORT .CSV** để lưu toàn bộ frame của buổi
-2. Hoàn thiện 3 bảng (RPM, tốc độ, nhiệt độ) trên giấy hoặc Excel
-3. Với mỗi kim, ghi sai số lớn nhất và vị trí xảy ra
-4. Kết luận cho từng kim: **đạt / cần hiệu chỉnh / hỏng**, kèm lý do
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 7, $md$Xuất dữ liệu và tổng hợp bảng hiệu chuẩn$md$, $md$### Chuẩn đầu ra: CĐR1.9, CĐR4.1, CĐR4.2, CĐR4.3
+
+### Các bước
+1. Trong GAUGE CONTROL đặt lại một điểm bất kỳ, ví dụ 3000 rpm, 60 km/h, 90 °C, bấm **START** rồi chờ khoảng 20 s.
+2. Trong Raw Monitor, tab MONITOR, chọn bộ lọc **▲ REQUEST**, bấm **PAUSE** rồi bấm **EXPORT .CSV**. Khi thông báo Saved to Downloads hiện, bấm **Take screenshot**.
+3. Bấm **RESUME**, rồi bấm **STOP** trong GAUGE CONTROL.
+4. Mở file CSV trong thư mục Download của máy tính bảng hoặc chép sang máy tính. Lọc cột ADDRESS lần lượt theo 204, 202 và 156; đếm số dòng của mỗi ID trong 10 s liên tiếp theo TIMESTAMP_MS, rồi tính chu kỳ gửi trung bình bằng 10 000 / số dòng (ms). Phần đếm này có thể làm sau buổi. Số liệu hiệu chuẩn của các mục 3.5–3.7 vẫn lấy từ bảng đọc kim và các bản ghi Record.
+5. Hoàn thiện 3 bảng RPM, tốc độ, nhiệt độ trên giấy hoặc Excel, vẽ đồ thị kim chỉ theo giá trị đặt.
+6. Với kim RPM và kim tốc độ, ghi sai số lớn nhất và vị trí xảy ra. Kim nhiệt độ không có thang số nên không tính sai số; ghi số điểm B0 ghi được khớp với B0 tính và nhận xét ở Bước 5 mục 3.7.
+7. Kết luận cho từng kim: **đạt / cần hiệu chỉnh / hỏng**, kèm lý do.
 
 ### Kết quả cần ghi
-- Chụp màn hình thông báo xuất CSV thành công
-- Ảnh 3 bảng hiệu chuẩn nộp ở phần báo cáo nhóm$md$, 'screenshot', 1, $md$Sai số tương đối lớn ở giá trị nhỏ là bình thường — giải thích vì sao.$md$)
+- Chụp màn hình thông báo xuất CSV thành công.
+- Số dòng trong 10 s và chu kỳ gửi của 0x204, 0x202, 0x156 tính từ file CSV.
+- 3 bảng hiệu chuẩn và đồ thị nộp trong báo cáo giấy.$md$, 'screenshot', 1, $md$Sai số tương đối lớn ở giá trị nhỏ là bình thường, hãy giải thích vì sao.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
@@ -962,15 +1050,15 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 8, $md$Vẽ lưu đ�
 Trong bước này: vẽ lưu đồ chẩn đoán cho triệu chứng **"kim đồng hồ không chỉ hoặc chỉ sai"** chỉ dùng Raw Monitor và Active Test.
 
 ### Gợi ý các nút quyết định
-1. Cụm đồng hồ có sáng không (nguồn, chìa khóa, wake-up)?
-2. Frame của kim (0x204 / 0x202 / 0x156) có xuất hiện trong Raw Monitor không?
-3. Giá trị trong frame có đúng với giá trị đặt không (tính ngược từ byte)?
-4. Chu kỳ gửi có đều khoảng 100 ms không (cột DELAY)?
-5. Frame đúng mà kim vẫn sai → nghi ngờ phía cụm đồng hồ (cơ cấu kim, hiệu chuẩn)
+1. Cụm đồng hồ có sáng không? Xét nguồn, chìa khóa và việc đánh thức qua Active Test.
+2. Frame của kim, tức 0x204, 0x202 hoặc 0x156, có xuất hiện trong Raw Monitor không?
+3. Giá trị trong frame có đúng với giá trị đặt không? Tính ngược từ byte để kiểm tra.
+4. Chu kỳ gửi có đều khoảng 100 ms không? Xem cột DELAY của các dòng cùng CAN ID.
+5. Frame đúng mà kim vẫn sai thì nghi phía cụm đồng hồ: cơ cấu kim hoặc hiệu chuẩn.
 
 ### Kết quả cần ghi
-- Lưu đồ vẽ tay hoặc vẽ máy, có ký hiệu bắt đầu / quyết định / hành động / kết luận
-- Nộp ảnh lưu đồ ở phần báo cáo nhóm$md$, 'none', 0, $md$Mỗi nút quyết định phải trả lời được bằng 1 thao tác cụ thể trên app.$md$)
+- Lưu đồ vẽ tay hoặc vẽ máy, có ký hiệu bắt đầu, quyết định, hành động và kết luận.
+- Nộp lưu đồ trong báo cáo giấy.$md$, 'none', 0, $md$Mỗi nút quyết định phải trả lời được bằng một thao tác cụ thể trên app.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 DELETE FROM public.lab_questions WHERE lab_id = (SELECT id FROM public.labs WHERE code = 'LAB-03') AND phase = 'pre_lab' AND question_order > 20;
@@ -989,11 +1077,11 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 3, 'multi
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 4, 'multiple_choice', $md$Khi bấm Start trong Gauge Control, app gửi frame RPM / tốc độ / nhiệt độ với chu kỳ bao nhiêu?$md$, $md${"A": "10 ms", "B": "100 ms", "C": "500 ms", "D": "Chỉ gửi 1 lần"}$md$::jsonb, 'B', 1, $md$Gauge gửi 3 frame mỗi 100 ms (≈ 30 frame/s).$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 4, 'multiple_choice', $md$Khi bấm START trong panel GAUGE CONTROL, app gửi frame RPM / tốc độ / nhiệt độ với chu kỳ bao nhiêu?$md$, $md${"A": "10 ms", "B": "100 ms", "C": "500 ms", "D": "Chỉ gửi 1 lần"}$md$::jsonb, 'B', 1, $md$Gauge gửi 3 frame mỗi 100 ms (≈ 30 frame/s).$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 5, 'multiple_choice', $md$Đặt tốc độ 100 km/h, kim chỉ 104 km/h. Sai số tương đối là:$md$, $md${"A": "−4 %", "B": "+4 %", "C": "+104 %", "D": "+0,4 %"}$md$::jsonb, 'B', 1, $md$(104 − 100) / 100 × 100 % = +4 %.$md$, 'CĐR02')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 5, 'multiple_choice', $md$Đặt tốc độ 100 km/h, kim chỉ 104 km/h. Sai số tương đối là:$md$, $md${"A": "−4 %", "B": "+4 %", "C": "+104 %", "D": "+0,4 %"}$md$::jsonb, 'B', 1, $md$(104 − 100) / 100 × 100 % = +4 %.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1013,19 +1101,19 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 9, 'multi
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 10, 'multiple_choice', $md$Theo bảng tra 3 đoạn, khi đặt nhiệt độ từ 120 °C trở lên, byte B0 của frame 0x156 là bao nhiêu?$md$, $md${"A": "0xB6", "B": "0x6E", "C": "0x91", "D": "0x78"}$md$::jsonb, 'A', 1, $md$T ≥ 120 °C → 182 = 0xB6 (giá trị bão hòa).$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 10, 'multiple_choice', $md$Theo hàm truyền của kim nhiệt độ, khi đặt nhiệt độ từ 120 °C trở lên, byte B0 của frame 0x156 là bao nhiêu?$md$, $md${"A": "0xB6", "B": "0x6E", "C": "0x91", "D": "0x78"}$md$::jsonb, 'A', 1, $md$T ≥ 120 °C → 182 = 0xB6 (giá trị bão hòa).$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 11, 'multiple_choice', $md$Đặt RPM = 3000, kim chỉ 2900 rpm. Sai số tuyệt đối là bao nhiêu?$md$, $md${"A": "+100 rpm", "B": "−3,3 %", "C": "−100 rpm", "D": "+3,3 %"}$md$::jsonb, 'C', 1, $md$Sai số tuyệt đối = kim chỉ − giá trị đặt = 2900 − 3000 = −100 rpm.$md$, 'CĐR02')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 11, 'multiple_choice', $md$Đặt RPM = 3000, kim chỉ 2900 rpm. Sai số tuyệt đối là bao nhiêu?$md$, $md${"A": "+100 rpm", "B": "−3,3 %", "C": "−100 rpm", "D": "+3,3 %"}$md$::jsonb, 'C', 1, $md$Sai số tuyệt đối = kim chỉ − giá trị đặt = 2900 − 3000 = −100 rpm.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 12, 'multiple_choice', $md$Trước khi cấp nguồn cho bench, việc nào bắt buộc phải làm?$md$, $md${"A": "Bấm Start trong Gauge Control để thử kim", "B": "Kiểm tra nguồn 12 V đúng cực và dây không chạm chập", "C": "Đặt slider RPM ở 7000 rpm để thử dải đo", "D": "Mở Frame Composer và gửi thử frame 0x204"}$md$::jsonb, 'B', 1, $md$Checklist an toàn: đúng cực 12 V, không chạm chập, rồi mới cấp nguồn.$md$, 'CĐR05')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 12, 'multiple_choice', $md$Trước khi cấp nguồn cho bench, việc nào bắt buộc phải làm?$md$, $md${"A": "Bấm START trong GAUGE CONTROL để thử kim", "B": "Kiểm tra nguồn 12 V đúng cực và dây không chạm chập", "C": "Đặt slider RPM ở 7000 rpm để thử dải đo", "D": "Mở Frame Composer và gửi thử frame 0x204"}$md$::jsonb, 'B', 1, $md$Checklist an toàn: đúng cực 12 V, không chạm chập, rồi mới cấp nguồn.$md$, 'CĐR05')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 13, 'multiple_choice', $md$Trong Raw Monitor, muốn chỉ xem các frame do app gửi xuống bus thì chọn Filter nào?$md$, $md${"A": "Lọc theo CAN ID 0x3B3", "B": "Chỉ hiện frame có DLC nhỏ hơn 8", "C": "Lọc theo cột DELAY lớn hơn 100 ms", "D": "▲ REQUEST"}$md$::jsonb, 'D', 1, $md$Frame app gửi đều hiện với chiều ▲ REQUEST.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 13, 'multiple_choice', $md$Trong Raw Monitor, muốn chỉ xem các frame do app gửi xuống bus thì chọn bộ lọc nào?$md$, $md${"A": "Lọc theo CAN ID 0x3B3", "B": "Chỉ hiện frame có DLC nhỏ hơn 8", "C": "Lọc theo cột DELAY lớn hơn 100 ms", "D": "▲ REQUEST"}$md$::jsonb, 'D', 1, $md$Frame app gửi đều hiện với chiều ▲ REQUEST.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1037,7 +1125,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 15, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 16, 'multiple_choice', $md$Kim RPM lệch cố định +50 rpm ở mọi điểm đo. Sai số tương đối lớn nhất ở điểm nào?$md$, $md${"A": "7000 rpm", "B": "1000 rpm", "C": "3000 rpm", "D": "Bằng nhau ở mọi điểm"}$md$::jsonb, 'B', 1, $md$Cùng sai số tuyệt đối, chia cho giá trị đặt nhỏ nhất cho % lớn nhất: 50/1000 = 5 %.$md$, 'CĐR02')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 16, 'multiple_choice', $md$Đo kim RPM tại 5 điểm 1000, 2000, 3000, 5000, 7000 rpm, kim lệch cố định +50 rpm ở mọi điểm. Sai số tương đối lớn nhất ở điểm nào?$md$, $md${"A": "7000 rpm", "B": "1000 rpm", "C": "3000 rpm", "D": "Bằng nhau ở mọi điểm"}$md$::jsonb, 'B', 1, $md$Cùng sai số tuyệt đối, chia cho giá trị đặt nhỏ nhất cho % lớn nhất: 50/1000 = 5 %.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1045,7 +1133,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 17, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 18, 'multiple_choice', $md$Hàm truyền của kim nhiệt độ nước khác hàm truyền của kim RPM ở điểm nào?$md$, $md${"A": "Nhiệt độ dùng bảng tra nhiều đoạn, RPM là hệ số tuyến tính", "B": "Nhiệt độ dùng 2 byte, RPM chỉ dùng 1 byte", "C": "Nhiệt độ gửi mỗi 10 ms, RPM gửi mỗi 100 ms", "D": "Nhiệt độ dùng ID 29-bit, RPM dùng ID 11-bit"}$md$::jsonb, 'A', 1, $md$RPM: raw = RPM × 0,5 (tuyến tính); nhiệt độ: bảng tra 3 đoạn, có bão hòa 2 đầu.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 18, 'multiple_choice', $md$Hàm truyền của kim nhiệt độ nước khác hàm truyền của kim RPM ở điểm nào?$md$, $md${"A": "Nhiệt độ là hàm từng đoạn: hai đoạn gần tuyến tính, bão hòa ở 60 °C và 120 °C; RPM chỉ có một hệ số 0,5", "B": "Nhiệt độ dùng 2 byte, RPM chỉ dùng 1 byte", "C": "Nhiệt độ gửi mỗi 10 ms, RPM gửi mỗi 100 ms", "D": "Nhiệt độ dùng ID 29-bit, RPM dùng ID 11-bit"}$md$::jsonb, 'A', 1, $md$RPM: raw = INT(RPM × 0,5) trên cả dải. Nhiệt độ: B0 tăng khoảng 1,17/°C ở 60–90 °C, khoảng 1,23/°C ở 90–120 °C, giữ 110 khi T ≤ 60 °C và 182 khi T ≥ 120 °C.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1053,15 +1141,15 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 19, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 20, 'multiple_choice', $md$Ở bước kiểm tra kim RPM, bằng chứng (≥ 200 frame) được tạo bằng cách nào?$md$, $md${"A": "Bấm Start trong Gauge Control, app tự tính là bằng chứng", "B": "Bấm Ghi N giây trong panel bước trong lúc gauge đang gửi", "C": "Gửi frame 0x204 bằng Frame Composer 200 lần", "D": "Chụp ảnh kim đồng hồ ở 5 điểm đo"}$md$::jsonb, 'B', 1, $md$Gauge Start không tự thành bằng chứng; panel đếm frame trong bản ghi Ghi N giây.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'pre_lab', 20, 'multiple_choice', $md$Ở bước kiểm tra kim RPM, bằng chứng (≥ 1000 frame) được tạo bằng cách nào?$md$, $md${"A": "Bấm START trong GAUGE CONTROL, app tự tính là bằng chứng", "B": "Bấm Record N s trong panel bước trong lúc gauge đang gửi", "C": "Gửi frame 0x204 bằng Frame Composer 200 lần", "D": "Chụp ảnh kim đồng hồ ở 5 điểm đo"}$md$::jsonb, 'B', 1, $md$Bấm START không tự thành bằng chứng; panel cộng số frame trong các bản ghi Record N s.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 1, 'multiple_choice', $md$Muốn kim nhiệt độ chỉ 90 °C, byte B0 của frame 0x156 phải là bao nhiêu? (60 < T ≤ 90: INT(T × 7/6) + 40)$md$, $md${"A": "0x5A", "B": "0x6E", "C": "0xB6", "D": "0x91"}$md$::jsonb, 'D', 1, $md$90 × 7/6 = 105; 105 + 40 = 145 = 0x91.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 1, 'multiple_choice', $md$Muốn kim nhiệt độ chỉ 85 °C, byte B0 của frame 0x156 phải là bao nhiêu? (60 < T ≤ 90: INT(T × 7/6) + 40)$md$, $md${"A": "0x55", "B": "0x6E", "C": "0xB6", "D": "0x8B"}$md$::jsonb, 'D', 1, $md$85 × 7/6 = 99,17 → INT = 99; 99 + 40 = 139 = 0x8B.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 2, 'multiple_choice', $md$Raw Monitor ghi được frame 0x204: 00 00 00 0D AC 00 00 00. Kim RPM phải chỉ bao nhiêu?$md$, $md${"A": "7000 rpm", "B": "3500 rpm", "C": "1750 rpm", "D": "3500 km/h"}$md$::jsonb, 'A', 1, $md$0x0DAC = 3500 = raw; RPM = raw / 0,5 = 7000.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 2, 'multiple_choice', $md$Raw Monitor ghi được frame 0x204: 00 00 00 0B B8 00 00 00. Kim RPM phải chỉ bao nhiêu?$md$, $md${"A": "6000 rpm", "B": "3000 rpm", "C": "1500 rpm", "D": "3000 km/h"}$md$::jsonb, 'A', 1, $md$0x0BB8 = 3000 = raw; RPM = raw / 0,5 = 6000.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1069,11 +1157,11 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 3, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 4, 'multiple_choice', $md$Kim RPM không lên dù đã đặt slider 3000 rpm. Bước kiểm tra đầu tiên hợp lý nhất trên app là gì?$md$, $md${"A": "Thay cụm đồng hồ", "B": "Kiểm tra đã bấm Start chưa và frame 0x204 có xuất hiện trong Raw Monitor (▲ REQUEST) với giá trị đúng không", "C": "Đổi tốc độ CAN sang 125 kbps", "D": "Tắt toàn bộ đèn báo"}$md$::jsonb, 'B', 1, $md$Đi từ nguồn tín hiệu: có frame chưa → giá trị đúng chưa → rồi mới nghi phía cụm đồng hồ.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 4, 'multiple_choice', $md$Kim RPM không lên dù đã đặt thanh trượt 3000 rpm. Bước kiểm tra đầu tiên hợp lý nhất trên app là gì?$md$, $md${"A": "Thay cụm đồng hồ", "B": "Kiểm tra đã bấm START chưa và frame 0x204 có xuất hiện trong Raw Monitor (▲ REQUEST) với giá trị đúng không", "C": "Đổi tốc độ CAN sang 125 kbps", "D": "Tắt toàn bộ đèn báo"}$md$::jsonb, 'B', 1, $md$Đi từ nguồn tín hiệu: có frame chưa → giá trị đúng chưa → rồi mới nghi phía cụm đồng hồ.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 5, 'multiple_choice', $md$Khi bấm Stop trong Gauge Control, app gửi gì?$md$, $md${"A": "Không gửi gì, kim giữ nguyên", "B": "Chuỗi wake-up 22 frame", "C": "Frame RPM 7000 để kim về vạch cuối", "D": "1 lần RPM = 0, tốc độ = 0, nhiệt độ = 60 °C"}$md$::jsonb, 'D', 1, $md$Frame nhiệt độ khi Stop là 6E 00 00 00 07 00 00 00 (60 °C → 110 = 0x6E).$md$, 'CĐR02')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 5, 'multiple_choice', $md$Khi bấm STOP trong panel GAUGE CONTROL, app gửi gì?$md$, $md${"A": "Không gửi gì, kim giữ nguyên", "B": "Gửi lại chuỗi đánh thức cụm đồng hồ", "C": "Frame RPM 7000 để kim về vạch cuối", "D": "1 lần RPM = 0, tốc độ = 0, nhiệt độ = 60 °C"}$md$::jsonb, 'D', 1, $md$Frame tốc độ khi STOP là toàn 00 (B4 = 00); frame nhiệt độ là 6E 00 00 00 07 00 00 00 (60 °C → 110 = 0x6E).$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1105,11 +1193,11 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 12, 'mul
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 13, 'multiple_choice', $md$Nhóm nhập CAN ID = 516 trong Frame Composer (vì 0x204 = 516 thập phân), kim RPM không lên. Nguyên nhân?$md$, $md${"A": "Data phải nhập ở dạng thập phân", "B": "Interval 100 ms là quá chậm", "C": "Ô CAN ID đã là hex, frame bị gửi tới ID 0x516", "D": "Phải bấm GỬI 1 LẦN thay vì LẶP LẠI"}$md$::jsonb, 'C', 1, $md$Ô CAN ID nhận hex, chỉ cần nhập 204.$md$, 'CĐR02')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 13, 'multiple_choice', $md$Nhóm nhập CAN ID = 516 trong Frame Composer (vì 0x204 = 516 thập phân), kim RPM không lên. Nguyên nhân?$md$, $md${"A": "Data phải nhập ở dạng thập phân", "B": "Interval 100 ms là quá chậm", "C": "Ô CAN ID đã là hex, frame bị gửi tới ID 0x516", "D": "Phải bấm SEND ONCE thay vì REPEAT"}$md$::jsonb, 'C', 1, $md$Ô CAN ID nhận hex, chỉ cần nhập 204.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 14, 'multiple_choice', $md$Trong lưu đồ kiểm tra đồng hồ, cột DELAY của Raw Monitor dùng để trả lời câu hỏi nào?$md$, $md${"A": "Frame gauge có được gửi đều khoảng 100 ms không", "B": "Giá trị raw trong frame có đúng không", "C": "Cụm đồng hồ có sáng không", "D": "Frame do app gửi hay do BCM gửi"}$md$::jsonb, 'A', 1, $md$DELAY = thời gian giữa 2 frame liên tiếp, dùng để kiểm tra chu kỳ gửi.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 14, 'multiple_choice', $md$Trong lưu đồ kiểm tra đồng hồ, cột DELAY của Raw Monitor dùng để trả lời câu hỏi nào?$md$, $md${"A": "Frame gauge có được gửi đều khoảng 100 ms không", "B": "Giá trị raw trong frame có đúng không", "C": "Cụm đồng hồ có sáng không", "D": "Frame do app gửi hay do BCM gửi"}$md$::jsonb, 'A', 1, $md$DELAY = thời gian tính từ frame trước có cùng CAN ID và cùng chiều, nên đọc ở dòng 0x204 / 0x202 / 0x156 là ra chu kỳ gửi của frame đó.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1117,11 +1205,11 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 15, 'mul
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 16, 'multiple_choice', $md$Gauge đang Start, chỉ có app gửi frame. Ghi 10 giây với filter ▲ REQUEST, số frame gauge xấp xỉ bao nhiêu?$md$, $md${"A": "30", "B": "100", "C": "300", "D": "1000"}$md$::jsonb, 'C', 1, $md$3 frame mỗi 100 ms ≈ 30 frame/s; 30 × 10 s = 300 frame.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 16, 'multiple_choice', $md$Gauge đang START. Trong bản ghi Record 10 s, số frame có ID 0x204, 0x202 và 0x156 cộng lại xấp xỉ bao nhiêu?$md$, $md${"A": "30", "B": "100", "C": "300", "D": "1000"}$md$::jsonb, 'C', 1, $md$3 frame mỗi 100 ms ≈ 30 frame/s; 30 × 10 s = 300 frame.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 17, 'multiple_choice', $md$Đặt tốc độ 25,5 km/h. Hai byte B6–B7 của frame 0x202 là gì?$md$, $md${"A": "09 F6", "B": "00 FF", "C": "F6 09", "D": "00 19"}$md$::jsonb, 'A', 1, $md$25,5 × 100 = 2550 = 0x09F6 → B6 = 09, B7 = F6.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 17, 'multiple_choice', $md$Thanh trượt SPEED chỉ đặt được số nguyên km/h. Muốn gửi 25,5 km/h bằng FRAME COMPOSER, hai byte B6–B7 của frame 0x202 là gì?$md$, $md${"A": "09 F6", "B": "00 FF", "C": "F6 09", "D": "00 19"}$md$::jsonb, 'A', 1, $md$25,5 × 100 = 2550 = 0x09F6 → B6 = 09, B7 = F6.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1136,42 +1224,43 @@ INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, 
 VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'post_lab', 20, 'multiple_choice', $md$Nhóm muốn kim RPM chỉ đúng 2501 rpm bằng Frame Composer. Kết luận nào đúng?$md$, $md${"A": "Được, raw = 0x09C5", "B": "Được, chỉ cần đổi B4 thành 0xE3", "C": "Không được, raw = 1250,5 không phải số nguyên; chỉ đặt được bội số 2 rpm", "D": "Không được, vì vượt dải 0–2500 rpm"}$md$::jsonb, 'C', 1, $md$Độ phân giải RPM là 2 rpm: 2500 → raw 1250, 2502 → raw 1251.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
-INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'report', 1, 'image_upload', $md$Ảnh 3 bảng hiệu chuẩn (RPM, tốc độ, nhiệt độ): giá trị đặt, frame tính, frame ghi được, kim chỉ, sai số tuyệt đối và tương đối. (CĐR01, CĐR04)$md$, NULL, NULL, 1, $md$Bảng rõ chữ, có tên nhóm và ngày đo.$md$)
+INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'report', 1, 'free_text', $md$Tóm tắt 3 bảng hiệu chuẩn (RPM, tốc độ, nhiệt độ): với mỗi kim, nêu số điểm đã đo, số điểm frame ghi được khớp với frame tính, giá trị đặt và kim chỉ ở điểm lệch nhiều nhất. Bảng đầy đủ và đồ thị nộp trong báo cáo giấy. (CĐR01, CĐR04)$md$, NULL, NULL, 1, $md$Dẫn số liệu cụ thể từ bảng, có đơn vị.$md$, 'CĐR04')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
-  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
-INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'report', 2, 'free_text', $md$Phân tích sai số: kim nào có sai số lớn nhất, ở dải nào? Đồng hồ tốc độ có đạt UN ECE R39 ở cả 5 điểm không? Kết luận đạt / cần hiệu chỉnh / hỏng cho từng kim. (CĐR01, CĐR04)$md$, NULL, NULL, 1, $md$Dẫn số liệu cụ thể từ bảng.$md$)
+  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
+INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'report', 2, 'free_text', $md$Phân tích sai số: kim RPM và kim tốc độ, kim nào có sai số lớn nhất, ở dải nào? Đồng hồ tốc độ có đạt UN ECE R39 ở cả 5 điểm không? Kết luận đạt / cần hiệu chỉnh / hỏng cho từng kim. (CĐR01, CĐR04)$md$, NULL, NULL, 1, $md$Dẫn số liệu cụ thể từ bảng.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
-  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
-INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'report', 3, 'free_text', $md$Kim nhiệt độ: có vùng nào kim gần như đứng yên dù giá trị đặt thay đổi không? Theo nhóm, vì sao nhà sản xuất có thể thiết kế kim như vậy, và điều đó ảnh hưởng gì khi dùng kim để chẩn đoán nhiệt độ động cơ? (CĐR01, CĐR04)$md$, NULL, NULL, 1, $md$Trả lời dựa trên quan sát thực tế của nhóm.$md$)
+  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
+INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'report', 3, 'free_text', $md$Kim nhiệt độ: từ vị trí kim nhóm ghi được ở 7 điểm 60–120 °C, vị trí kim có tỉ lệ với B0 không? Nếu có đoạn lệch khỏi tỉ lệ thì ở dải nào? Kết quả này ảnh hưởng gì khi dùng kim để đánh giá nhiệt độ động cơ? (CĐR01, CĐR04)$md$, NULL, NULL, 1, $md$Trả lời dựa trên số liệu nhóm đo, dẫn vị trí kim và B0 ở các điểm.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
-  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
-INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'report', 4, 'image_upload', $md$Ảnh lưu đồ kiểm tra "kim đồng hồ không chỉ hoặc chỉ sai" của nhóm. (CĐR01)$md$, NULL, NULL, 1, $md$Có ký hiệu bắt đầu, quyết định, hành động, kết luận.$md$)
+  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
+INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'report', 4, 'free_text', $md$Lưu đồ kiểm tra "kim đồng hồ không chỉ hoặc chỉ sai" của nhóm: liệt kê các nút quyết định theo thứ tự, mỗi nút ghi thao tác trên app dùng để trả lời. Lưu đồ vẽ đầy đủ nộp trong báo cáo giấy. (CĐR01)$md$, NULL, NULL, 1, $md$Có điểm bắt đầu, các nút quyết định, hành động và kết luận.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
-  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
-INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'report', 5, 'free_text', $md$Phân công trong nhóm (ai thao tác tablet, ai đọc kim, ai ghi số liệu) và 1 khó khăn nhóm gặp khi đo, cách đã xử lý. (CĐR03)$md$, NULL, NULL, 1, $md$Ngắn gọn, nêu tên từng thành viên.$md$)
+  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
+INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'report', 5, 'free_text', $md$Phân công trong nhóm (ai thao tác máy tính bảng, ai đọc kim, ai ghi số liệu) và 1 khó khăn nhóm gặp khi đo, cách đã xử lý. (CĐR03)$md$, NULL, NULL, 1, $md$Ngắn gọn, nêu tên từng thành viên.$md$, 'CĐR03')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
-  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
+  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 
 -- ═══ LAB-04 — Quy trình chẩn đoán và chẩn đoán lỗi trên mạng CAN ═══
 INSERT INTO public.labs (code, title, description, order_index, pre_quiz_pass_threshold, is_published)
 VALUES ('LAB-04', $md$Quy trình chẩn đoán và chẩn đoán lỗi trên mạng CAN$md$, $md$### Chuẩn đầu ra
-- **CĐR01** – Đo, kiểm tra được tín hiệu điện áp của các cảm biến/phần tử chấp hành và thông số vận hành của động cơ. Trong bài này: áp dụng quy trình chẩn đoán 5 bước; dùng số liệu Raw Monitor (FRAMES, RATE, UNIQUE IDs, ▲/▼) và Active Test để khoanh vùng lỗi trong chuỗi Tablet → USB → VCI → bus CAN → IPC; vẽ lưu đồ chẩn đoán. Ứng với CĐR1.5, CĐR1.8, CĐR1.9, CĐR1.10.
-- **CĐR02** – Sử dụng an toàn, đúng kỹ thuật các dụng cụ/thiết bị đo. Trong bài này: kiểm tra điện áp trên màn hình nguồn bench và cực tính trước khi cấp nguồn; dùng đúng thiết bị chẩn đoán. Ứng với CĐR2.1, CĐR2.2.
+- **CĐR01** – Đo, kiểm tra được tín hiệu điện áp của các cảm biến/phần tử chấp hành và thông số vận hành của động cơ. Trong bài này: áp dụng quy trình chẩn đoán 5 bước; dùng số liệu Raw Monitor (FRAMES, RATE, UNIQUE IDs, ▲/▼) và Active Test để khoanh vùng lỗi trong chuỗi Tablet → USB → VCI → bus CAN → IPC; vẽ lưu đồ chẩn đoán; tính chênh lệch so với baseline. Ứng với CĐR1.5, CĐR1.8, CĐR1.9, CĐR1.10.
+- **CĐR02** – Sử dụng an toàn, đúng kỹ thuật các dụng cụ/thiết bị đo. Trong bài này: đọc điện áp trên màn hình nguồn bench và kiểm tra cực tính trước khi cấp nguồn; dùng đúng chức năng của thiết bị chẩn đoán. Ứng với CĐR2.1, CĐR2.2.
 - **CĐR03** – Cải thiện khả năng làm việc nhóm. Trong bài này: phân vai, phối hợp khi chẩn đoán lỗi chưa biết trước. Ứng với CĐR3.1, CĐR3.2.
-- **CĐR04** – Viết được một bài báo cáo thí nghiệm hoàn chỉnh. Trong bài này: báo cáo có bảng số liệu từng lỗi, lưu đồ và nhận xét. Ứng với CĐR4.1, CĐR4.3.
+- **CĐR04** – Viết được một bài báo cáo thí nghiệm hoàn chỉnh. Trong bài này: báo cáo có bảng số liệu từng lỗi, biểu đồ cột RATE, lưu đồ và nhận xét. Ứng với CĐR4.1, CĐR4.2, CĐR4.3.
 - **CĐR05** – Tuân thủ các quy định đặt ra khi thực hiện thí nghiệm. Trong bài này: làm 5S và giữ an toàn điện 12 V trong suốt buổi. Ứng với CĐR5.1, CĐR5.3.
 
 ### Thiết bị
-- Bench IPC + BCM + cụm chìa khóa Ford Ranger, VCI (STM32 + MCP2515), tablet có app BK Diagnostic
+- Bench IPC + BCM + cụm chìa khóa Ford Ranger, nguồn 12 V DC có màn hình
+- VCI (STM32 + MCP2515), cáp USB OTG, máy tính bảng có app BK Diagnostic
 - Phiếu kiểm tra 5S, giấy A3 vẽ lưu đồ
 
 ### Thời lượng (4 giờ, kể cả chuẩn bị)
-Chuẩn bị + 5S 15' → Pre-quiz 15' → Lý thuyết 15' → 3 lỗi mẫu có hướng dẫn 60' → 2 case bốc thăm 50' → Trả bench 10' → Post-quiz 15' → Báo cáo nhóm 30'$md$, 4, 60, true)
+Chuẩn bị bench, 5S, phân vai 10' → Quiz đầu buổi 15' → Lý thuyết 15' → An toàn và ghi baseline 15' → 3 lỗi mẫu + lưu đồ 75' → 2 case bốc thăm 60' → So baseline, trả bench 15' → Báo cáo nhóm + quiz cuối buổi 35'$md$, 4, 60, true)
 ON CONFLICT (code) DO UPDATE SET title = EXCLUDED.title, description = EXCLUDED.description,
   order_index = EXCLUDED.order_index, pre_quiz_pass_threshold = EXCLUDED.pre_quiz_pass_threshold,
   is_published = EXCLUDED.is_published, updated_at = now();
@@ -1183,100 +1272,123 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 1, $md$Lý thuyết 
 Trong bước này: nắm quy tắc an toàn và quy trình chẩn đoán dùng trong buổi.
 
 ### 5S tại bench
-- **Sàng lọc**: chỉ để trên bàn dụng cụ cần cho bài
-- **Sắp xếp**: tablet, VCI, cáp đặt cố định, dây không vắt ngang lối đi
-- **Sạch sẽ**: không để nước, đồ ăn gần bench
-- **Săn sóc**: kiểm tra cáp, giắc trước và sau buổi
-- **Sẵn sàng**: trả bench về trạng thái chuẩn khi kết thúc
+- **Sàng lọc**: chỉ để trên bàn dụng cụ cần cho bài.
+- **Sắp xếp**: máy tính bảng, VCI và cáp đặt cố định, dây không vắt ngang lối đi.
+- **Sạch sẽ**: không để nước, đồ ăn gần bench.
+- **Săn sóc**: kiểm tra cáp, giắc trước và sau buổi.
+- **Sẵn sàng**: trả bench về trạng thái chuẩn khi kết thúc.
 
 ### An toàn điện 12 V
-- **Tắt nguồn** bench trước khi tháo hoặc cắm giắc, dây CAN, cầu chì
-- Kiểm tra **đúng cực** (+/−) và điện áp trên màn hình nguồn trước khi cấp nguồn; đảo cực có thể hỏng ECU
-- Không chập dây, không tháo điện trở đầu cuối của bus
+- **Tắt nguồn** bench trước khi tháo hoặc cắm giắc, dây CAN, cầu chì.
+- Trước khi cấp nguồn, kiểm tra **đúng cực** và đọc điện áp trên màn hình nguồn. Đảo cực có thể làm hỏng ECU.
+- Không chập dây, không tháo điện trở đầu cuối của bus.
 
 ### Quy trình chẩn đoán 5 bước
-1. **Xác nhận triệu chứng**: mô tả đúng điều quan sát được, chưa vội kết luận
-2. **Thu thập dữ liệu**: Raw Monitor (FRAMES, RATE, UNIQUE IDs, ▲ REQUEST / ▼ RESPONSE, DELAY) và Active Test
-3. **Đưa giả thuyết**: lỗi nằm ở khâu nào trong chuỗi Tablet → USB → VCI → bus → IPC
-4. **Kiểm tra cô lập**: mỗi lần chỉ thay đổi **một** yếu tố, ghi kết quả
-5. **Sửa và xác nhận**: so số liệu với baseline, thử lại chức năng
+1. **Xác nhận triệu chứng**: mô tả đúng điều quan sát được, chưa vội kết luận.
+2. **Thu thập dữ liệu** bằng Raw Monitor và Active Test: FRAMES, RATE, UNIQUE IDs, frame ở ▲ REQUEST và ▼ RESPONSE, cột DELAY.
+3. **Đưa giả thuyết**: lỗi nằm ở khâu nào trong chuỗi Tablet → USB → VCI → bus → IPC.
+4. **Kiểm tra cô lập**: mỗi lần chỉ thay đổi **một** yếu tố và ghi kết quả.
+5. **Sửa và xác nhận**: so số liệu với baseline, thử lại chức năng.
 
 ### Dấu hiệu theo từng khâu
-- App báo mất kết nối VCI → khâu Tablet / USB / VCI
-- Có kết nối nhưng không có frame hợp lệ → tốc độ CAN hoặc đường bus
-- Có frame TX nhưng IPC không phản ứng → IPC (nguồn, wake-up, chìa khóa)
-- Đèn báo không tắt dù đã tắt icon → có nguồn khác đang gửi frame lặp (Frame Composer)$md$, 'none', 0, $md$Đọc kỹ trước khi thao tác. GV có thể hỏi nhanh từng nhóm.$md$)
+- Raw Monitor báo **VCI Offline**: lỗi nằm ở khâu máy tính bảng, cáp USB hoặc VCI.
+- **VCI Online** nhưng ▼ RESPONSE không có frame mới: kiểm tra vị trí chìa khóa trước, sau đó mới tới tốc độ CAN và đường bus.
+- Có frame ở ▲ REQUEST nhưng IPC không phản ứng: lỗi nằm phía IPC, cần xem chìa khóa, chuỗi wake-up và nguồn.
+- Đèn báo không tắt dù đã tắt icon: có nguồn khác đang gửi frame lặp, thường là FRAME COMPOSER.
+- Sai tốc độ CAN và rút giắc CAN tại khối nối VCI cho cùng một biểu hiện trên app: VCI Online và ▼ RESPONSE không có frame nào. Khi rút giắc tại VCI, bus của bench chỉ còn một điện trở 120 Ω ở phía hộp mô hình. Dây giữa IPC và BCM ngắn nên hai ECU này có thể vẫn trao đổi được với nhau, nhưng máy tính bảng không thấy frame nào. Muốn phân biệt hai lỗi, mở Settings → CAN Bus Speed xem giá trị và quan sát IPC.
+
+### Lỗi trên bus CAN
+- Mỗi nút CAN có hai bộ đếm lỗi: TEC đếm lỗi khi phát, REC đếm lỗi khi nhận. Bộ đếm tăng khi nút phát hiện lỗi và giảm dần khi truyền, nhận thành công.
+- Khi cả hai bộ đếm còn nhỏ, nút ở trạng thái **error active**. Nút này phát error frame mỗi khi thấy lỗi, làm frame đang truyền bị hủy để các nút khác cùng biết.
+- Khi TEC hoặc REC vượt 127, nút chuyển sang **error passive**. Nút vẫn phát và nhận được, nhưng không còn phá frame của nút khác khi thấy lỗi.
+- Khi TEC vượt 255, nút vào trạng thái **bus-off** và tách khỏi bus, không phát gì nữa cho tới khi được khởi động lại.
+- VCI chạy ở chế độ normal. Khi bị đặt sai tốc độ, VCI thấy mọi frame trên bus đều sai và phát error frame, gây nhiễu bus cho tới khi chuyển sang error passive. Vì vậy trong lỗi sai tốc độ CAN, IPC có thể báo lỗi hoặc có biểu hiện bất thường.
+- Bus CAN tốc độ cao cần hai điện trở 120 Ω ở hai đầu để chống phản xạ tín hiệu. Hai điện trở song song cho khoảng 60 Ω giữa CAN-H và CAN-L. Thiếu một điện trở thì điện trở bus tăng lên 120 Ω, tín hiệu phản xạ ở đầu hở làm sườn xung bị méo; bus ngắn như bench có thể vẫn chạy nhưng dễ lỗi khi dây dài. Thừa một điện trở thì ba điện trở song song chỉ còn khoảng 40 Ω, bộ phát phải cấp dòng lớn hơn và biên độ tín hiệu vi sai giảm.
+
+### Lưu ý khi dùng app trong bài này
+- Bài này không dùng màn OBD-II. Mở màn OBD-II thì app dừng mọi luồng phát của Active Test và FRAME COMPOSER, đồng thời đổi cấu hình VCI, nên lỗi GV đang tạo có thể mất.
+- Tốc độ chọn trong **Settings → CAN Bus Speed** chỉ có hiệu lực khi VCI kết nối lại: bấm **Disconnect** rồi **Connect**.
+- Thiết lập tốc độ lưu theo tài khoản đăng nhập trên máy tính bảng, nên cuối buổi phải kiểm tra đã về 500 kbps. Không chọn 1000 kbps: bus của bench chạy 500 kbps, và module MCP2515 dùng thạch anh 8 MHz không tạo được đúng tốc độ 1000 kbps.
+- App gửi chuỗi frame wake-up cho IPC khi mở màn Active Test lúc VCI đang kết nối. Muốn gửi lại thì thoát ra rồi mở lại Active Test.
+- Sau khi đã bật rồi tắt một icon, app vẫn phát frame OFF của icon đó mỗi 10 ms, nên RATE của ▲ REQUEST không về 0.$md$, 'none', 0, $md$Đọc kỹ trước khi thao tác. GV có thể hỏi nhanh từng nhóm.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 2, $md$An toàn, 5S và ghi baseline$md$, $md$### Chuẩn đầu ra: CĐR2.2, CĐR5.1, CĐR5.3
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 2, $md$An toàn, 5S và ghi baseline$md$, $md$### Chuẩn đầu ra: CĐR2.1, CĐR2.2, CĐR5.1, CĐR5.3
 ### Các bước
 1. Thực hiện 5S tại bench; kiểm tra bằng mắt giắc IPC, BCM, VCI và dây.
-2. Đọc điện áp trên màn hình nguồn bench, xác nhận dây đỏ ở cọc (+), dây đen ở cọc (−), rồi cấp nguồn cho bench.
-3. Kết nối tablet với VCI, mở Raw Monitor ở 500 kbps, filter **▼ RESPONSE**.
-4. Ghi FRAMES, RATE, UNIQUE IDs; dùng **Ghi N giây** (30 giây) lưu baseline.
-5. Active Test: bật rồi tắt 1 đèn báo, xác nhận IPC phản ứng; filter **▲ REQUEST** thấy frame app gửi.
+2. Đọc điện áp trên màn hình nguồn bench, xác nhận dây đỏ ở cọc +, dây đen ở cọc −, rồi cấp nguồn và bật chìa khóa ON.
+3. Cắm cáp USB OTG, bấm **Connect**, mở Active Test: app gửi chuỗi wake-up và IPC sáng.
+4. Kiểm tra Settings → CAN Bus Speed là 500 kbps. Mở Raw Monitor, bấm **CLEAR**, chọn **▼ RESPONSE**. Sau khoảng 30 s ghi FRAMES, RATE, UNIQUE IDs rồi bấm **Record 30 s** trong panel để lưu baseline.
+5. Active Test: bật rồi tắt 1 đèn báo, xác nhận IPC phản ứng; ở Raw Monitor chọn **▲ REQUEST** thấy frame app gửi.
 
 ### Kết quả cần ghi
-- 3 lần đo điện áp (V), trung bình, cực tính.
-- RATE (frame/s) và số UNIQUE IDs của baseline.$md$, 'raw_frames', 30, $md$Baseline là mốc so sánh cho mọi lỗi sau; phải ghi trước khi GV tạo lỗi.$md$)
+- Điện áp đọc trên màn hình nguồn lúc đầu buổi (V) và cực tính.
+- FRAMES, RATE (frame/s) và UNIQUE IDs của ▼ RESPONSE lúc ghi baseline.$md$, 'raw_frames', 30, $md$Baseline là mốc so sánh cho mọi lỗi sau; phải ghi trước khi GV tạo lỗi.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
 VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 3, $md$Lỗi mẫu 1 — Sai tốc độ CAN (GV tạo)$md$, $md$### Chuẩn đầu ra: CĐR1.5, CĐR1.10
 ### Các bước
-1. GV đổi cấu hình tốc độ CAN trong app (nhóm không xem lúc GV thao tác).
-2. **Xác nhận triệu chứng** trên Raw Monitor và Active Test.
+1. GV bấm STOP nếu FRAME COMPOSER đang gửi lặp (REPEAT), vào Settings → CAN Bus Speed chọn 125 hoặc 250 kbps, rồi bấm Disconnect và Connect để VCI nhận tốc độ mới. Nhóm không xem lúc GV thao tác.
+2. **Xác nhận triệu chứng**: trạng thái VCI, ▼ RESPONSE có frame mới không, IPC có biểu hiện gì. Ở lỗi này chưa bấm thêm lệnh Active Test cho tới khi sửa xong.
 3. **Thu thập dữ liệu**: FRAMES, RATE, UNIQUE IDs, so với baseline.
-4. **Đưa giả thuyết** và **kiểm tra cô lập**: kiểm tra cấu hình tốc độ CAN.
-5. **Sửa và xác nhận**: đặt lại 500 kbps, xác nhận số liệu trở về như baseline; chụp màn hình.
+4. **Đưa giả thuyết** và **kiểm tra cô lập**: mở Settings, đọc giá trị CAN Bus Speed.
+5. **Sửa và xác nhận**: chọn lại 500 kbps, bấm Disconnect rồi Connect, mở lại Active Test; bấm CLEAR rồi so số liệu với baseline; bấm Take screenshot.
 
 ### Kết quả cần ghi
 - Triệu chứng; số liệu lúc lỗi và sau khi sửa; nguyên nhân; thời gian chẩn đoán.$md$, 'screenshot', 1, $md$Chỉ thay đổi một yếu tố mỗi lần. Sai tốc độ CAN thì VCI không đọc được frame hợp lệ.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 4, $md$Lỗi mẫu 2 — Mất kết nối tablet với VCI (GV tạo)$md$, $md$### Chuẩn đầu ra: CĐR1.5, CĐR1.10
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 4, $md$Lỗi mẫu 2 — Mất kết nối máy tính bảng với VCI (GV tạo)$md$, $md$### Chuẩn đầu ra: CĐR1.5, CĐR1.10
 ### Các bước
-1. GV tạo lỗi ở khâu kết nối (cáp USB OTG hoặc nguồn VCI).
-2. **Xác nhận triệu chứng**: trạng thái kết nối trên app, Raw Monitor có cập nhật không.
+1. GV rút cáp USB OTG ở phía máy tính bảng hoặc phía VCI.
+2. **Xác nhận triệu chứng**: chip VCI trên Raw Monitor là Online hay Offline, danh sách frame có cập nhật không.
 3. **Thu thập dữ liệu**: thử gửi lệnh Active Test, ghi phản hồi của app.
-4. **Kiểm tra cô lập** theo thứ tự: cáp OTG → giắc USB của VCI → đèn nguồn VCI.
-5. **Sửa và xác nhận**: khôi phục kết nối, gửi lại một lệnh Active Test, chụp màn hình.
+4. **Kiểm tra cô lập** theo thứ tự: cáp OTG phía máy tính bảng, rồi giắc USB của VCI, cuối cùng thử cáp OTG khác.
+5. **Sửa và xác nhận**: cắm lại cáp, cho phép truy cập USB nếu Android hỏi, bấm Connect, mở lại Active Test, gửi một lệnh rồi bấm Take screenshot.
 
 ### Kết quả cần ghi
-- Thông báo app khi lỗi; thứ tự điểm đã kiểm tra và kết quả từng điểm; thời gian chẩn đoán.$md$, 'screenshot', 1, $md$Kiểm tra từ khâu gần tablet nhất trước.$md$)
+- Thông báo của app khi lỗi; thứ tự điểm đã kiểm tra và kết quả từng điểm; thời gian chẩn đoán.$md$, 'screenshot', 1, $md$Kiểm tra từ khâu gần máy tính bảng nhất trước.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
 VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 5, $md$Lỗi mẫu 3 — IPC không phản ứng với lệnh (GV tạo)$md$, $md$### Chuẩn đầu ra: CĐR1.5, CĐR1.10
 ### Các bước
-1. GV đưa bench về trạng thái IPC chưa sẵn sàng (vd chìa khóa OFF hoặc chưa wake-up).
+1. GV xoay chìa khóa về OFF, không tắt nguồn bench.
 2. **Xác nhận triệu chứng**: bật một đèn báo trong Active Test, quan sát IPC.
-3. **Thu thập dữ liệu**: ▲ REQUEST — lệnh có được gửi không? ▼ RESPONSE — có frame từ bus không?
-4. **Kiểm tra cô lập**: chìa khóa, wake-up, nguồn IPC (tắt nguồn khi thao tác giắc).
-5. **Sửa và xác nhận**: bật lại ít nhất 2 đèn báo, xác nhận IPC phản ứng đúng.
+3. **Thu thập dữ liệu**: ▲ REQUEST có frame lệnh không? ▼ RESPONSE có khác baseline không?
+4. **Kiểm tra cô lập**: kiểm tra vị trí chìa khóa trước, rồi mới tới wake-up. Không tháo giắc hay dây nguồn IPC.
+5. **Sửa và xác nhận**: bật chìa ON; nếu IPC chưa sáng đủ thì thoát ra rồi mở lại Active Test để app gửi lại chuỗi wake-up. Bật lại ít nhất 2 đèn báo; GV xác nhận bằng mắt IPC phản ứng đúng.
 
 ### Kết quả cần ghi
-- Dữ liệu TX / RX lúc lỗi; nguyên nhân; các đèn dùng để xác nhận.$md$, 'active_test', 2, $md$Có frame TX trong Raw Monitor nhưng IPC không phản ứng → khoanh vùng ở IPC: nguồn, chìa khóa, wake-up.$md$)
+- Dữ liệu TX / RX lúc lỗi; nguyên nhân; các đèn dùng để xác nhận.$md$, 'active_test', 2, $md$Có frame ở ▲ REQUEST nhưng IPC không phản ứng thì khoanh vùng phía IPC: chìa khóa, wake-up.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
 VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 6, $md$Vẽ lưu đồ chẩn đoán chung$md$, $md$### Chuẩn đầu ra: CĐR1.8, CĐR3.1
 ### Các bước
-1. Cả nhóm vẽ lưu đồ chẩn đoán chung cho 3 lỗi mẫu theo chuỗi Tablet → USB → VCI → bus → IPC.
-2. Mỗi ô quyết định ghi rõ dữ liệu dùng để trả lời (Raw Monitor hay Active Test).
-3. Chụp ảnh lưu đồ. Lưu đồ này dùng tiếp cho 2 case bốc thăm.$md$, 'screenshot', 1, $md$Ô quyết định: có kết nối VCI? có frame RX? lệnh có tác dụng?$md$)
+1. Cả nhóm vẽ trên giấy A3 lưu đồ chẩn đoán chung cho 3 lỗi mẫu theo chuỗi Tablet → USB → VCI → bus → IPC.
+2. Mỗi ô quyết định ghi câu hỏi Có/Không và dữ liệu dùng để trả lời: Raw Monitor, Active Test hay Settings.
+3. Đưa GV xem lưu đồ rồi bấm **Step done**. Lưu đồ dùng tiếp cho 2 case bốc thăm và nộp kèm báo cáo giấy.$md$, 'none', 0, $md$Gợi ý ô quyết định: VCI có Online không? ▼ RESPONSE có frame mới không? Lệnh Active Test có tác dụng không?$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
 VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 7, $md$Case bốc thăm A — lỗi chưa biết trước$md$, $md$### Chuẩn đầu ra: CĐR1.10, CĐR3.1, CĐR5.3
-Trong bước này: lỗi chỉ thuộc nhóm an toàn, phục hồi được: cấu hình app, kết nối USB/VCI, dây CAN tại khối nối VCI, nguồn IPC, chìa khóa/wake-up, frame lặp từ Frame Composer. Nhóm **không được** tháo điện trở đầu cuối, chập dây hay đảo cực.
+### Lỗi GV có thể tạo
+- Sai tốc độ CAN: Settings → CAN Bus Speed đặt 125 hoặc 250 kbps.
+- Cáp USB OTG bị rút.
+- Chìa khóa để OFF.
+- Một frame được phát lặp bằng FRAME COMPOSER ở tab SEND của Raw Monitor.
+- Giắc CAN bị rút tại khối nối VCI. GV rút khi đã tắt nguồn bench.
+
+Chỉ bốc trong các case chưa làm ở phần lỗi mẫu. Nhóm **không được** tháo điện trở đầu cuối, chập dây hay đảo cực.
 
 ### Các bước
 1. Bốc thăm case, báo GV tạo lỗi.
 2. Thực hiện đủ 5 bước chẩn đoán; tắt nguồn trước khi chạm dây, giắc.
-3. Chụp màn hình Raw Monitor / Active Test sau khi sửa; bổ sung nhánh lưu đồ.
+3. Sau khi sửa, bấm Take screenshot ở Raw Monitor hoặc Active Test; bổ sung nhánh lưu đồ.
 
 ### Kết quả cần ghi
 - Triệu chứng | số liệu so với baseline | giả thuyết | nguyên nhân thật | cách xác nhận | thời gian.$md$, 'screenshot', 1, $md$Đừng sửa ngay khi đoán được. Thu dữ liệu chứng minh giả thuyết trước.$md$)
@@ -1285,9 +1397,9 @@ ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instructi
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
 VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 8, $md$Case bốc thăm B — xác nhận bằng Active Test$md$, $md$### Chuẩn đầu ra: CĐR1.10, CĐR3.2
 ### Các bước
-1. Bốc thăm case thứ hai, báo GV tạo lỗi.
-2. Thực hiện 5 bước chẩn đoán (kể cả SEND LOG nếu nghi Frame Composer).
-3. **Sửa và xác nhận**: dùng Active Test bật rồi tắt ít nhất 2 đèn báo hoặc cần số.
+1. Bốc thăm case thứ hai, khác case A, báo GV tạo lỗi.
+2. Thực hiện 5 bước chẩn đoán. Nếu nghi frame lặp, xem SEND LOG ở tab SEND.
+3. **Sửa và xác nhận**: dùng Active Test bật rồi tắt ít nhất 2 đèn báo hoặc cần số; GV xác nhận bằng mắt IPC phản ứng đúng.
 4. Hoàn thiện lưu đồ.
 
 ### Kết quả cần ghi
@@ -1295,15 +1407,18 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 8, $md$Case bốc th
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 9, $md$So sánh baseline cuối buổi, xuất dữ liệu và trả bench$md$, $md$### Chuẩn đầu ra: CĐR4.1, CĐR4.3, CĐR5.1
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 9, $md$So sánh baseline cuối buổi, xuất dữ liệu và trả bench$md$, $md$### Chuẩn đầu ra: CĐR1.9, CĐR4.1, CĐR4.2, CĐR4.3, CĐR5.1
 ### Các bước
-1. Ghi lại một bản baseline 30 giây sau khi sửa xong, so RATE và UNIQUE IDs với đầu buổi.
-2. **EXPORT .CSV** dữ liệu Raw Monitor; chụp ảnh lưu đồ hoàn chỉnh.
-3. Tắt nguồn bench, rút USB, sắp xếp cáp, dụng cụ, vệ sinh bàn theo 5S.
+1. Kiểm tra bench đã hết lỗi: Settings → CAN Bus Speed là 500 kbps, FRAME COMPOSER không còn gửi lặp, chìa khóa ON. Thiết lập tốc độ lưu theo tài khoản nên buổi sau vẫn giữ.
+2. Ở Raw Monitor bấm CLEAR, chọn ▼ RESPONSE. Sau khoảng 30 s ghi FRAMES, RATE, UNIQUE IDs rồi bấm **Record 30 s** để lưu bản ghi cuối buổi. Đọc điện áp trên màn hình nguồn.
+3. So với baseline đầu buổi, tính chênh lệch (%).
+4. Chọn ALL, bấm **PAUSE** rồi **EXPORT .CSV**. File chứa danh sách đang hiển thị, tối đa 50.000 frame gần nhất, lưu trong thư mục Download của máy tính bảng (thông báo ghi Saved to Downloads). Bấm **RESUME**.
+5. Chìa khóa OFF, rút cáp USB OTG, ngắt nguồn bench, rồi sắp xếp cáp, dụng cụ và vệ sinh bàn theo 5S.
 
 ### Kết quả cần ghi
-- Bảng so sánh baseline đầu / cuối buổi và sai lệch (%).
-- Xác nhận đã trả bench.$md$, 'screenshot', 1, $md$Bench phải trở về đúng trạng thái baseline trước khi rời bàn.$md$)
+- Bảng so sánh baseline đầu / cuối buổi (điện áp, FRAMES, RATE, UNIQUE IDs) và chênh lệch (%).
+- Biểu đồ cột RATE của baseline và 3 lỗi mẫu, vẽ trong báo cáo.
+- Xác nhận đã trả bench.$md$, 'raw_frames', 30, $md$Bench phải trở về đúng trạng thái baseline trước khi rời bàn.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 DELETE FROM public.lab_questions WHERE lab_id = (SELECT id FROM public.labs WHERE code = 'LAB-04') AND phase = 'pre_lab' AND question_order > 40;
@@ -1322,11 +1437,11 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 3, 'multi
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 4, 'multiple_choice', $md$Nếu cấu hình tốc độ CAN trong app khác với tốc độ thật của bus (500 kbps), điều gì xảy ra?$md$, $md${"A": "IPC tự đổi tốc độ theo app", "B": "Dữ liệu vẫn đọc đúng nhưng chậm hơn", "C": "Đèn báo trên IPC sáng hết", "D": "VCI không đọc được frame hợp lệ từ bus"}$md$::jsonb, 'D', 1, $md$Các nút trên bus phải cùng tốc độ bit; sai tốc độ thì không giải mã được frame.$md$, 'CĐR02')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 4, 'multiple_choice', $md$Nếu tốc độ CAN của VCI khác với tốc độ thật của bus (500 kbps), điều gì xảy ra?$md$, $md${"A": "IPC tự đổi tốc độ theo app", "B": "Dữ liệu vẫn đọc đúng nhưng chậm hơn", "C": "Đèn báo trên IPC sáng hết", "D": "VCI không đọc được frame hợp lệ từ bus"}$md$::jsonb, 'D', 1, $md$Các nút trên bus phải cùng tốc độ bit; sai tốc độ thì không giải mã được frame.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 5, 'multiple_choice', $md$Khi kiểm tra cô lập lỗi, vì sao mỗi lần chỉ nên thay đổi một yếu tố?$md$, $md${"A": "Để biết chắc thay đổi nào làm triệu chứng thay đổi", "B": "Để tiết kiệm pin tablet", "C": "Vì app chỉ cho phép một thao tác", "D": "Để Raw Monitor ghi được nhiều frame hơn"}$md$::jsonb, 'A', 1, $md$Thay nhiều thứ cùng lúc thì không xác định được nguyên nhân thật.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 5, 'multiple_choice', $md$Khi kiểm tra cô lập lỗi, vì sao mỗi lần chỉ nên thay đổi một yếu tố?$md$, $md${"A": "Để biết chắc thay đổi nào làm triệu chứng thay đổi", "B": "Để tiết kiệm pin máy tính bảng", "C": "Vì app chỉ cho phép một thao tác", "D": "Để Raw Monitor ghi được nhiều frame hơn"}$md$::jsonb, 'A', 1, $md$Thay nhiều thứ cùng lúc thì không xác định được nguyên nhân thật.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1334,11 +1449,11 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 6, 'multi
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 7, 'multiple_choice', $md$Các lỗi GV được phép tạo trên bench trong LAB-04 có đặc điểm chung nào?$md$, $md${"A": "Phải thay linh kiện mới mới sửa được", "B": "An toàn và phục hồi được hoàn toàn", "C": "Chỉ xảy ra khi chìa khóa ở ON", "D": "Luôn làm IPC ghi lại mã lỗi"}$md$::jsonb, 'B', 1, $md$Chỉ dùng lỗi cấu hình, kết nối, nguồn, wake-up — không làm hỏng thiết bị.$md$, 'CĐR05')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 7, 'multiple_choice', $md$Các lỗi GV được phép tạo trên bench trong LAB-04 có đặc điểm chung nào?$md$, $md${"A": "Phải thay linh kiện mới mới sửa được", "B": "An toàn và phục hồi được hoàn toàn", "C": "Chỉ xảy ra khi chìa khóa ở ON", "D": "Luôn làm IPC ghi lại mã lỗi"}$md$::jsonb, 'B', 1, $md$Chỉ dùng lỗi cấu hình, kết nối USB, chìa khóa, frame lặp và giắc CAN rút khi đã tắt nguồn; không làm hỏng thiết bị.$md$, 'CĐR05')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 8, 'multiple_choice', $md$Trước khi cấp nguồn cho bench, cần kiểm tra gì ở nguồn 12 V?$md$, $md${"A": "Điện áp trên màn hình nguồn và đúng cực (+/−)", "B": "Đo tốc độ truyền của bus CAN", "C": "Đếm số frame trên bus mỗi giây", "D": "Kiểm tra dung lượng pin tablet"}$md$::jsonb, 'A', 1, $md$Đảo cực có thể hỏng ECU, nên phải xem điện áp và cực tính trước.$md$, 'CĐR05')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 8, 'multiple_choice', $md$Trước khi cấp nguồn cho bench, cần kiểm tra gì ở nguồn 12 V?$md$, $md${"A": "Điện áp trên màn hình nguồn và đúng cực (+/−)", "B": "Đo tốc độ truyền của bus CAN", "C": "Đếm số frame trên bus mỗi giây", "D": "Kiểm tra dung lượng pin máy tính bảng"}$md$::jsonb, 'A', 1, $md$Đảo cực có thể hỏng ECU, nên phải xem điện áp và cực tính trước.$md$, 'CĐR05')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1346,7 +1461,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 9, 'multi
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 10, 'multiple_choice', $md$App vẫn kết nối VCI nhưng không thấy frame hợp lệ từ bus. Theo bảng dấu hiệu, nên nghi khâu nào?$md$, $md${"A": "Cáp USB OTG giữa tablet và VCI", "B": "Đèn báo trên cụm đồng hồ", "C": "Cấu hình tốc độ CAN hoặc đường bus", "D": "Bộ nhớ lưu trữ của tablet"}$md$::jsonb, 'C', 1, $md$Còn kết nối VCI → USB ổn; không có frame hợp lệ → tốc độ CAN hoặc dây bus.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 10, 'multiple_choice', $md$Raw Monitor báo VCI Online nhưng ▼ RESPONSE không có frame mới từ bus. Theo bảng dấu hiệu, nên nghi khâu nào?$md$, $md${"A": "Cáp USB OTG giữa máy tính bảng và VCI", "B": "Đèn báo trên cụm đồng hồ", "C": "Tốc độ CAN hoặc đường bus", "D": "Bộ nhớ lưu trữ của máy tính bảng"}$md$::jsonb, 'C', 1, $md$VCI còn Online → USB ổn; không có frame hợp lệ → tốc độ CAN hoặc dây bus.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1358,11 +1473,11 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 12, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 13, 'multiple_choice', $md$Bus CAN trên bench dùng ID 11-bit. Dải CAN ID hợp lệ là bao nhiêu?$md$, $md${"A": "0x000 – 0x3FF", "B": "0x000 – 0x7FF", "C": "0x000 – 0xFFF", "D": "0x0000 – 0xFFFF"}$md$::jsonb, 'B', 1, $md$11 bit → 2^11 = 2048 giá trị, từ 0x000 đến 0x7FF.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 13, 'multiple_choice', $md$Bus CAN trên bench dùng ID 11-bit. Dải CAN ID hợp lệ là bao nhiêu?$md$, $md${"A": "0x000 – 0x3FF", "B": "0x000 – 0x7FF", "C": "0x000 – 0xFFF", "D": "0x0000 – 0xFFFF"}$md$::jsonb, 'B', 1, $md$11 bit → 2^11 = 2048 giá trị, từ 0x000 đến 0x7FF theo ISO 11898-1.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 14, 'multiple_choice', $md$Trong Raw Monitor, filter ▼ RESPONSE hiển thị loại frame nào?$md$, $md${"A": "Frame do app gửi xuống bus", "B": "Chỉ frame wake-up của app", "C": "Frame VCI nhận được từ bus", "D": "Chỉ frame do Frame Composer gửi"}$md$::jsonb, 'C', 1, $md$▼ RESPONSE = chiều nhận từ bus; ▲ REQUEST = chiều app gửi.$md$, 'CĐR02')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 14, 'multiple_choice', $md$Trong Raw Monitor, bộ lọc ▼ RESPONSE hiển thị loại frame nào?$md$, $md${"A": "Frame do app gửi xuống bus", "B": "Chỉ frame wake-up của app", "C": "Frame VCI nhận được từ bus", "D": "Chỉ frame do FRAME COMPOSER gửi"}$md$::jsonb, 'C', 1, $md$▼ RESPONSE = chiều nhận từ bus; ▲ REQUEST = chiều app gửi.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1370,7 +1485,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 15, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 16, 'multiple_choice', $md$Khi app mất kết nối VCI, thứ tự kiểm tra cô lập hợp lý là gì?$md$, $md${"A": "Cáp OTG → giắc USB của VCI → đèn nguồn VCI", "B": "Đèn nguồn VCI → IPC → cáp OTG", "C": "Tốc độ CAN → giắc CAN-H → cáp OTG", "D": "IPC → BCM → giắc USB của VCI"}$md$::jsonb, 'A', 1, $md$Kiểm tra từ khâu gần tablet nhất trước.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 16, 'multiple_choice', $md$Khi Raw Monitor báo VCI Offline, thứ tự kiểm tra cô lập hợp lý là gì?$md$, $md${"A": "Cáp OTG phía máy tính bảng → giắc USB phía VCI → thử cáp OTG khác", "B": "Giắc USB phía VCI → IPC → cáp OTG phía máy tính bảng", "C": "Tốc độ CAN → giắc CAN-H → cáp OTG", "D": "IPC → BCM → giắc USB phía VCI"}$md$::jsonb, 'A', 1, $md$Kiểm tra từ khâu gần máy tính bảng nhất trước.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1378,11 +1493,11 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 17, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 18, 'multiple_choice', $md$Chức năng “Ghi N giây” trong Raw Monitor dùng để làm gì trong LAB-04?$md$, $md${"A": "Đặt lại tốc độ CAN sau N giây", "B": "Tắt Active Test sau N giây", "C": "Gửi lặp một frame trong N giây", "D": "Lưu bản ghi frame, ví dụ baseline 30 giây"}$md$::jsonb, 'D', 1, $md$Bản ghi N giây là bằng chứng raw_frames và là mốc so sánh khi có lỗi.$md$, 'CĐR02')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 18, 'multiple_choice', $md$Nút Record N s trong panel bước dùng để làm gì trong LAB-04?$md$, $md${"A": "Đặt lại tốc độ CAN sau N giây", "B": "Tắt Active Test sau N giây", "C": "Gửi lặp một frame trong N giây", "D": "Lưu bản ghi frame cả TX lẫn RX, ví dụ baseline 30 s"}$md$::jsonb, 'D', 1, $md$Bản ghi Record N s lấy cả frame app gửi và frame nhận từ bus; đây là bằng chứng raw_frames và là mốc so sánh.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 19, 'multiple_choice', $md$Trong lưu đồ chẩn đoán của nhóm, mỗi ô quyết định cần có gì?$md$, $md${"A": "Tên người thao tác bước đó", "B": "Thời gian thực hiện bước đó", "C": "Câu hỏi Có/Không và dữ liệu dùng để trả lời", "D": "Mã lỗi OBD tương ứng với bước đó"}$md$::jsonb, 'C', 1, $md$Vd: "Có frame RX?" — trả lời bằng Raw Monitor.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 19, 'multiple_choice', $md$Trong lưu đồ chẩn đoán của nhóm, mỗi ô quyết định cần có gì?$md$, $md${"A": "Tên người thao tác bước đó", "B": "Thời gian thực hiện bước đó", "C": "Câu hỏi Có/Không và dữ liệu dùng để trả lời", "D": "Mã lỗi OBD tương ứng với bước đó"}$md$::jsonb, 'C', 1, $md$Vd: "Có frame ở ▼ RESPONSE?" — trả lời bằng Raw Monitor.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1390,27 +1505,27 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 20, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 21, 'multiple_choice', $md$Khi bắt đầu một case lỗi chưa biết trước, việc đầu tiên nhóm cần làm là gì?$md$, $md${"A": "Thay VCI khác", "B": "Xác nhận và ghi lại triệu chứng", "C": "Đổi tốc độ CAN để thử", "D": "Tháo giắc IPC ngay"}$md$::jsonb, 'B', 1, $md$Bước 1 của quy trình: xác nhận triệu chứng.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 21, 'multiple_choice', $md$GV đổi Settings → CAN Bus Speed từ 500 sang 250 kbps. Tốc độ mới có hiệu lực với VCI khi nào?$md$, $md${"A": "Ngay khi bấm chọn trong Settings", "B": "Khi tắt rồi bật nguồn bench", "C": "Khi VCI kết nối lại: bấm Disconnect rồi Connect", "D": "Khi bấm CLEAR trong Raw Monitor"}$md$::jsonb, 'C', 1, $md$App chỉ gửi lệnh đặt tốc độ CAN xuống VCI lúc kết nối.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 22, 'multiple_choice', $md$Vì sao phải ghi baseline trước khi GV tạo lỗi?$md$, $md${"A": "Để app mở khóa Frame Composer", "B": "Để IPC lưu cấu hình", "C": "Để có số liệu bình thường làm mốc so sánh", "D": "Để tăng RATE của bus"}$md$::jsonb, 'C', 1, $md$Không có mốc thì khó biết số liệu lúc lỗi có bất thường hay không.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 22, 'multiple_choice', $md$Vì sao phải ghi baseline trước khi GV tạo lỗi?$md$, $md${"A": "Để app mở khóa FRAME COMPOSER", "B": "Để IPC lưu cấu hình", "C": "Để có số liệu bình thường làm mốc so sánh", "D": "Để tăng RATE của bus"}$md$::jsonb, 'C', 1, $md$Không có mốc thì khó biết số liệu lúc lỗi có bất thường hay không.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 23, 'multiple_choice', $md$App mất kết nối với VCI. Theo chuỗi Tablet → USB → VCI → bus → IPC, lỗi có nhiều khả năng ở đâu?$md$, $md${"A": "Khâu Tablet / USB / VCI", "B": "Kim RPM trên IPC", "C": "Đèn báo ABS", "D": "Cần số"}$md$::jsonb, 'A', 1, $md$Mất kết nối VCI là dấu hiệu khâu gần tablet.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 23, 'multiple_choice', $md$Raw Monitor báo VCI Offline. Theo chuỗi Tablet → USB → VCI → bus → IPC, lỗi có nhiều khả năng ở đâu?$md$, $md${"A": "Khâu máy tính bảng, USB hoặc VCI", "B": "Kim RPM trên IPC", "C": "Đèn báo ABS", "D": "Cần số"}$md$::jsonb, 'A', 1, $md$Mất kết nối VCI là dấu hiệu khâu gần máy tính bảng.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 24, 'multiple_choice', $md$Đèn báo trên IPC vẫn sáng dù nhóm đã tắt icon trong Active Test. Nên kiểm tra gì trong Raw Monitor?$md$, $md${"A": "Số UNIQUE IDs của filter ▼ RESPONSE", "B": "Tên file CSV", "C": "Độ sáng màn hình tablet", "D": "Filter ▲ REQUEST và SEND LOG xem có frame nào vẫn đang được gửi lặp"}$md$::jsonb, 'D', 1, $md$Một nguồn khác (vd Frame Composer chế độ LẶP LẠI) có thể vẫn đang gửi frame.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 24, 'multiple_choice', $md$Đèn báo trên IPC vẫn sáng dù nhóm đã tắt icon trong Active Test. Nên kiểm tra gì?$md$, $md${"A": "Số UNIQUE IDs của bộ lọc ▼ RESPONSE", "B": "Tên file CSV", "C": "Độ sáng màn hình máy tính bảng", "D": "Filter ▲ REQUEST và SEND LOG ở tab SEND, xem có frame nào đang được gửi lặp"}$md$::jsonb, 'D', 1, $md$Một nguồn khác, vd FRAME COMPOSER ở chế độ REPEAT, có thể vẫn đang gửi frame.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 25, 'multiple_choice', $md$Trước khi rút giắc dây CAN tại khối nối VCI để kiểm tra, cần làm gì?$md$, $md${"A": "Bật Gauge Start", "B": "Xoá log", "C": "Tắt nguồn bench", "D": "Đổi sang 125 kbps"}$md$::jsonb, 'C', 1, $md$An toàn điện: tắt nguồn trước khi thao tác dây, giắc.$md$, 'CĐR05')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 25, 'multiple_choice', $md$Đang chẩn đoán case B, một bạn mở màn OBD-II. Điều gì xảy ra với lỗi GV đang tạo?$md$, $md${"A": "OBD-II đọc được mã lỗi do GV tạo trong IPC", "B": "App dừng mọi luồng phát và đổi cấu hình VCI, lỗi đang tạo có thể mất", "C": "BCM trả lời số VIN của xe", "D": "Không ảnh hưởng gì vì OBD-II chỉ đọc dữ liệu"}$md$::jsonb, 'B', 1, $md$Vào OBD-II, app dừng Active Test và FRAME COMPOSER, đặt lại tốc độ và bộ lọc của VCI. Bench không có ECU trả lời OBD.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 26, 'multiple_choice', $md$Lỗi nào sau đây thuộc danh sách lỗi GV được phép tạo trên bench ở LAB-04?$md$, $md${"A": "Tháo điện trở đầu cuối của bus CAN", "B": "Đặt sai tốc độ CAN trong app, vd 125 kbps", "C": "Chập dây CAN-H với dây nguồn 12 V", "D": "Đảo cực nguồn 12 V cấp cho IPC"}$md$::jsonb, 'B', 1, $md$Lỗi chỉ thuộc nhóm an toàn, phục hồi được; sai tốc độ CAN trong app là một trong số đó.$md$, 'CĐR05')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 26, 'multiple_choice', $md$Vì sao cuối buổi phải kiểm tra Settings → CAN Bus Speed đã về 500 kbps?$md$, $md${"A": "Vì IPC chỉ nhớ tốc độ của lần kết nối cuối", "B": "Vì VCI tự xóa cấu hình khi tắt nguồn", "C": "Để máy tính bảng đỡ tốn pin", "D": "Vì thiết lập lưu theo tài khoản, buổi sau app vẫn dùng tốc độ sai"}$md$::jsonb, 'D', 1, $md$Thiết lập trong Settings lưu theo tài khoản đăng nhập và được nạp lại khi mở app.$md$, 'CĐR05')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1418,11 +1533,11 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 27, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 28, 'multiple_choice', $md$Bản ghi baseline đầu buổi được lưu bằng chức năng nào và trong bao lâu?$md$, $md${"A": "EXPORT .CSV, ghi trong 5 giây", "B": "Frame Composer, lặp trong 30 giây", "C": "Ghi N giây, chọn 30 giây", "D": "Gauge Start, chạy trong 10 giây"}$md$::jsonb, 'C', 1, $md$Bước baseline: dùng Ghi N giây (chọn 30 giây) để lưu bản ghi.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 28, 'multiple_choice', $md$Bản ghi baseline đầu buổi được lưu bằng chức năng nào và trong bao lâu?$md$, $md${"A": "EXPORT .CSV, ghi trong 5 giây", "B": "FRAME COMPOSER, lặp trong 30 giây", "C": "Nút Record N s trong panel, chọn 30 s", "D": "START trong GAUGE CONTROL, chạy 10 giây"}$md$::jsonb, 'C', 1, $md$Bước baseline: chọn 30 s rồi bấm Record 30 s để lưu bản ghi.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 29, 'multiple_choice', $md$Ở bước kiểm tra an toàn đầu buổi, cần xác nhận gì ở nguồn bench trước khi cấp điện?$md$, $md${"A": "Đo tốc độ bit của bus CAN", "B": "Đo chu kỳ gửi frame của app", "C": "Đo nhiệt độ nước làm mát trên IPC", "D": "Điện áp trên màn hình nguồn và dây đúng cực"}$md$::jsonb, 'D', 1, $md$An toàn điện 12 V: xem điện áp, xác nhận đúng cực (+/−) rồi mới cấp nguồn.$md$, 'CĐR05')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 29, 'multiple_choice', $md$Lỗi sai tốc độ CAN và lỗi rút giắc CAN tại khối nối VCI đều cho VCI Online nhưng ▼ RESPONSE không có frame mới. Cách phân biệt nhanh, không cần tháo lắp?$md$, $md${"A": "Xem giá trị CAN Bus Speed trong Settings", "B": "Đếm số đèn đang sáng trên IPC", "C": "Bấm EXPORT .CSV và mở file", "D": "Đổi bộ lọc sang ALL"}$md$::jsonb, 'A', 1, $md$Kiểm tra cấu hình trước, không tháo lắp; nếu đúng 500 kbps mới tắt nguồn kiểm tra giắc CAN.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1430,51 +1545,51 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 30, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 31, 'multiple_choice', $md$Thứ tự đúng của chuỗi khoanh vùng lỗi dùng trong LAB-04 là gì?$md$, $md${"A": "Tablet → VCI → USB → IPC → bus", "B": "IPC → bus → Tablet → USB → VCI", "C": "Tablet → USB → VCI → bus → IPC", "D": "VCI → Tablet → bus → USB → IPC"}$md$::jsonb, 'C', 1, $md$Lệnh đi từ tablet qua USB, VCI, ra bus CAN rồi tới IPC.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 31, 'multiple_choice', $md$Thứ tự đúng của chuỗi khoanh vùng lỗi dùng trong LAB-04 là gì?$md$, $md${"A": "Tablet → VCI → USB → IPC → bus", "B": "IPC → bus → Tablet → USB → VCI", "C": "Tablet → USB → VCI → bus → IPC", "D": "VCI → Tablet → bus → USB → IPC"}$md$::jsonb, 'C', 1, $md$Lệnh đi từ máy tính bảng qua USB, VCI, ra bus CAN rồi tới IPC.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 32, 'multiple_choice', $md$Mỗi nhóm phải chẩn đoán bao nhiêu case lỗi bốc thăm trong buổi?$md$, $md${"A": "1 case", "B": "2 case", "C": "5 case", "D": "3 case"}$md$::jsonb, 'D', 1, $md$GV tạo lỗi, mỗi nhóm bốc thăm 3 case.$md$, 'CĐR05')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 32, 'multiple_choice', $md$Mỗi nhóm phải chẩn đoán bao nhiêu case lỗi bốc thăm trong buổi?$md$, $md${"A": "1 case", "B": "2 case", "C": "5 case", "D": "4 case"}$md$::jsonb, 'B', 1, $md$Mỗi nhóm bốc thăm 2 case (A và B).$md$, 'CĐR05')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 33, 'multiple_choice', $md$Khi khoanh vùng lỗi mất điện trở kết cuối, hai điện trở 120 Ω của mạng CAN trên bench nằm ở đâu?$md$, $md${"A": "Một điện trở trong hộp mô hình, một trên module MCP2515 của VCI", "B": "Cả hai nằm bên trong cụm đồng hồ IPC", "C": "Cả hai nằm trên cáp DLC–DB9", "D": "Bench không cần điện trở kết cuối vì dây ngắn"}$md$::jsonb, 'A', 1, $md$R1 120 Ω đặt trong hộp mô hình, R2 120 Ω có sẵn trên module MCP2515 trong VCI; mắc song song nên điện trở tương đương giữa CAN-H và CAN-L là 60 Ω.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 33, 'multiple_choice', $md$Bus CAN trên bench có hai điện trở 120 Ω. Chúng nằm ở đâu?$md$, $md${"A": "Một điện trở trong hộp mô hình, một trên module MCP2515 của VCI", "B": "Cả hai nằm bên trong cụm đồng hồ IPC", "C": "Cả hai nằm trong hộp VCI", "D": "Bench không cần điện trở kết cuối vì dây ngắn"}$md$::jsonb, 'A', 1, $md$R1 120 Ω đặt trong hộp mô hình, R2 120 Ω có sẵn trên module MCP2515 trong VCI; mắc song song nên điện trở tương đương giữa CAN-H và CAN-L là 60 Ω.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 34, 'multiple_choice', $md$Muốn biết lệnh Active Test có thật sự được app gửi xuống bus hay không, chọn filter nào trong Raw Monitor?$md$, $md${"A": "▼ RESPONSE", "B": "▲ REQUEST", "C": "UNIQUE IDs", "D": "EXPORT .CSV"}$md$::jsonb, 'B', 1, $md$▲ REQUEST = frame app gửi (TX); ▼ RESPONSE = frame nhận từ bus (RX).$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 34, 'multiple_choice', $md$Muốn biết lệnh Active Test có thật sự được app gửi xuống bus hay không, chọn bộ lọc nào trong Raw Monitor?$md$, $md${"A": "▼ RESPONSE", "B": "▲ REQUEST", "C": "UNIQUE IDs", "D": "EXPORT .CSV"}$md$::jsonb, 'B', 1, $md$▲ REQUEST = frame app gửi (TX); ▼ RESPONSE = frame nhận từ bus (RX).$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 35, 'multiple_choice', $md$Chìa khóa đã ON nhưng IPC vẫn không sáng sau khi kết nối. Cách gửi lại chuỗi wake-up là gì?$md$, $md${"A": "Đổi tốc độ CAN sang 125 kbps rồi đổi lại", "B": "Bấm EXPORT .CSV", "C": "Rút rồi cắm lại USB để app tự gửi lại wake-up", "D": "Bấm Gauge Start trong Gauge Control"}$md$::jsonb, 'C', 1, $md$App tự gửi chuỗi 22 frame wake-up khi vừa kết nối USB.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 35, 'multiple_choice', $md$Chìa khóa đã ON, VCI Online nhưng IPC vẫn chưa sáng đủ. Cách cho app gửi lại chuỗi wake-up là gì?$md$, $md${"A": "Đổi tốc độ CAN sang 125 kbps rồi đổi lại", "B": "Bấm EXPORT .CSV", "C": "Thoát ra rồi mở lại màn Active Test", "D": "Bấm START trong GAUGE CONTROL"}$md$::jsonb, 'C', 1, $md$App gửi chuỗi frame wake-up mỗi khi mở màn Active Test lúc VCI đang kết nối.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 36, 'multiple_choice', $md$Frame Composer đang gửi ở chế độ LẶP LẠI. Muốn ngừng gửi, bấm nút nào?$md$, $md${"A": "CLEAR", "B": "Ghi N giây", "C": "EXPORT .CSV", "D": "DỪNG"}$md$::jsonb, 'D', 1, $md$DỪNG kết thúc việc gửi lặp; CLEAR chỉ xóa danh sách frame đang hiển thị.$md$, 'CĐR02')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 36, 'multiple_choice', $md$FRAME COMPOSER đang gửi ở chế độ REPEAT. Muốn ngừng gửi, bấm nút nào?$md$, $md${"A": "CLEAR", "B": "Record N s", "C": "EXPORT .CSV", "D": "STOP"}$md$::jsonb, 'D', 1, $md$STOP kết thúc việc gửi lặp; CLEAR chỉ xóa danh sách frame đang hiển thị.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 37, 'multiple_choice', $md$Trả bench về đúng trạng thái baseline trước khi rời bàn ứng với chữ S nào trong 5S?$md$, $md${"A": "Sẵn sàng", "B": "Sàng lọc", "C": "Sạch sẽ", "D": "Sắp xếp"}$md$::jsonb, 'A', 1, $md$Sẵn sàng: trả bench về trạng thái chuẩn khi kết thúc.$md$, 'CĐR05')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 37, 'multiple_choice', $md$RATE của ▼ RESPONSE lúc ghi baseline đầu buổi là 200 frame/s, cuối buổi là 190 frame/s. Chênh lệch cuối buổi so với đầu buổi là bao nhiêu?$md$, $md${"A": "+5,3 %", "B": "−10 %", "C": "−5 %", "D": "0,95 %"}$md$::jsonb, 'C', 1, $md$Chênh lệch = (cuối − đầu) / đầu × 100 % = (190 − 200) / 200 × 100 % = −5 %.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 38, 'multiple_choice', $md$Trong báo cáo nhóm, bảng số liệu baseline đầu buổi và cuối buổi có đơn vị, chú thích đầy đủ, kèm một đoạn nhận xét ngắn. Phần này thể hiện trực tiếp nhất chuẩn đầu ra nào?$md$, $md${"A": "CĐR05 – Tuân thủ các quy định đặt ra khi thực hiện thí nghiệm", "B": "CĐR02 – Sử dụng an toàn, đúng kỹ thuật các dụng cụ/thiết bị đo", "C": "CĐR03 – Cải thiện khả năng làm việc nhóm", "D": "CĐR04 – Viết được một bài báo cáo thí nghiệm hoàn chỉnh"}$md$::jsonb, 'D', 1, $md$CĐR04 gồm CĐR4.1 trình bày số liệu đo, số liệu tính toán với đầy đủ các chú thích và CĐR4.3 nhận xét kết quả đo dưới dạng một đoạn văn ngắn.$md$, 'CĐR04')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 38, 'multiple_choice', $md$Biểu đồ cột RATE của baseline và 3 lỗi mẫu trong báo cáo cần có những gì?$md$, $md${"A": "Chỉ cần các cột, không cần ghi số", "B": "Tên trục, đơn vị frame/s và nhãn từng cột", "C": "Ảnh chụp màn hình thay cho biểu đồ", "D": "Màu khác nhau là đủ, không cần chú thích"}$md$::jsonb, 'B', 1, $md$Kết quả biểu diễn dưới dạng đồ thị phải có tên trục, đơn vị và chú thích.$md$, 'CĐR04')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 39, 'multiple_choice', $md$Nhóm xử lý số liệu Raw Monitor (FRAMES, RATE, UNIQUE IDs), so với baseline rồi nhận xét để khoanh vùng lỗi trong chuỗi Tablet → USB → VCI → bus → IPC. Hoạt động này thể hiện chủ yếu chuẩn đầu ra nào?$md$, $md${"A": "CĐR03 – Cải thiện khả năng làm việc nhóm", "B": "CĐR01 – Đo, kiểm tra được tín hiệu điện áp của các cảm biến/phần tử chấp hành và thông số vận hành của động cơ", "C": "CĐR05 – Tuân thủ các quy định đặt ra khi thực hiện thí nghiệm", "D": "CĐR02 – Sử dụng an toàn, đúng kỹ thuật các dụng cụ/thiết bị đo"}$md$::jsonb, 'B', 1, $md$Xử lý số liệu đo và nhận xét kết quả đo là CĐR1.9 và CĐR1.10, thuộc CĐR01. CĐR02 nói về việc dùng dụng cụ/thiết bị đo an toàn, đúng kỹ thuật.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 39, 'multiple_choice', $md$Bấm EXPORT .CSV khi đang chọn bộ lọc ▼ RESPONSE thì file CSV chứa gì?$md$, $md${"A": "Danh sách đang hiển thị theo bộ lọc ▼ RESPONSE, tối đa 50.000 frame gần nhất", "B": "Toàn bộ frame của buổi, cả TX lẫn RX", "C": "Chỉ frame app gửi đi", "D": "Các ảnh chụp màn hình của bước"}$md$::jsonb, 'A', 1, $md$EXPORT .CSV xuất đúng danh sách đang hiển thị; muốn có cả TX và RX thì chọn ALL trước khi xuất.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 40, 'multiple_choice', $md$Ở Case 3, việc xác nhận cuối cùng sau khi sửa phải làm bằng cách nào?$md$, $md${"A": "Dùng Active Test bật rồi tắt ít nhất 2 đèn báo hoặc cần số", "B": "Chỉ chụp màn hình trạng thái kết nối VCI", "C": "Chỉ xuất file CSV của Raw Monitor", "D": "Hỏi nhóm bên cạnh xem IPC có sáng không"}$md$::jsonb, 'A', 1, $md$Case 3 yêu cầu bằng chứng Active Test: bật/tắt ít nhất 2 chức năng.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'pre_lab', 40, 'multiple_choice', $md$Ở case bốc thăm B, việc xác nhận cuối cùng sau khi sửa phải làm bằng cách nào?$md$, $md${"A": "Dùng Active Test bật rồi tắt ít nhất 2 đèn báo hoặc cần số", "B": "Chỉ chụp màn hình trạng thái kết nối VCI", "C": "Chỉ xuất file CSV của Raw Monitor", "D": "Hỏi nhóm bên cạnh xem IPC có sáng không"}$md$::jsonb, 'A', 1, $md$Case B yêu cầu bằng chứng Active Test: bật/tắt ít nhất 2 chức năng.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 1, 'multiple_choice', $md$App báo mất kết nối VCI và Raw Monitor không cập nhật. Khâu nào nên kiểm tra trước tiên?$md$, $md${"A": "Đèn báo trên IPC", "B": "Cáp USB OTG giữa tablet và VCI", "C": "Tốc độ kim RPM", "D": "Vị trí cần số"}$md$::jsonb, 'B', 1, $md$Mất kết nối VCI → kiểm tra khâu gần tablet nhất: cáp OTG, giắc USB, nguồn VCI.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 1, 'multiple_choice', $md$Raw Monitor báo VCI Offline và danh sách frame không cập nhật. Khâu nào nên kiểm tra trước tiên?$md$, $md${"A": "Đèn báo trên IPC", "B": "Cáp USB OTG giữa máy tính bảng và VCI", "C": "Tốc độ kim RPM", "D": "Vị trí cần số"}$md$::jsonb, 'B', 1, $md$Mất kết nối VCI → kiểm tra khâu gần máy tính bảng nhất: cáp OTG phía máy tính bảng, rồi phía VCI.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 2, 'multiple_choice', $md$Raw Monitor filter ▲ REQUEST có frame do app gửi, nhưng IPC không phản ứng với lệnh Active Test. Giả thuyết hợp lý nhất là gì?$md$, $md${"A": "Cáp USB bị rút", "B": "Tablet hết bộ nhớ", "C": "IPC chưa sẵn sàng (nguồn, chìa khóa hoặc chưa wake-up)", "D": "File CSV bị lỗi"}$md$::jsonb, 'C', 1, $md$Lệnh đã ra tới VCI → khoanh vùng phía IPC.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 2, 'multiple_choice', $md$Raw Monitor bộ lọc ▲ REQUEST có frame do app gửi, nhưng IPC không phản ứng với lệnh Active Test. Giả thuyết hợp lý nhất là gì?$md$, $md${"A": "Cáp USB bị rút", "B": "Máy tính bảng hết bộ nhớ", "C": "IPC chưa sẵn sàng (chìa khóa OFF hoặc chưa wake-up)", "D": "File CSV bị lỗi"}$md$::jsonb, 'C', 1, $md$Lệnh đã ra tới VCI → khoanh vùng phía IPC.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1486,11 +1601,11 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 4, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 5, 'multiple_choice', $md$Việc nào sau đây KHÔNG được làm khi tạo lỗi trên bench?$md$, $md${"A": "Đổi tốc độ CAN trong app", "B": "Rút cáp USB OTG", "C": "Đảo cực nguồn 12 V của IPC", "D": "Để chìa khóa ở OFF"}$md$::jsonb, 'C', 1, $md$Đảo cực, chập dây có thể làm hỏng ECU — không bao giờ dùng để tạo lỗi.$md$, 'CĐR05')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 5, 'multiple_choice', $md$Việc nào sau đây KHÔNG được làm khi tạo lỗi trên bench?$md$, $md${"A": "Đổi CAN Bus Speed trong Settings", "B": "Rút cáp USB OTG", "C": "Đảo cực nguồn 12 V của IPC", "D": "Để chìa khóa ở OFF"}$md$::jsonb, 'C', 1, $md$Đảo cực, chập dây có thể làm hỏng ECU — không bao giờ dùng để tạo lỗi.$md$, 'CĐR05')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 6, 'multiple_choice', $md$GV chỉ thao tác trong app, không chạm vào bench. Sau đó app vẫn báo USB CONNECTED nhưng ▼ RESPONSE không còn frame. Nguyên nhân hợp lý nhất?$md$, $md${"A": "Cáp USB OTG bị lỏng", "B": "Nguồn 12 V của IPC bị ngắt", "C": "Tốc độ CAN trong app bị đổi khác 500 kbps", "D": "Đèn báo trên IPC bị cháy"}$md$::jsonb, 'C', 1, $md$USB vẫn kết nối, lỗi tạo trong app → nghi cấu hình tốc độ CAN.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 6, 'multiple_choice', $md$GV đổi một thiết lập trong Settings rồi bấm Disconnect và Connect. Sau đó Raw Monitor báo VCI Online nhưng ▼ RESPONSE không còn frame. Nguyên nhân hợp lý nhất?$md$, $md${"A": "Cáp USB OTG bị lỏng", "B": "Chìa khóa bị xoay về OFF", "C": "CAN Bus Speed bị đổi khác 500 kbps", "D": "Đèn báo trên IPC bị cháy"}$md$::jsonb, 'C', 1, $md$VCI vẫn Online, lỗi tạo trong Settings nên nghi tốc độ CAN.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1498,7 +1613,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 7, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 8, 'multiple_choice', $md$Bấm bật Check Engine, filter ▲ REQUEST thấy 0x421. Frame nào xác nhận app đã gửi lệnh BẬT?$md$, $md${"A": "00 4A 06 12 00 50 00 02", "B": "0C 4A 06 12 00 50 00 02", "C": "40 AF FF 12 00 50 00 02", "D": "0C 4A 06 12 00 50 80 02"}$md$::jsonb, 'B', 1, $md$Check Engine ON: B0 = 0x0C; OFF: B0 = 0x00, các byte khác giữ nguyên.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 8, 'multiple_choice', $md$Bấm bật Check Engine, bộ lọc ▲ REQUEST thấy 0x421. Frame nào xác nhận app đã gửi lệnh BẬT?$md$, $md${"A": "00 4A 06 12 00 50 00 02", "B": "0C 4A 06 12 00 50 00 02", "C": "40 AF FF 12 00 50 00 02", "D": "0C 4A 06 12 00 50 80 02"}$md$::jsonb, 'B', 1, $md$Check Engine ON: B0 = 0x0C; OFF: B0 = 0x00, các byte khác giữ nguyên.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1506,23 +1621,23 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 9, 'mult
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 10, 'multiple_choice', $md$Lỗi 3: ▲ REQUEST có frame lệnh, IPC không phản ứng, kiểm tra thấy chìa khóa đang OFF. Cách sửa phù hợp?$md$, $md${"A": "Bật chìa ON, rút cắm lại USB để app gửi lại chuỗi wake-up", "B": "Đổi tốc độ CAN sang 125 kbps rồi gửi lại lệnh", "C": "Thay cáp OTG mới rồi gửi lại lệnh", "D": "Xuất CSV rồi khởi động lại tablet"}$md$::jsonb, 'A', 1, $md$IPC cần chìa ON và chuỗi wake-up (app gửi khi vừa kết nối USB).$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 10, 'multiple_choice', $md$Lỗi 3: ▲ REQUEST có frame lệnh, IPC không phản ứng, kiểm tra thấy chìa khóa đang OFF. Cách sửa phù hợp?$md$, $md${"A": "Bật chìa ON; nếu IPC chưa sáng đủ thì thoát ra rồi mở lại Active Test để app gửi lại chuỗi wake-up", "B": "Đổi tốc độ CAN sang 125 kbps rồi gửi lại lệnh", "C": "Thay cáp OTG mới rồi gửi lại lệnh", "D": "Xuất CSV rồi khởi động lại máy tính bảng"}$md$::jsonb, 'A', 1, $md$IPC cần chìa ON; app gửi chuỗi wake-up khi mở Active Test lúc VCI đang kết nối.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 11, 'multiple_choice', $md$App kết nối VCI bình thường, tốc độ đã đúng 500 kbps, nhưng không có frame ▼ RESPONSE và Active Test không tác dụng. Nên kiểm tra gì tiếp?$md$, $md${"A": "Cài lại app trên tablet", "B": "Thay cáp USB OTG khác", "C": "Giắc CAN-H / CAN-L tại khối nối của VCI (tắt nguồn trước)", "D": "Đổi vị trí cần số trong Active Test"}$md$::jsonb, 'C', 1, $md$USB và tốc độ đã loại trừ → khâu tiếp theo là đường bus CAN.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 11, 'multiple_choice', $md$Chìa khóa ON, IPC sáng, VCI Online, CAN Bus Speed đúng 500 kbps, nhưng ▼ RESPONSE không có frame và Active Test không tác dụng. Nên kiểm tra gì tiếp?$md$, $md${"A": "Cài lại app trên máy tính bảng", "B": "Thay cáp USB OTG khác", "C": "Giắc CAN-H / CAN-L tại khối nối của VCI (tắt nguồn trước)", "D": "Đổi vị trí cần số trong Active Test"}$md$::jsonb, 'C', 1, $md$USB, tốc độ và chìa khóa đã loại trừ → khâu tiếp theo là đường bus CAN phía VCI.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 12, 'multiple_choice', $md$Lỗi 2: chỉ thay cáp OTG bằng cáp khác, app kết nối lại VCI ngay. Kết luận đúng là gì?$md$, $md${"A": "VCI bị lỗi nguồn", "B": "Cáp OTG cũ là nguyên nhân", "C": "Tốc độ CAN bị đặt sai", "D": "Cổng USB của tablet hỏng"}$md$::jsonb, 'B', 1, $md$Chỉ đổi một yếu tố và triệu chứng hết → yếu tố đó là nguyên nhân.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 12, 'multiple_choice', $md$Lỗi 2: chỉ thay cáp OTG bằng cáp khác, app kết nối lại VCI ngay. Kết luận đúng là gì?$md$, $md${"A": "Giắc USB của VCI bị lỏng", "B": "Cáp OTG cũ là nguyên nhân", "C": "Tốc độ CAN bị đặt sai", "D": "Cổng USB của máy tính bảng hỏng"}$md$::jsonb, 'B', 1, $md$Chỉ đổi một yếu tố và triệu chứng hết → yếu tố đó là nguyên nhân.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 13, 'multiple_choice', $md$Nhóm cùng lúc thay cáp OTG và cắm lại nguồn VCI, app kết nối lại. Nhận xét đúng về kết quả này?$md$, $md${"A": "Chắc chắn lỗi do nguồn VCI", "B": "Chắc chắn lỗi do cáp OTG", "C": "Lỗi do cả hai khâu cùng hỏng", "D": "Chưa xác định được nguyên nhân thật"}$md$::jsonb, 'D', 1, $md$Đổi hai yếu tố cùng lúc nên không biết yếu tố nào làm hết lỗi.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 13, 'multiple_choice', $md$Nhóm cùng lúc thay cáp OTG và cắm lại giắc USB phía VCI, app kết nối lại. Nhận xét đúng về kết quả này?$md$, $md${"A": "Chắc chắn lỗi do giắc USB phía VCI", "B": "Chắc chắn lỗi do cáp OTG", "C": "Lỗi do cả hai khâu cùng hỏng", "D": "Chưa xác định được nguyên nhân thật"}$md$::jsonb, 'D', 1, $md$Đổi hai yếu tố cùng lúc nên không biết yếu tố nào làm hết lỗi.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 14, 'multiple_choice', $md$Vừa cắm USB, chưa bấm Active Test, ▲ REQUEST đã có một loạt frame do app gửi. Đó là gì?$md$, $md${"A": "Chuỗi 22 frame wake-up cụm đồng hồ", "B": "Frame lỗi do sai tốc độ CAN", "C": "Frame BCM trả lời yêu cầu của app", "D": "Frame Composer đang gửi lặp"}$md$::jsonb, 'A', 1, $md$App tự gửi chuỗi 22 frame wake-up khi vừa kết nối USB.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 14, 'multiple_choice', $md$Vừa mở màn Active Test lúc VCI đã kết nối, chưa bấm icon nào, ▲ REQUEST đã có một loạt frame do app gửi. Đó là gì?$md$, $md${"A": "Chuỗi frame wake-up cụm đồng hồ", "B": "Frame lỗi do sai tốc độ CAN", "C": "Frame BCM trả lời yêu cầu của app", "D": "FRAME COMPOSER đang gửi lặp"}$md$::jsonb, 'A', 1, $md$App tự gửi một chuỗi frame wake-up khi mở Active Test lúc VCI đang kết nối.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1534,11 +1649,11 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 16, 'mul
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 17, 'multiple_choice', $md$Bật Check Engine (0x421) và ESP (0x416); mỗi ID app gửi lặp khoảng 10 ms. RATE của ▲ REQUEST tăng thêm khoảng bao nhiêu?$md$, $md${"A": "20 frame/s", "B": "100 frame/s", "C": "1000 frame/s", "D": "200 frame/s"}$md$::jsonb, 'D', 1, $md$Mỗi ID 10 ms → 100 frame/s; hai ID → khoảng 200 frame/s.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 17, 'multiple_choice', $md$Từ đầu buổi chưa bật icon nào trong Active Test. Nay bật Check Engine (0x421) và ESP (0x416); mỗi ID app gửi lặp khoảng 10 ms. RATE của ▲ REQUEST tăng thêm khoảng bao nhiêu?$md$, $md${"A": "20 frame/s", "B": "100 frame/s", "C": "1000 frame/s", "D": "200 frame/s"}$md$::jsonb, 'D', 1, $md$Mỗi ID 10 ms → 100 frame/s; hai ID → khoảng 200 frame/s.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 18, 'multiple_choice', $md$Chìa khóa ON, ▼ RESPONSE vẫn có frame như baseline, ▲ REQUEST có lệnh, nhưng IPC tối hoàn toàn. Khâu nghi ngờ nhất?$md$, $md${"A": "Nguồn 12 V cấp cho IPC (cầu chì, công tắc)", "B": "Tốc độ CAN cấu hình trong app", "C": "Cáp USB OTG giữa tablet và VCI", "D": "Giắc CAN-H tại khối nối của VCI"}$md$::jsonb, 'A', 1, $md$Bus và lệnh đều bình thường, IPC không sáng gì → nghi nguồn IPC.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 18, 'multiple_choice', $md$Baseline đầu buổi: FRAMES của ▼ RESPONSE sau 30 s là 6000. Cuối buổi: 5700 sau 30 s. RATE trung bình cuối buổi và chênh lệch so với đầu buổi là bao nhiêu?$md$, $md${"A": "190 frame/s; +5 %", "B": "5700 frame/s; −5 %", "C": "200 frame/s; 0 %", "D": "190 frame/s; −5 %"}$md$::jsonb, 'D', 1, $md$RATE = 5700 / 30 = 190 frame/s; đầu buổi 6000 / 30 = 200; chênh lệch = (190 − 200) / 200 × 100 % = −5 %.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1550,23 +1665,23 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 20, 'mul
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 21, 'multiple_choice', $md$Nhóm thấy app kết nối VCI bình thường nhưng Raw Monitor không có frame hợp lệ nào. Hai khâu nên nghi ngờ trước là gì?$md$, $md${"A": "Đèn báo và kim RPM", "B": "Cấu hình tốc độ CAN và đường dây bus", "C": "Pin tablet và độ sáng màn hình", "D": "Cần số và nút điều hướng"}$md$::jsonb, 'B', 1, $md$Có kết nối VCI nhưng không có frame hợp lệ → tốc độ CAN hoặc đường bus.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 21, 'multiple_choice', $md$Nhóm thấy VCI Online nhưng Raw Monitor không có frame hợp lệ nào ở ▼ RESPONSE. Hai khâu nên nghi ngờ trước là gì?$md$, $md${"A": "Đèn báo và kim RPM", "B": "Cấu hình tốc độ CAN và đường dây bus", "C": "Pin máy tính bảng và độ sáng màn hình", "D": "Cần số và nút điều hướng"}$md$::jsonb, 'B', 1, $md$VCI Online nhưng không có frame hợp lệ → tốc độ CAN hoặc đường bus.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 22, 'multiple_choice', $md$Sau khi sửa lỗi, cách xác nhận tốt nhất là gì?$md$, $md${"A": "So số liệu với baseline và thử lại chức năng bằng Active Test", "B": "Hỏi nhóm khác", "C": "Khởi động lại tablet", "D": "Xuất CSV rồi kết thúc"}$md$::jsonb, 'A', 1, $md$Xác nhận cần dữ liệu và chức năng đều trở lại bình thường.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 22, 'multiple_choice', $md$Đèn Check Engine vẫn sáng dù đã tắt icon. Ở ▲ REQUEST, một số frame 0x421 có cột DECODED ghi "Manual send CAN 0x421". Bước cô lập hợp lý tiếp theo là gì?$md$, $md${"A": "Tắt nguồn bench và rút giắc IPC", "B": "Đổi CAN Bus Speed sang 250 kbps", "C": "Mở màn OBD-II để đọc mã lỗi", "D": "Mở tab SEND, xem SEND LOG; nếu FRAME COMPOSER đang gửi lặp thì bấm STOP rồi quan sát đèn"}$md$::jsonb, 'D', 1, $md$"Manual send" là frame do FRAME COMPOSER gửi. Dừng nguồn gửi lặp rồi xem triệu chứng có hết không.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 23, 'multiple_choice', $md$Trong lưu đồ chẩn đoán, một ô quyết định tốt cần có gì?$md$, $md${"A": "Tên người thao tác", "B": "Màu sắc khác nhau", "C": "Thời gian bắt đầu buổi", "D": "Câu hỏi Có/Không và dữ liệu dùng để trả lời"}$md$::jsonb, 'D', 1, $md$Vd: "Có frame ▼ RESPONSE không?" — trả lời bằng Raw Monitor.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 23, 'multiple_choice', $md$Câu nhận xét nào phù hợp nhất cho bảng so sánh baseline đầu buổi và cuối buổi trong báo cáo?$md$, $md${"A": "Số liệu ổn, bench chạy tốt.", "B": "Bench tốt vì IPC vẫn sáng.", "C": "RATE của ▼ RESPONSE cuối buổi lệch −4 % so với đầu buổi, UNIQUE IDs bằng nhau, nên bench đã về trạng thái bình thường.", "D": "Không cần nhận xét vì số liệu do app ghi."}$md$::jsonb, 'C', 1, $md$Nhận xét tốt nêu số liệu cụ thể, so sánh và đưa ra kết luận.$md$, 'CĐR04')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 24, 'multiple_choice', $md$IPC không hiển thị gì dù Raw Monitor thấy frame TX do app gửi đi. Nguyên nhân nào phù hợp nhất?$md$, $md${"A": "Sai tên file CSV", "B": "Tablet chưa cài phông chữ", "C": "IPC mất nguồn hoặc chìa khóa ở OFF", "D": "Filter đang ở ▼ RESPONSE"}$md$::jsonb, 'C', 1, $md$Lệnh đã ra khỏi VCI → khoanh vùng IPC; IPC mất nguồn thì không hiển thị.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 24, 'multiple_choice', $md$Chỉ số RATE trên Raw Monitor được tính thế nào?$md$, $md${"A": "Tổng số frame từ lúc mở app chia cho thời gian chạy", "B": "Số frame của bộ lọc đang chọn trong khoảng 2 s gần nhất, chia cho 2", "C": "Số CAN ID khác nhau đã nhận", "D": "Tốc độ bit của bus, đơn vị kbps"}$md$::jsonb, 'B', 1, $md$RATE là tốc độ frame của bộ lọc đang chọn, trung bình ngắn trong 2 s gần nhất.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 25, 'multiple_choice', $md$Hoạt động nào thể hiện rõ nhất CĐR03 – Cải thiện khả năng làm việc nhóm trong buổi?$md$, $md${"A": "Phân vai thao tác, ghi số liệu, vẽ lưu đồ và cùng thuyết trình", "B": "Một người làm hết các case", "C": "Mỗi người làm một bench riêng", "D": "Chỉ trưởng nhóm làm post-quiz"}$md$::jsonb, 'A', 1, $md$Hợp tác = chia việc rõ ràng và cùng chịu trách nhiệm kết quả.$md$, 'CĐR03')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 25, 'multiple_choice', $md$Hoạt động nào thể hiện rõ nhất CĐR03 – Cải thiện khả năng làm việc nhóm trong buổi?$md$, $md${"A": "Phân vai thao tác, ghi số liệu, vẽ lưu đồ và đổi vai giữa các case", "B": "Một người làm hết các case", "C": "Mỗi người làm một bench riêng", "D": "Chỉ trưởng nhóm làm post-quiz"}$md$::jsonb, 'A', 1, $md$Hợp tác = chia việc rõ ràng và cùng chịu trách nhiệm kết quả.$md$, 'CĐR03')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1574,27 +1689,27 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 26, 'mul
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 27, 'multiple_choice', $md$SEND LOG có frame 0x04C = 40 AF FF 12 00 50 00 02 đang lặp. Frame này bật đèn nào, qua bit nào?$md$, $md${"A": "Đèn Túi khí, bit 6 của B0", "B": "Đèn Túi khí, bit 4 của B0", "C": "Đèn ABS, bit 7 của B6", "D": "Đèn Check Engine, bit 2 của B0"}$md$::jsonb, 'A', 1, $md$0x04C là đèn Túi khí; B0 = 0x40 = 0100 0000b → bit 6.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 27, 'multiple_choice', $md$GV đã chọn lại 500 kbps trong Settings → CAN Bus Speed nhưng chưa bấm Disconnect rồi Connect. ▼ RESPONSE vẫn trống. Vì sao?$md$, $md${"A": "IPC cần vài phút để đổi tốc độ", "B": "Phải xóa log Raw Monitor thì tốc độ mới đổi", "C": "Bench chỉ chạy được ở 250 kbps", "D": "App chỉ gửi tốc độ mới xuống VCI khi kết nối lại"}$md$::jsonb, 'D', 1, $md$Phải bấm Disconnect rồi Connect thì VCI mới nhận tốc độ mới.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 28, 'multiple_choice', $md$Kim RPM đứng yên dù đã bấm Stop. SEND LOG có 0x204 = 00 00 00 07 D0 00 00 00 lặp. Kim đang chỉ khoảng bao nhiêu?$md$, $md${"A": "2000 rpm", "B": "1000 rpm", "C": "3500 rpm", "D": "4000 rpm"}$md$::jsonb, 'D', 1, $md$B3–B4 = 0x07D0 = 2000 = raw; RPM = raw / 0,5 = 4000.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 28, 'multiple_choice', $md$Kim RPM đứng yên dù đã bấm STOP trong GAUGE CONTROL. SEND LOG có 0x204 = 00 00 00 07 D0 00 00 00 đang lặp (raw = RPM × 0,5, B3 cao – B4 thấp). Kim đang chỉ khoảng bao nhiêu?$md$, $md${"A": "2000 rpm", "B": "1000 rpm", "C": "3500 rpm", "D": "4000 rpm"}$md$::jsonb, 'D', 1, $md$B3–B4 = 0x07D0 = 2000 = raw; RPM = raw / 0,5 = 4000.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 29, 'multiple_choice', $md$Raw Monitor ghi được 0x202 = 00 00 00 00 F0 00 1F 40. Kim tốc độ phải chỉ bao nhiêu?$md$, $md${"A": "8 km/h", "B": "80 km/h", "C": "40 km/h", "D": "160 km/h"}$md$::jsonb, 'B', 1, $md$B6–B7 = 0x1F40 = 8000; km/h = 8000 / 100 = 80.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 29, 'multiple_choice', $md$Raw Monitor ghi được 0x202 = 00 00 00 00 F0 00 1F 40 (raw = km/h × 100, B6–B7). Kim tốc độ phải chỉ bao nhiêu?$md$, $md${"A": "8 km/h", "B": "80 km/h", "C": "40 km/h", "D": "160 km/h"}$md$::jsonb, 'B', 1, $md$B6–B7 = 0x1F40 = 8000; km/h = 8000 / 100 = 80.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 30, 'multiple_choice', $md$Byte B0 của frame 0x156 là 0x9D. Theo bảng tra, kim nhiệt độ nước chỉ bao nhiêu?$md$, $md${"A": "90 °C", "B": "120 °C", "C": "100 °C", "D": "110 °C"}$md$::jsonb, 'C', 1, $md$100 °C → INT((100 − 90) × 37/30) + 145 = 157 = 0x9D.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 30, 'multiple_choice', $md$Byte B0 của frame 0x156 là 0x9D. Với 90 °C < T < 120 °C, app tính B0 = (T − 90) × 37/30 + 145, lấy phần nguyên. Kim nhiệt độ nước chỉ bao nhiêu?$md$, $md${"A": "90 °C", "B": "120 °C", "C": "100 °C", "D": "110 °C"}$md$::jsonb, 'C', 1, $md$0x9D = 157; 157 − 145 = 12; (T − 90) × 37/30 = 12 → T = 100 °C.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 31, 'multiple_choice', $md$App vẫn kết nối VCI nhưng ▼ RESPONSE trống khi chìa ON. Bước cô lập nào nên làm trước?$md$, $md${"A": "Kiểm tra tốc độ CAN trong app; nếu đúng 500 kbps mới tắt nguồn kiểm tra giắc CAN", "B": "Tắt nguồn và thay IPC bằng cụm đồng hồ khác", "C": "Rút USB và cài lại app trên tablet", "D": "Gửi frame bằng Frame Composer để đánh thức bus"}$md$::jsonb, 'A', 1, $md$Kiểm tra cấu hình (không tháo lắp) trước, rồi mới tới đường bus; mỗi lần một yếu tố.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 31, 'multiple_choice', $md$VCI Online nhưng ▼ RESPONSE trống khi chìa ON. Bước cô lập nào nên làm trước?$md$, $md${"A": "Xem Settings → CAN Bus Speed; nếu đúng 500 kbps mới tắt nguồn kiểm tra giắc CAN", "B": "Tắt nguồn và thay IPC bằng cụm đồng hồ khác", "C": "Rút USB và cài lại app trên máy tính bảng", "D": "Gửi frame bằng FRAME COMPOSER để đánh thức bus"}$md$::jsonb, 'A', 1, $md$Kiểm tra cấu hình (không tháo lắp) trước, rồi mới tới đường bus; mỗi lần một yếu tố.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 32, 'multiple_choice', $md$App báo mất kết nối VCI. Nhóm đã cắm chắc lại cáp OTG nhưng vẫn mất kết nối. Điểm cần kiểm tra tiếp theo là gì?$md$, $md${"A": "Tốc độ CAN trong app", "B": "Kim RPM và kim tốc độ trên IPC", "C": "Giắc CAN-H/CAN-L phía IPC", "D": "Giắc USB của VCI và đèn nguồn VCI"}$md$::jsonb, 'D', 1, $md$Thứ tự kiểm tra: cáp OTG → giắc USB của VCI → đèn nguồn VCI.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 32, 'multiple_choice', $md$Raw Monitor báo VCI Offline. Nhóm đã cắm chắc lại cáp OTG phía máy tính bảng nhưng vẫn Offline. Điểm cần kiểm tra tiếp theo là gì?$md$, $md${"A": "Tốc độ CAN trong Settings", "B": "Kim RPM và kim tốc độ trên IPC", "C": "Giắc CAN-H/CAN-L phía IPC", "D": "Đầu cáp OTG phía VCI (giắc USB của VCI)"}$md$::jsonb, 'D', 1, $md$Thứ tự kiểm tra: cáp OTG phía máy tính bảng → giắc USB phía VCI → thử cáp khác.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1606,48 +1721,48 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 34, 'mul
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 35, 'multiple_choice', $md$Sau khi sửa, nhóm chọn số N trong Active Test để xác nhận. Frame 0x171 đúng trong ▲ REQUEST là gì?$md$, $md${"A": "36 60 00 00 00 00 00 00", "B": "40 36 00 00 00 00 00 00", "C": "36 20 00 00 00 00 00 00", "D": "36 40 00 00 00 00 00 00"}$md$::jsonb, 'D', 1, $md$B0 = 36 cố định; B1: P 00, R 20, N 40, D 60, S 80.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 35, 'multiple_choice', $md$Sau khi sửa, nhóm chọn số N trong Active Test để xác nhận. Frame 0x171 có B0 = 36 cố định, B1 mã số: P = 00, R = 20, N = 40, D = 60. Frame đúng trong ▲ REQUEST là gì?$md$, $md${"A": "36 60 00 00 00 00 00 00", "B": "40 36 00 00 00 00 00 00", "C": "36 20 00 00 00 00 00 00", "D": "36 40 00 00 00 00 00 00"}$md$::jsonb, 'D', 1, $md$B0 = 36, B1 = 40 cho số N.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 36, 'multiple_choice', $md$Nhóm bấm nút OK trong Active Test để xác nhận IPC phản ứng. Frame PRESS của 0x081 là gì?$md$, $md${"A": "10 00 10 00 00 00 00 00", "B": "04 00 04 00 00 00 00 00", "C": "10 00 00 00 00 00 00 00", "D": "01 00 01 00 00 00 00 00"}$md$::jsonb, 'A', 1, $md$OK = bit 4 = 0x10, đặt ở cả B0 và B2.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 36, 'multiple_choice', $md$Nhóm bấm nút OK trong Active Test để xác nhận IPC phản ứng. Nút OK ứng với bit 4, đặt ở cả B0 và B2 của 0x081. Frame PRESS là gì?$md$, $md${"A": "10 00 10 00 00 00 00 00", "B": "04 00 04 00 00 00 00 00", "C": "10 00 00 00 00 00 00 00", "D": "01 00 01 00 00 00 00 00"}$md$::jsonb, 'A', 1, $md$Bit 4 = 0x10, đặt ở cả B0 và B2.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 37, 'multiple_choice', $md$Lưu đồ đi theo chuỗi Tablet → USB → VCI → bus → IPC. Ô quyết định đầu tiên hợp lý là gì?$md$, $md${"A": "Kim RPM có chỉ đúng giá trị không?", "B": "App có báo kết nối VCI (USB CONNECTED) không?", "C": "Đèn ABS có sáng khi bật không?", "D": "File CSV có đủ cột SOURCE không?"}$md$::jsonb, 'B', 1, $md$Kiểm tra từ khâu gần tablet nhất: có kết nối VCI chưa.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 37, 'multiple_choice', $md$Lưu đồ đi theo chuỗi Tablet → USB → VCI → bus → IPC. Ô quyết định đầu tiên hợp lý là gì?$md$, $md${"A": "Kim RPM có chỉ đúng giá trị không?", "B": "Raw Monitor có báo VCI Online không?", "C": "Đèn ABS có sáng khi bật không?", "D": "File CSV có đủ cột SOURCE không?"}$md$::jsonb, 'B', 1, $md$Kiểm tra từ khâu gần máy tính bảng nhất: VCI đã kết nối chưa.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 38, 'multiple_choice', $md$Vừa cắm lại USB, ▲ REQUEST xuất hiện một loạt frame dù nhóm chưa bấm Active Test. Đó là gì?$md$, $md${"A": "Frame lỗi do bus bị nhiễu", "B": "Frame Composer tự gửi lại lệnh cũ", "C": "Chuỗi frame wake-up app tự gửi khi kết nối", "D": "Frame trả lời OBD từ BCM"}$md$::jsonb, 'C', 1, $md$App tự gửi chuỗi 22 frame wake-up khi vừa kết nối USB.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 38, 'multiple_choice', $md$Một nút CAN đọc được bộ đếm lỗi phát TEC = 140, bộ đếm lỗi nhận REC = 20. Nút này đang ở trạng thái nào?$md$, $md${"A": "Error active, vẫn phát error frame chủ động", "B": "Error passive, vẫn gửi được frame nhưng chỉ phát error frame thụ động", "C": "Bus-off, đã tự ngắt khỏi bus", "D": "Bình thường, bộ đếm chưa có ý nghĩa"}$md$::jsonb, 'B', 1, $md$TEC hoặc REC lớn hơn 127 thì nút chuyển sang error passive; chỉ khi TEC lớn hơn 255 mới bus-off (mục 2.4.5).$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 39, 'multiple_choice', $md$Baseline cuối buổi có RATE cao hơn đầu buổi và SEND LOG còn một frame lặp. Kết luận nào đúng?$md$, $md${"A": "Bench đã chuẩn, RATE cao hơn là bình thường", "B": "Bench chưa về chuẩn: DỪNG frame lặp rồi ghi lại baseline", "C": "VCI bị lỗi, cần thay VCI khác", "D": "Chỉ cần xuất CSV rồi tắt nguồn"}$md$::jsonb, 'B', 1, $md$Frame lặp còn sót làm số liệu khác baseline; phải dừng và ghi lại để xác nhận.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 39, 'multiple_choice', $md$Baseline cuối buổi có RATE cao hơn đầu buổi và SEND LOG còn một frame lặp. Kết luận nào đúng?$md$, $md${"A": "Bench đã chuẩn, RATE cao hơn là bình thường", "B": "Bench chưa về chuẩn: STOP frame lặp rồi ghi lại baseline", "C": "VCI bị lỗi, cần thay VCI khác", "D": "Chỉ cần xuất CSV rồi tắt nguồn"}$md$::jsonb, 'B', 1, $md$Frame lặp còn sót làm số liệu khác baseline; phải dừng và ghi lại để xác nhận.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 40, 'multiple_choice', $md$Nhóm đặt lại 500 kbps và cắm lại giắc CAN-L cùng lúc, lỗi hết. Vấn đề của cách làm này là gì?$md$, $md${"A": "Không xác định được yếu tố nào là nguyên nhân thật", "B": "Tốc độ 500 kbps không đúng với bench", "C": "Cắm giắc CAN-L làm đổi CAN ID của IPC", "D": "Active Test sẽ không hoạt động sau đó"}$md$::jsonb, 'A', 1, $md$Kiểm tra cô lập: mỗi lần chỉ thay đổi một yếu tố.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'post_lab', 40, 'multiple_choice', $md$Trong lưu đồ, ô đầu tiên "VCI có Online không?" trả lời Có. Ô quyết định tiếp theo hợp lý là gì?$md$, $md${"A": "▼ RESPONSE có frame mới từ bus không?", "B": "Màn hình máy tính bảng có đủ sáng không?", "C": "File CSV đã xuất chưa?", "D": "Cần số đang ở vị trí nào?"}$md$::jsonb, 'A', 1, $md$Đi tiếp theo chuỗi: sau USB/VCI là bus CAN, trả lời bằng ▼ RESPONSE.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
-INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'report', 1, 'image_upload', $md$Lưu đồ chẩn đoán hoàn chỉnh của nhóm cho chuỗi Tablet → USB → VCI → bus → IPC (3 lỗi mẫu + 2 case), có ô quyết định Có/Không. (CĐR01, CĐR04)$md$, NULL, NULL, 1, $md$Mỗi ô quyết định ghi rõ dữ liệu dùng để trả lời.$md$)
+INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'report', 1, 'free_text', $md$Mô tả lưu đồ chẩn đoán của nhóm cho chuỗi Tablet → USB → VCI → bus → IPC (3 lỗi mẫu + 2 case): liệt kê các ô quyết định theo thứ tự, mỗi ô ghi câu hỏi Có/Không và dữ liệu dùng để trả lời. Lưu đồ vẽ tay nộp kèm báo cáo giấy.$md$, NULL, NULL, 1, $md$Ô đầu tiên nên hỏi VCI có Online không.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
-  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
-INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'report', 2, 'free_text', $md$Bảng 5 lỗi (3 mẫu + 2 case): Triệu chứng | Số liệu Raw Monitor / Active Test (FRAMES, RATE, UNIQUE IDs) | Giả thuyết | Nguyên nhân thật | Cách xác nhận | Thời gian chẩn đoán. (CĐR01)$md$, NULL, NULL, 1, $md$Viết theo đúng 5 bước của quy trình chẩn đoán.$md$)
+  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
+INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'report', 2, 'free_text', $md$Bảng 5 lỗi (3 mẫu + 2 case): Triệu chứng | Số liệu Raw Monitor / Active Test (FRAMES, RATE, UNIQUE IDs) | Giả thuyết | Nguyên nhân thật | Cách xác nhận | Thời gian chẩn đoán.$md$, NULL, NULL, 1, $md$Viết theo đúng 5 bước của quy trình chẩn đoán.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
-  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
-INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'report', 3, 'free_text', $md$Số liệu an toàn và baseline: 3 lần đo điện áp nguồn (V, trung bình), RATE và UNIQUE IDs đầu buổi / cuối buổi, sai lệch (%). Bench đã trở về trạng thái bình thường chưa? Nhận xét. (CĐR02, CĐR04)$md$, NULL, NULL, 1, $md$Nêu số liệu cụ thể.$md$)
+  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
+INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'report', 3, 'free_text', $md$Số liệu an toàn và baseline: điện áp đọc trên màn hình nguồn đầu buổi và cuối buổi (V); FRAMES, RATE và UNIQUE IDs của ▼ RESPONSE đầu buổi và cuối buổi, chênh lệch (%). Bench đã trở về trạng thái bình thường chưa? Nhận xét.$md$, NULL, NULL, 1, $md$Nêu số liệu cụ thể, chênh lệch = (cuối − đầu) / đầu × 100 %.$md$, 'CĐR04')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
-  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
-INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'report', 4, 'free_text', $md$Tự đánh giá theo CĐR01 – CĐR05: mỗi CĐR nêu một minh chứng nhóm làm được trong buổi; nêu tình huống suýt mất an toàn (nếu có). (CĐR04, CĐR05)$md$, NULL, NULL, 1, $md$Vd CĐR05: đo điện áp, tắt nguồn trước khi thao tác giắc.$md$)
+  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
+INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'report', 4, 'free_text', $md$Tự đánh giá theo CĐR01 – CĐR05: mỗi CĐR nêu một minh chứng nhóm làm được trong buổi; nêu tình huống suýt mất an toàn nếu có.$md$, NULL, NULL, 1, $md$Vd CĐR05: đọc điện áp, kiểm tra cực tính, tắt nguồn trước khi thao tác giắc.$md$, 'CĐR05')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
-  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
-INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'report', 5, 'free_text', $md$Phân công vai trò trong nhóm (thao tác, ghi số liệu, vẽ lưu đồ) và nhận xét cách phối hợp khi chẩn đoán case chưa biết trước. (CĐR03)$md$, NULL, NULL, 1, $md$Ghi họ tên và vai trò từng thành viên có mặt.$md$)
+  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
+INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'report', 5, 'free_text', $md$Phân công vai trò trong nhóm (thao tác, ghi số liệu, vẽ lưu đồ) và nhận xét cách phối hợp khi chẩn đoán case chưa biết trước.$md$, NULL, NULL, 1, $md$Ghi họ tên và vai trò từng thành viên có mặt.$md$, 'CĐR03')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
-  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;
+  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 
 COMMIT;

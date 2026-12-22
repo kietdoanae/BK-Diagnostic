@@ -4,9 +4,9 @@ import { useInViewAnimation, fadeUp, fadeUpStagger, fadeUpItem } from '../shared
 import SectionHeader from '../shared/SectionHeader'
 
 /**
- * Six-lab curriculum showcase.  Each lab is a tilt-on-hover card with a
- * difficulty meter built from filled / hollow pills.  Cards stagger-fade
- * in on viewport entry.
+ * The four TR4021 labs.  Each lab is a tilt-on-hover card with a
+ * difficulty meter built from filled / hollow pills.  LAB-04 (capstone)
+ * gets a badge.  Cards stagger-fade in on viewport entry.
  */
 
 const LEVEL_COLOR = (level) => {
@@ -61,6 +61,7 @@ export default function LabCatalog() {
   const { t } = useTranslation()
   const items = t('landing.labCatalog.items', { returnObjects: true })
   const levelLabel = t('landing.labCatalog.levelLabel')
+  const badgeCapstone = t('landing.labCatalog.badgeCapstone')
 
   return (
     <motion.section
@@ -98,7 +99,6 @@ export default function LabCatalog() {
         >
           {items.map((lab) => {
             const color = LEVEL_COLOR(lab.level)
-            const isFlagship = lab.code === 'LAB-03'
             const isCapstone = lab.code === 'LAB-04'
             return (
               <motion.div
@@ -112,14 +112,16 @@ export default function LabCatalog() {
                   borderRadius: 16,
                   padding: 22,
                   border: `1px solid ${
-                    isFlagship || isCapstone ? color + '55' : 'var(--rule)'
+                    isCapstone ? color + '55' : 'var(--rule)'
                   }`,
                   boxShadow:
-                    isFlagship || isCapstone
+                    isCapstone
                       ? `0 8px 28px -12px ${color}44`
                       : '0 1px 2px rgba(0,0,0,0.04)',
                   overflow: 'hidden',
                   cursor: 'default',
+                  display: 'flex',
+                  flexDirection: 'column',
                 }}
               >
                 {/* Top accent bar */}
@@ -134,8 +136,8 @@ export default function LabCatalog() {
                   }}
                 />
 
-                {/* Flagship / Capstone badge */}
-                {(isFlagship || isCapstone) && (
+                {/* Capstone badge */}
+                {isCapstone && (
                   <div
                     style={{
                       position: 'absolute',
@@ -150,7 +152,7 @@ export default function LabCatalog() {
                       letterSpacing: 1.2,
                     }}
                   >
-                    {isFlagship ? 'FLAGSHIP' : 'CAPSTONE'}
+                    {badgeCapstone}
                   </div>
                 )}
 
@@ -163,6 +165,7 @@ export default function LabCatalog() {
                     fontWeight: 700,
                     letterSpacing: 1.5,
                     marginBottom: 8,
+                    paddingRight: isCapstone ? 96 : 0,
                   }}
                 >
                   {lab.code}
@@ -170,13 +173,13 @@ export default function LabCatalog() {
 
                 {/* Title */}
                 <h3
+                  className="lab-card-title"
                   style={{
                     margin: '0 0 10px',
                     fontSize: 15,
                     fontWeight: 700,
                     color: 'var(--ink-900)',
                     lineHeight: 1.35,
-                    minHeight: 40,
                   }}
                 >
                   {lab.title}
@@ -185,6 +188,7 @@ export default function LabCatalog() {
                 {/* Description */}
                 <p
                   style={{
+                    flex: 1,
                     margin: '0 0 16px',
                     fontSize: 12.5,
                     color: 'var(--ink-700)',
@@ -201,6 +205,11 @@ export default function LabCatalog() {
           })}
         </motion.div>
       </div>
+      <style>{`
+        @media (min-width: 768px) {
+          .lab-card-title { min-height: 40px; }
+        }
+      `}</style>
     </motion.section>
   )
 }

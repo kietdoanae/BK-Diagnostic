@@ -71,7 +71,8 @@ export default function Footer() {
               color: 'rgba(255,255,255,0.65)',
               lineHeight: 1.7,
               margin: 0,
-              maxWidth: 280,
+              maxWidth: 340,
+              textWrap: 'pretty',
             }}>
               {descriptionParts.map((line, i) => (
                 <span key={i}>{line}{i < descriptionParts.length - 1 && <br />}</span>
@@ -121,9 +122,8 @@ export default function Footer() {
             <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
               {[
                 { to: '/login', label: t('landing.footer.linkLogin') },
-                { href: '#', label: t('landing.footer.linkDocs') },
-                { href: '#', label: t('landing.footer.linkSource') },
-                { href: '#', label: t('landing.footer.linkContact') },
+                { href: '#lab', label: t('landing.footer.linkLabs') },
+                { href: '#quy-trinh', label: t('landing.footer.linkWorkflow') },
               ].map((item, i) => (
                 <li key={i}>
                   {item.to ? (

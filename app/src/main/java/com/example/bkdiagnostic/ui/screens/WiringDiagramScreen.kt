@@ -32,7 +32,7 @@ fun WiringDiagramScreen(onBack: () -> Unit = {}) {
     ) {
         AppTopBar(
             title    = stringResource(R.string.wiring_diagram_title),
-            subtitle = "Sơ đồ điện · TR4021",
+            subtitle = "Wiring diagram · TR4021",
             onBack   = onBack
         )
         AndroidView(

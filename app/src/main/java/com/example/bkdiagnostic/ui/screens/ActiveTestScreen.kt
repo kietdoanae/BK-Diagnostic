@@ -191,49 +191,49 @@ private val WARNING_ICONS: List<DashboardWarningIcon> = listOf(
     // Add fog light here when SVG is ready: xFrac=0.24f, yFrac=0.29f
     // ════════════════════════════════════════════════════════════════════════
     DashboardWarningIcon(
-        id = "high_beam", label = "Đèn pha (High Beam)",
+        id = "high_beam", label = "High beam",
         asset = "HighBeamLight-01.svg", color = Color(0xFF42A5F5),
         xFrac = 0.50f, yFrac = 0.58f,
         scale = 1.3f
     ),
     DashboardWarningIcon(
-        id = "LampOnLight", label = "Đèn ban ngày",
+        id = "LampOnLight", label = "Lights on",
         asset = "LampOnLight-01.svg", color = Color(0xFF66BB6A),
         xFrac = 0.17f, yFrac = 0.72f,
         scale = 1.6f
     ),
     DashboardWarningIcon(
-        id = "FogLamp_warning", label = "Đèn sương mù trước",
+        id = "FogLamp_warning", label = "Front fog lamp",
         asset = "FogLamp.svg", color = Color(0xFF66BB6A),
         xFrac = 0.21f, yFrac = 0.73f,
         scale = 1.7f
     ),
     DashboardWarningIcon(
-        id = "RearFogLamp_warning", label = "Đèn sương mù sau",
+        id = "RearFogLamp_warning", label = "Rear fog lamp",
         asset = "FogLamp_rear.svg", color = Color(0xFFFFA726),
         xFrac = 0.24f, yFrac = 0.72f,
         scale = 2.2f
     ),
     DashboardWarningIcon(
-        id = "left_turn", label = "Đèn xi nhan trái",
+        id = "left_turn", label = "Left turn signal",
         asset = "LeftTurn.svg", color = Color(0xFF66BB6A),
         xFrac = 0.46f, yFrac = 0.58f,
         scale = 1.3f
     ),
     DashboardWarningIcon(
-        id = "right_turn", label = "Đèn xi nhan phải",
+        id = "right_turn", label = "Right turn signal",
         asset = "RightTurn.svg", color = Color(0xFF66BB6A),
         xFrac = 0.54f, yFrac = 0.58f,
         scale = 1.3f
     ),
     DashboardWarningIcon(
-        id = "hazard", label = "Đèn cảnh báo nguy hiểm",
+        id = "hazard", label = "Hazard lights",
         asset = "Hazard.svg", color = Color(0xFF66BB6A),
         xFrac = 0.12f, yFrac = 0.72f,
         scale = 1.6f
     ),
     DashboardWarningIcon(
-        id = "wakeup_taplo", label = "Bật tắt taplo",
+        id = "wakeup_taplo", label = "Cluster wake-up",
         asset = "ONOFF.svg", color = Color(0xFF66BB6A),
         xFrac = 0.16f, yFrac = 0.29f,
         scale = 2.2f
@@ -244,7 +244,7 @@ private val WARNING_ICONS: List<DashboardWarningIcon> = listOf(
     // Row y=0.29 | x: 0.56, 0.68, 0.72
     // ════════════════════════════════════════════════════════════════════════
     DashboardWarningIcon(
-        id = "TirePressure_warning", label = "Áp suất lốp (TPMS)",
+        id = "TirePressure_warning", label = "Tire pressure (TPMS)",
         asset = "TireLowPressure-01.svg", color = Color(0xFFFFA726),
         xFrac = 0.30f, yFrac = 0.29f,
         scale = 1.3f
@@ -258,7 +258,7 @@ private val WARNING_ICONS: List<DashboardWarningIcon> = listOf(
     //),
 
     DashboardWarningIcon(
-        id = "ESP_warning", label = "Đèn báo ESP",
+        id = "ESP_warning", label = "ESP",
         asset = "ESP.svg", color = Color(0xFFE53935),
         xFrac = 0.76f, yFrac = 0.29f,
         scale = 1.8f
@@ -275,13 +275,13 @@ private val WARNING_ICONS: List<DashboardWarningIcon> = listOf(
         scale = 1.4f
     ),
     DashboardWarningIcon(
-        id = "Airbag_warning", label = "Túi khí (Airbag)",
+        id = "Airbag_warning", label = "Airbag",
         asset = "AirBag-01.svg", color = Color(0xFFE53935),
         xFrac = 0.75f, yFrac = 0.72f,
         scale = 1.2f
     ),
     DashboardWarningIcon(
-        id = "seat_belt", label = "Dây an toàn (Seatbelt)",
+        id = "seat_belt", label = "Seat belt",
         asset = "SeatBelt-01.svg", color = Color(0xFFE53935),
         xFrac = 0.79f, yFrac = 0.72f,
         scale = 1.3f
@@ -306,13 +306,13 @@ private val WARNING_ICONS: List<DashboardWarningIcon> = listOf(
         scale = 1.6f
     ),
     DashboardWarningIcon(
-        id = "ParkingBrake_warning", label = "Cảnh báo phanh",
+        id = "ParkingBrake_warning", label = "Brake warning",
         asset = "BrakeWarning-01.svg", color = Color(0xFFE53935),
         xFrac = 0.70f, yFrac = 0.72f,
         scale = 1.5f
     ),
     DashboardWarningIcon(
-        id = "Traction_warning", label = "Cảnh báo chống trơn trượt",
+        id = "Traction_warning", label = "Traction control",
         asset = "StabilityandTractionControl-01.svg", color = Color(0xFFFFA726),
         xFrac = 0.68f, yFrac = 0.29f,
         scale = 1.2f
@@ -333,10 +333,10 @@ private val WARNING_ICONS: List<DashboardWarningIcon> = listOf(
 
 /** Thông báo cluster điều khiển bằng nút chữ (chưa có SVG): iconId trong JSON → nhãn. */
 private val MESSAGE_CHIPS: List<Pair<String, String>> = listOf(
-    "door_driver"    to "Cửa tài",
-    "door_passenger" to "Cửa phụ",
-    "door_rear_l"    to "Cửa sau trái",
-    "door_rear_r"    to "Cửa sau phải",
+    "door_driver"    to "Driver door",
+    "door_passenger" to "Passenger door",
+    "door_rear_l"    to "Rear left door",
+    "door_rear_r"    to "Rear right door",
     "hill_descent"   to "Hill descent",
 )
 
@@ -616,7 +616,7 @@ fun ActiveTestScreen(
                                 if (!hasCanConfig) {
                                     scope.launch {
                                         snackbarHost.showSnackbar(
-                                            "${icon.label}: chưa có dữ liệu CAN — bổ sung trong ford_ranger_dashboard.json"
+                                            "${icon.label}: no CAN data in the vehicle file."
                                         )
                                     }
                                     return@clickable
@@ -657,35 +657,22 @@ fun ActiveTestScreen(
                     modifier = Modifier
                         .height(56.dp)
                         .background(Color(0xE60A1626), RoundedCornerShape(6.dp))
-                        .border(1.dp, TechColors.Cyan.copy(alpha = 0.55f), RoundedCornerShape(6.dp))
-                        .blueprintGrid(step = 14.dp, lineAlpha = 0.05f, underline = false)
                         .padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(
-                        text = "D-02",
-                        color = TechColors.Cyan,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
-                        modifier = Modifier
-                            .border(1.dp, TechColors.Cyan.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
-                            .padding(horizontal = 7.dp, vertical = 1.dp)
-                    )
                     Column {
                         Text(
-                            text = "ACTIVE TEST",
+                            text = "Active Test",
                             color = Color.White,
-                            fontWeight = FontWeight.Black,
-                            fontSize = 20.sp,
-                            letterSpacing = 2.sp
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 20.sp
                         )
                         Text(
-                            text = "${brandId.uppercase()} ${modelId.uppercase()} · IPC / BCM",
-                            color = Color.White.copy(alpha = 0.65f),
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 13.sp,
+                            text = viewModel.protocolConfig?.displayName
+                                ?: "${brandId.replaceFirstChar { it.uppercase() }} ${modelId.replaceFirstChar { it.uppercase() }}",
+                            color = Color.White.copy(alpha = 0.75f),
+                            fontSize = 14.sp,
                         )
                     }
                 }
@@ -717,10 +704,8 @@ fun ActiveTestScreen(
                         Text(
                             "GAUGE",
                             color = Color.White,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.Monospace,
-                            letterSpacing = 2.sp
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.SemiBold
                         )
                         if (gaugeStreamActive) {
                             Box(Modifier.size(10.dp).background(Color(0xFF4CAF50), CircleShape))
@@ -728,37 +713,20 @@ fun ActiveTestScreen(
                     }
                 }
 
-                // Trạng thái VCI
-                val (dotColor, connLabel) = when (connectionState) {
-                    is UsbSerialManager.ConnectionState.Connected ->
-                        Color(0xFF4CAF50) to "ONLINE"
-                    is UsbSerialManager.ConnectionState.Searching,
-                    is UsbSerialManager.ConnectionState.AwaitingPermission ->
-                        Color(0xFFFFA726) to "CONNECTING"
-                    else ->
-                        Color(0xFFEF5350) to "OFFLINE"
-                }
-                Row(
+                // Trạng thái VCI + nút Connect/Disconnect
+                Box(
                     modifier = Modifier
                         .height(56.dp)
                         .background(Color(0xE60A1626), RoundedCornerShape(6.dp))
-                        .border(1.5.dp, dotColor.copy(alpha = 0.7f), RoundedCornerShape(6.dp))
-                        .padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        .padding(horizontal = 6.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(Modifier.size(12.dp).background(dotColor, CircleShape))
-                    Text("VCI", color = Color.White.copy(alpha = 0.6f), fontSize = 16.sp, fontFamily = FontFamily.Monospace)
-                    Text(
-                        connLabel,
-                        color = dotColor,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Black,
-                        fontFamily = FontFamily.Monospace,
-                        letterSpacing = 1.sp
+                    com.example.bkdiagnostic.ui.components.VciConnectChip(
+                        state = connectionState,
+                        onConnect = { viewModel.connectUsb() },
+                        onDisconnect = { viewModel.disconnectUsb() }
                     )
                 }
-                Spacer(Modifier.width(44.dp)) // chừa chỗ nút trợ năng nổi
             }
 
             // ── Bottom hint — shown only when USB is disconnected & gauge panel closed ──
@@ -768,14 +736,13 @@ fun ActiveTestScreen(
                         .align(Alignment.BottomCenter)
                         .padding(bottom = 18.dp)
                         .background(Color(0xE60A1626), RoundedCornerShape(6.dp))
-                        .border(1.dp, Color(0xFFEF5350).copy(alpha = 0.6f), RoundedCornerShape(6.dp))
                         .padding(horizontal = 22.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Box(Modifier.size(12.dp).background(Color(0xFFEF5350), CircleShape))
                     Text(
-                        text     = "Kết nối USB để kích hoạt cảnh báo",
+                        text     = "VCI offline. Tap Connect at the top right.",
                         color    = Color.White.copy(alpha = 0.92f),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Medium
@@ -1083,7 +1050,7 @@ private fun GaugeControlPanel(
 
         if (!isConnected) {
             Text(
-                text = "⚠  Kết nối USB để bắt đầu stream",
+                text = "Connect the VCI first.",
                 color = Color(0xFFFFA726),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,

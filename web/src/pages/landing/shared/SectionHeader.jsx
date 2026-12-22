@@ -48,6 +48,7 @@ export default function SectionHeader({ eyebrow, title, sub, align = 'center' })
         color: 'var(--ink-900)',
         letterSpacing: '-0.02em',
         lineHeight: 1.2,
+        textWrap: 'balance',
       }}>
         {title}
       </h2>
@@ -81,6 +82,7 @@ export default function SectionHeader({ eyebrow, title, sub, align = 'center' })
             lineHeight: 1.7,
             color: 'var(--ink-500)',
             margin: 0,
+            textWrap: 'balance',
           }}
         >
           {sub}

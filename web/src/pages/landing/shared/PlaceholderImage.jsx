@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
  * Hiển thị ảnh thật nếu file tồn tại tại path,
  * fallback về khung "ẢNH SẮP CÓ" nếu chưa có.
  *
- * @param path  Đường dẫn tương đối từ /landing/, vd: "hero/sa-ban-overview.jpg"
+ * @param path  Đường dẫn tương đối từ /landing/, vd: "hero/bk-diagnostic-system.webp"
  * @param alt   Alt text mô tả ảnh
  * @param ratio Tỷ lệ khung, vd: "16/9", "4/3", "1/1"
  * @param caption Mô tả "Hình X" hiển thị bên dưới (optional)
@@ -37,7 +37,7 @@ export default function PlaceholderImage({ path, alt, ratio = '16/9', caption })
         justifyContent: 'center',
         flexDirection: 'column',
         gap: 8,
-        padding: 16,
+        padding: exists ? 0 : 16,
       }}>
         {exists ? (
           <motion.img

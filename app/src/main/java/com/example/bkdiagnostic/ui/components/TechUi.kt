@@ -60,6 +60,8 @@ object TechColors {
     val LedGreen  = Color(0xFF00C853)
     val LedRed    = Color(0xFFFF5252)
     val LedAmber  = Color(0xFFFFB300)
+    /** Cam đậm cho chữ cảnh báo trên nền sáng (LedAmber chỉ dùng cho đèn/viền). */
+    val AmberText = Color(0xFFB26A00)
     val LockGrey  = Color(0xFF78909C)
     val Violet    = Color(0xFF7C3AED)
 }
@@ -109,35 +111,11 @@ fun Modifier.colorFiltered(filter: ColorFilter?): Modifier =
 @Composable
 fun Modifier.keepColorsUnderInversion(): Modifier = colorFiltered(imageColorFilter())
 
-/** Vòng chia vạch như mặt đồng hồ đo (36 vạch, vạch chính mỗi 90°) + cung 270°. */
+/** Nền tròn nhạt sau icon (bản tối giản, bỏ vạch chia trang trí). */
 @Composable
 fun TechGaugeRing(color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier) {
-        val r = size.minDimension / 2f
-        val c = center
-        drawCircle(color.copy(alpha = 0.07f), radius = r * 0.80f, center = c)
-        drawCircle(color.copy(alpha = 0.35f), radius = r * 0.80f, center = c, style = Stroke(width = 1.5.dp.toPx()))
-        for (i in 0 until 36) {
-            val major = i % 9 == 0
-            val len = if (major) r * 0.14f else r * 0.07f
-            rotate(i * 10f, c) {
-                drawLine(
-                    color.copy(alpha = if (major) 0.9f else 0.35f),
-                    Offset(c.x, c.y - r),
-                    Offset(c.x, c.y - r + len),
-                    strokeWidth = if (major) 3.dp.toPx() else 1.5.dp.toPx(),
-                    cap = StrokeCap.Round
-                )
-            }
-        }
-        val inset = r * 0.88f
-        drawArc(
-            color = color.copy(alpha = 0.55f),
-            startAngle = 135f, sweepAngle = 270f, useCenter = false,
-            topLeft = Offset(c.x - inset, c.y - inset),
-            size = androidx.compose.ui.geometry.Size(inset * 2, inset * 2),
-            style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-        )
+        drawCircle(color.copy(alpha = 0.10f), radius = size.minDimension / 2f * 0.80f, center = center)
     }
 }
 
@@ -167,11 +145,10 @@ fun TechStatusChip(
 
 /** Nút back vuông viền cyan. */
 @Composable
-fun TechBackButton(onBack: () -> Unit, size: Dp = 52.dp) {
+fun TechBackButton(onBack: () -> Unit, size: Dp = 48.dp) {
     Surface(
         shape = RoundedCornerShape(8.dp),
-        color = Color.White.copy(alpha = 0.10f),
-        border = BorderStroke(1.5.dp, TechColors.Cyan.copy(alpha = 0.8f))
+        color = Color.Transparent
     ) {
         IconButton(onClick = onBack, modifier = Modifier.size(size)) {
             Icon(
@@ -185,8 +162,8 @@ fun TechBackButton(onBack: () -> Unit, size: Dp = 52.dp) {
 }
 
 /**
- * Header gọn kiểu máy chẩn đoán: nền gradient xanh + lưới bản vẽ,
- * mã module (vd "M-01"), tiêu đề lớn, dòng phụ monospace, slot bên phải.
+ * Header tối giản: nền xanh đặc, nút back, tiêu đề, dòng phụ ngắn, slot bên phải.
+ * Tham số code giữ lại để không phải sửa nơi gọi, không còn hiển thị.
  */
 @Composable
 fun TechHeader(
@@ -197,14 +174,12 @@ fun TechHeader(
     bottomContent: (@Composable RowScope.() -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
-    val brush = remember { Brush.linearGradient(listOf(TechColors.Navy, TechColors.Blue, TechColors.BlueLight)) }
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(brush)
-            .blueprintGrid()
+            .background(TechColors.Blue)
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 14.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -212,24 +187,11 @@ fun TechHeader(
                 if (onBack != null) TechBackButton(onBack)
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        if (code != null) {
-                            Text(
-                                code,
-                                color = TechColors.Cyan,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp,
-                                modifier = Modifier
-                                    .border(1.dp, TechColors.Cyan.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
-                                    .padding(horizontal = 8.dp, vertical = 2.dp)
-                            )
-                        }
                         Text(
-                            title.uppercase(),
+                            title,
                             color = Color.White,
-                            fontWeight = FontWeight.Black,
-                            fontSize = 26.sp,
-                            letterSpacing = 1.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 22.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -237,9 +199,8 @@ fun TechHeader(
                     if (subtitle != null) {
                         Text(
                             subtitle,
-                            color = Color.White.copy(alpha = 0.72f),
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 15.sp,
+                            color = Color.White.copy(alpha = 0.8f),
+                            fontSize = 14.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -253,6 +214,60 @@ fun TechHeader(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     content = bottomContent
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Trạng thái VCI + nút Connect/Disconnect, dùng chung cho header Raw Monitor, Active Test, Hub.
+ * Khi chưa kết nối, bấm vào cả ô cũng là Connect.
+ */
+@Composable
+fun VciConnectChip(
+    state: com.example.bkdiagnostic.communication.UsbSerialManager.ConnectionState,
+    onConnect: () -> Unit,
+    onDisconnect: () -> Unit,
+) {
+    val connected = state is com.example.bkdiagnostic.communication.UsbSerialManager.ConnectionState.Connected
+    val busy = state is com.example.bkdiagnostic.communication.UsbSerialManager.ConnectionState.Searching ||
+        state is com.example.bkdiagnostic.communication.UsbSerialManager.ConnectionState.AwaitingPermission
+    val error = state is com.example.bkdiagnostic.communication.UsbSerialManager.ConnectionState.Error
+    val led = when {
+        connected -> TechColors.LedGreen
+        busy -> TechColors.LedAmber
+        error -> TechColors.LedRed
+        else -> TechColors.LockGrey
+    }
+    val status = when {
+        connected -> "Online"
+        busy -> "Connecting…"
+        error -> "Error"
+        else -> "Offline"
+    }
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(Color.Black.copy(alpha = 0.18f))
+            .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Box(Modifier.size(10.dp).clip(CircleShape).background(led))
+        Text("VCI $status", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        if (!busy) {
+            Surface(
+                onClick = if (connected) onDisconnect else onConnect,
+                shape = RoundedCornerShape(4.dp),
+                color = if (connected) Color.White.copy(alpha = 0.15f) else Color.White
+            ) {
+                Text(
+                    if (connected) "Disconnect" else "Connect",
+                    color = if (connected) Color.White else TechColors.Blue,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                 )
             }
         }

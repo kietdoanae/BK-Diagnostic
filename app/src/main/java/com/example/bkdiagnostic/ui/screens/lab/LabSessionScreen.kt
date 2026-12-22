@@ -76,7 +76,11 @@ fun LabSessionScreen(
     var confirmClose by remember { mutableStateOf(false) }
     var confirmToggle by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
 
-    LaunchedEffect(Unit) { vm.onShown() }
+    LaunchedEffect(Unit) {
+        vm.onShown()
+        // Tự tải lại định kỳ để thấy kết quả quiz, trạng thái nhóm thay đổi từ tablet hay web khác.
+        while (true) { kotlinx.coroutines.delay(10_000); vm.refresh() }
+    }
 
     val s = ui.session
     Column(Modifier.fillMaxSize().background(c.screenBackground)) {
@@ -154,7 +158,7 @@ fun LabSessionScreen(
                     }
                     if (ui.ungrouped.isNotEmpty()) {
                         Text(stringResource(R.string.lab_ungrouped_warning, ui.ungrouped.size),
-                            fontSize = 16.sp, color = TechColors.LedAmber)
+                            fontSize = 16.sp, color = TechColors.AmberText)
                     }
                 }
 
@@ -217,7 +221,7 @@ private fun GroupCard(ui: SessionUi, groupNo: Int, isActiveHere: Boolean, onClic
     val status = if (isActiveHere) RunStatus.RUNNING else run?.status ?: RunStatus.NOT_STARTED
     val statusColor = when (status) {
         RunStatus.RUNNING -> TechColors.LedGreen
-        RunStatus.PAUSED -> TechColors.LedAmber
+        RunStatus.PAUSED -> TechColors.AmberText
         RunStatus.DONE -> TechColors.Blue
         else -> TechColors.LockGrey
     }

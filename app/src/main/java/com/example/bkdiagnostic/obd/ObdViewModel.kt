@@ -263,7 +263,7 @@ class ObdViewModel(application: Application) : AndroidViewModel(application) {
             val why = ((cs as? UsbSerialManager.ConnectionState.Error)?.message ?: "VCI not plugged in or USB permission not granted")
                 .trimEnd('.')
             step(S.VCI, StepState.FAIL, why)
-            finishIdentify(false, "Cannot connect to VCI", "$why.\nPlug in the VCI (CP2102), then tap \"Retry\".")
+            finishIdentify(false, "Cannot connect to VCI", "Plug in the VCI, then tap Retry.")
             return false
         }
         step(S.VCI, StepState.OK, cs.deviceName)

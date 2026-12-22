@@ -655,347 +655,367 @@
     "nav": {
       "overview": "Tổng quan",
       "architecture": "Kiến trúc",
-      "mobile": "Mobile App",
+      "mobile": "Ứng dụng",
       "vehicles": "Dòng xe",
-      "web": "Web Platform",
-      "lab": "Lab",
-      "team": "Team"
+      "web": "Trang web",
+      "lab": "Bài thí nghiệm",
+      "team": "Tác giả",
+      "openMenu": "Mở menu điều hướng"
     },
     "hero": {
       "badge": "ĐỒ ÁN TỐT NGHIỆP · HCMUT · 2026",
-      "title": "Hệ thống chẩn đoán xe\nvà đào tạo CAN bus",
-      "desc": "Nền tảng tích hợp ba trụ cột — mạch CAN tự thiết kế, ứng dụng Android điều khiển\ncụm đồng hồ và web platform quản trị Lab — phục vụ giảng dạy giao thức CAN bus,\nUDS và quy trình chẩn đoán xe ô tô cho sinh viên ngành Kỹ thuật Ô tô.",
+      "title": "Thiết bị mô phỏng giao tiếp CAN\ncho điện tử thân xe Ford Ranger 2019",
+      "desc": "Hộp giao tiếp CAN, ứng dụng Android trên máy tính bảng và trang web quản lý lớp, dùng cùng bench điện tử thân xe Ford Ranger 2019 để dạy CAN bus, OBD-II và quy trình chẩn đoán cho sinh viên ngành Kỹ thuật Ô tô.",
       "btnExplore": "Khám phá kiến trúc →",
-      "btnLab": "Xem hệ thống Lab",
-      "imgAlt": "Sa bàn thực hành CAN bus tại phòng lab Bộ môn Kỹ thuật Ô tô",
-      "imgCaption": ""
+      "btnLab": "Xem các bài thí nghiệm",
+      "imgAlt": "Bench điện tử thân xe Ford Ranger 2019 cạnh máy tính bảng đang mở màn hình Active Test, VCI ở trạng thái Online",
+      "imgCaption": "",
+      "protocolsLabel": "Giao thức:"
     },
     "metrics": {
-      "brands": "Hãng xe\nhỗ trợ",
-      "sessions": "Buổi học\nthực hành",
-      "components": "Thành phần\ntích hợp",
-      "protocols": "Giao thức\nchuẩn đoán"
+      "labs": "Bài thí nghiệm\n3–4 giờ/bài",
+      "steps": "Bước\nthực hành",
+      "questions": "Câu hỏi\ntrắc nghiệm",
+      "canIds": "CAN ID\nđã giải mã"
     },
     "context": {
       "eyebrow": "BỐI CẢNH",
       "title": "Vì sao cần đồ án này?",
-      "p1": "Các thiết bị chẩn đoán xe thương mại (Autel, Launch, Bosch ESI…) có giá thành cao\nvà đóng kín mã nguồn. Sinh viên ngành Kỹ thuật Ô tô khó tiếp cận tầng thấp của giao\nthức CAN, không thể quan sát trực tiếp khung dữ liệu thô hay can thiệp vào thuật\ntoán giải mã.",
-      "p2": "Đồ án xây dựng một hệ thống mở cho phòng thí nghiệm: phần cứng tự thiết kế dùng\nlinh kiện phổ thông, mã nguồn được cung cấp đầy đủ, đi kèm tài liệu thực hành 4\nbài thí nghiệm từ cơ bản đến nâng cao.",
-      "p3": "Phạm vi triển khai là bench điện tử thân xe Ford Ranger 2019 (2.0L Bi-Turbo, gồm IPC +\nBCM) làm đối tượng thực nghiệm, dùng UDS Mode 22 với các DID đặc thù của Ford. Chức\nnăng OBD-II đã được lập trình trong ứng dụng nhưng chưa kiểm trên ECU động cơ thật; có\nthể dùng bổ trợ cho học phần khác hoặc phát triển tiếp.",
-      "imgAlt": "Sơ đồ bối cảnh: Vấn đề → Giải pháp → Mục tiêu",
-      "imgCaption": ""
+      "p1": "Các thiết bị chẩn đoán thương mại (Autel, Launch, Bosch ESI…) có giá cao và đóng mã nguồn. Sinh viên ngành Kỹ thuật Ô tô khó tiếp cận tầng thấp của giao thức CAN, không quan sát được khung dữ liệu thô và không can thiệp được vào thuật toán giải mã.",
+      "p2": "Đồ án phát triển tiếp bench cụm đồng hồ Ford Ranger của phòng thí nghiệm, kế thừa từ một đồ án trước, thành trạm thực hành mở: hộp giao tiếp CAN dùng mô-đun phổ thông, ứng dụng Android hiển thị từng khung CAN thô và trang web quản lý lớp học, kèm tài liệu cho 4 bài thí nghiệm từ cơ bản đến nâng cao.",
+      "p3": "Đối tượng thực nghiệm là bench điện tử thân xe Ford Ranger 2019 (PX III) gồm cụm đồng hồ, BCM và cụm chìa khóa. Từ 124.608 khung CAN ghi được, đồ án xác định 75 CAN ID và tổng hợp thành cơ sở dữ liệu CAN. Chức năng Chẩn đoán OBD-II (SAE J1979) có trong ứng dụng và chạy với ECU mô phỏng DEMO, vì bench không có ECU động cơ.",
+      "flow": {
+        "problem": {
+          "title": "Vấn đề",
+          "desc": "Máy chẩn đoán thương mại đắt và đóng kín"
+        },
+        "solution": {
+          "title": "Giải pháp",
+          "desc": "Bench mở, ứng dụng máy tính bảng và trang web"
+        },
+        "goal": {
+          "title": "Mục tiêu",
+          "desc": "Sinh viên thực hành CAN và chẩn đoán"
+        }
+      }
     },
     "architecture": {
       "eyebrow": "KIẾN TRÚC",
-      "title": "Ba trụ cột tích hợp",
-      "sub": "Phần cứng đo lường, ứng dụng di động hiển thị, web platform quản trị — kết nối qua giao thức CAN, USB và HTTPS.",
+      "title": "Ba thành phần của hệ thống",
+      "sub": "Hộp giao tiếp nối với bench, ứng dụng máy tính bảng chạy phần thực hành, trang web quản lý lớp học — kết nối qua CAN, USB và HTTPS.",
       "pillars": {
         "hardware": {
           "title": "PHẦN CỨNG",
-          "tech": "STM32F103 + MCP2515 + CP2102",
-          "desc": "Đọc & giải mã khung CAN từ ECU"
+          "tech": "STM32F103 · MCP2515 · CP2102",
+          "desc": "Nối CAN bus của bench với máy tính bảng qua USB"
         },
         "mobile": {
-          "title": "MOBILE APP",
-          "tech": "Android Kotlin · Jetpack Compose",
-          "desc": "Active Test, điều khiển kim đồng hồ, chế độ Lab"
+          "title": "ỨNG DỤNG MÁY TÍNH BẢNG",
+          "tech": "Kotlin · Jetpack Compose",
+          "desc": "CAN Monitor, Active Test, Chẩn đoán OBD-II và trạm thực hành LAB"
         },
         "web": {
-          "title": "WEB PLATFORM",
-          "tech": "React + Supabase · Ant Design 5",
-          "desc": "Quản trị người dùng và hệ thống Lab cho giảng viên"
+          "title": "TRANG WEB",
+          "tech": "React · Ant Design 6 · Supabase",
+          "desc": "Lớp học, theo dõi lab trực tiếp, chấm điểm và ngân hàng câu hỏi"
         }
       }
     },
     "hardware": {
-      "eyebrow": "TRỤ CỘT 1 · PHẦN CỨNG",
-      "title": "Mạch giao tiếp CAN bus tự thiết kế",
-      "sub": "Bộ chuyển đổi CAN ↔ USB với khung dữ liệu nhị phân và xác thực checksum (CAN 500 kbps, UART 460800 8N1).",
+      "eyebrow": "PHẦN 1 · HỘP GIAO TIẾP",
+      "title": "Hộp giao tiếp CAN (VCI)",
+      "sub": "Nối CAN bus tốc độ cao (500 kbps) của bench với máy tính bảng qua USB, dùng giao thức UART nhị phân có checksum XOR ở 460800 bps.",
+      "imgAlt": "Mô hình 3D hộp giao tiếp BK VCI gồm các mô-đun MCP2515 + TJA1050, STM32F103 và CP2102",
+      "imgCaption": "Mô hình 3D trích từ trang sơ đồ đấu dây trên web",
       "componentsTitle": "Thành phần",
       "components": [
-        "STM32F103C8T6 — Vi điều khiển Cortex-M3, 72 MHz, 64 KB Flash",
-        "MCP2515 — Module CAN 2.0B tích hợp transceiver, giao tiếp SPI",
-        "CP2102 — Cầu USB-UART Silicon Labs, driver có sẵn Android",
-        "Khối nguồn — 12 V DC → 5 V (LM7805) → 3.3 V (AMS1117)"
+        "STM32F103 (Blue Pill) — vi điều khiển gateway Cortex-M3, đọc MCP2515 qua SPI",
+        "Mô-đun MCP2515 + TJA1050 — bộ điều khiển và bộ thu phát CAN 2.0, thạch anh 8.000 MHz",
+        "CP2102 — cầu USB-UART nối vào cổng USB OTG của máy tính bảng",
+        "Bench Ford Ranger — cụm đồng hồ (IPC), BCM và cụm chìa khóa trên một tấm gá"
       ],
-      "specsTitle": "Bảng thông số kỹ thuật",
+      "specsTitle": "Thông số kỹ thuật",
       "specs": {
-        "canBaudrate": "CAN baudrate",
-        "canBaudrateVal": "500 kbps (MCP2515, thạch anh 8.000 MHz)",
-        "uartBaud": "UART baud",
-        "uartBaudVal": "460800 8N1",
-        "frameProtocol": "Frame protocol",
-        "frameProtocolVal": "[0xAA][TYPE][LEN][PAYLOAD][XOR][0x55]",
-        "powerIn": "Nguồn vào",
-        "powerInVal": "12 V DC (cigarette lighter / OBD-II pin 16)",
-        "currentDraw": "Dòng tiêu thụ",
-        "currentDrawVal": "~120 mA active, ~25 mA idle",
-        "pcbSize": "Kích thước PCB",
-        "pcbSizeVal": "50 × 40 × 18 mm (kèm vỏ in 3D)"
+        "canBus": "CAN bus",
+        "canBusVal": "500 kbps, ID 11 bit (CAN 2.0A)",
+        "uart": "Đường UART",
+        "uartVal": "460800 bps, 8N1 qua CP2102",
+        "frameFormat": "Cấu trúc khung",
+        "frameFormatVal": "[0xAA][TYPE][LEN][PAYLOAD][XOR][0x55]",
+        "power": "Nguồn",
+        "powerVal": "5 V lấy từ cổng USB OTG của máy tính bảng",
+        "termination": "Điện trở đầu cuối",
+        "terminationVal": "2 × 120 Ω (một ở hộp bench, một trên mô-đun MCP2515)",
+        "frameTypes": "Loại khung",
+        "frameTypesVal": "TX 0x10 gửi · 0x20 tốc độ · 0x21 bộ lọc · 0x30 ping — RX 0x01 khung · 0x02 ACK · 0x03 lỗi · 0x04 trạng thái"
       },
       "uartTitle": "Khung dữ liệu UART",
       "uartCode": "[0xAA] [TYPE] [LEN]\n[PAYLOAD…] [XOR] [0x55]",
-      "uartDesc": "XOR checksum xuyên suốt PAYLOAD đảm bảo phát hiện lỗi truyền. SOF/EOF cố định\n(0xAA / 0x55) cho phép đồng bộ lại nhanh khi mất frame.",
+      "uartDesc": "Byte kiểm tra là XOR của TYPE, LEN và PAYLOAD; byte đầu và byte cuối cố định (0xAA / 0x55) giúp ứng dụng đồng bộ lại khi mất byte. Khung mang một khung CAN luôn có 13 byte dữ liệu: 4 byte ID, DLC và 8 byte dữ liệu.",
       "protocolsTitle": "Giao thức hỗ trợ",
       "protocols": [
-        "OBD-II Mode 01 — Live data (tiêu chuẩn ISO 15765-4) — đã lập trình, chưa kiểm trên ECU động cơ thật",
-        "OBD-II Mode 03/04 — Đọc / xóa mã lỗi DTC — đã lập trình, chưa kiểm trên ECU động cơ thật",
-        "UDS ISO 14229 — Diagnostic & Communication Management",
-        "Ford UDS Mode 22 — Read Data By Identifier (DID độc quyền)",
-        "ISO-TP 15765-2 — Truyền payload >8 byte qua CAN"
-      ],
-      "imgAlt": "Mạch in giao tiếp CAN bus, kích thước 50×40 mm",
-      "imgCaption": ""
+        "CAN 2.0A — ID 11 bit trên bus tốc độ cao 500 kbps (ISO 11898)",
+        "OBD-II SAE J1979 — Mode 01, 02, 03, 04, 07, 09 và 0A (với ECU mô phỏng DEMO)",
+        "ISO-TP (ISO 15765-2) — phản hồi nhiều khung có Flow Control",
+        "CAN thân xe Ford Ranger — 75 ID xác định từ log trên bench",
+        "Báo lỗi bus — error-passive, bus-off, tràn bộ đệm nhận gửi về ứng dụng"
+      ]
     },
     "mobile": {
-      "eyebrow": "TRỤ CỘT 2 · MOBILE APP",
-      "title": "Ứng dụng Android chẩn đoán & học tập",
-      "sub": "Giao tiếp với mạch CAN qua USB-OTG. Active Test điều khiển trực tiếp cụm đồng hồ thật, ghi log dữ liệu và hỗ trợ chế độ Lab cho lớp học.",
+      "eyebrow": "PHẦN 2 · ỨNG DỤNG",
+      "title": "Ứng dụng máy tính bảng cho chẩn đoán và thực hành",
+      "sub": "Chạy trên máy tính bảng Android nối với VCI qua USB OTG. Màn hình chính gồm CAN Monitor, Active Test, Chẩn đoán OBD-II và LAB, chế độ trạm thực hành dẫn từng nhóm qua bài thí nghiệm.",
       "activeTestSpotlight": {
-        "badge": "TÍNH NĂNG NỔI BẬT",
-        "title": "Active Test — Điều khiển cụm đồng hồ Ford Ranger",
-        "desc": "Chạm vào biểu tượng đèn cảnh báo trên ảnh photoreal — đèn thật trên cụm đồng hồ xe sẽ sáng. Kéo slider RPM/Speed — kim đồng hồ thật quay theo, độ phân giải 0.01 km/h.",
+        "badge": "ĐIỀU KHIỂN CỤM ĐỒNG HỒ",
+        "title": "Active Test — điều khiển cụm đồng hồ Ford Ranger thật",
+        "desc": "Chạm vào đèn báo trên ảnh cụm đồng hồ, đèn thật trên bench sáng theo. Kéo thanh trượt vòng tua, tốc độ và nhiệt độ nước, kim thật quay theo.",
         "stats": [
           {
-            "value": "14",
-            "label": "Đèn cảnh báo CAN"
+            "value": "19",
+            "label": "Đèn báo và cửa có khung CAN"
           },
           {
-            "value": "2",
-            "label": "Kim đồng hồ điều khiển"
+            "value": "3",
+            "label": "Kim: vòng tua, tốc độ, nhiệt độ"
           },
           {
-            "value": "0.01",
-            "label": "km/h độ phân giải"
+            "value": "0,01",
+            "label": "km/h độ phân giải tốc độ"
           },
           {
-            "value": "100ms",
-            "label": "Chu kỳ stream"
+            "value": "22",
+            "label": "Khung đánh thức"
           }
         ],
         "highlights": [
-          "Wake-up sequence tự động khi cắm USB (frame 0x3B3)",
-          "Encoding template-based — thêm xe mới chỉ cần edit JSON",
-          "Mọi frame TX/RX log vào Raw Frame Monitor để debug"
+          "Chuỗi khung đánh thức (0x3B3, 0x42C, 0x447…) làm cụm đồng hồ sáng lên",
+          "Khung của từng xe nằm trong tệp JSON — giải mã thêm tín hiệu không cần sửa mã",
+          "Đèn báo gửi lặp mỗi 10 ms, kim mỗi 100 ms; mọi khung gửi đi đều hiện trong Raw Monitor"
         ]
       },
       "featuresTitle": "Tính năng chính",
       "features": [
         {
-          "icon": "🎯",
-          "title": "Active Test",
-          "desc": "14 đèn cảnh báo + 2 kim đồng hồ trên Ford Ranger. Gửi CAN frame chính xác từ JSON map."
-        },
-        {
           "icon": "📡",
-          "title": "Raw CAN Monitor",
-          "desc": "Log unified TX + RX với timestamp, hex bytes và decode OBD-II/UDS. Filter + export CSV."
+          "title": "CAN Monitor (Raw Monitor)",
+          "desc": "Từng khung kèm thời điểm, chiều TX/RX, ID, dữ liệu hex, chu kỳ và phần giải nghĩa. Lọc, tạm dừng, xuất CSV; giữ 50.000 khung gần nhất."
         },
         {
-          "icon": "📈",
-          "title": "Data Logger",
-          "desc": "Ghi session CAN ra CSV để phân tích offline sau buổi thử nghiệm."
+          "icon": "🧩",
+          "title": "CAN Composer",
+          "desc": "Nhập ID, dữ liệu và DLC rồi gửi một lần hoặc gửi lặp theo chu kỳ (mặc định 500 ms) để kiểm chứng giả thuyết giải mã."
         },
         {
-          "icon": "🔧",
-          "title": "Actuator Test",
-          "desc": "Kích hoạt cơ cấu chấp hành (van EGR, bơm nhiên liệu, quạt điện…) qua UDS Mode 31."
+          "icon": "🩺",
+          "title": "Chẩn đoán OBD-II",
+          "desc": "Thông tin ECU và VIN, dữ liệu hiện tại kèm MIL và readiness, freeze frame, mã lỗi đã lưu / chờ / vĩnh viễn và xóa mã lỗi theo SAE J1979 (chạy với ECU mô phỏng DEMO vì bench không có ECU động cơ)."
+        },
+        {
+          "icon": "🧪",
+          "title": "Trạm thực hành LAB",
+          "desc": "Mỗi bench một máy tính bảng dùng chung: sinh viên chạm vào tên mình, xác nhận bằng 3 số cuối MSSV, rồi làm quiz và ghi bằng chứng."
         }
       ],
-      "labTitle": "Lab Mode — Chế độ học tập",
-      "labDesc": "Khi giảng viên kích hoạt một buổi học, ứng dụng tự chuyển sang chế độ Lab. Sinh viên\nđăng nhập bằng MSSV, làm pre-quiz, thực hành theo hướng dẫn, rồi hoàn thành post-lab.\nToàn bộ thao tác CAN được ghi nhận làm bằng chứng (evidence) gửi real-time về dashboard\ngiảng viên. Báo cáo PDF sinh tự động cuối buổi.",
+      "screens": [
+        {
+          "title": "Active Test"
+        },
+        {
+          "title": "Điều khiển kim"
+        },
+        {
+          "title": "Trạm LAB — bảng nhóm"
+        },
+        {
+          "title": "Quiz đầu buổi"
+        }
+      ],
+      "labTitle": "Chế độ LAB — trạm thực hành",
+      "labDesc": "Giảng viên mở bài lab cho bench từ trang web. Trên máy tính bảng, sinh viên làm quiz đầu buổi rồi từng nhóm thực hiện các bước; một bước chỉ hoàn thành khi đã có bằng chứng (đoạn ghi khung CAN, lệnh Active Test hoặc ảnh chụp màn hình trong ứng dụng). Kết quả được gửi lên máy chủ qua hàng đợi ngoại tuyến, nên mất Wi-Fi không làm gián đoạn buổi thực hành.",
       "labSteps": [
         {
           "num": "1",
-          "label": "Pre-quiz",
-          "sub": "10 câu, 5 phút"
+          "label": "Quiz đầu buổi",
+          "sub": "10 câu ngẫu nhiên"
         },
         {
           "num": "2",
           "label": "Thực hành",
-          "sub": "15-30 phút"
+          "sub": "từng bước có bằng chứng"
         },
         {
           "num": "3",
-          "label": "Post-lab",
-          "sub": "5 câu, 3 phút"
+          "label": "Quiz cuối buổi",
+          "sub": "10 câu ngẫu nhiên"
         },
         {
           "num": "4",
-          "label": "Báo cáo PDF",
-          "sub": "sinh tự động"
+          "label": "Báo cáo nhóm",
+          "sub": "4–5 câu mỗi bài"
         }
-      ],
-      "screensCaption": ""
+      ]
     },
     "webPillar": {
-      "eyebrow": "TRỤ CỘT 3 · WEB PLATFORM",
-      "title": "Cổng quản trị & học liệu trực tuyến",
-      "sub": "Web app dành cho giảng viên tổ chức buổi học, theo dõi tiến trình và xuất báo cáo; dành cho admin quản lý người dùng, log hoạt động và file CSV xuất từ thiết bị.",
+      "eyebrow": "PHẦN 3 · TRANG WEB",
+      "title": "Trang web quản lý lớp học",
+      "sub": "Giảng viên làm việc theo từng lớp: quản lý sinh viên và nhóm, mở bài lab trên bench, theo dõi trực tiếp và chấm điểm. Công cụ dò lỗi nằm ở khu vực riêng, chỉ quản trị viên thấy.",
+      "imgAlt": "Trang web giảng viên: thẻ Labs của một lớp đang có bài chạy trên bench",
+      "imgCaption": "",
       "forTeacherLabel": "CHO GIẢNG VIÊN",
       "forTeacher": [
-        "Tạo Lab và Session — Cấu hình bài học, mở phiên cho lớp",
-        "Quản lý nhóm sinh viên — Tạo nhóm, gán SV vào nhóm",
-        "Theo dõi real-time — Xem evidence của SV trong khi học",
-        "Review submission — Chấm điểm pre/post-quiz",
-        "Tải báo cáo PDF — Export báo cáo cuối buổi"
+        "Lớp học — thêm sinh viên hoặc nhập từ Excel, chia nhóm tự động",
+        "Bài lab — mở bài trên bench, bật/tắt quiz đầu buổi và cuối buổi",
+        "Theo dõi trực tiếp — bước đang làm, bằng chứng và kết quả quiz của từng nhóm",
+        "Chấm điểm — xem bằng chứng và câu trả lời báo cáo, xuất Excel, tải báo cáo nhóm PDF",
+        "Thư viện lab & ngân hàng câu hỏi — bước dạng Markdown, quy định bằng chứng, nhập/xuất Excel"
       ],
-      "forAdminLabel": "CHO ADMIN",
+      "forAdminLabel": "CHO QUẢN TRỊ VIÊN",
       "forAdmin": [
-        "Quản lý người dùng — Tạo/khóa tài khoản, gán role",
-        "Activity Logs live — Stream log đăng nhập, thao tác CAN",
-        "CSV Exports archive — Tải file CAN log do app upload",
-        "Wiring diagram — Sơ đồ đấu nối tham khảo"
+        "Quản lý người dùng — tạo tài khoản và phân quyền",
+        "Nhật ký hoạt động — sự kiện từ ứng dụng và web để dò lỗi",
+        "Tệp CAN đã xuất — các tệp CSV ghi trên bench",
+        "Sơ đồ đấu dây — sơ đồ 2D / 3D tương tác của bench"
       ],
       "tabs": [
         {
-          "key": "labs",
-          "label": "Labs"
+          "key": "live",
+          "label": "Theo dõi trực tiếp"
         },
         {
-          "key": "groups",
-          "label": "Groups"
+          "key": "classes",
+          "label": "Lớp học"
         },
         {
-          "key": "sessions",
-          "label": "Sessions"
+          "key": "grading",
+          "label": "Chấm điểm"
         },
         {
-          "key": "exports",
-          "label": "Exports"
+          "key": "library",
+          "label": "Thư viện lab"
         },
         {
-          "key": "logs",
-          "label": "Logs"
+          "key": "questions",
+          "label": "Ngân hàng câu hỏi"
         }
-      ],
-      "imgAlt": "Trang Admin Dashboard, tab quản lý phiên học",
-      "imgCaption": ""
+      ]
     },
     "vehicles": {
       "eyebrow": "DÒNG XE HỖ TRỢ",
-      "title": "Map CAN frame riêng cho từng dòng xe",
-      "sub": "CAN frame map (đèn cảnh báo, gauge encoding, wake-up sequence) lưu trong file JSON riêng cho mỗi xe. Thêm xe mới chỉ cần soạn thêm 1 file — không cần build lại app.",
+      "title": "Bản đồ khung CAN riêng cho từng dòng xe",
+      "sub": "Khung đèn báo, công thức kim và chuỗi đánh thức của từng xe nằm trong một tệp JSON riêng. Giải mã thêm tín hiệu chỉ cần sửa tệp này, không phải sửa mã ứng dụng.",
       "ready": {
-        "label": "TRIỂN KHAI",
+        "label": "ĐÃ HỖ TRỢ",
         "brand": "Ford",
-        "model": "Ranger 2.0L Bi-Turbo",
-        "year": "2019 (PXIII)",
+        "model": "Ranger 2019 (PX III)",
         "tags": [
-          "14 đèn cảnh báo",
-          "RPM 0x204 · Speed 0x202",
-          "Wake-up 0x3B3",
-          "UDS Mode 22"
-        ]
+          "19 đèn báo & cửa",
+          "RPM 0x204 · Tốc độ 0x202",
+          "Nhiệt độ 0x156",
+          "Đánh thức 0x3B3"
+        ],
+        "sub": "Bench điện tử thân xe: IPC · BCM"
       },
-      "roadmapLabel": "ROADMAP",
-      "roadmap": [
-        "Toyota Vios",
-        "Hyundai Accent",
-        "VinFast Fadil",
-        "Kia Cerato",
-        "Mazda 3",
-        "Honda City"
-      ]
+      "moreNote": "Cấu hình xe lưu dạng JSON nên có thể bổ sung dòng xe khác."
     },
     "labCatalog": {
-      "eyebrow": "CHƯƠNG TRÌNH HỌC TR4021",
-      "title": "Bốn bài thí nghiệm 3–4 giờ",
-      "sub": "Lộ trình giảng dạy chuẩn hóa cho học phần TR4021 — Kỹ thuật Chẩn đoán và Bảo dưỡng Ô tô. Mỗi Lab có pre-quiz, hướng dẫn thực hành, post-lab và báo cáo PDF tự động.",
+      "eyebrow": "BÀI THÍ NGHIỆM",
+      "title": "Bốn bài thí nghiệm soạn cho học phần TR4021",
+      "sub": "TR4021 là học phần Kỹ thuật Chẩn đoán và Bảo dưỡng Ô tô. Mỗi bài kéo dài 3–4 giờ, gồm quiz đầu buổi, thực hành có bằng chứng, quiz cuối buổi và câu hỏi báo cáo nhóm.",
       "items": [
         {
           "code": "LAB-01",
           "title": "Thiết bị chẩn đoán & mạng CAN",
           "level": 1,
-          "desc": "An toàn điện, kết nối VCI, đo tốc độ bus, chu kỳ frame, số ID; phân biệt frame TX/RX trong Raw Monitor."
+          "desc": "An toàn điện, kết nối VCI, đo tốc độ bus, chu kỳ khung, số ID; phân biệt khung TX/RX trong Raw Monitor."
         },
         {
           "code": "LAB-02",
           "title": "Đèn báo & tín hiệu thân xe",
           "level": 2,
-          "desc": "Active Test bật/tắt đèn cảnh báo, giải mã bit cửa, cần số, nút điều hướng; đo chu kỳ nháy xi-nhan; frame gộp."
+          "desc": "Active Test bật/tắt đèn cảnh báo, giải mã bit cửa, cần số, nút điều hướng; đo chu kỳ nháy xi nhan; khung gộp nhiều tín hiệu."
         },
         {
           "code": "LAB-03",
           "title": "Kiểm tra & hiệu chuẩn đồng hồ",
           "level": 3,
-          "desc": "FLAGSHIP. Hàm truyền RPM / tốc độ / nhiệt độ, lập bảng hiệu chuẩn, tính sai số và đánh giá theo UN ECE R39."
+          "desc": "Hàm truyền RPM / tốc độ / nhiệt độ, lập bảng hiệu chuẩn, tính sai số và đánh giá theo UN ECE R39."
         },
         {
           "code": "LAB-04",
           "title": "Quy trình chẩn đoán & chẩn đoán lỗi",
           "level": 4,
-          "desc": "Capstone. Quy trình 5 bước, 3 lỗi mẫu và 2 case bốc thăm do giảng viên tạo; lưu đồ chẩn đoán, so baseline."
+          "desc": "Quy trình chẩn đoán 5 bước, 3 lỗi mẫu và 2 tình huống bốc thăm do giảng viên tạo; lưu đồ chẩn đoán, so sánh với trạng thái chuẩn."
         }
       ],
-      "levelLabel": "Độ khó"
+      "levelLabel": "Độ khó",
+      "badgeCapstone": "TỔNG HỢP"
     },
     "useCase": {
-      "eyebrow": "USE CASE",
+      "eyebrow": "QUY TRÌNH",
       "title": "Một buổi học diễn ra thế nào",
-      "sub": "Quy trình 6 bước chuẩn hóa, từ lúc giảng viên mở phiên đến khi báo cáo PDF được lưu vào hệ thống.",
+      "sub": "Sáu bước, từ lúc mở bài trên bench đến bảng điểm cuối cùng.",
       "steps": [
         {
-          "num": 1,
+          "num": "1",
           "icon": "👨‍🏫",
-          "title": "GV TẠO SESSION",
-          "desc": "Giảng viên chọn Lab, mở phiên mới, hệ thống sinh mã 6 ký tự."
+          "title": "GIẢNG VIÊN MỞ BÀI",
+          "desc": "Từ trang lớp học, giảng viên mở bài lab cho bench và đặt ngưỡng đạt của quiz."
         },
         {
-          "num": 2,
+          "num": "2",
           "icon": "🎓",
-          "title": "SV THAM GIA",
-          "desc": "Sinh viên nhập mã session trên app/web bằng tài khoản MSSV."
+          "title": "SINH VIÊN ĐIỂM DANH",
+          "desc": "Tại máy tính bảng dùng chung, sinh viên chạm vào tên mình và xác nhận bằng 3 số cuối MSSV."
         },
         {
-          "num": 3,
+          "num": "3",
           "icon": "📝",
-          "title": "PRE-QUIZ",
-          "desc": "10 câu trắc nghiệm kiểm tra kiến thức nền (5 phút)."
+          "title": "QUIZ ĐẦU BUỔI",
+          "desc": "10 câu bốc ngẫu nhiên; ai chưa đạt ngưỡng được làm lại nếu còn lượt."
         },
         {
-          "num": 4,
+          "num": "4",
           "icon": "🔧",
           "title": "THỰC HÀNH",
-          "desc": "Cắm cáp USB → mạch → xe. Làm theo hướng dẫn từng bước, evidence gửi real-time về dashboard."
+          "desc": "Các nhóm làm lần lượt từng bước trên bench; bước chỉ xong khi đã có bằng chứng."
         },
         {
-          "num": 5,
+          "num": "5",
           "icon": "✅",
-          "title": "POST-LAB",
-          "desc": "5 câu rút kinh nghiệm sau buổi học (3 phút)."
+          "title": "QUIZ CUỐI & BÁO CÁO",
+          "desc": "Làm quiz cuối buổi, sau đó nhóm trả lời câu hỏi báo cáo ngay trên máy tính bảng."
         },
         {
-          "num": 6,
+          "num": "6",
           "icon": "📄",
-          "title": "BÁO CÁO PDF",
-          "desc": "Hệ thống sinh báo cáo gồm pre/post score, evidence, chữ ký số. Lưu vào \"Báo cáo của tôi\" và DB của GV."
+          "title": "CHẤM ĐIỂM",
+          "desc": "Giảng viên xem bằng chứng, nhập điểm báo cáo, xuất Excel và tải báo cáo nhóm PDF."
         }
       ]
     },
     "techStack": {
-      "eyebrow": "TECH STACK",
+      "eyebrow": "CÔNG NGHỆ",
       "title": "Công nghệ sử dụng",
-      "sub": "Lựa chọn công nghệ ưu tiên mã nguồn mở, cộng đồng lớn và phù hợp môi trường giáo dục.",
+      "sub": "Phần cứng dùng mô-đun phổ thông, dễ mua và dễ thay; phần mềm dùng thư viện mã nguồn mở.",
       "clusters": [
         {
           "icon": "⚡",
           "title": "PHẦN CỨNG",
           "items": [
             "STM32 HAL · ngôn ngữ C",
-            "Module CAN MCP2515",
-            "CAN ISO 11898-1",
+            "MCP2515 + TJA1050",
+            "CAN 2.0A · ISO 11898",
             "STM32CubeIDE"
           ]
         },
         {
           "icon": "📱",
-          "title": "MOBILE",
+          "title": "ỨNG DỤNG",
           "items": [
             "Kotlin 2.2 · Coroutines",
             "Jetpack Compose · Material 3",
             "usb-serial-for-android",
-            "Supabase Auth + Realtime"
+            "Supabase client · hàng đợi ngoại tuyến"
           ]
         },
         {
@@ -1004,74 +1024,66 @@
           "items": [
             "React 19 + Vite 8",
             "Ant Design 6",
-            "Framer Motion 11",
-            "React Router 7"
+            "React Router 7 · i18next",
+            "Triển khai trên Vercel"
           ]
         },
         {
           "icon": "☁️",
-          "title": "BACKEND",
+          "title": "MÁY CHỦ",
           "items": [
-            "Supabase Postgres",
-            "Row-Level Security (RLS)",
-            "Storage + Edge Functions",
-            "PostgREST + Realtime"
+            "Supabase Postgres · 18 bảng",
+            "Row-Level Security · 26 chính sách",
+            "34 hàm SQL (RPC)",
+            "Storage + Realtime"
           ]
         }
       ]
     },
     "team": {
-      "eyebrow": "TEAM",
-      "title": "Nhóm thực hiện đồ án",
-      "sub": "Đồ án tốt nghiệp năm học 2025–2026, Bộ môn Kỹ thuật Ô tô, Khoa Kỹ thuật Giao thông, ĐH Bách khoa TP.HCM.",
+      "eyebrow": "TÁC GIẢ",
+      "title": "Tác giả và giảng viên hướng dẫn",
+      "sub": "Đồ án tốt nghiệp năm học 2025–2026, Bộ môn Kỹ thuật Ô tô, Khoa Kỹ thuật Giao thông, ĐH Bách khoa TP.HCM.",
       "members": [
         {
           "name": "Đoàn Anh Kiệt",
           "mssv": "2211716",
-          "role": "Trưởng nhóm",
-          "work": "Mobile App · Giao thức UART"
-        },
-        {
-          "name": "Trần Phan Duy",
-          "mssv": "22xxxxxx",
-          "role": "Thành viên",
-          "work": "Phần cứng · Firmware STM32"
-        },
-        {
-          "name": "Trương Việt Hoàng",
-          "mssv": "22xxxxxx",
-          "role": "Thành viên",
-          "work": "Giao thức OBD2 · Kiểm thử hệ thống"
+          "role": "Sinh viên thực hiện",
+          "work": "Giải mã CAN · Ứng dụng Android · Trang web · Nội dung bài thí nghiệm"
         }
       ],
       "mssvLabel": "MSSV",
-      "advisorLabel": "🎓 Giảng viên hướng dẫn",
+      "advisorLabel": "Giảng viên hướng dẫn",
       "advisorName": "ThS. Phạm Trần Đăng Quang",
-      "advisorAffiliation": "Bộ môn Kỹ thuật Ô tô · Khoa Kỹ thuật Giao thông · Trường Đại học Bách khoa, ĐHQG-HCM"
+      "advisorAffiliation": "Bộ môn Kỹ thuật Ô tô · Khoa Kỹ thuật Giao thông · Trường Đại học Bách khoa, ĐHQG-HCM",
+      "prior": {
+        "role": "Tác giả đồ án trước",
+        "text": "Kế thừa từ đồ án của Trần Phan Duy và Trương Việt Hoàng (bench cụm đồng hồ và ứng dụng bản đầu)."
+      }
     },
     "pipeline": {
       "caption": "",
-      "ariaLabel": "Đường dữ liệu hệ thống: CAN bus trên xe, MCP2515, STM32, CP2102, ứng dụng Android, đám mây",
+      "ariaLabel": "Đường dữ liệu hệ thống: CAN bus của bench, MCP2515, STM32, CP2102, ứng dụng Android, máy chủ",
       "eyebrow": "Đường dữ liệu hệ thống",
-      "legendRx": "RX · bus → cloud",
-      "legendTx": "TX · app → bus",
+      "legendRx": "RX · bus → máy chủ",
+      "legendTx": "TX · ứng dụng → bus",
       "board": "Bo mạch giao tiếp BK",
       "frameLabel": "Khung UART:",
       "nodes": {
         "vehicle": {
-          "name": "ECU trên xe",
-          "role": "Ford Ranger (PX III)",
-          "desc": "Cụm đồng hồ (IPC, 0x720) và hộp điều khiển thân xe (BCM, 0x7A0) trao đổi khung dữ liệu trên CAN bus tốc độ cao 500 kbps của xe."
+          "name": "ECU trên bench",
+          "role": "Ford Ranger 2019",
+          "desc": "IPC và BCM trao đổi khung broadcast trên CAN 500 kbps; địa chỉ chẩn đoán IPC 0x720, BCM 0x7A0."
         },
         "can": {
           "name": "MCP2515",
           "role": "Bộ điều khiển CAN",
-          "desc": "TJA1050 chuyển CAN_H/CAN_L sang mức logic; MCP2515 xử lý định thời bit (thạch anh 8 MHz), mask/filter và bộ đệm RX/TX."
+          "desc": "TJA1050 chuyển CAN_H/CAN_L sang mức logic; MCP2515 xử lý định thời bit (thạch anh 8.000 MHz), mask/filter và bộ đệm RX/TX."
         },
         "mcu": {
           "name": "STM32F103",
           "role": "Vi điều khiển gateway",
-          "desc": "Đọc MCP2515 qua SPI, đóng gói mỗi khung CAN thành khung nối tiếp có checksum và thực thi lệnh từ app (gửi khung, đổi tốc độ, đặt bộ lọc)."
+          "desc": "Đọc MCP2515 qua SPI, đóng gói mỗi khung CAN thành khung nối tiếp có checksum và thực thi lệnh từ ứng dụng (gửi khung, đổi tốc độ, đặt bộ lọc)."
         },
         "bridge": {
           "name": "CP2102",
@@ -1079,19 +1091,19 @@
           "desc": "Chuyển luồng UART của STM32 (460800 baud, 8N1) thành thiết bị USB serial để máy tính bảng mở được."
         },
         "app": {
-          "name": "Ứng dụng tablet",
+          "name": "Ứng dụng máy tính bảng",
           "role": "Android · USB OTG",
-          "desc": "Giải mã khung theo thời gian thực: bảng đồng hồ live, đọc DTC, giám sát raw và gửi khung kiểm tra ngược xuống bus."
+          "desc": "Giải mã khung theo thời gian thực: bảng đồng hồ trực tiếp, đọc DTC (ECU DEMO), giám sát khung thô và gửi khung kiểm tra ngược xuống bus."
         },
         "cloud": {
-          "name": "Cloud & Web",
-          "role": "Supabase · cổng web",
-          "desc": "Auth và Postgres lưu lớp học, lượt chạy bài lab và minh chứng; giảng viên xem kết quả trên cổng web qua HTTPS."
+          "name": "Máy chủ & Web",
+          "role": "Supabase · trang web",
+          "desc": "Auth và Postgres lưu lớp học, lượt chạy bài lab và bằng chứng; giảng viên xem kết quả trên trang web qua HTTPS."
         }
       }
     },
     "footer": {
-      "description": "Hệ thống chẩn đoán xe và đào tạo CAN bus.\nĐồ án tốt nghiệp ngành Kỹ thuật Ô tô.",
+      "description": "Thiết bị mô phỏng giao tiếp CAN cho điện tử thân xe Ford Ranger 2019.\nĐồ án tốt nghiệp ngành Kỹ thuật Ô tô.",
       "navLabel": "Điều hướng",
       "navLinks": [
         {
@@ -1104,33 +1116,39 @@
         },
         {
           "href": "#mobile",
-          "label": "Mobile App"
+          "label": "Ứng dụng"
+        },
+        {
+          "href": "#vehicles",
+          "label": "Dòng xe"
         },
         {
           "href": "#web",
-          "label": "Web Platform"
+          "label": "Trang web"
         },
         {
           "href": "#lab",
-          "label": "Lab System"
+          "label": "Bài thí nghiệm"
         },
         {
           "href": "#team",
-          "label": "Team"
+          "label": "Tác giả"
         }
       ],
       "linksLabel": "Liên kết",
       "linkLogin": "Đăng nhập",
-      "linkDocs": "Tài liệu kỹ thuật",
-      "linkSource": "Source code",
-      "linkContact": "Liên hệ",
       "schoolLabel": "Trường",
-      "schoolName": "ĐH Bách khoa TP.HCM",
+      "schoolName": "ĐH Bách khoa TP.HCM",
       "facultyName": "Khoa Kỹ thuật Giao thông",
-      "deptName": "Bộ môn Kỹ thuật Ô tô",
-      "copyright": "© 2026 BK Diagnostic · Đồ án tốt nghiệp · Trường ĐH Bách khoa, ĐHQG-HCM · Khoa Kỹ thuật Giao thông"
+      "deptName": "Bộ môn Kỹ thuật Ô tô",
+      "copyright": "© 2026 BK Diagnostic · Đồ án tốt nghiệp · Trường ĐH Bách khoa, ĐHQG-HCM · Khoa Kỹ thuật Giao thông",
+      "linkLabs": "Danh mục bài thí nghiệm",
+      "linkWorkflow": "Quy trình buổi học"
     },
-    "imagePending": "Chờ ảnh"
+    "imagePending": "Chờ ảnh",
+    "loader": {
+      "tagline": "Mô phỏng giao tiếp CAN"
+    }
   },
   "lab3": {
     "tab": {

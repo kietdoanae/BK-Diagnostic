@@ -9,13 +9,15 @@ import UserBadge from '../../../components/UserBadge'
 import LanguageSwitcher from '../../../components/LanguageSwitcher'
 import logoSvg from '../../../assets/svg/bk-diagnostic-logo.svg'
 
+const SECTION_IDS = ['tong-quan', 'kien-truc', 'mobile', 'vehicles', 'web', 'lab', 'team']
+
 export default function Navbar() {
   const { session, profile, role } = useAuth()
   const navigate = useNavigate()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [activeSection, setActiveSection] = useState('#tong-quan')
-  const { scrollY, scrollYProgress } = useScroll()
+  const { scrollY } = useScroll()
   const { t } = useTranslation()
 
   const NAV_ITEMS = [
@@ -36,7 +38,7 @@ export default function Navbar() {
   // Track active section on scroll
   useEffect(() => {
     const handleScroll = () => {
-      const sections = NAV_ITEMS.map(item => item.href.replace('#', ''))
+      const sections = SECTION_IDS
       for (let i = sections.length - 1; i >= 0; i--) {
         const el = document.getElementById(sections[i])
         if (el) {
@@ -56,6 +58,7 @@ export default function Navbar() {
   return (
     <>
       <motion.nav
+        className="landing-nav"
         initial={{ y: -80 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
@@ -68,13 +71,13 @@ export default function Navbar() {
           boxShadow: scrolled ? '0 4px 30px rgba(0,0,0,0.06)' : 'none',
           height: scrolled ? 56 : 64,
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '0 24px',
+          gap: 12,
           transition: 'height 0.3s ease, background 0.3s ease, box-shadow 0.3s ease',
         }}
       >
         {/* Logo */}
         <motion.div
-          style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}
+          style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', flexShrink: 0 }}
           whileHover={{ scale: 1.02 }}
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         >
@@ -90,6 +93,7 @@ export default function Navbar() {
               fontWeight: 700,
               color: 'var(--bk-navy-700)',
               fontSize: scrolled ? 15 : 17,
+              whiteSpace: 'nowrap',
               transition: 'font-size 0.3s ease',
             }}
           >
@@ -141,7 +145,7 @@ export default function Navbar() {
         </div>
 
         {/* Right actions */}
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+        <div className="nav-actions" style={{ display: 'flex', gap: 12, alignItems: 'center', flexShrink: 0 }}>
           <LanguageSwitcher compact />
           {session ? (
             <>
@@ -165,7 +169,7 @@ export default function Navbar() {
                     boxShadow: '0 2px 8px rgba(0, 50, 145, 0.2)',
                   }}
                 >
-                  {t('nav.dashboard')}
+                  <span className="nav-signin-text">{t('nav.dashboard')}</span>
                 </Button>
               </motion.div>
             </>
@@ -175,6 +179,7 @@ export default function Navbar() {
                 type="primary"
                 icon={<LoginOutlined />}
                 onClick={() => navigate('/login')}
+                aria-label={t('auth.btnSignIn')}
                 style={{
                   height: 40,
                   fontWeight: 600,
@@ -184,13 +189,14 @@ export default function Navbar() {
                   boxShadow: '0 2px 8px rgba(0, 50, 145, 0.2)',
                 }}
               >
-                {t('auth.btnSignIn')}
+                <span className="nav-signin-text">{t('auth.btnSignIn')}</span>
               </Button>
             </motion.div>
           )}
           <Button
             className="nav-mobile-btn"
             icon={<MenuOutlined />}
+            aria-label={t('landing.nav.openMenu')}
             onClick={() => setDrawerOpen(true)}
             style={{ display: 'inline-flex' }}
           />
@@ -202,7 +208,7 @@ export default function Navbar() {
         placement="right"
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        width={280}
+        size={280}
       >
         <motion.div
           initial={{ opacity: 0, x: 20 }}
@@ -240,9 +246,16 @@ export default function Navbar() {
       </Drawer>
 
       <style>{`
-        @media (min-width: 768px) {
+        .landing-nav { padding: 0 24px; }
+        .landing-nav .nav-desktop a { white-space: nowrap; }
+        @media (min-width: 1200px) {
           .nav-desktop { display: flex !important; }
           .nav-mobile-btn { display: none !important; }
+        }
+        @media (max-width: 480px) {
+          .landing-nav { padding: 0 12px; }
+          .landing-nav .nav-actions { gap: 8px !important; }
+          .landing-nav .nav-signin-text { display: none; }
         }
       `}</style>
     </>

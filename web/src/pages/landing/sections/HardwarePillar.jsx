@@ -11,14 +11,12 @@ export default function HardwarePillar() {
   const COMPONENTS = t('landing.hardware.components', { returnObjects: true })
   const PROTOCOLS = t('landing.hardware.protocols', { returnObjects: true })
 
-  const SPECS = [
-    [t('landing.hardware.specs.canBaudrate'), t('landing.hardware.specs.canBaudrateVal')],
-    [t('landing.hardware.specs.uartBaud'), t('landing.hardware.specs.uartBaudVal')],
-    [t('landing.hardware.specs.frameProtocol'), t('landing.hardware.specs.frameProtocolVal')],
-    [t('landing.hardware.specs.powerIn'), t('landing.hardware.specs.powerInVal')],
-    [t('landing.hardware.specs.currentDraw'), t('landing.hardware.specs.currentDrawVal')],
-    [t('landing.hardware.specs.pcbSize'), t('landing.hardware.specs.pcbSizeVal')],
-  ]
+  // [label, value, monospace?]
+  const SPECS = ['canBus', 'uart', 'frameFormat', 'power', 'termination', 'frameTypes'].map((k) => [
+    t(`landing.hardware.specs.${k}`),
+    t(`landing.hardware.specs.${k}Val`),
+    k === 'frameFormat' || k === 'frameTypes',
+  ])
 
   return (
     <motion.section
@@ -42,11 +40,11 @@ export default function HardwarePillar() {
           display: 'grid',
           gridTemplateColumns: '5fr 7fr',
           gap: 32,
-          alignItems: 'start',
+          alignItems: 'center',
           marginBottom: 32,
         }} className="responsive-grid">
           <PlaceholderImage
-            path="hardware/pcb-top.jpg"
+            path="hardware/vci-box.webp"
             alt={t('landing.hardware.imgAlt')}
             ratio="4/3"
             caption={t('landing.hardware.imgCaption')}
@@ -87,10 +85,10 @@ export default function HardwarePillar() {
           <h3 style={{ margin: '0 0 16px', fontSize: 18, color: 'var(--ink-900)' }}>{t('landing.hardware.specsTitle')}</h3>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
             <tbody>
-              {SPECS.map(([k, v], i) => (
+              {SPECS.map(([k, v, mono], i) => (
                 <tr key={i} style={{ borderBottom: i < SPECS.length - 1 ? '1px solid var(--rule)' : 'none' }}>
-                  <td style={{ padding: '12px 0', color: 'var(--ink-500)', width: '35%', fontWeight: 500 }}>{k}</td>
-                  <td style={{ padding: '12px 0', color: 'var(--ink-900)', fontFamily: i === 2 ? 'var(--font-mono)' : 'inherit', fontSize: i === 2 ? 13 : 14 }}>{v}</td>
+                  <td style={{ padding: '12px 12px 12px 0', color: 'var(--ink-500)', width: '35%', fontWeight: 500, verticalAlign: 'top' }}>{k}</td>
+                  <td style={{ padding: '12px 0', color: 'var(--ink-900)', fontFamily: mono ? 'var(--font-mono)' : 'inherit', fontSize: mono ? 13 : 14, overflowWrap: 'anywhere' }}>{v}</td>
                 </tr>
               ))}
             </tbody>

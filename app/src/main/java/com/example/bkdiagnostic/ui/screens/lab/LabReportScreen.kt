@@ -119,7 +119,7 @@ fun LabReportScreen(
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             if (loadError) item {
-                Text(stringResource(R.string.lab_report_load_error), color = TechColors.LedAmber, fontSize = 18.sp)
+                Text(stringResource(R.string.lab_report_load_error), color = TechColors.AmberText, fontSize = 18.sp)
             }
             if (qs.isEmpty() && !loadError) item {
                 Text(stringResource(R.string.lab_report_no_questions), color = c.secondaryText, fontSize = 20.sp)
@@ -186,7 +186,7 @@ fun LabReportScreen(
 private fun ImagePicker(shots: List<EvidenceItem>, selected: String?, onPick: (String) -> Unit) {
     val c = LocalAppColors.current
     if (shots.isEmpty()) {
-        Text(stringResource(R.string.lab_report_no_screenshots), fontSize = 17.sp, color = TechColors.LedAmber)
+        Text(stringResource(R.string.lab_report_no_screenshots), fontSize = 17.sp, color = TechColors.AmberText)
         return
     }
     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

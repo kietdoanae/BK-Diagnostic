@@ -207,7 +207,7 @@ private fun ResultBlock(s: ObdViewModel.UiState, vm: ObdViewModel, progress: Flo
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        ProgressDial(s, progress, tone, 120.dp)
+        if (ok) ProgressDial(s, progress, tone, 120.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(
@@ -235,19 +235,31 @@ private fun ResultBlock(s: ObdViewModel.UiState, vm: ObdViewModel, progress: Flo
         s.vehicle?.vin?.let { VinStrip(it) }
         if (s.resultMessage.isNotBlank()) Text(s.resultMessage, fontSize = 17.sp, lineHeight = 23.sp, color = c.primaryText)
     }
-    BigButton(
-        text = stringResource(R.string.obd_btn_enter_modes),
-        icon = Icons.AutoMirrored.Filled.ArrowForward,
-        color = TechColors.Blue,
-        onClick = vm::enterModes,
-    )
+    // Nút chính đổi theo kết quả: nhận dạng được thì vào các mode, lỗi thì thử lại.
+    if (ok) {
+        BigButton(
+            text = stringResource(R.string.obd_btn_enter_modes),
+            icon = Icons.AutoMirrored.Filled.ArrowForward,
+            color = TechColors.Blue,
+            onClick = vm::enterModes,
+        )
+    } else {
+        BigButton(
+            text = stringResource(R.string.obd_btn_retry),
+            icon = Icons.Filled.Refresh,
+            color = TechColors.Blue,
+            onClick = { vm.startIdentify() },
+        )
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
         if (!s.identifyOk && !s.demo && com.example.bkdiagnostic.BuildConfig.DEBUG) {
             OutlineAction(stringResource(R.string.obd_btn_demo), Icons.Filled.Science, TechColors.Violet,
                 Modifier.weight(1f)) { vm.startDemo() }
         }
-        OutlineAction(stringResource(R.string.obd_btn_retry), Icons.Filled.Refresh, TechColors.Blue,
+        if (ok) OutlineAction(stringResource(R.string.obd_btn_retry), Icons.Filled.Refresh, TechColors.Blue,
             Modifier.weight(1f)) { vm.startIdentify() }
+        else OutlineAction(stringResource(R.string.obd_btn_enter_modes), Icons.AutoMirrored.Filled.ArrowForward, TechColors.Blue,
+            Modifier.weight(1f)) { vm.enterModes() }
     }
 }
 
@@ -292,11 +304,6 @@ private fun StepRow(index: Int, st: ObdViewModel.Step, title: String) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(
-            "S-%02d".format(index + 1),
-            fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 16.sp,
-            color = TechColors.Blue,
-        )
         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
             if (st.state == StepState.RUNNING) CircularProgressIndicator(Modifier.size(22.dp), color = TechColors.Cyan, strokeWidth = 3.dp)
             else Led(led, 14.dp)
@@ -517,19 +524,8 @@ private fun ModeDetail(s: ObdViewModel.UiState, vm: ObdViewModel) {
         }
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(
-                    "M-${mode.code}",
-                    color = accent, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 20.sp,
-                    modifier = Modifier
-                        .border(1.5.dp, accent, RoundedCornerShape(4.dp))
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                )
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(modeTitle(mode)), fontWeight = FontWeight.ExtraBold, fontSize = 28.sp,
-                        color = c.primaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(stringResource(modeSubtitle(mode)), fontSize = 16.sp, color = c.secondaryText,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+                Text(stringResource(modeTitle(mode)), fontWeight = FontWeight.SemiBold, fontSize = 24.sp,
+                    color = c.primaryText, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 if (s.busy) {
                     CircularProgressIndicator(Modifier.size(36.dp), color = TechColors.Blue, strokeWidth = 3.dp)
                 } else if (mode != J1979.Mode.CLEAR_DTC && mode != J1979.Mode.CURRENT_DATA) {
@@ -1014,8 +1010,7 @@ private fun TechCard(modifier: Modifier, accent: Color, content: @Composable () 
 private fun CardCodeRow(code: String, label: String, led: Color? = null) {
     val c = LocalAppColors.current
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(code, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TechColors.Blue)
-        Text(label.uppercase(), fontFamily = FontFamily.Monospace, fontSize = 15.sp, color = c.secondaryText,
+        Text(label, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = c.primaryText,
             modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (led != null) Led(led, 12.dp)
     }

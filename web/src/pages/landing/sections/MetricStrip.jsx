@@ -8,10 +8,10 @@ export default function MetricStrip() {
   const { ref, inView } = useInViewAnimation(0.3)
 
   const METRICS = [
-    { value: '8+',  label: t('landing.metrics.brands'), icon: '🏭' },
-    { value: '6',   label: t('landing.metrics.sessions'), icon: '🔬' },
-    { value: '3',   label: t('landing.metrics.components'), icon: '🔧' },
-    { value: '5',   label: t('landing.metrics.protocols'), icon: '🔌' },
+    { value: '4',   label: t('landing.metrics.labs'), icon: '🔬' },
+    { value: '34',  label: t('landing.metrics.steps'), icon: '🧭' },
+    { value: '240', label: t('landing.metrics.questions'), icon: '📝' },
+    { value: '75',  label: t('landing.metrics.canIds'), icon: '📡' },
   ]
 
   return (
@@ -31,15 +31,15 @@ export default function MetricStrip() {
 
       <motion.div
         ref={ref}
-        className="landing-container"
+        className="landing-container metric-grid"
         initial="hidden"
         animate={inView ? 'visible' : 'hidden'}
         variants={fadeUpStagger}
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+          gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
           gap: 24,
-          alignItems: 'center',
+          alignItems: 'start',
           position: 'relative',
           zIndex: 1,
         }}
@@ -50,6 +50,7 @@ export default function MetricStrip() {
             variants={fadeUpItem}
             whileHover={{ scale: 1.08, y: -4 }}
             transition={{ duration: 0.2 }}
+            className="metric-cell"
             style={{
               borderRight: i < METRICS.length - 1 ? '1px solid rgba(255,255,255,0.1)' : 'none',
               padding: '8px 0',
@@ -72,6 +73,12 @@ export default function MetricStrip() {
           </motion.div>
         ))}
       </motion.div>
+      <style>{`
+        @media (max-width: 767px) {
+          .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; row-gap: 28px !important; }
+          .metric-grid .metric-cell { border-right: none !important; }
+        }
+      `}</style>
     </section>
   )
 }

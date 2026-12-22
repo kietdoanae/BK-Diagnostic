@@ -20,8 +20,11 @@ import TechStack from './sections/TechStack'
 import Team from './sections/Team'
 import Footer from './sections/Footer'
 
+const PAPER = 'var(--paper)'
+const SOFT = 'var(--paper-soft)'
+
 export default function LandingPage() {
-  const [loaded, setLoaded] = useState(false)
+  const [, setLoaded] = useState(false)
   const handleLoadComplete = useCallback(() => setLoaded(true), [])
 
   return (
@@ -34,28 +37,29 @@ export default function LandingPage() {
         <Hero />
         <MetricStrip />
         <CANFrameTicker />
-        <SectionDivider variant="wave" />
         <Context />
-        <SectionDivider variant="curve" />
+        <SectionDivider variant="curve" from={PAPER} to={SOFT} />
         <Architecture />
-        <SectionDivider variant="tilt" />
+        <SectionDivider variant="tilt" from={SOFT} to={PAPER} />
         <HardwarePillar />
-        <SectionDivider variant="wave" flip />
+        <SectionDivider variant="wave" flip from={PAPER} to={SOFT} />
         <MobilePillar />
-        <SectionDivider variant="curve" />
+        <SectionDivider variant="curve" from={SOFT} to={PAPER} />
         <VehicleSupport />
-        <SectionDivider variant="tilt" />
+        {/* Vehicles → Web → Lab đều nền trắng, Lab → UseCase cùng nền xám nhạt: không cần divider */}
         <WebPillar />
-        <SectionDivider variant="wave" flip />
         <LabCatalog />
-        <SectionDivider variant="curve" />
         <UseCase />
-        <SectionDivider variant="wave" flip />
+        <SectionDivider variant="wave" flip from={SOFT} to={PAPER} />
         <TechStack />
-        <SectionDivider variant="curve" flip />
+        <SectionDivider variant="curve" flip from={PAPER} to={SOFT} />
         <Team />
         <Footer />
       </div>
+      <style>{`
+        .landing-root h1, .landing-root h2, .landing-root h3, .landing-root h4 { text-wrap: balance; }
+        .landing-root p, .landing-root li { text-wrap: pretty; }
+      `}</style>
     </MotionConfig>
   )
 }

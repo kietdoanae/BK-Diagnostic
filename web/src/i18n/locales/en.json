@@ -655,253 +655,272 @@
     "nav": {
       "overview": "Overview",
       "architecture": "Architecture",
-      "mobile": "Mobile App",
+      "mobile": "Tablet App",
       "vehicles": "Vehicles",
-      "web": "Web Platform",
-      "lab": "Lab",
-      "team": "Team"
+      "web": "Web Portal",
+      "lab": "Labs",
+      "team": "Author",
+      "openMenu": "Open navigation menu"
     },
     "hero": {
       "badge": "GRADUATION PROJECT · HCMUT · 2026",
-      "title": "Vehicle Diagnostics System\n& CAN bus Training",
-      "desc": "An integrated three-pillar platform — custom CAN hardware, Android cluster-control app,\nand web Lab dashboard — built for teaching the CAN protocol, UDS services and automotive\ndiagnostic workflows to Automotive Engineering students.",
+      "title": "CAN Communication Simulator\nfor Ford Ranger 2019 Body Electronics",
+      "desc": "A CAN interface box, an Android tablet app and a class-management web portal, used with a Ford Ranger 2019 body-electronics bench to teach the CAN bus, OBD-II and diagnostic procedures to Automotive Engineering students.",
       "btnExplore": "Explore Architecture →",
-      "btnLab": "View Lab System",
-      "imgAlt": "CAN bus practice workbench at the Automotive Engineering lab",
-      "imgCaption": ""
+      "btnLab": "View the Labs",
+      "imgAlt": "Ford Ranger 2019 body-electronics bench next to a tablet on the Active Test screen, with the VCI online",
+      "imgCaption": "",
+      "protocolsLabel": "Protocols:"
     },
     "metrics": {
-      "brands": "Car brands\nsupported",
-      "sessions": "Practice\nsessions",
-      "components": "Integrated\ncomponents",
-      "protocols": "Diagnostic\nprotocols"
+      "labs": "Labs\n3–4 h each",
+      "steps": "Guided\npractice steps",
+      "questions": "Quiz\nquestions",
+      "canIds": "CAN IDs\ndecoded"
     },
     "context": {
       "eyebrow": "CONTEXT",
       "title": "Why is this project needed?",
-      "p1": "Commercial vehicle diagnostic devices (Autel, Launch, Bosch ESI…) are expensive\nand closed-source. Automotive Engineering students have limited access to the low-level\nCAN protocol, unable to observe raw data frames or modify\ndecoding algorithms.",
-      "p2": "This project builds an open system for the laboratory: self-designed hardware using\nreadily available components, fully provided source code, accompanied by practice documentation\nfor 4 lab sessions from basic to advanced.",
-      "p3": "The implementation scope is a Ford Ranger 2019 (2.0L Bi-Turbo) body-electronics bench\n(IPC + BCM) as the test subject, using UDS Mode 22 with Ford-specific DIDs. OBD-II is\nprogrammed in the app but not yet tested on a real engine ECU; it can support other\ncourses or be developed further.",
-      "imgAlt": "Context diagram: Problem → Solution → Goal",
-      "imgCaption": ""
+      "p1": "Commercial diagnostic tools (Autel, Launch, Bosch ESI…) are expensive and closed-source. Automotive Engineering students rarely get to work with the CAN protocol at a low level, and cannot observe raw frames or change the decoding logic.",
+      "p2": "This project turns the lab's Ford Ranger cluster bench, inherited from an earlier graduation project, into an open teaching station: a CAN interface box built from common modules, an Android app that shows every raw frame, and a class-management web portal, with documentation for 4 labs from basic to advanced.",
+      "p3": "The test subject is a Ford Ranger 2019 (PX III) body-electronics bench: instrument cluster, BCM and ignition key. From 124,608 logged frames, 75 CAN IDs were identified and collected in a CAN database. OBD-II Diagnostics (SAE J1979) is built into the app and runs against a simulated DEMO ECU, because the bench has no engine ECU.",
+      "flow": {
+        "problem": {
+          "title": "Problem",
+          "desc": "Commercial scan tools are costly and closed"
+        },
+        "solution": {
+          "title": "Solution",
+          "desc": "Open bench, tablet app and web portal"
+        },
+        "goal": {
+          "title": "Goal",
+          "desc": "Hands-on CAN and diagnostics for students"
+        }
+      }
     },
     "architecture": {
       "eyebrow": "ARCHITECTURE",
-      "title": "Three Integrated Pillars",
-      "sub": "Hardware for measurement, mobile app for display, web platform for administration — connected via CAN, USB, and HTTPS.",
+      "title": "Three Parts of the System",
+      "sub": "The interface box connects to the bench, the tablet app runs the practice, and the web portal manages classes, linked over CAN, USB and HTTPS.",
       "pillars": {
         "hardware": {
           "title": "HARDWARE",
-          "tech": "STM32F103 + MCP2515 + CP2102",
-          "desc": "Read & decode CAN frames from ECU"
+          "tech": "STM32F103 · MCP2515 · CP2102",
+          "desc": "Bridges the bench CAN bus to the tablet over USB"
         },
         "mobile": {
-          "title": "MOBILE APP",
-          "tech": "Android Kotlin · Jetpack Compose",
-          "desc": "Active Test, gauge control, Lab mode"
+          "title": "TABLET APP",
+          "tech": "Kotlin · Jetpack Compose",
+          "desc": "CAN Monitor, Active Test, OBD-II Diagnostics and LAB station mode"
         },
         "web": {
-          "title": "WEB PLATFORM",
-          "tech": "React + Supabase · Ant Design 5",
-          "desc": "User management and Lab system for instructors"
+          "title": "WEB PORTAL",
+          "tech": "React · Ant Design 6 · Supabase",
+          "desc": "Classes, live lab monitoring, grading and question bank"
         }
       }
     },
     "hardware": {
-      "eyebrow": "PILLAR 1 · HARDWARE",
-      "title": "Custom CAN bus Interface Board",
-      "sub": "CAN ↔ USB converter with binary data frames and checksum validation (CAN 500 kbps, UART 460800 8N1).",
+      "eyebrow": "PART 1 · INTERFACE BOX",
+      "title": "CAN Interface Box (VCI)",
+      "sub": "Bridges the bench's high-speed CAN bus (500 kbps) to the tablet over USB, using a binary UART protocol with an XOR checksum at 460800 bps.",
+      "imgAlt": "3D model of the BK VCI interface box with the MCP2515 + TJA1050, STM32F103 and CP2102 modules",
+      "imgCaption": "3D model from the wiring viewer in the web portal",
       "componentsTitle": "Components",
       "components": [
-        "STM32F103C8T6 — Cortex-M3 MCU, 72 MHz, 64 KB Flash",
-        "MCP2515 — CAN 2.0B module with integrated transceiver, SPI interface",
-        "CP2102 — Silicon Labs USB-UART bridge, Android drivers included",
-        "Power supply — 12 V DC → 5 V (LM7805) → 3.3 V (AMS1117)"
+        "STM32F103 (Blue Pill) — Cortex-M3 gateway MCU, reads the MCP2515 over SPI",
+        "MCP2515 + TJA1050 module — CAN 2.0 controller and transceiver, 8.000 MHz crystal",
+        "CP2102 — USB-UART bridge to the tablet's USB OTG port",
+        "Ford Ranger bench — instrument cluster (IPC), BCM and ignition key on one panel"
       ],
       "specsTitle": "Technical Specifications",
       "specs": {
-        "canBaudrate": "CAN baudrate",
-        "canBaudrateVal": "500 kbps (MCP2515, 8.000 MHz crystal)",
-        "uartBaud": "UART baud",
-        "uartBaudVal": "460800 8N1",
-        "frameProtocol": "Frame protocol",
-        "frameProtocolVal": "[0xAA][TYPE][LEN][PAYLOAD][XOR][0x55]",
-        "powerIn": "Power input",
-        "powerInVal": "12 V DC (cigarette lighter / OBD-II pin 16)",
-        "currentDraw": "Current draw",
-        "currentDrawVal": "~120 mA active, ~25 mA idle",
-        "pcbSize": "PCB dimensions",
-        "pcbSizeVal": "50 × 40 × 18 mm (with 3D-printed case)"
+        "canBus": "CAN bus",
+        "canBusVal": "500 kbps, 11-bit IDs (CAN 2.0A)",
+        "uart": "UART link",
+        "uartVal": "460800 bps, 8N1 via CP2102",
+        "frameFormat": "Frame format",
+        "frameFormatVal": "[0xAA][TYPE][LEN][PAYLOAD][XOR][0x55]",
+        "power": "Power",
+        "powerVal": "5 V from the tablet's USB OTG port",
+        "termination": "Termination",
+        "terminationVal": "2 × 120 Ω (one in the bench box, one on the MCP2515 module)",
+        "frameTypes": "Frame types",
+        "frameTypesVal": "TX 0x10 send · 0x20 baud · 0x21 filter · 0x30 ping — RX 0x01 frame · 0x02 ACK · 0x03 error · 0x04 status"
       },
       "uartTitle": "UART Data Frame",
       "uartCode": "[0xAA] [TYPE] [LEN]\n[PAYLOAD…] [XOR] [0x55]",
-      "uartDesc": "XOR checksum across the PAYLOAD ensures transmission error detection. Fixed SOF/EOF\n(0xAA / 0x55) allows quick re-synchronization on frame loss.",
+      "uartDesc": "The checksum is the XOR of TYPE, LEN and PAYLOAD; fixed start and end bytes (0xAA / 0x55) let the app resynchronize after a lost byte. A frame carrying one CAN frame always has 13 payload bytes: 4-byte ID, DLC and 8 data bytes.",
       "protocolsTitle": "Supported Protocols",
       "protocols": [
-        "OBD-II Mode 01 — Live data (ISO 15765-4 standard) — programmed, not yet tested on a real engine ECU",
-        "OBD-II Mode 03/04 — Read / clear DTC fault codes — programmed, not yet tested on a real engine ECU",
-        "UDS ISO 14229 — Diagnostic & Communication Management",
-        "Ford UDS Mode 22 — Read Data By Identifier (proprietary DIDs)",
-        "ISO-TP 15765-2 — Payload transmission >8 bytes over CAN"
-      ],
-      "imgAlt": "CAN bus interface PCB, 50×40 mm",
-      "imgCaption": ""
+        "CAN 2.0A — 11-bit IDs on the 500 kbps high-speed bus (ISO 11898)",
+        "OBD-II SAE J1979 — Modes 01, 02, 03, 04, 07, 09 and 0A (with a simulated DEMO ECU)",
+        "ISO-TP (ISO 15765-2) — multi-frame responses with Flow Control",
+        "Ford Ranger body CAN — 75 IDs identified from bench logs",
+        "Bus error reports — error-passive, bus-off and RX overflow sent to the app"
+      ]
     },
     "mobile": {
-      "eyebrow": "PILLAR 2 · MOBILE APP",
-      "title": "Android Diagnostic & Learning App",
-      "sub": "Talks to the CAN board over USB-OTG. Active Test directly drives a real instrument cluster, logs data, and runs guided Lab sessions for the classroom.",
+      "eyebrow": "PART 2 · TABLET APP",
+      "title": "Tablet App for Diagnostics and Lab Work",
+      "sub": "Runs on an Android tablet connected to the VCI over USB OTG. The home screen holds CAN Monitor, Active Test, OBD-II Diagnostics and LAB, a station mode that guides each group through a lab.",
       "activeTestSpotlight": {
-        "badge": "FLAGSHIP FEATURE",
-        "title": "Active Test — Drive a real Ford Ranger cluster",
-        "desc": "Tap a warning lamp on a photoreal cluster image — the actual lamp lights up. Drag the RPM/Speed sliders — the real needles follow, with 0.01 km/h resolution.",
+        "badge": "CLUSTER CONTROL",
+        "title": "Active Test — drive a real Ford Ranger cluster",
+        "desc": "Tap a warning lamp on the photo-real cluster and the real lamp on the bench lights up. Drag the RPM, speed and coolant sliders and the real needles follow.",
         "stats": [
           {
-            "value": "14",
-            "label": "CAN warning lamps"
+            "value": "19",
+            "label": "Lamps & doors mapped to CAN"
           },
           {
-            "value": "2",
-            "label": "Live gauges"
+            "value": "3",
+            "label": "Gauges: RPM, speed, coolant"
           },
           {
             "value": "0.01",
-            "label": "km/h resolution"
+            "label": "km/h speed resolution"
           },
           {
-            "value": "100ms",
-            "label": "Stream interval"
+            "value": "22",
+            "label": "Wake-up frames"
           }
         ],
         "highlights": [
-          "Automatic wake-up sequence on USB connect (frame 0x3B3)",
-          "Template-based encoding — adding a new vehicle is a JSON edit",
-          "Every TX/RX frame is logged into the Raw Frame Monitor"
+          "A wake-up sequence (0x3B3, 0x42C, 0x447…) brings the cluster to life",
+          "Vehicle frames live in a JSON file — a newly decoded signal needs no code change",
+          "Lamps repeat every 10 ms and gauges every 100 ms; every sent frame shows up in the Raw Monitor"
         ]
       },
       "featuresTitle": "Key Features",
       "features": [
         {
-          "icon": "🎯",
-          "title": "Active Test",
-          "desc": "14 warning lamps + 2 live gauges on Ford Ranger. CAN frames sourced from a JSON map."
-        },
-        {
           "icon": "📡",
-          "title": "Raw CAN Monitor",
-          "desc": "Unified TX + RX log with timestamps, hex bytes and OBD-II / UDS decoding. Filter + CSV export."
+          "title": "CAN Monitor (Raw Monitor)",
+          "desc": "Each frame with time, TX/RX direction, ID, hex data, period and decoding. Filter, pause and export to CSV; keeps the last 50,000 frames."
         },
         {
-          "icon": "📈",
-          "title": "Data Logger",
-          "desc": "Capture a CAN session to CSV for offline analysis after a test run."
+          "icon": "🧩",
+          "title": "CAN Composer",
+          "desc": "Enter an ID, data and DLC, then send once or repeat at a set period (default 500 ms) to test a decoding idea."
         },
         {
-          "icon": "🔧",
-          "title": "Actuator Test",
-          "desc": "Activate actuators (EGR valve, fuel pump, electric fan…) via UDS Mode 31."
+          "icon": "🩺",
+          "title": "OBD-II Diagnostics",
+          "desc": "ECU and VIN, live data with MIL and readiness, freeze frame, stored / pending / permanent DTCs and DTC clearing per SAE J1979 (runs against a simulated DEMO ECU, since the bench has no engine ECU)."
+        },
+        {
+          "icon": "🧪",
+          "title": "LAB station",
+          "desc": "One shared tablet per bench: students tap their name, confirm with the last 3 digits of their student ID, then take quizzes and record evidence."
         }
       ],
-      "labTitle": "Lab Mode — Learning Mode",
-      "labDesc": "When an instructor activates a session, the app automatically switches to Lab mode. Students\nlog in with their Student ID, take the pre-quiz, follow step-by-step instructions, then complete\nthe post-lab. All CAN operations are recorded as evidence and sent in real-time to the instructor\ndashboard. PDF reports are auto-generated at the end of the session.",
+      "screens": [
+        {
+          "title": "Active Test"
+        },
+        {
+          "title": "Gauge control"
+        },
+        {
+          "title": "LAB station — group board"
+        },
+        {
+          "title": "Pre-lab quiz"
+        }
+      ],
+      "labTitle": "LAB Mode — Practice Station",
+      "labDesc": "The instructor starts a lab for the bench from the web portal. On the tablet, students take the pre-lab quiz, then each group works through the steps; a step is only done once its evidence (a raw-frame recording, Active Test commands or an in-app screenshot) has been captured. Results go to the server through an offline queue, so a Wi-Fi drop does not stop the lab.",
       "labSteps": [
         {
           "num": "1",
-          "label": "Pre-quiz",
-          "sub": "10 questions, 5 min"
+          "label": "Pre-lab quiz",
+          "sub": "10 random questions"
         },
         {
           "num": "2",
           "label": "Practice",
-          "sub": "15-30 min"
+          "sub": "steps with evidence"
         },
         {
           "num": "3",
-          "label": "Post-lab",
-          "sub": "5 questions, 3 min"
+          "label": "Post-lab quiz",
+          "sub": "10 random questions"
         },
         {
           "num": "4",
-          "label": "PDF Report",
-          "sub": "auto-generated"
+          "label": "Group report",
+          "sub": "4–5 questions per lab"
         }
-      ],
-      "screensCaption": ""
+      ]
     },
     "webPillar": {
-      "eyebrow": "PILLAR 3 · WEB PLATFORM",
-      "title": "Administration & Online Learning Portal",
-      "sub": "Web app for instructors to organize sessions, track progress, and export reports; for admins to manage users, activity logs, and CSV files exported from devices.",
+      "eyebrow": "PART 3 · WEB PORTAL",
+      "title": "Class Management Web Portal",
+      "sub": "Instructors work class by class: students and groups, starting labs on the bench, live monitoring and grading. Debug tools sit in a separate admin-only area.",
+      "imgAlt": "Instructor portal: the Labs tab of a class with a lab running on the bench",
+      "imgCaption": "",
       "forTeacherLabel": "FOR INSTRUCTORS",
       "forTeacher": [
-        "Create Labs & Sessions — Configure lessons, open sessions for classes",
-        "Manage student groups — Create groups, assign students",
-        "Real-time monitoring — View student evidence during lessons",
-        "Review submissions — Grade pre/post-quizzes",
-        "Download PDF reports — Export end-of-session reports"
+        "Classes — add students or import them from Excel, split into groups automatically",
+        "Labs — start a lab on the bench and switch the pre/post-lab quiz on or off",
+        "Live view — each group's current step, evidence and quiz results in real time",
+        "Grading — review evidence and report answers, export Excel, download the group PDF report",
+        "Lab library & question bank — Markdown steps, evidence rules, Excel import/export"
       ],
       "forAdminLabel": "FOR ADMINS",
       "forAdmin": [
-        "User management — Create/lock accounts, assign roles",
-        "Activity Logs live — Stream login and CAN operation logs",
-        "CSV Exports archive — Download CAN log files uploaded by the app",
-        "Wiring diagram — Reference wiring schematic"
+        "User management — create accounts and assign roles",
+        "Activity log — app and web events for troubleshooting",
+        "CAN exports — CSV files recorded on the bench",
+        "Wiring diagram — interactive 2D / 3D bench wiring"
       ],
       "tabs": [
         {
-          "key": "labs",
-          "label": "Labs"
+          "key": "live",
+          "label": "Live view"
         },
         {
-          "key": "groups",
-          "label": "Groups"
+          "key": "classes",
+          "label": "Classes"
         },
         {
-          "key": "sessions",
-          "label": "Sessions"
+          "key": "grading",
+          "label": "Grading"
         },
         {
-          "key": "exports",
-          "label": "Exports"
+          "key": "library",
+          "label": "Lab library"
         },
         {
-          "key": "logs",
-          "label": "Logs"
+          "key": "questions",
+          "label": "Question bank"
         }
-      ],
-      "imgAlt": "Admin Dashboard, session management tab",
-      "imgCaption": ""
+      ]
     },
     "vehicles": {
       "eyebrow": "VEHICLE SUPPORT",
       "title": "Per-vehicle CAN frame maps",
-      "sub": "CAN frame maps (warning lamps, gauge encoding, wake-up sequence) live in a separate JSON file per vehicle. Adding a new vehicle is a JSON edit — no rebuild required.",
+      "sub": "Lamp frames, gauge formulas and the wake-up sequence of each vehicle live in a separate JSON file. A newly decoded signal is a JSON edit — no app code changes.",
       "ready": {
-        "label": "SHIPPED",
+        "label": "SUPPORTED",
         "brand": "Ford",
-        "model": "Ranger 2.0L Bi-Turbo",
-        "year": "2019 (PXIII)",
+        "model": "Ranger 2019 (PX III)",
         "tags": [
-          "14 warning lamps",
+          "19 lamps & doors",
           "RPM 0x204 · Speed 0x202",
-          "Wake-up 0x3B3",
-          "UDS Mode 22"
-        ]
+          "Coolant 0x156",
+          "Wake-up 0x3B3"
+        ],
+        "sub": "Body-electronics bench: IPC · BCM"
       },
-      "roadmapLabel": "ROADMAP",
-      "roadmap": [
-        "Toyota Vios",
-        "Hyundai Accent",
-        "VinFast Fadil",
-        "Kia Cerato",
-        "Mazda 3",
-        "Honda City"
-      ]
+      "moreNote": "Vehicle configs are JSON files, so other models can be added."
     },
     "labCatalog": {
-      "eyebrow": "TR4021 CURRICULUM",
-      "title": "Four 3–4 hour labs",
-      "sub": "A standardized teaching path for TR4021 — Automotive Diagnostics and Maintenance Engineering. Every lab ships with a pre-quiz, guided practice, post-lab, and an auto-generated PDF report.",
+      "eyebrow": "LABS",
+      "title": "Four Labs Written for TR4021",
+      "sub": "TR4021 is the Automotive Diagnostics and Maintenance Engineering course. Each lab runs 3–4 hours and includes a pre-lab quiz, guided practice with evidence, a post-lab quiz and group report questions.",
       "items": [
         {
           "code": "LAB-01",
@@ -919,83 +938,84 @@
           "code": "LAB-03",
           "title": "Gauge testing & calibration",
           "level": 3,
-          "desc": "FLAGSHIP. RPM / speed / temperature transfer functions, calibration tables, error analysis against UN ECE R39."
+          "desc": "RPM / speed / temperature transfer functions, calibration tables and error analysis against UN ECE R39."
         },
         {
           "code": "LAB-04",
           "title": "Diagnostic procedure & fault finding",
           "level": 4,
-          "desc": "Capstone. 5-step procedure, 3 guided faults and 2 drawn cases set by the instructor; diagnostic flowchart, baseline comparison."
+          "desc": "5-step diagnostic procedure, 3 guided faults and 2 randomly drawn cases set by the instructor; diagnostic flowchart and baseline comparison."
         }
       ],
-      "levelLabel": "Difficulty"
+      "levelLabel": "Difficulty",
+      "badgeCapstone": "CAPSTONE"
     },
     "useCase": {
-      "eyebrow": "USE CASE",
+      "eyebrow": "WORKFLOW",
       "title": "How a Class Session Works",
-      "sub": "A standardized 6-step process, from when the instructor opens a session to when the PDF report is saved in the system.",
+      "sub": "Six steps, from starting a lab on the bench to the final grade table.",
       "steps": [
         {
-          "num": 1,
+          "num": "1",
           "icon": "👨‍🏫",
-          "title": "INSTRUCTOR CREATES SESSION",
-          "desc": "Instructor selects a Lab, opens a new session, and the system generates a 6-character code."
+          "title": "INSTRUCTOR STARTS THE LAB",
+          "desc": "From the class page, the instructor starts a lab on the bench and sets the quiz pass mark."
         },
         {
-          "num": 2,
+          "num": "2",
           "icon": "🎓",
-          "title": "STUDENT JOINS",
-          "desc": "Student enters the session code on the app/web using their Student ID account."
+          "title": "STUDENTS CHECK IN",
+          "desc": "At the shared tablet, each student taps their name and confirms with the last 3 digits of their student ID."
         },
         {
-          "num": 3,
+          "num": "3",
           "icon": "📝",
-          "title": "PRE-QUIZ",
-          "desc": "10 multiple-choice questions testing prerequisite knowledge (5 minutes)."
+          "title": "PRE-LAB QUIZ",
+          "desc": "10 questions drawn at random; students below the pass mark can retry while attempts remain."
         },
         {
-          "num": 4,
+          "num": "4",
           "icon": "🔧",
           "title": "PRACTICE",
-          "desc": "Connect USB cable → board → vehicle. Follow step-by-step instructions, evidence sent in real-time to dashboard."
+          "desc": "Groups work through the steps on the bench; a step needs its evidence before it can be marked done."
         },
         {
-          "num": 5,
+          "num": "5",
           "icon": "✅",
-          "title": "POST-LAB",
-          "desc": "5 review questions after the session (3 minutes)."
+          "title": "POST-LAB & REPORT",
+          "desc": "Post-lab quiz, then the group answers the report questions on the tablet."
         },
         {
-          "num": 6,
+          "num": "6",
           "icon": "📄",
-          "title": "PDF REPORT",
-          "desc": "System generates a report with pre/post scores, evidence, digital signature. Saved to \"My Reports\" and instructor's DB."
+          "title": "GRADING",
+          "desc": "The instructor reviews evidence, enters report scores, exports Excel and downloads the group PDF report."
         }
       ]
     },
     "techStack": {
       "eyebrow": "TECH STACK",
       "title": "Technologies Used",
-      "sub": "Technology choices prioritize open source, large community, and suitability for educational environments.",
+      "sub": "Common hardware modules that are easy to buy and replace; open-source libraries for the software.",
       "clusters": [
         {
           "icon": "⚡",
           "title": "HARDWARE",
           "items": [
             "STM32 HAL · C language",
-            "MCP2515 CAN module",
-            "CAN ISO 11898-1",
+            "MCP2515 + TJA1050",
+            "CAN 2.0A · ISO 11898",
             "STM32CubeIDE"
           ]
         },
         {
           "icon": "📱",
-          "title": "MOBILE",
+          "title": "APP",
           "items": [
             "Kotlin 2.2 · Coroutines",
             "Jetpack Compose · Material 3",
             "usb-serial-for-android",
-            "Supabase Auth + Realtime"
+            "Supabase client · offline queue"
           ]
         },
         {
@@ -1004,54 +1024,46 @@
           "items": [
             "React 19 + Vite 8",
             "Ant Design 6",
-            "Framer Motion 11",
-            "React Router 7"
+            "React Router 7 · i18next",
+            "Deployed on Vercel"
           ]
         },
         {
           "icon": "☁️",
           "title": "BACKEND",
           "items": [
-            "Supabase Postgres",
-            "Row-Level Security (RLS)",
-            "Storage + Edge Functions",
-            "PostgREST + Realtime"
+            "Supabase Postgres · 18 tables",
+            "Row-Level Security · 26 policies",
+            "34 SQL functions (RPC)",
+            "Storage + Realtime"
           ]
         }
       ]
     },
     "team": {
-      "eyebrow": "TEAM",
-      "title": "Project Team",
-      "sub": "Graduation project academic year 2025–2026, Department of Automotive Engineering, Faculty of Transportation Engineering, Ho Chi Minh City University of Technology.",
+      "eyebrow": "PEOPLE",
+      "title": "Author & Advisor",
+      "sub": "Graduation project, academic year 2025–2026, Department of Automotive Engineering, Faculty of Transportation Engineering, Ho Chi Minh City University of Technology.",
       "members": [
         {
           "name": "Đoàn Anh Kiệt",
           "mssv": "2211716",
-          "role": "Team Leader",
-          "work": "Mobile App · UART Protocol"
-        },
-        {
-          "name": "Trần Phan Duy",
-          "mssv": "22xxxxxx",
-          "role": "Member",
-          "work": "Hardware · STM32 Firmware"
-        },
-        {
-          "name": "Trương Việt Hoàng",
-          "mssv": "22xxxxxx",
-          "role": "Member",
-          "work": "OBD2 Protocol · System Testing"
+          "role": "Author",
+          "work": "CAN decoding · Android app · Web portal · Lab content"
         }
       ],
       "mssvLabel": "Student ID",
-      "advisorLabel": "🎓 Academic Advisor",
-      "advisorName": "MEng. Phạm Trần Đăng Quang",
-      "advisorAffiliation": "Dept. of Automotive Engineering · Faculty of Transportation Engineering · Ho Chi Minh City University of Technology, VNU-HCM"
+      "advisorLabel": "Academic Advisor",
+      "advisorName": "M.Eng. Phạm Trần Đăng Quang",
+      "advisorAffiliation": "Dept. of Automotive Engineering · Faculty of Transportation Engineering · Ho Chi Minh City University of Technology, VNU-HCM",
+      "prior": {
+        "role": "Previous project authors",
+        "text": "Builds on the graduation project of Trần Phan Duy and Trương Việt Hoàng (the instrument-cluster bench and the first app version)."
+      }
     },
     "pipeline": {
       "caption": "",
-      "ariaLabel": "System data path: vehicle CAN bus, MCP2515, STM32, CP2102, Android app, cloud",
+      "ariaLabel": "System data path: bench CAN bus, MCP2515, STM32, CP2102, Android app, cloud",
       "eyebrow": "System data path",
       "legendRx": "RX · bus → cloud",
       "legendTx": "TX · app → bus",
@@ -1059,14 +1071,14 @@
       "frameLabel": "UART frame:",
       "nodes": {
         "vehicle": {
-          "name": "Vehicle ECUs",
-          "role": "Ford Ranger (PX III)",
-          "desc": "The instrument cluster (IPC, 0x720) and body control module (BCM, 0x7A0) exchange frames on the vehicle's high-speed CAN bus at 500 kbps."
+          "name": "Bench ECUs",
+          "role": "Ford Ranger 2019",
+          "desc": "The IPC and BCM exchange broadcast frames on the 500 kbps CAN bus; diagnostic addresses: IPC 0x720, BCM 0x7A0."
         },
         "can": {
           "name": "MCP2515",
           "role": "CAN controller",
-          "desc": "TJA1050 transceiver converts CAN_H/CAN_L to logic levels; the MCP2515 handles bit timing (8 MHz crystal), mask/filter and RX/TX buffers."
+          "desc": "The TJA1050 transceiver converts CAN_H/CAN_L to logic levels; the MCP2515 handles bit timing (8.000 MHz crystal), mask/filter and RX/TX buffers."
         },
         "mcu": {
           "name": "STM32F103",
@@ -1081,7 +1093,7 @@
         "app": {
           "name": "Tablet app",
           "role": "Android · USB OTG",
-          "desc": "Decodes frames in real time: live dashboard, DTC reading, raw monitor, and sending test frames back onto the bus."
+          "desc": "Decodes frames in real time: live dashboard, DTC reading (DEMO ECU), raw frame monitor, and sending test frames back onto the bus."
         },
         "cloud": {
           "name": "Cloud & Web",
@@ -1091,7 +1103,7 @@
       }
     },
     "footer": {
-      "description": "Vehicle diagnostics system and CAN bus training.\nAutomotive Engineering graduation project.",
+      "description": "CAN communication simulator for Ford Ranger 2019 body electronics.\nAutomotive Engineering graduation project.",
       "navLabel": "Navigation",
       "navLinks": [
         {
@@ -1104,33 +1116,39 @@
         },
         {
           "href": "#mobile",
-          "label": "Mobile App"
+          "label": "Tablet App"
+        },
+        {
+          "href": "#vehicles",
+          "label": "Vehicles"
         },
         {
           "href": "#web",
-          "label": "Web Platform"
+          "label": "Web Portal"
         },
         {
           "href": "#lab",
-          "label": "Lab System"
+          "label": "Labs"
         },
         {
           "href": "#team",
-          "label": "Team"
+          "label": "Author"
         }
       ],
       "linksLabel": "Links",
       "linkLogin": "Sign In",
-      "linkDocs": "Technical Documentation",
-      "linkSource": "Source Code",
-      "linkContact": "Contact",
       "schoolLabel": "University",
       "schoolName": "HCMC University of Technology",
       "facultyName": "Faculty of Transportation Engineering",
       "deptName": "Dept. of Automotive Engineering",
-      "copyright": "© 2026 BK Diagnostic · Graduation Project · HCMUT, VNU-HCM · Faculty of Transportation Engineering"
+      "copyright": "© 2026 BK Diagnostic · Graduation Project · HCMUT, VNU-HCM · Faculty of Transportation Engineering",
+      "linkLabs": "Lab catalog",
+      "linkWorkflow": "Class workflow"
     },
-    "imagePending": "Image coming soon"
+    "imagePending": "Image coming soon",
+    "loader": {
+      "tagline": "CAN Communication Simulator"
+    }
   },
   "lab3": {
     "tab": {

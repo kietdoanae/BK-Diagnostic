@@ -11,7 +11,9 @@ import android.os.Build
 import com.example.bkdiagnostic.ActivityLogger
 import com.hoho.android.usbserial.driver.UsbSerialPort
 import com.hoho.android.usbserial.driver.UsbSerialProber
+import android.content.pm.ApplicationInfo
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -127,7 +129,7 @@ class UsbSerialManager private constructor(private val context: Context) {
             } else {
                 ActivityLogger.event("usb", "USB_PERMISSION_DENIED",
                     mapOf("vid" to device?.vendorId, "pid" to device?.productId), ActivityLogger.Level.WARN)
-                _state.value = ConnectionState.Error("Quyền truy cập USB bị từ chối.")
+                _state.value = ConnectionState.Error("USB permission denied.")
             }
         }
     }
@@ -140,12 +142,13 @@ class UsbSerialManager private constructor(private val context: Context) {
      * Nếu không tìm thấy thiết bị tương thích → [ConnectionState.Error].
      */
     fun connect(baudRate: Int = preferredBaudRate, canBaudKbps: Int = preferredCanKbps) {
+        if (simEnabled()) { startSim(); return }
         _state.value = ConnectionState.Searching
 
         val drivers = UsbSerialProber.getDefaultProber().findAllDrivers(usbManager)
         if (drivers.isEmpty()) {
             ActivityLogger.event("usb", "USB_NOT_FOUND", level = ActivityLogger.Level.WARN)
-            _state.value = ConnectionState.Error("Không tìm thấy thiết bị USB Serial (CP2102).")
+            _state.value = ConnectionState.Error("VCI not found. Check the USB OTG cable.")
             return
         }
 
@@ -171,6 +174,7 @@ class UsbSerialManager private constructor(private val context: Context) {
     /** Ngắt kết nối và dọn dẹp */
     fun disconnect() {
         ActivityLogger.event("usb", "USB_DISCONNECT", mapOf("was_connected" to isConnected))
+        simJob?.cancel(); simJob = null
         runCatching { serialPort?.close() }
         serialPort = null
         parser.reset()
@@ -189,6 +193,11 @@ class UsbSerialManager private constructor(private val context: Context) {
      * interleaving giữa gauge stream / active test / DTC request.
      */
     suspend fun sendFrame(frame: CanFrame) = withContext(Dispatchers.IO) {
+        if (isSimulated) {
+            delay(2)
+            _rawFrames.emit(ParsedFrame(FrameProtocol.TYPE_ACK, byteArrayOf(FrameProtocol.CMD_SEND_CAN)))
+            return@withContext
+        }
         val bytes = FrameProtocol.encodeSendCan(frame)
         writeMutex.withLock {
             runCatching { serialPort?.write(bytes, 200) }
@@ -197,6 +206,7 @@ class UsbSerialManager private constructor(private val context: Context) {
 
     /** Gửi lệnh đặt tốc độ CAN bus cho STM32 (gọi trước khi bắt đầu chẩn đoán) */
     suspend fun setCanBaud(baudKbps: Int) = withContext(Dispatchers.IO) {
+        if (isSimulated) return@withContext
         val bytes = FrameProtocol.encodeSetBaud(baudKbps)
         writeMutex.withLock {
             runCatching { serialPort?.write(bytes, 200) }
@@ -234,6 +244,10 @@ class UsbSerialManager private constructor(private val context: Context) {
      */
     suspend fun setCanFilter(id: Int, mask: Int, timeoutMs: Long = 500): FilterResult =
         withContext(Dispatchers.IO) {
+            if (isSimulated) {
+                _canFilter.value = if ((mask and 0x7FF) == 0) null else (id and 0x7FF) to (mask and 0x7FF)
+                return@withContext FilterResult.APPLIED
+            }
             val port = serialPort ?: return@withContext FilterResult.NOT_CONNECTED
             val bytes = FrameProtocol.encodeSetFilter(id, mask)
             val result = withTimeoutOrNull(timeoutMs) {
@@ -286,10 +300,10 @@ class UsbSerialManager private constructor(private val context: Context) {
             runCatching {
                 val drivers = UsbSerialProber.getDefaultProber().findAllDrivers(usbManager)
                 val driver = drivers.firstOrNull { it.device == device }
-                    ?: throw Exception("Không tìm thấy driver cho thiết bị.")
+                    ?: throw Exception("No driver for this USB device.")
 
                 val connection = usbManager.openDevice(driver.device)
-                    ?: throw Exception("Không mở được kết nối USB.")
+                    ?: throw Exception("Cannot open the USB connection.")
 
                 val port = driver.ports[0]
                 port.open(connection)
@@ -325,7 +339,7 @@ class UsbSerialManager private constructor(private val context: Context) {
             }.onFailure { e ->
                 ActivityLogger.error("usb", "USB_CONNECT_FAILED", e,
                     mapOf("vid" to device.vendorId, "pid" to device.productId))
-                _state.value = ConnectionState.Error(e.message ?: "Lỗi kết nối USB.")
+                _state.value = ConnectionState.Error(e.message ?: "USB connection error.")
             }
         }
     }
@@ -372,6 +386,55 @@ class UsbSerialManager private constructor(private val context: Context) {
                 logFirmwareError(pf.payload.firstOrNull()?.toInt()?.and(0xFF) ?: -1)
             }
             // ACK and STATUS: handled by rawFrames subscribers
+        }
+    }
+
+    // ── VCI giả lập, chỉ có ở bản debug ─────────────────────────────────────
+    // Dùng để chụp ảnh tài liệu khi không có bench. Bật/tắt bằng adb:
+    //   adb shell run-as com.example.bkdiagnostic touch files/sim_vci
+    //   adb shell run-as com.example.bkdiagnostic rm files/sim_vci
+    // Phát lại khung RX thật ghi trên bench (src/debug/assets/sim/bench_capture.csv) đúng nhịp thời gian,
+    // lặp vòng; mỗi lệnh gửi nhận ACK như firmware thật. Bản release không có tệp này nên không bật được.
+    private var simJob: Job? = null
+    val isSimulated get() = simJob?.isActive == true
+
+    private fun simEnabled(): Boolean {
+        val debuggable = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        return debuggable && java.io.File(context.filesDir, "sim_vci").exists()
+    }
+
+    private fun startSim() {
+        if (isSimulated) return
+        val lines = runCatching {
+            context.assets.open("sim/bench_capture.csv").bufferedReader().readLines()
+        }.getOrNull()?.filter { it.isNotBlank() && !it.startsWith("#") }
+        if (lines.isNullOrEmpty()) {
+            _state.value = ConnectionState.Error("Simulated VCI: capture file missing.")
+            return
+        }
+        val frames = lines.map { ln ->
+            val (dt, id, hex) = ln.split(",")
+            val data = ByteArray(8)
+            val n = hex.length / 2
+            for (i in 0 until n) data[i] = hex.substring(2 * i, 2 * i + 2).toInt(16).toByte()
+            Triple(dt.toLong(), id.toInt(16), n to data)
+        }
+        _state.value = ConnectionState.Connected("Simulated VCI", preferredBaudRate)
+        ActivityLogger.event("usb", "USB_SIM_START", mapOf("frames" to frames.size))
+        simJob = scope.launch {
+            while (isActive) {
+                for ((dt, id, d) in frames) {
+                    if (!isActive) break
+                    if (dt > 0) delay(dt)
+                    val f = _canFilter.value
+                    if (f != null && (id and f.second) != (f.first and f.second)) continue
+                    val payload = ByteArray(13)
+                    payload[0] = (id ushr 24).toByte(); payload[1] = (id ushr 16).toByte()
+                    payload[2] = (id ushr 8).toByte(); payload[3] = id.toByte()
+                    payload[4] = d.first.toByte(); d.second.copyInto(payload, 5)
+                    handleParsedFrame(ParsedFrame(FrameProtocol.TYPE_CAN_RX, payload))
+                }
+            }
         }
     }
 

@@ -54,9 +54,8 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     override fun attachBaseContext(newBase: Context) {
-        val lang = newBase
-            .getSharedPreferences("bk_settings", Context.MODE_PRIVATE)
-            .getString("language", "en") ?: "en"
+        // Giao diện thống nhất một ngôn ngữ (tiếng Anh); nội dung bài học từ máy chủ vẫn là tiếng Việt.
+        val lang = "en"
         val locale = java.util.Locale.forLanguageTag(lang)
         java.util.Locale.setDefault(locale)
         val config = Configuration(newBase.resources.configuration)
@@ -197,6 +196,7 @@ class MainActivity : ComponentActivity() {
                         }
                         composable("main") {
                             DashboardScreen(
+                                authViewModel = authViewModel,
                                 onLogout = {
                                     navController.navigate("login") {
                                         popUpTo(0) { inclusive = true }
@@ -205,11 +205,13 @@ class MainActivity : ComponentActivity() {
                                 onDiagnosticsClick = {
                                     navController.navigate("brand_selection")
                                 },
+                                // Hiện chỉ có một xe (Ford Ranger 2019 trên bench) nên vào thẳng công cụ,
+                                // bỏ qua màn chọn hãng/dòng xe. Thêm xe thì đổi lại thành brand_selection.
                                 onCanMonitorClick = {
-                                    navController.navigate("brand_selection?view=RAW_MONITOR")
+                                    navController.navigate("diagnostic/${LabToolNavigator.BRAND}/${LabToolNavigator.MODEL}?view=RAW_MONITOR")
                                 },
                                 onActiveTestClick = {
-                                    navController.navigate("brand_selection?view=ACTIVE_TEST")
+                                    navController.navigate("diagnostic/${LabToolNavigator.BRAND}/${LabToolNavigator.MODEL}?view=ACTIVE_TEST")
                                 },
                                 onLabModeClick = {
                                     // Lab v3: vào thẳng trạm thực hành (không chọn hãng/xe)

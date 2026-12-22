@@ -1,22 +1,24 @@
-"""Bài 4 — gộp LAB-05 (quy trình chẩn đoán) và LAB-06 (chẩn đoán lỗi do GV tạo), 2026-12-13. Bản cũ: _old/lab05.py, _old/lab06.py."""
+"""Bài 4 — gộp LAB-05 (quy trình chẩn đoán) và LAB-06 (chẩn đoán lỗi do GV tạo), 2026-12-13. Bản cũ: _old/lab05.py, _old/lab06.py.
+22/12/2026: sửa theo bản soát REVIEW_LAB-04 (bảng giờ 240', lỗi tốc độ CAN cần kết nối lại VCI, danh sách 5 lỗi bốc thăm, bước 6 và 9 đổi bằng chứng)."""
 LAB = {
     "code": "LAB-04",
     "order": 4,
     "title": "Quy trình chẩn đoán và chẩn đoán lỗi trên mạng CAN",
     "pre_threshold": 60,
     "description": """### Chuẩn đầu ra
-- **CĐR01** – Đo, kiểm tra được tín hiệu điện áp của các cảm biến/phần tử chấp hành và thông số vận hành của động cơ. Trong bài này: áp dụng quy trình chẩn đoán 5 bước; dùng số liệu Raw Monitor (FRAMES, RATE, UNIQUE IDs, ▲/▼) và Active Test để khoanh vùng lỗi trong chuỗi Tablet → USB → VCI → bus CAN → IPC; vẽ lưu đồ chẩn đoán. Ứng với CĐR1.5, CĐR1.8, CĐR1.9, CĐR1.10.
-- **CĐR02** – Sử dụng an toàn, đúng kỹ thuật các dụng cụ/thiết bị đo. Trong bài này: kiểm tra điện áp trên màn hình nguồn bench và cực tính trước khi cấp nguồn; dùng đúng thiết bị chẩn đoán. Ứng với CĐR2.1, CĐR2.2.
+- **CĐR01** – Đo, kiểm tra được tín hiệu điện áp của các cảm biến/phần tử chấp hành và thông số vận hành của động cơ. Trong bài này: áp dụng quy trình chẩn đoán 5 bước; dùng số liệu Raw Monitor (FRAMES, RATE, UNIQUE IDs, ▲/▼) và Active Test để khoanh vùng lỗi trong chuỗi Tablet → USB → VCI → bus CAN → IPC; vẽ lưu đồ chẩn đoán; tính chênh lệch so với baseline. Ứng với CĐR1.5, CĐR1.8, CĐR1.9, CĐR1.10.
+- **CĐR02** – Sử dụng an toàn, đúng kỹ thuật các dụng cụ/thiết bị đo. Trong bài này: đọc điện áp trên màn hình nguồn bench và kiểm tra cực tính trước khi cấp nguồn; dùng đúng chức năng của thiết bị chẩn đoán. Ứng với CĐR2.1, CĐR2.2.
 - **CĐR03** – Cải thiện khả năng làm việc nhóm. Trong bài này: phân vai, phối hợp khi chẩn đoán lỗi chưa biết trước. Ứng với CĐR3.1, CĐR3.2.
-- **CĐR04** – Viết được một bài báo cáo thí nghiệm hoàn chỉnh. Trong bài này: báo cáo có bảng số liệu từng lỗi, lưu đồ và nhận xét. Ứng với CĐR4.1, CĐR4.3.
+- **CĐR04** – Viết được một bài báo cáo thí nghiệm hoàn chỉnh. Trong bài này: báo cáo có bảng số liệu từng lỗi, biểu đồ cột RATE, lưu đồ và nhận xét. Ứng với CĐR4.1, CĐR4.2, CĐR4.3.
 - **CĐR05** – Tuân thủ các quy định đặt ra khi thực hiện thí nghiệm. Trong bài này: làm 5S và giữ an toàn điện 12 V trong suốt buổi. Ứng với CĐR5.1, CĐR5.3.
 
 ### Thiết bị
-- Bench IPC + BCM + cụm chìa khóa Ford Ranger, VCI (STM32 + MCP2515), tablet có app BK Diagnostic
+- Bench IPC + BCM + cụm chìa khóa Ford Ranger, nguồn 12 V DC có màn hình
+- VCI (STM32 + MCP2515), cáp USB OTG, máy tính bảng có app BK Diagnostic
 - Phiếu kiểm tra 5S, giấy A3 vẽ lưu đồ
 
 ### Thời lượng (4 giờ, kể cả chuẩn bị)
-Chuẩn bị + 5S 15' → Pre-quiz 15' → Lý thuyết 15' → 3 lỗi mẫu có hướng dẫn 60' → 2 case bốc thăm 50' → Trả bench 10' → Post-quiz 15' → Báo cáo nhóm 30'""",
+Chuẩn bị bench, 5S, phân vai 10' → Quiz đầu buổi 15' → Lý thuyết 15' → An toàn và ghi baseline 15' → 3 lỗi mẫu + lưu đồ 75' → 2 case bốc thăm 60' → So baseline, trả bench 15' → Báo cáo nhóm + quiz cuối buổi 35'""",
     "steps": [
         {
             "title": "Lý thuyết nền — An toàn xưởng và quy trình chẩn đoán",
@@ -27,46 +29,62 @@ Chuẩn bị + 5S 15' → Pre-quiz 15' → Lý thuyết 15' → 3 lỗi mẫu c�
 Trong bước này: nắm quy tắc an toàn và quy trình chẩn đoán dùng trong buổi.
 
 ### 5S tại bench
-- **Sàng lọc**: chỉ để trên bàn dụng cụ cần cho bài
-- **Sắp xếp**: tablet, VCI, cáp đặt cố định, dây không vắt ngang lối đi
-- **Sạch sẽ**: không để nước, đồ ăn gần bench
-- **Săn sóc**: kiểm tra cáp, giắc trước và sau buổi
-- **Sẵn sàng**: trả bench về trạng thái chuẩn khi kết thúc
+- **Sàng lọc**: chỉ để trên bàn dụng cụ cần cho bài.
+- **Sắp xếp**: máy tính bảng, VCI và cáp đặt cố định, dây không vắt ngang lối đi.
+- **Sạch sẽ**: không để nước, đồ ăn gần bench.
+- **Săn sóc**: kiểm tra cáp, giắc trước và sau buổi.
+- **Sẵn sàng**: trả bench về trạng thái chuẩn khi kết thúc.
 
 ### An toàn điện 12 V
-- **Tắt nguồn** bench trước khi tháo hoặc cắm giắc, dây CAN, cầu chì
-- Kiểm tra **đúng cực** (+/−) và điện áp trên màn hình nguồn trước khi cấp nguồn; đảo cực có thể hỏng ECU
-- Không chập dây, không tháo điện trở đầu cuối của bus
+- **Tắt nguồn** bench trước khi tháo hoặc cắm giắc, dây CAN, cầu chì.
+- Trước khi cấp nguồn, kiểm tra **đúng cực** và đọc điện áp trên màn hình nguồn. Đảo cực có thể làm hỏng ECU.
+- Không chập dây, không tháo điện trở đầu cuối của bus.
 
 ### Quy trình chẩn đoán 5 bước
-1. **Xác nhận triệu chứng**: mô tả đúng điều quan sát được, chưa vội kết luận
-2. **Thu thập dữ liệu**: Raw Monitor (FRAMES, RATE, UNIQUE IDs, ▲ REQUEST / ▼ RESPONSE, DELAY) và Active Test
-3. **Đưa giả thuyết**: lỗi nằm ở khâu nào trong chuỗi Tablet → USB → VCI → bus → IPC
-4. **Kiểm tra cô lập**: mỗi lần chỉ thay đổi **một** yếu tố, ghi kết quả
-5. **Sửa và xác nhận**: so số liệu với baseline, thử lại chức năng
+1. **Xác nhận triệu chứng**: mô tả đúng điều quan sát được, chưa vội kết luận.
+2. **Thu thập dữ liệu** bằng Raw Monitor và Active Test: FRAMES, RATE, UNIQUE IDs, frame ở ▲ REQUEST và ▼ RESPONSE, cột DELAY.
+3. **Đưa giả thuyết**: lỗi nằm ở khâu nào trong chuỗi Tablet → USB → VCI → bus → IPC.
+4. **Kiểm tra cô lập**: mỗi lần chỉ thay đổi **một** yếu tố và ghi kết quả.
+5. **Sửa và xác nhận**: so số liệu với baseline, thử lại chức năng.
 
 ### Dấu hiệu theo từng khâu
-- App báo mất kết nối VCI → khâu Tablet / USB / VCI
-- Có kết nối nhưng không có frame hợp lệ → tốc độ CAN hoặc đường bus
-- Có frame TX nhưng IPC không phản ứng → IPC (nguồn, wake-up, chìa khóa)
-- Đèn báo không tắt dù đã tắt icon → có nguồn khác đang gửi frame lặp (Frame Composer)""",
+- Raw Monitor báo **VCI Offline**: lỗi nằm ở khâu máy tính bảng, cáp USB hoặc VCI.
+- **VCI Online** nhưng ▼ RESPONSE không có frame mới: kiểm tra vị trí chìa khóa trước, sau đó mới tới tốc độ CAN và đường bus.
+- Có frame ở ▲ REQUEST nhưng IPC không phản ứng: lỗi nằm phía IPC, cần xem chìa khóa, chuỗi wake-up và nguồn.
+- Đèn báo không tắt dù đã tắt icon: có nguồn khác đang gửi frame lặp, thường là FRAME COMPOSER.
+- Sai tốc độ CAN và rút giắc CAN tại khối nối VCI cho cùng một biểu hiện trên app: VCI Online và ▼ RESPONSE không có frame nào. Khi rút giắc tại VCI, bus của bench chỉ còn một điện trở 120 Ω ở phía hộp mô hình. Dây giữa IPC và BCM ngắn nên hai ECU này có thể vẫn trao đổi được với nhau, nhưng máy tính bảng không thấy frame nào. Muốn phân biệt hai lỗi, mở Settings → CAN Bus Speed xem giá trị và quan sát IPC.
+
+### Lỗi trên bus CAN
+- Mỗi nút CAN có hai bộ đếm lỗi: TEC đếm lỗi khi phát, REC đếm lỗi khi nhận. Bộ đếm tăng khi nút phát hiện lỗi và giảm dần khi truyền, nhận thành công.
+- Khi cả hai bộ đếm còn nhỏ, nút ở trạng thái **error active**. Nút này phát error frame mỗi khi thấy lỗi, làm frame đang truyền bị hủy để các nút khác cùng biết.
+- Khi TEC hoặc REC vượt 127, nút chuyển sang **error passive**. Nút vẫn phát và nhận được, nhưng không còn phá frame của nút khác khi thấy lỗi.
+- Khi TEC vượt 255, nút vào trạng thái **bus-off** và tách khỏi bus, không phát gì nữa cho tới khi được khởi động lại.
+- VCI chạy ở chế độ normal. Khi bị đặt sai tốc độ, VCI thấy mọi frame trên bus đều sai và phát error frame, gây nhiễu bus cho tới khi chuyển sang error passive. Vì vậy trong lỗi sai tốc độ CAN, IPC có thể báo lỗi hoặc có biểu hiện bất thường.
+- Bus CAN tốc độ cao cần hai điện trở 120 Ω ở hai đầu để chống phản xạ tín hiệu. Hai điện trở song song cho khoảng 60 Ω giữa CAN-H và CAN-L. Thiếu một điện trở thì điện trở bus tăng lên 120 Ω, tín hiệu phản xạ ở đầu hở làm sườn xung bị méo; bus ngắn như bench có thể vẫn chạy nhưng dễ lỗi khi dây dài. Thừa một điện trở thì ba điện trở song song chỉ còn khoảng 40 Ω, bộ phát phải cấp dòng lớn hơn và biên độ tín hiệu vi sai giảm.
+
+### Lưu ý khi dùng app trong bài này
+- Bài này không dùng màn OBD-II. Mở màn OBD-II thì app dừng mọi luồng phát của Active Test và FRAME COMPOSER, đồng thời đổi cấu hình VCI, nên lỗi GV đang tạo có thể mất.
+- Tốc độ chọn trong **Settings → CAN Bus Speed** chỉ có hiệu lực khi VCI kết nối lại: bấm **Disconnect** rồi **Connect**.
+- Thiết lập tốc độ lưu theo tài khoản đăng nhập trên máy tính bảng, nên cuối buổi phải kiểm tra đã về 500 kbps. Không chọn 1000 kbps: bus của bench chạy 500 kbps, và module MCP2515 dùng thạch anh 8 MHz không tạo được đúng tốc độ 1000 kbps.
+- App gửi chuỗi frame wake-up cho IPC khi mở màn Active Test lúc VCI đang kết nối. Muốn gửi lại thì thoát ra rồi mở lại Active Test.
+- Sau khi đã bật rồi tắt một icon, app vẫn phát frame OFF của icon đó mỗi 10 ms, nên RATE của ▲ REQUEST không về 0.""",
         },
         {
             "title": "An toàn, 5S và ghi baseline",
             "evidence_type": "raw_frames",
             "required_count": 30,
             "hint": "Baseline là mốc so sánh cho mọi lỗi sau; phải ghi trước khi GV tạo lỗi.",
-            "instruction": """### Chuẩn đầu ra: CĐR2.2, CĐR5.1, CĐR5.3
+            "instruction": """### Chuẩn đầu ra: CĐR2.1, CĐR2.2, CĐR5.1, CĐR5.3
 ### Các bước
 1. Thực hiện 5S tại bench; kiểm tra bằng mắt giắc IPC, BCM, VCI và dây.
-2. Đọc điện áp trên màn hình nguồn bench, xác nhận dây đỏ ở cọc (+), dây đen ở cọc (−), rồi cấp nguồn cho bench.
-3. Kết nối tablet với VCI, mở Raw Monitor ở 500 kbps, filter **▼ RESPONSE**.
-4. Ghi FRAMES, RATE, UNIQUE IDs; dùng **Ghi N giây** (30 giây) lưu baseline.
-5. Active Test: bật rồi tắt 1 đèn báo, xác nhận IPC phản ứng; filter **▲ REQUEST** thấy frame app gửi.
+2. Đọc điện áp trên màn hình nguồn bench, xác nhận dây đỏ ở cọc +, dây đen ở cọc −, rồi cấp nguồn và bật chìa khóa ON.
+3. Cắm cáp USB OTG, bấm **Connect**, mở Active Test: app gửi chuỗi wake-up và IPC sáng.
+4. Kiểm tra Settings → CAN Bus Speed là 500 kbps. Mở Raw Monitor, bấm **CLEAR**, chọn **▼ RESPONSE**. Sau khoảng 30 s ghi FRAMES, RATE, UNIQUE IDs rồi bấm **Record 30 s** trong panel để lưu baseline.
+5. Active Test: bật rồi tắt 1 đèn báo, xác nhận IPC phản ứng; ở Raw Monitor chọn **▲ REQUEST** thấy frame app gửi.
 
 ### Kết quả cần ghi
-- 3 lần đo điện áp (V), trung bình, cực tính.
-- RATE (frame/s) và số UNIQUE IDs của baseline.""",
+- Điện áp đọc trên màn hình nguồn lúc đầu buổi (V) và cực tính.
+- FRAMES, RATE (frame/s) và UNIQUE IDs của ▼ RESPONSE lúc ghi baseline.""",
         },
         {
             "title": "Lỗi mẫu 1 — Sai tốc độ CAN (GV tạo)",
@@ -75,57 +93,57 @@ Trong bước này: nắm quy tắc an toàn và quy trình chẩn đoán dùng 
             "hint": "Chỉ thay đổi một yếu tố mỗi lần. Sai tốc độ CAN thì VCI không đọc được frame hợp lệ.",
             "instruction": """### Chuẩn đầu ra: CĐR1.5, CĐR1.10
 ### Các bước
-1. GV đổi cấu hình tốc độ CAN trong app (nhóm không xem lúc GV thao tác).
-2. **Xác nhận triệu chứng** trên Raw Monitor và Active Test.
+1. GV bấm STOP nếu FRAME COMPOSER đang gửi lặp (REPEAT), vào Settings → CAN Bus Speed chọn 125 hoặc 250 kbps, rồi bấm Disconnect và Connect để VCI nhận tốc độ mới. Nhóm không xem lúc GV thao tác.
+2. **Xác nhận triệu chứng**: trạng thái VCI, ▼ RESPONSE có frame mới không, IPC có biểu hiện gì. Ở lỗi này chưa bấm thêm lệnh Active Test cho tới khi sửa xong.
 3. **Thu thập dữ liệu**: FRAMES, RATE, UNIQUE IDs, so với baseline.
-4. **Đưa giả thuyết** và **kiểm tra cô lập**: kiểm tra cấu hình tốc độ CAN.
-5. **Sửa và xác nhận**: đặt lại 500 kbps, xác nhận số liệu trở về như baseline; chụp màn hình.
+4. **Đưa giả thuyết** và **kiểm tra cô lập**: mở Settings, đọc giá trị CAN Bus Speed.
+5. **Sửa và xác nhận**: chọn lại 500 kbps, bấm Disconnect rồi Connect, mở lại Active Test; bấm CLEAR rồi so số liệu với baseline; bấm Take screenshot.
 
 ### Kết quả cần ghi
 - Triệu chứng; số liệu lúc lỗi và sau khi sửa; nguyên nhân; thời gian chẩn đoán.""",
         },
         {
-            "title": "Lỗi mẫu 2 — Mất kết nối tablet với VCI (GV tạo)",
+            "title": "Lỗi mẫu 2 — Mất kết nối máy tính bảng với VCI (GV tạo)",
             "evidence_type": "screenshot",
             "required_count": 1,
-            "hint": "Kiểm tra từ khâu gần tablet nhất trước.",
+            "hint": "Kiểm tra từ khâu gần máy tính bảng nhất trước.",
             "instruction": """### Chuẩn đầu ra: CĐR1.5, CĐR1.10
 ### Các bước
-1. GV tạo lỗi ở khâu kết nối (cáp USB OTG hoặc nguồn VCI).
-2. **Xác nhận triệu chứng**: trạng thái kết nối trên app, Raw Monitor có cập nhật không.
+1. GV rút cáp USB OTG ở phía máy tính bảng hoặc phía VCI.
+2. **Xác nhận triệu chứng**: chip VCI trên Raw Monitor là Online hay Offline, danh sách frame có cập nhật không.
 3. **Thu thập dữ liệu**: thử gửi lệnh Active Test, ghi phản hồi của app.
-4. **Kiểm tra cô lập** theo thứ tự: cáp OTG → giắc USB của VCI → đèn nguồn VCI.
-5. **Sửa và xác nhận**: khôi phục kết nối, gửi lại một lệnh Active Test, chụp màn hình.
+4. **Kiểm tra cô lập** theo thứ tự: cáp OTG phía máy tính bảng, rồi giắc USB của VCI, cuối cùng thử cáp OTG khác.
+5. **Sửa và xác nhận**: cắm lại cáp, cho phép truy cập USB nếu Android hỏi, bấm Connect, mở lại Active Test, gửi một lệnh rồi bấm Take screenshot.
 
 ### Kết quả cần ghi
-- Thông báo app khi lỗi; thứ tự điểm đã kiểm tra và kết quả từng điểm; thời gian chẩn đoán.""",
+- Thông báo của app khi lỗi; thứ tự điểm đã kiểm tra và kết quả từng điểm; thời gian chẩn đoán.""",
         },
         {
             "title": "Lỗi mẫu 3 — IPC không phản ứng với lệnh (GV tạo)",
             "evidence_type": "active_test",
             "required_count": 2,
-            "hint": "Có frame TX trong Raw Monitor nhưng IPC không phản ứng → khoanh vùng ở IPC: nguồn, chìa khóa, wake-up.",
+            "hint": "Có frame ở ▲ REQUEST nhưng IPC không phản ứng thì khoanh vùng phía IPC: chìa khóa, wake-up.",
             "instruction": """### Chuẩn đầu ra: CĐR1.5, CĐR1.10
 ### Các bước
-1. GV đưa bench về trạng thái IPC chưa sẵn sàng (vd chìa khóa OFF hoặc chưa wake-up).
+1. GV xoay chìa khóa về OFF, không tắt nguồn bench.
 2. **Xác nhận triệu chứng**: bật một đèn báo trong Active Test, quan sát IPC.
-3. **Thu thập dữ liệu**: ▲ REQUEST — lệnh có được gửi không? ▼ RESPONSE — có frame từ bus không?
-4. **Kiểm tra cô lập**: chìa khóa, wake-up, nguồn IPC (tắt nguồn khi thao tác giắc).
-5. **Sửa và xác nhận**: bật lại ít nhất 2 đèn báo, xác nhận IPC phản ứng đúng.
+3. **Thu thập dữ liệu**: ▲ REQUEST có frame lệnh không? ▼ RESPONSE có khác baseline không?
+4. **Kiểm tra cô lập**: kiểm tra vị trí chìa khóa trước, rồi mới tới wake-up. Không tháo giắc hay dây nguồn IPC.
+5. **Sửa và xác nhận**: bật chìa ON; nếu IPC chưa sáng đủ thì thoát ra rồi mở lại Active Test để app gửi lại chuỗi wake-up. Bật lại ít nhất 2 đèn báo; GV xác nhận bằng mắt IPC phản ứng đúng.
 
 ### Kết quả cần ghi
 - Dữ liệu TX / RX lúc lỗi; nguyên nhân; các đèn dùng để xác nhận.""",
         },
         {
             "title": "Vẽ lưu đồ chẩn đoán chung",
-            "evidence_type": "screenshot",
-            "required_count": 1,
-            "hint": "Ô quyết định: có kết nối VCI? có frame RX? lệnh có tác dụng?",
+            "evidence_type": "none",
+            "required_count": 0,
+            "hint": "Gợi ý ô quyết định: VCI có Online không? ▼ RESPONSE có frame mới không? Lệnh Active Test có tác dụng không?",
             "instruction": """### Chuẩn đầu ra: CĐR1.8, CĐR3.1
 ### Các bước
-1. Cả nhóm vẽ lưu đồ chẩn đoán chung cho 3 lỗi mẫu theo chuỗi Tablet → USB → VCI → bus → IPC.
-2. Mỗi ô quyết định ghi rõ dữ liệu dùng để trả lời (Raw Monitor hay Active Test).
-3. Chụp ảnh lưu đồ. Lưu đồ này dùng tiếp cho 2 case bốc thăm.""",
+1. Cả nhóm vẽ trên giấy A3 lưu đồ chẩn đoán chung cho 3 lỗi mẫu theo chuỗi Tablet → USB → VCI → bus → IPC.
+2. Mỗi ô quyết định ghi câu hỏi Có/Không và dữ liệu dùng để trả lời: Raw Monitor, Active Test hay Settings.
+3. Đưa GV xem lưu đồ rồi bấm **Step done**. Lưu đồ dùng tiếp cho 2 case bốc thăm và nộp kèm báo cáo giấy.""",
         },
         {
             "title": "Case bốc thăm A — lỗi chưa biết trước",
@@ -133,12 +151,19 @@ Trong bước này: nắm quy tắc an toàn và quy trình chẩn đoán dùng 
             "required_count": 1,
             "hint": "Đừng sửa ngay khi đoán được. Thu dữ liệu chứng minh giả thuyết trước.",
             "instruction": """### Chuẩn đầu ra: CĐR1.10, CĐR3.1, CĐR5.3
-Trong bước này: lỗi chỉ thuộc nhóm an toàn, phục hồi được: cấu hình app, kết nối USB/VCI, dây CAN tại khối nối VCI, nguồn IPC, chìa khóa/wake-up, frame lặp từ Frame Composer. Nhóm **không được** tháo điện trở đầu cuối, chập dây hay đảo cực.
+### Lỗi GV có thể tạo
+- Sai tốc độ CAN: Settings → CAN Bus Speed đặt 125 hoặc 250 kbps.
+- Cáp USB OTG bị rút.
+- Chìa khóa để OFF.
+- Một frame được phát lặp bằng FRAME COMPOSER ở tab SEND của Raw Monitor.
+- Giắc CAN bị rút tại khối nối VCI. GV rút khi đã tắt nguồn bench.
+
+Chỉ bốc trong các case chưa làm ở phần lỗi mẫu. Nhóm **không được** tháo điện trở đầu cuối, chập dây hay đảo cực.
 
 ### Các bước
 1. Bốc thăm case, báo GV tạo lỗi.
 2. Thực hiện đủ 5 bước chẩn đoán; tắt nguồn trước khi chạm dây, giắc.
-3. Chụp màn hình Raw Monitor / Active Test sau khi sửa; bổ sung nhánh lưu đồ.
+3. Sau khi sửa, bấm Take screenshot ở Raw Monitor hoặc Active Test; bổ sung nhánh lưu đồ.
 
 ### Kết quả cần ghi
 - Triệu chứng | số liệu so với baseline | giả thuyết | nguyên nhân thật | cách xác nhận | thời gian.""",
@@ -150,9 +175,9 @@ Trong bước này: lỗi chỉ thuộc nhóm an toàn, phục hồi được: c
             "hint": "Xác nhận cuối cùng: bật/tắt ít nhất 2 chức năng sau khi sửa.",
             "instruction": """### Chuẩn đầu ra: CĐR1.10, CĐR3.2
 ### Các bước
-1. Bốc thăm case thứ hai, báo GV tạo lỗi.
-2. Thực hiện 5 bước chẩn đoán (kể cả SEND LOG nếu nghi Frame Composer).
-3. **Sửa và xác nhận**: dùng Active Test bật rồi tắt ít nhất 2 đèn báo hoặc cần số.
+1. Bốc thăm case thứ hai, khác case A, báo GV tạo lỗi.
+2. Thực hiện 5 bước chẩn đoán. Nếu nghi frame lặp, xem SEND LOG ở tab SEND.
+3. **Sửa và xác nhận**: dùng Active Test bật rồi tắt ít nhất 2 đèn báo hoặc cần số; GV xác nhận bằng mắt IPC phản ứng đúng.
 4. Hoàn thiện lưu đồ.
 
 ### Kết quả cần ghi
@@ -160,17 +185,20 @@ Trong bước này: lỗi chỉ thuộc nhóm an toàn, phục hồi được: c
         },
         {
             "title": "So sánh baseline cuối buổi, xuất dữ liệu và trả bench",
-            "evidence_type": "screenshot",
-            "required_count": 1,
+            "evidence_type": "raw_frames",
+            "required_count": 30,
             "hint": "Bench phải trở về đúng trạng thái baseline trước khi rời bàn.",
-            "instruction": """### Chuẩn đầu ra: CĐR4.1, CĐR4.3, CĐR5.1
+            "instruction": """### Chuẩn đầu ra: CĐR1.9, CĐR4.1, CĐR4.2, CĐR4.3, CĐR5.1
 ### Các bước
-1. Ghi lại một bản baseline 30 giây sau khi sửa xong, so RATE và UNIQUE IDs với đầu buổi.
-2. **EXPORT .CSV** dữ liệu Raw Monitor; chụp ảnh lưu đồ hoàn chỉnh.
-3. Tắt nguồn bench, rút USB, sắp xếp cáp, dụng cụ, vệ sinh bàn theo 5S.
+1. Kiểm tra bench đã hết lỗi: Settings → CAN Bus Speed là 500 kbps, FRAME COMPOSER không còn gửi lặp, chìa khóa ON. Thiết lập tốc độ lưu theo tài khoản nên buổi sau vẫn giữ.
+2. Ở Raw Monitor bấm CLEAR, chọn ▼ RESPONSE. Sau khoảng 30 s ghi FRAMES, RATE, UNIQUE IDs rồi bấm **Record 30 s** để lưu bản ghi cuối buổi. Đọc điện áp trên màn hình nguồn.
+3. So với baseline đầu buổi, tính chênh lệch (%).
+4. Chọn ALL, bấm **PAUSE** rồi **EXPORT .CSV**. File chứa danh sách đang hiển thị, tối đa 50.000 frame gần nhất, lưu trong thư mục Download của máy tính bảng (thông báo ghi Saved to Downloads). Bấm **RESUME**.
+5. Chìa khóa OFF, rút cáp USB OTG, ngắt nguồn bench, rồi sắp xếp cáp, dụng cụ và vệ sinh bàn theo 5S.
 
 ### Kết quả cần ghi
-- Bảng so sánh baseline đầu / cuối buổi và sai lệch (%).
+- Bảng so sánh baseline đầu / cuối buổi (điện áp, FRAMES, RATE, UNIQUE IDs) và chênh lệch (%).
+- Biểu đồ cột RATE của baseline và 3 lỗi mẫu, vẽ trong báo cáo.
 - Xác nhận đã trả bench.""",
         },
     ],
@@ -194,28 +222,28 @@ Trong bước này: lỗi chỉ thuộc nhóm an toàn, phục hồi được: c
             "hint": "Sàng lọc = loại bỏ thứ không cần thiết khỏi khu vực làm việc.",
         },
         {
-            "text": "Nếu cấu hình tốc độ CAN trong app khác với tốc độ thật của bus (500 kbps), điều gì xảy ra?",
+            "text": "Nếu tốc độ CAN của VCI khác với tốc độ thật của bus (500 kbps), điều gì xảy ra?",
             "options": {"A": "IPC tự đổi tốc độ theo app", "B": "Dữ liệu vẫn đọc đúng nhưng chậm hơn", "C": "Đèn báo trên IPC sáng hết", "D": "VCI không đọc được frame hợp lệ từ bus"},
-            "answer": "D", "lo": "CĐR02",
+            "answer": "D", "lo": "CĐR01",
             "hint": "Các nút trên bus phải cùng tốc độ bit; sai tốc độ thì không giải mã được frame.",
         },
         {
             "text": "Khi kiểm tra cô lập lỗi, vì sao mỗi lần chỉ nên thay đổi một yếu tố?",
-            "options": {"A": "Để biết chắc thay đổi nào làm triệu chứng thay đổi", "B": "Để tiết kiệm pin tablet", "C": "Vì app chỉ cho phép một thao tác", "D": "Để Raw Monitor ghi được nhiều frame hơn"},
+            "options": {"A": "Để biết chắc thay đổi nào làm triệu chứng thay đổi", "B": "Để tiết kiệm pin máy tính bảng", "C": "Vì app chỉ cho phép một thao tác", "D": "Để Raw Monitor ghi được nhiều frame hơn"},
             "answer": "A", "lo": "CĐR01",
             "hint": "Thay nhiều thứ cùng lúc thì không xác định được nguyên nhân thật.",
         },
     ],
     "post": [
         {
-            "text": "App báo mất kết nối VCI và Raw Monitor không cập nhật. Khâu nào nên kiểm tra trước tiên?",
-            "options": {"A": "Đèn báo trên IPC", "B": "Cáp USB OTG giữa tablet và VCI", "C": "Tốc độ kim RPM", "D": "Vị trí cần số"},
+            "text": "Raw Monitor báo VCI Offline và danh sách frame không cập nhật. Khâu nào nên kiểm tra trước tiên?",
+            "options": {"A": "Đèn báo trên IPC", "B": "Cáp USB OTG giữa máy tính bảng và VCI", "C": "Tốc độ kim RPM", "D": "Vị trí cần số"},
             "answer": "B", "lo": "CĐR01",
-            "hint": "Mất kết nối VCI → kiểm tra khâu gần tablet nhất: cáp OTG, giắc USB, nguồn VCI.",
+            "hint": "Mất kết nối VCI → kiểm tra khâu gần máy tính bảng nhất: cáp OTG phía máy tính bảng, rồi phía VCI.",
         },
         {
-            "text": "Raw Monitor filter ▲ REQUEST có frame do app gửi, nhưng IPC không phản ứng với lệnh Active Test. Giả thuyết hợp lý nhất là gì?",
-            "options": {"A": "Cáp USB bị rút", "B": "Tablet hết bộ nhớ", "C": "IPC chưa sẵn sàng (nguồn, chìa khóa hoặc chưa wake-up)", "D": "File CSV bị lỗi"},
+            "text": "Raw Monitor bộ lọc ▲ REQUEST có frame do app gửi, nhưng IPC không phản ứng với lệnh Active Test. Giả thuyết hợp lý nhất là gì?",
+            "options": {"A": "Cáp USB bị rút", "B": "Máy tính bảng hết bộ nhớ", "C": "IPC chưa sẵn sàng (chìa khóa OFF hoặc chưa wake-up)", "D": "File CSV bị lỗi"},
             "answer": "C", "lo": "CĐR01",
             "hint": "Lệnh đã ra tới VCI → khoanh vùng phía IPC.",
         },
@@ -233,36 +261,41 @@ Trong bước này: lỗi chỉ thuộc nhóm an toàn, phục hồi được: c
         },
         {
             "text": "Việc nào sau đây KHÔNG được làm khi tạo lỗi trên bench?",
-            "options": {"A": "Đổi tốc độ CAN trong app", "B": "Rút cáp USB OTG", "C": "Đảo cực nguồn 12 V của IPC", "D": "Để chìa khóa ở OFF"},
+            "options": {"A": "Đổi CAN Bus Speed trong Settings", "B": "Rút cáp USB OTG", "C": "Đảo cực nguồn 12 V của IPC", "D": "Để chìa khóa ở OFF"},
             "answer": "C", "lo": "CĐR05",
             "hint": "Đảo cực, chập dây có thể làm hỏng ECU — không bao giờ dùng để tạo lỗi.",
         },
     ],
     "report": [
         {
-            "type": "image_upload",
-            "text": "Lưu đồ chẩn đoán hoàn chỉnh của nhóm cho chuỗi Tablet → USB → VCI → bus → IPC (3 lỗi mẫu + 2 case), có ô quyết định Có/Không. (CĐR01, CĐR04)",
-            "hint": "Mỗi ô quyết định ghi rõ dữ liệu dùng để trả lời.",
+            "type": "free_text",
+            "text": "Mô tả lưu đồ chẩn đoán của nhóm cho chuỗi Tablet → USB → VCI → bus → IPC (3 lỗi mẫu + 2 case): liệt kê các ô quyết định theo thứ tự, mỗi ô ghi câu hỏi Có/Không và dữ liệu dùng để trả lời. Lưu đồ vẽ tay nộp kèm báo cáo giấy.",
+            "hint": "Ô đầu tiên nên hỏi VCI có Online không.",
+            "lo": "CĐR01",
         },
         {
             "type": "free_text",
-            "text": "Bảng 5 lỗi (3 mẫu + 2 case): Triệu chứng | Số liệu Raw Monitor / Active Test (FRAMES, RATE, UNIQUE IDs) | Giả thuyết | Nguyên nhân thật | Cách xác nhận | Thời gian chẩn đoán. (CĐR01)",
+            "text": "Bảng 5 lỗi (3 mẫu + 2 case): Triệu chứng | Số liệu Raw Monitor / Active Test (FRAMES, RATE, UNIQUE IDs) | Giả thuyết | Nguyên nhân thật | Cách xác nhận | Thời gian chẩn đoán.",
             "hint": "Viết theo đúng 5 bước của quy trình chẩn đoán.",
+            "lo": "CĐR01",
         },
         {
             "type": "free_text",
-            "text": "Số liệu an toàn và baseline: 3 lần đo điện áp nguồn (V, trung bình), RATE và UNIQUE IDs đầu buổi / cuối buổi, sai lệch (%). Bench đã trở về trạng thái bình thường chưa? Nhận xét. (CĐR02, CĐR04)",
-            "hint": "Nêu số liệu cụ thể.",
+            "text": "Số liệu an toàn và baseline: điện áp đọc trên màn hình nguồn đầu buổi và cuối buổi (V); FRAMES, RATE và UNIQUE IDs của ▼ RESPONSE đầu buổi và cuối buổi, chênh lệch (%). Bench đã trở về trạng thái bình thường chưa? Nhận xét.",
+            "hint": "Nêu số liệu cụ thể, chênh lệch = (cuối − đầu) / đầu × 100 %.",
+            "lo": "CĐR04",
         },
         {
             "type": "free_text",
-            "text": "Tự đánh giá theo CĐR01 – CĐR05: mỗi CĐR nêu một minh chứng nhóm làm được trong buổi; nêu tình huống suýt mất an toàn (nếu có). (CĐR04, CĐR05)",
-            "hint": "Vd CĐR05: đo điện áp, tắt nguồn trước khi thao tác giắc.",
+            "text": "Tự đánh giá theo CĐR01 – CĐR05: mỗi CĐR nêu một minh chứng nhóm làm được trong buổi; nêu tình huống suýt mất an toàn nếu có.",
+            "hint": "Vd CĐR05: đọc điện áp, kiểm tra cực tính, tắt nguồn trước khi thao tác giắc.",
+            "lo": "CĐR05",
         },
         {
             "type": "free_text",
-            "text": "Phân công vai trò trong nhóm (thao tác, ghi số liệu, vẽ lưu đồ) và nhận xét cách phối hợp khi chẩn đoán case chưa biết trước. (CĐR03)",
+            "text": "Phân công vai trò trong nhóm (thao tác, ghi số liệu, vẽ lưu đồ) và nhận xét cách phối hợp khi chẩn đoán case chưa biết trước.",
             "hint": "Ghi họ tên và vai trò từng thành viên có mặt.",
+            "lo": "CĐR03",
         },
     ],
 }

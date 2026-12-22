@@ -38,8 +38,15 @@ class AuthViewModel : ViewModel() {
     val userProfile: StateFlow<UserProfile?> = _userProfile
 
     init {
-        // Tải profile nếu đã có session (vd: sau splash screen)
-        viewModelScope.launch { loadUserProfile() }
+        // Tải profile mỗi khi phiên đăng nhập sẵn sàng. Gọi một lần lúc khởi tạo là chưa đủ:
+        // phiên được khôi phục từ bộ nhớ không đồng bộ nên lúc đó currentUser có thể còn null,
+        // khiến vai trò rơi về "user" và ô LAB bị ẩn.
+        viewModelScope.launch {
+            supabaseClient.auth.sessionStatus.collect { st ->
+                if (st is io.github.jan.supabase.auth.status.SessionStatus.Authenticated &&
+                    _userProfile.value?.id != st.session.user?.id) loadUserProfile()
+            }
+        }
     }
 
     fun login(emailOrUsername: String, password: String) {

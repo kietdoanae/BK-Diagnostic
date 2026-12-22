@@ -5,16 +5,17 @@ import { useInViewAnimation, fadeUp, fadeUpStagger, fadeUpItem } from '../shared
 import SectionHeader from '../shared/SectionHeader'
 import PlaceholderImage from '../shared/PlaceholderImage'
 
+// Real portal screenshots (English UI), framed for the page — see public/landing/web/
 const TAB_IMG_MAP = {
-  labs: 'web/dashboard-labs.png',
-  groups: 'web/dashboard-groups.png',
-  sessions: 'web/dashboard-sessions.png',
-  exports: 'web/dashboard-exports.png',
-  logs: 'web/dashboard-logs.png',
+  live: 'web/live-view.webp',
+  classes: 'web/classes.webp',
+  grading: 'web/grading.webp',
+  library: 'web/lab-library.webp',
+  questions: 'web/question-bank.webp',
 }
 
 export default function WebPillar() {
-  const [activeTab, setActiveTab] = useState('sessions')
+  const [activeTab, setActiveTab] = useState('live')
   const { ref, inView } = useInViewAnimation()
   const { t } = useTranslation()
 
@@ -22,7 +23,7 @@ export default function WebPillar() {
   const FOR_ADMIN = t('landing.webPillar.forAdmin', { returnObjects: true })
   const TABS = t('landing.webPillar.tabs', { returnObjects: true })
 
-  const tab = TABS.find(t => t.key === activeTab) ?? TABS[2]
+  const tab = TABS.find(x => x.key === activeTab) ?? TABS[0]
 
   return (
     <motion.section
@@ -45,13 +46,13 @@ export default function WebPillar() {
         {/* Hàng trên: Screenshot + 2 group bullet */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: '5fr 7fr',
+          gridTemplateColumns: '7fr 5fr',
           gap: 32,
-          alignItems: 'start',
+          alignItems: 'center',
           marginBottom: 48,
         }} className="responsive-grid">
           <PlaceholderImage
-            path="web/dashboard-sessions.png"
+            path="web/labs.webp"
             alt={t('landing.webPillar.imgAlt')}
             ratio="16/10"
             caption={t('landing.webPillar.imgCaption')}
@@ -118,24 +119,26 @@ export default function WebPillar() {
           padding: 24,
           border: '1px solid var(--rule)',
         }}>
-          <div style={{ display: 'flex', gap: 4, borderBottom: '1px solid var(--rule)', marginBottom: 24, overflowX: 'auto' }}>
-            {TABS.map(t => (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, borderBottom: '1px solid var(--rule)', marginBottom: 24 }}>
+            {TABS.map(tb => (
               <button
-                key={t.key}
-                onClick={() => setActiveTab(t.key)}
+                key={tb.key}
+                type="button"
+                aria-pressed={activeTab === tb.key}
+                onClick={() => setActiveTab(tb.key)}
                 style={{
-                  padding: '12px 20px',
+                  padding: '10px 14px',
                   background: 'none',
                   border: 'none',
                   cursor: 'pointer',
                   fontSize: 14,
-                  fontWeight: activeTab === t.key ? 700 : 500,
-                  color: activeTab === t.key ? 'var(--bk-navy-700)' : 'var(--ink-500)',
-                  borderBottom: activeTab === t.key ? '2px solid var(--bk-navy-700)' : '2px solid transparent',
+                  fontWeight: activeTab === tb.key ? 700 : 500,
+                  color: activeTab === tb.key ? 'var(--bk-navy-700)' : 'var(--ink-500)',
+                  borderBottom: activeTab === tb.key ? '2px solid var(--bk-navy-700)' : '2px solid transparent',
                   transition: 'all 200ms ease-out',
                   whiteSpace: 'nowrap',
                 }}
-              >{t.label}</button>
+              >{tb.label}</button>
             ))}
           </div>
 
@@ -147,7 +150,7 @@ export default function WebPillar() {
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             >
-              <PlaceholderImage path={TAB_IMG_MAP[activeTab] || TAB_IMG_MAP.sessions} alt={`Tab ${tab.label}`} ratio="16/9" />
+              <PlaceholderImage path={TAB_IMG_MAP[activeTab] || TAB_IMG_MAP.live} alt={tab.label} ratio="16/10" />
             </motion.div>
           </AnimatePresence>
         </div>

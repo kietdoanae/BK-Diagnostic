@@ -444,7 +444,7 @@ class DiagnosticViewModel(
                 usbManager.sendFrame(frame)
                 if (idx < sequence.frames.lastIndex) delay(sequence.intervalMs)
             }
-            _message.value = "Đồng hồ đã được đánh thức!"
+            _message.value = "Cluster wake-up sent"
             ActivityLogger.event("active_test", "CLUSTER_WAKE_UP", mapOf(
                 "brand" to brandId, "model" to modelId, "frames" to sequence.frames.size,
             ))
@@ -492,7 +492,7 @@ class DiagnosticViewModel(
     ) {
         if (_gaugeStreamActive.value) return
         if (rpm == null && speed == null && coolant == null) {
-            _message.value = "Chưa cấu hình CAN ID cho RPM/Speed/Coolant"
+            _message.value = "No CAN ID configured for RPM, speed or coolant"
             return
         }
         _gaugeStreamActive.value = true
@@ -753,16 +753,14 @@ class DiagnosticViewModel(
         gearJob = viewModelScope.launch(Dispatchers.IO) {
             val payload = com.example.bkdiagnostic.protocol.ford.FordRangerActiveTests.buildGearPayload(gear)
             val gearCanId = 0x171
-            logTxFrame(
-                frame = CanFrame(gearCanId, 8, payload),
-                source = "active_test",
-                decoded = "Gear command: $gear"
-            )
             LabStation.onActiveTestCommand(gearCanId, payload, "Gear $gear")   // Lab v3 evidence hook
             ActivityLogger.event("active_test", "GEAR_COMMAND",
                 mapOf("brand" to brandId, "model" to modelId, "gear" to gear))
             while (isActive) {
-                usbManager.sendFrame(CanFrame(gearCanId, 8, payload))
+                // Ghi mọi khung gửi đi (như luồng kim đồng hồ) để Raw Monitor đo được chu kỳ 0x171.
+                val frame = CanFrame(gearCanId, 8, payload)
+                logTxFrame(frame = frame, source = "active_test", decoded = "Gear command: $gear")
+                usbManager.sendFrame(frame)
                 delay(100L) // Bơm liên tục mỗi 100ms
             }
         }

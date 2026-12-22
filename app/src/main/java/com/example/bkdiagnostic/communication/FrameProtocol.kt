@@ -89,21 +89,21 @@ object FrameProtocol {
         const val BUS_RECOVERED    = 0x24
         const val FILTER_FAIL      = 0x25
 
-        /** Map error code → human-readable Vietnamese message */
+        /** Map error code → human-readable message */
         fun describe(code: Int): String = when (code) {
-            CAN_SEND_FAIL    -> "Gửi CAN frame thất bại (TXREQ timeout)"
-            CAN_BAUD_FAIL    -> "Đặt CAN baud rate thất bại"
-            BAD_FRAME        -> "Frame UART sai checksum/EOF"
-            UNKNOWN_TYPE     -> "Frame type không nhận diện được"
-            TX_QUEUE_OVR     -> "UART TX queue tràn — frame bị drop"
-            BAD_LENGTH       -> "Payload length sai cho frame type"
+            CAN_SEND_FAIL    -> "CAN send failed (TXREQ timeout)"
+            CAN_BAUD_FAIL    -> "Failed to set CAN bit rate"
+            BAD_FRAME        -> "UART frame checksum or EOF error"
+            UNKNOWN_TYPE     -> "Unknown frame type"
+            TX_QUEUE_OVR     -> "UART TX queue overflow, frame dropped"
+            BAD_LENGTH       -> "Wrong payload length for frame type"
             BUS_WARNING      -> "CAN bus warning (error counter > 96)"
             BUS_PASSIVE      -> "CAN bus error-passive (error counter > 127)"
-            BUS_OFF          -> "CAN BUS-OFF — đang phục hồi tự động"
-            RX_BUF_OVERFLOW  -> "MCP2515 RX buffer tràn — frame mất trên bus"
-            BUS_RECOVERED    -> "Phục hồi BUS-OFF thành công"
-            FILTER_FAIL      -> "Đặt bộ lọc CAN thất bại"
-            else             -> "Lỗi không xác định (0x${code.toString(16).uppercase()})"
+            BUS_OFF          -> "CAN bus-off, recovering"
+            RX_BUF_OVERFLOW  -> "MCP2515 RX buffer overflow, frames lost"
+            BUS_RECOVERED    -> "Bus-off recovered"
+            FILTER_FAIL      -> "Failed to set CAN filter"
+            else             -> "Unknown error (0x${code.toString(16).uppercase()})"
         }
 
         /** True for errors that warrant a toast/snackbar (vs silent log) */

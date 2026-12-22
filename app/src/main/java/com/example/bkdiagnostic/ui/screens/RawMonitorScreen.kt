@@ -107,24 +107,24 @@ import java.util.Locale
 // Dark "engineering terminal" look — phù hợp với hex bytes và monospace.
 // Giữ tone đen-xanh đậm cho data area (đọc dễ trên ánh đèn workshop),
 // thêm tone xanh navy cho chrome (top bar / tabs / stats) cho hiện đại hơn.
-private val BgTerminal  = Color(0xFF060D14)   // background data area
-private val BgRow       = Color(0xFF0D1A26)
-private val BgRowAlt    = Color(0xFF091320)
-private val BgHeader    = Color(0xFF0E1E33)   // chrome chính (navy đậm)
-private val BgChrome    = Color(0xFF12243C)   // chrome thứ cấp (stats/tabs)
-private val BgBottomBar = Color(0xFF0A1626)   // action bar
-private val ColorGreen  = Color(0xFF00E676)
-private val ColorYellow = Color(0xFFFFD54F)
+private val BgTerminal  = Color(0xFFF5F7FA)   // background data area
+private val BgRow       = Color(0xFFFFFFFF)
+private val BgRowAlt    = Color(0xFFF8FAFC)
+private val BgHeader    = Color(0xFFEEF2F7)   // chrome chính (navy đậm)
+private val BgChrome    = Color(0xFFFFFFFF)   // chrome thứ cấp (stats/tabs)
+private val BgBottomBar = Color(0xFFFFFFFF)   // action bar
+private val ColorGreen  = Color(0xFF2E7D32)
+private val ColorYellow = Color(0xFFB26A00)
 private val ColorGray   = Color(0xFF607D8B)
-private val ColorTeal   = Color(0xFF80CBC4)
-private val ColorRed    = Color(0xFFEF5350)
-private val ColorBlue   = Color(0xFF42A5F5)
-private val ColorOrange = Color(0xFFFF7043)
-private val ColorMuted  = Color(0xFF37474F)
-private val ColorAccent = Color(0xFF5BC8F5)   // accent cho selected tab + stat values
+private val ColorTeal   = Color(0xFF00796B)
+private val ColorRed    = Color(0xFFD32F2F)
+private val ColorBlue   = Color(0xFF1565C0)
+private val ColorOrange = Color(0xFFE64A19)
+private val ColorMuted  = Color(0xFFCFD8DC)
+private val ColorAccent = Color(0xFF1565C0)   // accent cho selected tab + stat values
 
 // ── Column widths (chia sẻ giữa header và data rows) ────────────────────────
-private val W_SEQ     = 76.dp
+private val W_SEQ     = 92.dp  // đủ 7 chữ số, không xuống dòng
 private val W_ADDR    = 112.dp
 private val W_DELAY   = 110.dp
 private val W_DECODED = 300.dp
@@ -149,29 +149,24 @@ fun RawMonitorScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .keepColorsUnderInversion()   // màn hình terminal tối giữ nguyên khi bật Đảo màu
             .background(BgTerminal)
     ) {
         // ── Header kiểu máy chẩn đoán + tab chuyển chế độ ─────────────────────
         TechHeader(
             title = stringResource(R.string.raw_monitor_title),
-            subtitle = (viewModel.protocolConfig?.displayName ?: "${viewModel.brandId} ${viewModel.modelId}") +
-                "  ·  CAN BUS",
-            code = "D-01",
+            subtitle = viewModel.protocolConfig?.displayName ?: "${viewModel.brandId} ${viewModel.modelId}",
             onBack = onBack,
             trailing = {
-                TechStatusChip(
-                    label = "VCI",
-                    value = if (online) "ONLINE" else "OFFLINE",
-                    led = if (online) TechColors.LedGreen else TechColors.LedRed,
-                    fontSize = 16
+                com.example.bkdiagnostic.ui.components.VciConnectChip(
+                    state = connectionState,
+                    onConnect = { viewModel.connectUsb() },
+                    onDisconnect = { viewModel.disconnectUsb() }
                 )
                 ModernTabRow(selectedTab = selectedTab, onTabSelected = {
                     if (it != selectedTab) com.example.bkdiagnostic.ActivityLogger.event("raw_monitor", "RAW_TAB_OPEN",
                         mapOf("tab" to if (it == 0) "monitor" else "can_send"))
                     selectedTab = it
                 })
-                Spacer(Modifier.width(48.dp)) // chừa chỗ nút trợ năng nổi
             }
         )
 
@@ -192,7 +187,7 @@ private fun ModernTabRow(
 ) {
     val tabs = listOf(
         Triple("MONITOR",  Icons.Filled.Visibility, 0),
-        Triple("GỬI CAN",  Icons.AutoMirrored.Filled.Send, 1)
+        Triple("SEND",     Icons.AutoMirrored.Filled.Send, 1)
     )
     Row(
         modifier = Modifier
@@ -252,6 +247,9 @@ private fun MonitorTabContent(viewModel: DiagnosticViewModel) {
 
     var paused by remember { mutableStateOf(false) }
     var frozenLog by remember { mutableStateOf<List<RawFrameEntry>>(emptyList()) }
+    // Khi tạm dừng: giữ toàn bộ buffer (cho export) và số đếm tại thời điểm dừng
+    var frozenFull by remember { mutableStateOf<List<RawFrameEntry>>(emptyList()) }
+    var frozenCounts by remember { mutableStateOf(0 to 0) }
     var dirFilter by remember { mutableStateOf(DirFilter.BOTH) }
 
     // Lấy data đang hiển thị: pause → frozen, không pause → live
@@ -266,11 +264,23 @@ private fun MonitorTabContent(viewModel: DiagnosticViewModel) {
     }
     // DELAY = thời gian từ frame trước CÙNG CAN ID và cùng chiều (đo chu kỳ gửi của từng ID)
     val delays = remember(displayLog) { perIdDelays(displayLog) }
-    // Count statistics riêng cho TX / RX (luôn tính trên sourceLog full)
-    val (txCount, rxCount) = remember(sourceLog) {
-        var tx = 0; var rx = 0
-        sourceLog.forEach { if (it.direction == Direction.TX) tx++ else rx++ }
-        tx to rx
+    // Số TX / RX trên toàn buffer (store đếm sẵn, không duyệt lại list)
+    val (txCount, rxCount) = remember(sourceLog, paused) {
+        if (paused) frozenCounts else com.example.bkdiagnostic.diagnostic.UnifiedRawFrameStore.counts()
+    }
+    val bufferCount = when (dirFilter) {
+        DirFilter.BOTH -> txCount + rxCount
+        DirFilter.TX   -> txCount
+        DirFilter.RX   -> rxCount
+    }
+    // Export lấy toàn bộ buffer, không chỉ cửa sổ đang hiển thị
+    fun exportFrames(): List<RawFrameEntry> {
+        val all = if (paused) frozenFull else com.example.bkdiagnostic.diagnostic.UnifiedRawFrameStore.snapshot()
+        return when (dirFilter) {
+            DirFilter.BOTH -> all
+            DirFilter.TX   -> all.filter { it.direction == Direction.TX }
+            DirFilter.RX   -> all.filter { it.direction == Direction.RX }
+        }
     }
 
     var exportMessage by remember { mutableStateOf<String?>(null) }
@@ -281,9 +291,9 @@ private fun MonitorTabContent(viewModel: DiagnosticViewModel) {
     val strExportError   = stringResource(R.string.raw_monitor_export_error)
 
     // Auto-scroll xuống cuối khi có frame mới (chỉ khi đang live)
-    LaunchedEffect(rawLog.size, paused) {
-        if (!paused && rawLog.isNotEmpty()) {
-            listState.animateScrollToItem(rawLog.size - 1)
+    LaunchedEffect(displayLog.lastOrNull()?.seq, paused) {
+        if (!paused && displayLog.isNotEmpty()) {
+            listState.scrollToItem(displayLog.size - 1)
         }
     }
 
@@ -310,7 +320,7 @@ private fun MonitorTabContent(viewModel: DiagnosticViewModel) {
         // ── Stats strip ──────────────────────────────────────────────────────
         StatsStrip(
             paused = paused,
-            frameCount = displayLog.size,
+            frameCount = bufferCount,
             framesPerSec = recentRate,
             uniqueIds = uniqueIds
         )
@@ -322,7 +332,7 @@ private fun MonitorTabContent(viewModel: DiagnosticViewModel) {
             rxCount  = rxCount,
             onChange = {
                 if (it != dirFilter) com.example.bkdiagnostic.ActivityLogger.event("raw_monitor", "RAW_FILTER_CHANGE",
-                    mapOf("direction" to it.name, "frames" to sourceLog.size))
+                    mapOf("direction" to it.name, "frames" to txCount + rxCount))
                 dirFilter = it
             }
         )
@@ -380,28 +390,33 @@ private fun MonitorTabContent(viewModel: DiagnosticViewModel) {
         // ── Bottom action bar ─────────────────────────────────────────────────
         BottomActionBar(
             paused = paused,
-            frameCount = displayLog.size,
+            frameCount = bufferCount,
             onTogglePause = {
-                if (!paused) frozenLog = rawLog
+                if (!paused) {
+                    frozenLog = rawLog
+                    frozenFull = com.example.bkdiagnostic.diagnostic.UnifiedRawFrameStore.snapshot()
+                    frozenCounts = com.example.bkdiagnostic.diagnostic.UnifiedRawFrameStore.counts()
+                }
                 paused = !paused
                 com.example.bkdiagnostic.ActivityLogger.event("raw_monitor", if (paused) "RAW_PAUSE" else "RAW_RESUME",
-                    mapOf("frames" to rawLog.size))
+                    mapOf("frames" to txCount + rxCount))
             },
             onClear = {
-                com.example.bkdiagnostic.ActivityLogger.event("raw_monitor", "RAW_CLEAR", mapOf("frames_cleared" to rawLog.size))
+                com.example.bkdiagnostic.ActivityLogger.event("raw_monitor", "RAW_CLEAR", mapOf("frames_cleared" to txCount + rxCount))
                 viewModel.clearRawLog()
-                if (paused) frozenLog = emptyList()
+                if (paused) { frozenLog = emptyList(); frozenFull = emptyList(); frozenCounts = 0 to 0 }
             },
             onExport = {
-                val result = exportToCsv(context, displayLog, viewModel.brandId, viewModel.modelId)
+                val toExport = exportFrames()
+                val result = exportToCsv(context, toExport, viewModel.brandId, viewModel.modelId)
                 if (result == null) {
                     com.example.bkdiagnostic.ActivityLogger.event("raw_monitor", "RAW_EXPORT_FAILED", mapOf(
-                        "frames" to displayLog.size, "direction" to dirFilter.name,
+                        "frames" to toExport.size, "direction" to dirFilter.name,
                     ), com.example.bkdiagnostic.ActivityLogger.Level.WARN)
                     exportMessage = strExportError
                 } else {
                     // Bước 1: báo lưu cục bộ thành công, đang tải lên
-                    exportMessage = "$strExportSuccess ${result.filename} · Đang tải lên…"
+                    exportMessage = "$strExportSuccess ${result.filename} · Uploading…"
                     // Upload lên Supabase Storage + ghi record — cập nhật toast sau khi xong
                     CoroutineScope(Dispatchers.IO).launch {
                         val uploaded = uploadExportToStorage(
@@ -411,19 +426,19 @@ private fun MonitorTabContent(viewModel: DiagnosticViewModel) {
                             modelId      = viewModel.modelId,
                             displayName  = viewModel.protocolConfig?.displayName
                                            ?: "${viewModel.brandId} ${viewModel.modelId}",
-                            frameCount   = displayLog.size
+                            frameCount   = toExport.size
                         )
                         // Cập nhật toast từ background thread (Compose State là thread-safe)
                         com.example.bkdiagnostic.ActivityLogger.event("raw_monitor", com.example.bkdiagnostic.ActivityLogger.RAW_EXPORT, mapOf(
                             "brand" to viewModel.brandId, "model" to viewModel.modelId,
-                            "frames" to displayLog.size, "direction" to dirFilter.name,
+                            "frames" to toExport.size, "direction" to dirFilter.name,
                             "filename" to result.filename, "bytes" to result.bytes.size,
                             "uploaded" to uploaded,
                         ), if (uploaded) com.example.bkdiagnostic.ActivityLogger.Level.INFO else com.example.bkdiagnostic.ActivityLogger.Level.WARN)
                         exportMessage = if (uploaded)
-                            "☁ ${result.filename} · Đã đồng bộ"
+                            "${result.filename} · Uploaded"
                         else
-                            "⚠ Lưu OK · Tải lên thất bại (xem Logcat)"
+                            "Saved. Upload failed."
                         // Lab v3: bằng chứng raw_frames ghi qua panel Lab ("Ghi N giây"), không qua export.
                     }
                 }
@@ -536,8 +551,8 @@ fun CanSendTab(vm: CanSenderViewModel) {
     val sendLog by vm.sendLog.collectAsState()
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = Color.White,
-        unfocusedTextColor = Color.White,
+        focusedTextColor = Color(0xFF263238),
+        unfocusedTextColor = Color(0xFF263238),
         focusedBorderColor = ColorAccent,
         unfocusedBorderColor = ColorGray,
         focusedLabelColor = ColorAccent,
@@ -563,22 +578,6 @@ fun CanSendTab(vm: CanSenderViewModel) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SectionLabel(text = "FRAME COMPOSER")
-                Spacer(Modifier.weight(1f))
-                Icon(
-                    imageVector = Icons.Filled.FiberManualRecord,
-                    contentDescription = null,
-                    tint = if (usbConnected) ColorGreen else ColorRed,
-                    modifier = Modifier.size(12.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = if (usbConnected) "USB CONNECTED" else "USB DISCONNECTED",
-                    color = if (usbConnected) ColorGreen else ColorRed,
-                    fontSize = 14.sp,
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp
-                )
             }
 
             OutlinedTextField(
@@ -597,7 +596,7 @@ fun CanSendTab(vm: CanSenderViewModel) {
             OutlinedTextField(
                 value = dataBytesInput,
                 onValueChange = { vm.onDataBytesChanged(it) },
-                label = { Text("Data (hex, cách nhau bởi dấu cách)", fontSize = 15.sp) },
+                label = { Text("Data (hex, space-separated)", fontSize = 15.sp) },
                 placeholder = { Text("02 01 0C", color = ColorGray, style = fieldText) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                 singleLine = true,
@@ -655,7 +654,7 @@ fun CanSendTab(vm: CanSenderViewModel) {
             }
 
             ActionButton(
-                label = "GỬI 1 LẦN",
+                label = "SEND ONCE",
                 icon = Icons.AutoMirrored.Filled.Send,
                 color = ColorBlue,
                 modifier = Modifier.fillMaxWidth(),
@@ -664,7 +663,7 @@ fun CanSendTab(vm: CanSenderViewModel) {
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ActionButton(
-                    label = if (isRepeating) "DỪNG" else "LẶP LẠI",
+                    label = if (isRepeating) "STOP" else "REPEAT",
                     icon = if (isRepeating) Icons.Filled.Stop else Icons.Filled.PlayArrow,
                     color = if (isRepeating) ColorRed else ColorGreen,
                     modifier = Modifier.weight(1f),
@@ -672,7 +671,7 @@ fun CanSendTab(vm: CanSenderViewModel) {
                     enabled = isRepeating || (inputError == null && usbConnected)
                 )
                 ActionButton(
-                    label = "XÓA LOG",
+                    label = "CLEAR LOG",
                     icon = Icons.Filled.Delete,
                     color = ColorOrange,
                     modifier = Modifier.weight(1f),
@@ -787,7 +786,7 @@ fun CanSendEntryRow(entry: CanSendEntry) {
             )
             Text(
                 text = dataStr,
-                color = Color(0xFFCFD8DC),
+                color = Color(0xFF263238),
                 fontSize = 15.sp,
                 fontFamily = FontFamily.Monospace,
                 modifier = Modifier.weight(1f)
@@ -1057,6 +1056,8 @@ private fun RawFrameRow(
             fontSize = 14.sp,
             fontFamily = FontFamily.Monospace,
             textAlign = TextAlign.End,
+            maxLines = 1,
+            softWrap = false,
             modifier = Modifier.width(W_SEQ - 30.dp)
         )
         Spacer(Modifier.width(16.dp))
@@ -1072,7 +1073,7 @@ private fun RawFrameRow(
 
         Text(
             text = hexStr,
-            color = Color(0xFFE0E6EB),
+            color = Color(0xFF263238),
             fontSize = 16.sp,
             fontFamily = FontFamily.Monospace,
             letterSpacing = 0.5.sp,
@@ -1133,7 +1134,7 @@ private fun EmptyState() {
             }
             Text(
                 stringResource(R.string.raw_monitor_empty_title).uppercase(),
-                color = Color.White.copy(alpha = 0.9f),
+                color = Color(0xFF455A64),
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace,
@@ -1220,7 +1221,7 @@ private fun ActionButton(
         colors = ButtonDefaults.buttonColors(
             containerColor = color.copy(alpha = 0.16f),
             contentColor = color,
-            disabledContainerColor = Color.White.copy(alpha = 0.04f),
+            disabledContainerColor = Color.Black.copy(alpha = 0.04f),
             disabledContentColor = ColorGray
         )
     ) {

@@ -119,10 +119,10 @@
     <string name="diagnostic_clear_dtc_desc">Clear DTCs and reset Check Engine light</string>
     <string name="diagnostic_btn_clear">Clear</string>
     <string name="diagnostic_raw_monitor_title">Raw Frame Monitor</string>
-    <string name="diagnostic_raw_monitor_desc">Inspect raw CAN bytes alongside decoded values</string>
+    <string name="diagnostic_raw_monitor_desc">View, filter and send CAN frames</string>
     <string name="diagnostic_btn_open">Open</string>
     <string name="diagnostic_active_test_title">Active Test</string>
-    <string name="diagnostic_active_test_desc">Activate lights, horn, door locks &amp; actuators via BCM</string>
+    <string name="diagnostic_active_test_desc">Lamps, gauges, gear and doors on the cluster</string>
     <string name="diagnostic_coming_soon_ecu">ECU &amp; VIN Info</string>
     <string name="diagnostic_coming_soon_graph">Data Graph</string>
     <string name="diagnostic_coming_soon_sensor">Sensor Config</string>
@@ -239,14 +239,14 @@
     <string name="raw_monitor_col_can_frame">CAN FRAME (HEX)</string>
     <string name="raw_monitor_col_delay">DELAY</string>
     <string name="raw_monitor_col_decoded">DECODED</string>
-    <string name="raw_monitor_empty_title">No CAN frames captured</string>
-    <string name="raw_monitor_empty_message">Connect USB and start the engine to receive data</string>
+    <string name="raw_monitor_empty_title">No frames yet</string>
+    <string name="raw_monitor_empty_message">Connect the VCI and turn the key to ON.</string>
     <string name="raw_monitor_btn_resume">RESUME</string>
-    <string name="raw_monitor_btn_stop">STOP</string>
+    <string name="raw_monitor_btn_stop">PAUSE</string>
     <string name="raw_monitor_btn_clear">CLEAR</string>
     <string name="raw_monitor_btn_export">EXPORT .CSV</string>
-    <string name="raw_monitor_export_success">✓  Saved to Downloads:</string>
-    <string name="raw_monitor_export_error">✗  Export failed — check storage permission</string>
+    <string name="raw_monitor_export_success">Saved to Downloads:</string>
+    <string name="raw_monitor_export_error">Export failed. Check storage permission.</string>
 
     <!-- OBD-II (J1979) screen -->
     <string name="obd_title">OBD-II Diagnostics</string>

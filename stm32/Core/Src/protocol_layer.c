@@ -17,6 +17,8 @@ typedef struct {
 static const CanTiming_t s_timing_500kbps  = { 0x00, 0x90, 0x02 };
 static const CanTiming_t s_timing_250kbps  = { 0x01, 0x90, 0x02 };
 static const CanTiming_t s_timing_125kbps  = { 0x03, 0x90, 0x02 };
+/* Lưu ý: với thạch anh 8 MHz, bộ giá trị này cho 5 TQ x 250 ns = 1,25 us/bit, tức 800 kbps,
+   không phải 1 Mbit/s. Ứng dụng đã bỏ lựa chọn 1000 kbps. */
 static const CanTiming_t s_timing_1000kbps = { 0x00, 0x80, 0x01 };
 
 /* ── Phase 7: bus health state ───────────────────────────────────────────── */

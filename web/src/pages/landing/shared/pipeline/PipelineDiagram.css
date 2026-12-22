@@ -165,6 +165,7 @@
   font: 800 13px/1.25 var(--font-sans);
   color: #FFFFFF;
   letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 .pd-role {
   margin-top: 3px;

@@ -1,103 +1,124 @@
-"""Bài 2 — gộp LAB-02 (đèn báo) và LAB-04 cũ (tín hiệu thân xe), 2026-12-13. Bản cũ: _old/lab02.py, _old/lab04.py."""
+"""Bài 2 — gộp LAB-02 (đèn báo) và LAB-04 cũ (tín hiệu thân xe), 2026-12-13. Bản cũ: _old/lab02.py, _old/lab04.py.
+22/12/2026: sửa theo REVIEW_LAB-02 (taplo dùng chung 0x3B3, wake-up, 10 đèn, nhãn nút tiếng Anh, CĐR chi tiết, thời lượng)."""
 LAB = {
     "code": "LAB-02",
     "order": 2,
     "title": "Đèn báo và tín hiệu thân xe trên cụm đồng hồ — kiểm tra bằng Active Test",
     "pre_threshold": 60,
     "description": """### Chuẩn đầu ra
-- **CĐR01** – Đo, kiểm tra được tín hiệu điện áp của các cảm biến/phần tử chấp hành và thông số vận hành của động cơ. Trong bài này: kiểm tra chức năng đèn báo trên cụm đồng hồ (IPC); đọc frame ON/OFF, giải mã byte/bit của đèn, cửa, cần số, nút điều hướng; đo chu kỳ nháy xi-nhan; kết luận tình trạng IPC. Ứng với CĐR1.2, CĐR1.4, CĐR1.5, CĐR1.9, CĐR1.10.
-- **CĐR02** – Sử dụng an toàn, đúng kỹ thuật các dụng cụ/thiết bị đo. Trong bài này: dùng đúng Active Test, Raw Monitor và Frame Composer; nêu nguyên tắc an toàn khi gửi frame CAN. Ứng với CĐR2.1, CĐR2.2.
+- **CĐR01** – Đo, kiểm tra được tín hiệu điện áp của các cảm biến/phần tử chấp hành và thông số vận hành của động cơ. Trong bài này: kiểm tra chức năng đèn báo trên cụm đồng hồ (IPC); đọc frame ON/OFF, giải mã byte/bit của đèn, cửa, cần số, nút điều hướng; đo chu kỳ gửi và chu kỳ nháy xi-nhan; kết luận tình trạng IPC. Ứng với CĐR1.3, CĐR1.5, CĐR1.8, CĐR1.9, CĐR1.10.
+- **CĐR02** – Sử dụng an toàn, đúng kỹ thuật các dụng cụ/thiết bị đo. Trong bài này: dùng đúng Active Test, Raw Monitor và FRAME COMPOSER; nêu nguyên tắc an toàn khi gửi frame CAN; chỉ ra nguồn sai số khi đo chu kỳ. Ứng với CĐR2.1, CĐR2.2, CĐR2.3.
 - **CĐR03** – Cải thiện khả năng làm việc nhóm. Trong bài này: làm việc theo nhóm 3 vai gồm thao tác, quan sát IPC, ghi bảng. Ứng với CĐR3.1, CĐR3.2.
-- **CĐR04** – Viết được một bài báo cáo thí nghiệm hoàn chỉnh. Trong bài này: nộp báo cáo có số liệu và nhận xét. Ứng với CĐR4.1, CĐR4.3.
-- **CĐR05** – Tuân thủ các quy định đặt ra khi thực hiện thí nghiệm. Trong bài này: tuân thủ nội quy phòng thí nghiệm và nguyên tắc an toàn khi gửi frame. Ứng với CĐR5.2, CĐR5.3.
+- **CĐR04** – Viết được một bài báo cáo thí nghiệm hoàn chỉnh. Trong bài này: nộp báo cáo có bảng số liệu, đồ thị DELAY và nhận xét. Ứng với CĐR4.1, CĐR4.2, CĐR4.3.
+- **CĐR05** – Tuân thủ các quy định đặt ra khi thực hiện thí nghiệm. Trong bài này: tuân thủ nội quy phòng thí nghiệm, nguyên tắc an toàn khi gửi frame và trả bench về trạng thái chuẩn. Ứng với CĐR5.1, CĐR5.2, CĐR5.3.
 
 ### Thiết bị
 - Bench Ford Ranger: IPC + BCM + cụm chìa khóa
-- VCI STM32 + MCP2515, tablet chạy app BK Diagnostic (Active Test, Raw Monitor, Frame Composer)
+- VCI STM32 + MCP2515 (lấy nguồn qua cáp USB OTG), máy tính bảng chạy app BK Diagnostic (Active Test, Raw Monitor, FRAME COMPOSER)
 
 ### Thời lượng (3,5 giờ, kể cả chuẩn bị)
-Chuẩn bị bench 15' → Pre-quiz 15' → Lý thuyết 20' → Thực hành 2 h → Post-quiz 15' → Báo cáo nhóm 25'""",
+Chuẩn bị bench, phân vai 15' → Kiểm tra đầu vào 15' → Ôn lý thuyết nền 20' → Thực hành theo các bước 2 h → Câu hỏi báo cáo nhóm + kiểm tra cuối giờ 30' → Thu dọn, trả bench 10' (tổng 210').
+Thời lượng tính cho một nhóm 4–5 SV trên một bench. Lớp có nhiều nhóm mà chỉ có một bench thì chia thành nhiều buổi.""",
     "steps": [
         {
             "title": "Lý thuyết nền — Active Test, bit-field và frame gộp",
             "evidence_type": "none",
             "required_count": 0,
-            "instruction": """### Chuẩn đầu ra: CĐR1.2, CĐR1.9, CĐR2.1
+            "instruction": """### Chuẩn đầu ra: CĐR1.3, CĐR1.5, CĐR2.1
 Trong bước này: hiểu cách Active Test điều khiển IPC và cách đọc trạng thái từ từng bit trong frame CAN.
 
 ### Đèn báo và bulb check
-- Trên xe, các ECU (động cơ, ABS, túi khí…) gửi trạng thái qua CAN; **IPC** đọc frame và bật/tắt đèn báo tương ứng.
-- **Bulb check**: khi bật khóa ON, các đèn cảnh báo sáng vài giây rồi tắt. Đèn không sáng lúc này = hỏng đèn/mạch hiển thị, lỗi thật sẽ bị che giấu.
+- Trên xe, các ECU như ECU động cơ, ABS, túi khí gửi trạng thái qua CAN. **IPC** đọc các frame này rồi bật hoặc tắt đèn báo tương ứng. Ký hiệu đèn báo trên cụm đồng hồ theo tiêu chuẩn ISO 2575.
+- **Bulb check**: khi bật khóa ON, các đèn cảnh báo sáng vài giây rồi tắt. Đèn nào không sáng lúc này thì đèn hoặc mạch hiển thị của nó đã hỏng, và lỗi thật của hệ thống đó sẽ không được báo cho người lái.
+- Bench không có ECU ABS và ECU túi khí. IPC không nhận được tin nhắn của các ECU này, nên một số đèn cảnh báo có thể sáng liên tục sau bulb check. Nếu gặp, nhóm ghi lại đúng như quan sát.
 
 ### Active Test trên bench
-- Bench không có ECU động cơ/ABS thật. App **phát thay** frame broadcast của các ECU đó.
-- Bấm icon → app gửi **frame ON lặp mỗi 10 ms**. Bấm lại → app vẫn gửi **frame OFF mỗi 10 ms** để giữ đèn tắt.
-- Xi-nhan / hazard (0x3B2): bit đèn đổi luân phiên **500 ms**, frame vẫn gửi mỗi 10 ms.
-- Cần số (0x171) gửi lặp mỗi 100 ms. Nút điều hướng (0x081): PRESS, sau 100 ms gửi RELEASE (toàn 00).
-- Mọi frame Active Test hiện trong Raw Monitor với filter **▲ REQUEST**.
+- Bench không có ECU động cơ hay ABS thật, nên app **phát thay** các frame broadcast của những ECU đó.
+- Khi mở màn **Active Test** lúc VCI đã kết nối, app tự gửi một lần chuỗi frame đánh thức cụm đồng hồ. Muốn gửi lại thì thoát ra rồi mở lại Active Test.
+- Bấm một icon thì app gửi **frame ON lặp mỗi 10 ms**. Bấm lại thì app vẫn gửi **frame OFF mỗi 10 ms** để giữ đèn tắt.
+- Với xi-nhan và hazard trên CAN 0x3B2, bit đèn đổi luân phiên mỗi **500 ms** trong khi frame vẫn gửi mỗi 10 ms. Nhịp này ứng với 60 lần nháy mỗi phút, nằm ở biên dưới của khoảng 90 ± 30 lần/phút quy định cho đèn báo rẽ.
+- Cần số trên CAN 0x171 được gửi lặp mỗi 100 ms. Nút điều hướng trên CAN 0x081 gửi một frame PRESS, sau 100 ms gửi frame RELEASE gồm toàn byte 00.
+- Mọi frame Active Test, kể cả từng frame 0x171, đều hiện trong Raw Monitor ở bộ lọc **▲ REQUEST**.
+
+### Đọc Raw Monitor
+- Cột **DELAY** là thời gian tính từ frame trước có cùng CAN ID và cùng chiều. Với một luồng lặp, DELAY chính là chu kỳ gửi.
+- FRAMES, RATE và UNIQUE IDs tính trên các frame đang hiển thị theo bộ lọc, kể từ lần **CLEAR** gần nhất. RATE là số frame mỗi giây, lấy trung bình trong 2 s gần nhất.
+- **PAUSE** chỉ dừng màn hình để đọc, app vẫn gửi frame. **EXPORT .CSV** xuất danh sách đang hiển thị theo bộ lọc, tối đa 50.000 frame gần nhất, vào thư mục Download của máy tính bảng (thông báo ghi Saved to Downloads).
+- Trong file CSV, cột SOURCE cho biết nguồn của frame: dòng do Active Test gửi có SOURCE là active_test, dòng gửi từ FRAME COMPOSER có SOURCE là manual.
 
 ### Bit-field
-- 1 byte = 8 bit (bit 0 … bit 7), mỗi bit có thể là 1 cờ bật/tắt. Ví dụ 0x21 = 0010 0001 → bit 5 và bit 0.
-- Check Engine (0x421): ON 0C 4A 06 12 00 50 00 02, OFF 00 4A 06 12 00 50 00 02 → chỉ **B0** đổi (bit 2 và bit 3).
-- Cửa (0x3B3) nền: 44 88 C0 0C E6 00 00 00. Cần số (0x171): B0 = 36, **B1** = P 00 · R 20 · N 40 · D 60 · S 80.
-- Nút điều hướng (0x081): bit 0 DOWN, 1 LEFT, 2 RIGHT, 3 UP, 4 OK, đặt ở **cả B0 và B2**.
+- Một byte có 8 bit, đánh số từ bit 0 đến bit 7. Mỗi bit có thể là một cờ bật/tắt. Ví dụ 0x21 viết ở dạng nhị phân là 0010 0001, nghĩa là bit 5 và bit 0 đang bật.
+- Đèn Check Engine dùng CAN 0x421. Frame ON là 0C 4A 06 12 00 50 00 02, frame OFF là 00 4A 06 12 00 50 00 02. Chỉ **B0** thay đổi, cụ thể là bit 2 và bit 3.
+- Tín hiệu cửa nằm trong CAN 0x3B3. Frame nền khi mọi cửa đóng là 44 88 C0 0C E6 00 00 00.
+- Cần số dùng CAN 0x171, B0 luôn là 36. Vị trí số nằm ở **B1**: P là 00, R là 20, N là 40, D là 60, S là 80.
+- Nút điều hướng dùng CAN 0x081. Mỗi nút ứng với một bit: bit 0 là DOWN, bit 1 là LEFT, bit 2 là RIGHT, bit 3 là UP, bit 4 là OK. Bit này được đặt ở **cả B0 và B2**.
 
 ### Frame gộp
-- Nhiều tín hiệu cùng 1 CAN ID được gửi trong **1 frame**: app lấy frame OFF làm nền rồi OR thêm bit của từng tín hiệu.
-- Ví dụ ESP + ABS (0x416): 40 00 02 12 00 50 80 02.
+- Nhiều tín hiệu cùng một CAN ID được gửi chung trong **một frame**. App lấy frame OFF của tín hiệu bật sớm nhất làm nền, rồi ghi đè các bit khác nhau giữa frame ON và frame OFF của từng tín hiệu đang bật. Với các đèn và cửa trong bài, kết quả giống phép OR từng byte.
+- Ví dụ khi bật cả ESP và ABS, frame 0x416 là 40 00 02 12 00 50 80 02.
+- Icon **Cluster wake-up** và **Lights on** cũng gửi trên 0x3B3. Khi một trong hai icon này đang bật, frame cửa đọc được sẽ khác bảng trong bài.
 
 ### Ý nghĩa chẩn đoán và an toàn
-- Active Test bật được đèn → IPC và đèn tốt; lỗi trên xe nằm ở phía cảm biến / ECU gửi / mạng.
-- Frame gửi đúng mà đèn không sáng → nghi IPC hoặc đèn.
+- Active Test bật được đèn chứng tỏ IPC và đèn còn tốt. Khi đó lỗi trên xe nằm ở phía cảm biến, ECU gửi tín hiệu hoặc đường mạng.
+- Frame gửi đúng mà đèn không sáng thì nghi IPC hoặc đèn.
+- Trên bench, Active Test và FRAME COMPOSER cùng đi qua một VCI, nên hai nguồn gửi cùng một CAN ID không tranh chấp phân xử mà chỉ xen kẽ nhau trên bus. Trên xe thật, hai nút khác nhau gửi cùng một ID với dữ liệu khác nhau đúng cùng lúc sẽ cùng thắng phân xử, rồi gặp bit sai ở phần dữ liệu. Kết quả là lỗi bit và error frame trên bus.
 - **Không gửi frame chưa hiểu ý nghĩa** lên xe thật. Bench chỉ dùng cho học tập.""",
-            "hint": "Tập đổi nhanh hex ↔ nhị phân; các bước sau dùng liên tục.",
+            "hint": "Tập đổi nhanh giữa hex và nhị phân, các bước sau dùng liên tục.",
         },
         {
             "title": "Chuẩn bị: an toàn, wake-up và ghi frame nền",
             "evidence_type": "screenshot",
             "required_count": 1,
-            "instruction": """### Chuẩn đầu ra: CĐR2.2, CĐR3.1, CĐR5.3
+            "instruction": """### Chuẩn đầu ra: CĐR1.8, CĐR2.2, CĐR3.1, CĐR5.3
 ### Các bước
-1. Kiểm tra bench theo checklist an toàn; phân vai: 1 người thao tác, 1 người quan sát IPC, 1 người ghi bảng.
-2. Chìa khóa **ON**, cắm USB (app tự gửi chuỗi wake-up). Ghi lại các đèn sáng trong lúc bulb check.
-3. Mở **Active Test**, bấm **Bật tắt taplo**; ghi trạng thái IPC trước và sau.
-4. Mở **Raw Monitor**, filter **▲ REQUEST**, bấm **CLEAR**. Bật rồi tắt 1 nút cửa để app bắt đầu gửi 0x3B3.
+1. Kiểm tra bench theo checklist an toàn. Phân vai: một người thao tác, một người quan sát IPC, một người ghi bảng.
+2. Bật chìa khóa **ON**. Đúng lúc xoay chìa, người quan sát nhìn IPC và bấm giờ thời gian sáng của từng đèn. Ghi những đèn sáng lên rồi tự tắt (bulb check) và những đèn sáng liên tục.
+3. Cắm cáp USB OTG nối VCI, bấm **Connect** cạnh ô trạng thái VCI trên thanh tiêu đề, cho phép quyền USB nếu Android hỏi. Khi VCI đã kết nối, mở **Active Test**: app tự gửi chuỗi frame đánh thức cụm đồng hồ.
+4. Bấm icon **Cluster wake-up** (biểu tượng nút nguồn ON/OFF) một lần, ghi trạng thái IPC. Bấm **lần nữa để tắt** icon này; icon phải trở lại mờ. Ghi trạng thái IPC sau khi tắt. Frame OFF của icon này là 10 88 00 00 E6 00 03 38, có B0 báo khóa ở LOCK, nên IPC có thể tối đi; IPC sẽ nhận lại trạng thái ON ở Bước 6.
+5. Mở **Raw Monitor**, chọn bộ lọc **▲ REQUEST**, bấm **CLEAR**.
+6. Quay lại Active Test, bật rồi tắt chip **Driver door**. App chuyển 0x3B3 về frame nền 44 88 C0 0C E6 00 00 00, tức tất cả cửa đóng, và gửi frame này mỗi 10 ms.
+
+### Lưu ý
+- Cluster wake-up và Lights on gửi chung CAN 0x3B3 với tín hiệu cửa. Giữ hai icon này ở trạng thái tắt trong các bước có giải mã cửa. Nếu lỡ bật, tắt nó đi rồi bật, tắt lại một chip cửa.
+- Mỗi lần mở lại màn Active Test khi VCI đang Online, app gửi lại chuỗi đánh thức một lần. Raw Monitor có thể hiện thêm vài dòng lẻ, ví dụ 0x3B3 = 40 88 00 12 E6 00 03 3A. Bỏ qua các dòng này.
 
 ### Kết quả cần ghi
-- Danh sách đèn sáng khi bulb check.
-- Chụp màn hình Raw Monitor có frame nền 0x3B3 (tất cả cửa đóng).""",
-            "hint": "IPC không sáng: kiểm tra USB CONNECTED và chìa khóa ON, rút cắm lại USB để gửi lại wake-up.",
+- Danh sách đèn sáng khi bulb check và thời gian sáng của từng đèn; trạng thái IPC khi bật và sau khi tắt icon Cluster wake-up.
+- Bấm **Take screenshot** khi Raw Monitor đang hiện frame nền 0x3B3 = 44 88 C0 0C E6 00 00 00.""",
+            "hint": "IPC không sáng: kiểm tra VCI Online và chìa khóa ON; thoát ra rồi mở lại Active Test để app gửi lại chuỗi đánh thức.",
         },
         {
-            "title": "Kiểm tra 6 đèn cảnh báo",
+            "title": "Kiểm tra 6 đèn cảnh báo và 4 đèn báo khác",
             "evidence_type": "active_test",
-            "required_count": 6,
-            "instruction": """### Chuẩn đầu ra: CĐR1.5, CĐR1.10
+            "required_count": 10,
+            "instruction": """### Chuẩn đầu ra: CĐR1.5, CĐR1.10, CĐR3.2
 ### Các bước
-1. Lần lượt bật rồi tắt: **Check Engine, ABS, ESP, Túi khí, Cảnh báo phanh, Áp suất lốp (TPMS)**. Mỗi lần chỉ bật **1 đèn**.
-2. Xác nhận đèn sáng đúng vị trí trên IPC rồi tắt.
-3. Với mỗi đèn, đọc frame ON và frame OFF trong Raw Monitor (▲ REQUEST); đánh dấu byte khác nhau, đổi sang nhị phân, tìm bit đổi.
+1. Lần lượt bật rồi tắt 6 đèn cảnh báo: **Check Engine, ABS, ESP, Airbag, Brake warning, Tire pressure (TPMS)**. Mỗi lần chỉ bật **1 đèn**.
+2. Làm tiếp với 4 đèn báo khác: **Traction control, High beam, Front fog lamp, Rear fog lamp**. Vẫn mỗi lần 1 đèn.
+3. Xác nhận đèn sáng đúng vị trí trên IPC rồi tắt.
+4. Với mỗi đèn, đọc frame ON và frame OFF trong Raw Monitor (▲ REQUEST); đánh dấu byte khác nhau, đổi sang nhị phân, tìm bit đổi. Có thể bấm **PAUSE** để đứng màn hình khi đọc, đọc xong bấm **RESUME**.
 
 ### Kết quả cần ghi
-- Bảng: tên đèn | CAN ID | frame ON | frame OFF | byte/bit đổi | sáng đúng | tắt đúng.
+- Bảng 10 đèn: tên đèn | CAN ID | frame ON | frame OFF | byte/bit đổi | sáng đúng | tắt đúng.
 - Đèn nào dùng chung CAN ID?""",
-            "hint": "Bằng chứng chỉ đếm lần BẬT icon. Ví dụ ABS 0x416: B6 đổi 0x80 → 0x00 = bit 7.",
+            "hint": "Bằng chứng chỉ đếm số lần BẬT icon, cần ít nhất 10 lần. Bật lần lượt đủ 10 đèn, mỗi đèn ít nhất một lần.",
         },
         {
             "title": "Đo chu kỳ gửi frame Active Test",
             "evidence_type": "raw_frames",
             "required_count": 200,
-            "instruction": """### Chuẩn đầu ra: CĐR1.9, CĐR2.1
+            "instruction": """### Chuẩn đầu ra: CĐR1.9, CĐR2.3, CĐR4.2
 ### Các bước
-1. Bật **Check Engine** (0x421). Raw Monitor filter ▲ REQUEST, bấm **CLEAR**.
-2. Trong panel lab bấm **Ghi N giây**, chọn **5 giây**.
-3. Đọc cột **DELAY** của 0x421 ở 10 dòng liên tiếp; tính trung bình, giá trị nhỏ nhất, lớn nhất.
-4. Tắt Check Engine; xác nhận 0x421 vẫn được gửi nhưng là frame OFF.
+1. Bật **Check Engine** (0x421). Raw Monitor chọn bộ lọc ▲ REQUEST, bấm **CLEAR**.
+2. Trong panel bước chọn **5s** rồi bấm **Record 5 s**. Chờ panel báo đã ghi xong.
+3. Bấm **PAUSE** trên Raw Monitor. Đọc cột **DELAY** của 0x421 ở 10 dòng liên tiếp; tính trung bình, giá trị nhỏ nhất, lớn nhất.
+4. Khi màn hình còn đang PAUSE, bấm **EXPORT .CSV**. Trong file, đếm số dòng 0x421 trong 5 s liên tiếp (lọc cột ADDRESS, xem cột TIMESTAMP_MS). Có thể đếm sau buổi trên máy tính.
+5. Bấm **RESUME**. Tắt Check Engine; xác nhận 0x421 vẫn được gửi nhưng là frame OFF.
 
 ### Kết quả cần ghi
-- Bảng 10 giá trị DELAY (ms), trung bình, sai lệch so với 10 ms danh định.
-- Số frame 0x421 ghi được trong 5 giây, so với số lý thuyết (500).""",
-            "hint": "App gửi ~100 frame/s mỗi CAN ID; 5 giây đủ 200 frame.",
+- Bảng 10 giá trị DELAY (ms), trung bình, sai lệch so với 10 ms danh định; đồ thị DELAY theo lần đo.
+- Số dòng 0x421 trong 5 s đếm trong CSV, so với số lý thuyết (500). Con số panel báo sau khi Record là tổng mọi CAN ID, cả TX lẫn RX, nên không dùng con số đó.""",
+            "hint": "App gửi khoảng 100 frame/s cho mỗi CAN ID đèn/cửa đang dùng; 0x171 chỉ 10 frame/s. 5 giây đủ 200 frame cho bằng chứng.",
         },
         {
             "title": "Frame gộp: đèn ESP + ABS và cửa xe",
@@ -105,16 +126,17 @@ Trong bước này: hiểu cách Active Test điều khiển IPC và cách đọ
             "required_count": 6,
             "instruction": """### Chuẩn đầu ra: CĐR1.9, CĐR1.10
 ### Các bước
-1. Tắt hết đèn. Bật **ESP**, rồi bật thêm **ABS**. Đọc 0x416, so với dự đoán 40 00 02 12 00 50 80 02. Tắt cả hai.
-2. Lần lượt bật từng cửa (**tài, phụ, sau trái, sau phải**), mỗi lần 1 cửa; ghi B6, B7 của 0x3B3 so với frame nền.
-3. Trên giấy **dự đoán** frame khi cửa tài + cửa phụ cùng mở, rồi khi cả 4 cửa cùng mở. Bật để kiểm chứng.
-4. Tắt hết cửa, xác nhận 0x3B3 trở về frame nền.
+1. Kiểm tra icon **Cluster wake-up** và **Lights on** đang tắt (mờ), vì hai icon này dùng chung 0x3B3 với tín hiệu cửa.
+2. Tắt hết đèn. Bật **ESP**, rồi bật thêm **ABS**. Đọc 0x416, so với dự đoán 40 00 02 12 00 50 80 02. Tắt cả hai.
+3. Lần lượt bật từng chip cửa (**Driver door, Passenger door, Rear left door, Rear right door**), mỗi lần 1 cửa; ghi B6, B7 của 0x3B3 so với frame nền.
+4. Trên giấy **dự đoán** frame khi Driver door và Passenger door cùng mở, rồi khi cả 4 cửa cùng mở. Bật để kiểm chứng.
+5. Tắt hết cửa, xác nhận 0x3B3 trở về frame nền 44 88 C0 0C E6 00 00 00.
 
 ### Kết quả cần ghi
 - Bảng cửa: B6 (hex, nhị phân) | B7 (hex, nhị phân) | bit bật | hiển thị trên IPC.
 - Frame dự đoán và frame đo được cho ESP+ABS, 2 cửa, 4 cửa; đúng/sai, giải thích.
 - Bit nào xuất hiện ở mọi cửa? Nhóm đoán ý nghĩa của bit đó.""",
-            "hint": "Gộp bit = OR từng byte: 0x11 OR 0x21 = 0x31.",
+            "hint": "Với các tín hiệu trong bài, gộp bit cho kết quả như phép OR từng byte: 0x11 OR 0x21 = 0x31.",
         },
         {
             "title": "Xi-nhan và hazard: đo chu kỳ nháy",
@@ -122,15 +144,18 @@ Trong bước này: hiểu cách Active Test điều khiển IPC và cách đọ
             "required_count": 300,
             "instruction": """### Chuẩn đầu ra: CĐR1.9, CĐR2.3
 ### Các bước
-1. Bật **xi-nhan trái**. Bấm **Ghi N giây**, chọn **10 giây**.
+1. Raw Monitor chọn bộ lọc ▲ REQUEST, bấm **CLEAR**. Bật **Left turn signal**. Trong panel chọn **10s** rồi bấm **Record 10 s**.
 2. Trong Raw Monitor theo dõi 0x3B2: frame gửi dày (DELAY ≈ 10 ms) nhưng nội dung đổi qua lại giữa 2 giá trị.
-3. **EXPORT .CSV**; từ cột thời gian, đo 5 lần thời điểm nội dung đổi → chu kỳ sáng, chu kỳ tắt.
-4. Tắt xi-nhan trái; lặp nhanh với xi-nhan phải và hazard, ghi frame ON của từng loại.
+3. Ghi xong thì bấm ngay **PAUSE** rồi **EXPORT .CSV**. Từ cột TIMESTAMP_MS, lấy 5 khoảng thời gian liên tiếp giữa hai lần nội dung 0x3B2 đổi; mỗi khoảng là một lần sáng hoặc một lần tắt. Phần tính trong CSV có thể làm sau buổi.
+4. Bấm **RESUME**, tắt xi-nhan trái. Bật lần lượt **Right turn signal** và **Hazard lights**, mỗi loại ghi nội dung 0x3B2 lúc đèn sáng rồi tắt. Không cần đo thời gian cho hai loại này.
+
+### Lưu ý
+- Bộ đệm Raw Monitor chỉ giữ 50.000 frame gần nhất. Các luồng frame OFF của những đèn đã dùng vẫn chạy, nên bộ đệm có thể chỉ còn khoảng một phút gần nhất. Phải xuất CSV ngay sau khi ghi.
 
 ### Kết quả cần ghi
-- Bảng 5 lần đo chu kỳ đổi trạng thái (ms), trung bình, sai số so với 500 ms.
-- Tần số nháy (Hz). Frame ON của trái, phải, hazard; byte nào khác nhau.""",
-            "hint": "Sáng 500 ms + tắt 500 ms = 1 chu kỳ 1 s (1 Hz).",
+- Bảng 5 khoảng đổi trạng thái của xi-nhan trái (ms), trung bình, sai số so với 500 ms.
+- Tần số nháy, tính bằng 60 000 / (2 × Δt TB) lần/phút với Δt TB tính bằng ms. Nội dung 0x3B2 lúc đèn sáng của trái, phải, hazard; byte nào khác nhau.""",
+            "hint": "Sáng 500 ms và tắt 500 ms là một chu kỳ 1 s, tức 60 lần/phút.",
         },
         {
             "title": "Cần số và nút điều hướng: suy luận rồi kiểm chứng",
@@ -138,42 +163,53 @@ Trong bước này: hiểu cách Active Test điều khiển IPC và cách đọ
             "required_count": 9,
             "instruction": """### Chuẩn đầu ra: CĐR1.9, CĐR1.10, CĐR2.1
 ### Các bước
-1. Trên ảnh cụm đồng hồ, bấm lần lượt **P, R, N, D, S**. Ghi frame 0x171, đổi B1 sang nhị phân, tìm quy luật.
-2. Bấm **DOWN, LEFT, RIGHT, OK** (chưa bấm UP). Ghi frame PRESS 0x081 của từng nút.
-3. Từ quy luật bit, **dự đoán frame PRESS của UP**.
-4. Mở **Frame Composer**: ID 081, Data = frame UP dự đoán, **GỬI 1 LẦN**; ngay sau đó gửi 1 lần frame RELEASE (00 00 00 00 00 00 00 00). Menu IPC có chuyển như khi bấm UP không?
-5. Bấm UP trong Active Test, so frame app gửi với frame dự đoán.
+1. Chạm lần lượt vào **P, R, N, D, S** trên dải chữ PRNDS ở giữa, phía dưới ảnh cụm đồng hồ. Vùng chạm không có viền nên chạm đúng vào chữ. Ghi frame 0x171, đổi B1 sang nhị phân, tìm quy luật.
+2. Để cần số ở D. Bấm **PAUSE** trên Raw Monitor, đọc cột **DELAY** của 5 dòng 0x171 liên tiếp để có chu kỳ gửi, rồi bấm **RESUME**.
+3. Bấm **DOWN, LEFT, RIGHT, OK** (chưa bấm UP). Các phím này nằm ở phần bên trái ảnh cụm đồng hồ, vùng chạm cũng không có viền. Ghi frame PRESS 0x081 của từng nút và DELAY của dòng RELEASE ngay sau đó.
+4. Từ quy luật bit, **dự đoán frame PRESS của UP**.
+5. Mở tab **SEND** của Raw Monitor, khung **FRAME COMPOSER**: ID 081, Data = frame UP dự đoán, bấm **SEND ONCE**; ngay sau đó gửi 1 lần frame RELEASE (00 00 00 00 00 00 00 00). Menu IPC có chuyển như khi bấm UP không?
+6. Bấm UP trong Active Test, so frame app gửi với frame dự đoán.
+
+### Lưu ý
+- Luồng 0x171 chạy liên tục mỗi 100 ms. Tắt các icon đèn không dừng được luồng này. Các luồng phát chỉ dừng khi rút cáp OTG hoặc khi vào màn OBD-II; trong bài này không dùng OBD-II.
 
 ### Kết quả cần ghi
-- Bảng số: số | frame 0x171 | B1 (hex, nhị phân) | hiển thị. Chu kỳ gửi 0x171 đo ở DELAY.
-- Bảng nút: nút | frame PRESS | bit bật. Frame UP dự đoán và kết quả kiểm chứng.""",
+- Bảng số: số | frame 0x171 | B1 (hex, nhị phân) | hiển thị. Chu kỳ gửi 0x171 đọc ở cột DELAY.
+- Bảng nút: nút | frame PRESS | bit bật. Khoảng PRESS → RELEASE. Frame UP dự đoán và kết quả kiểm chứng.""",
             "hint": "DOWN = bit 0 → 01 00 01 00 …; UP = bit 3 → 0x08.",
         },
         {
             "title": "Hai nguồn cùng một CAN ID",
             "evidence_type": "screenshot",
             "required_count": 1,
-            "instruction": """### Chuẩn đầu ra: CĐR1.10, CĐR5.3
+            "instruction": """### Chuẩn đầu ra: CĐR1.10, CĐR2.2, CĐR5.3
 ### Các bước
-1. Bật rồi tắt 1 nút cửa để app đang gửi frame nền 0x3B3 mỗi 10 ms.
-2. **Frame Composer**: ID 3B3, Data = 44 88 C0 0C E6 00 00 11 (cửa tài mở), Interval 100 ms, bấm **LẶP LẠI**.
-3. Quan sát cảnh báo cửa trên IPC: ổn định hay chập chờn? Trong Raw Monitor, 0x3B3 xen kẽ những nội dung nào?
-4. Bấm **DỪNG**.
+1. Kiểm tra icon Cluster wake-up và Lights on đang tắt. Bật rồi tắt chip **Driver door** để app đang gửi frame nền 0x3B3 mỗi 10 ms.
+2. Raw Monitor chọn bộ lọc ▲ REQUEST, bấm **CLEAR**.
+3. Mở tab **SEND**, khung **FRAME COMPOSER**: ID 3B3, Data = 44 88 C0 0C E6 00 00 11 (cửa tài mở), Interval (ms) = 100, bấm **REPEAT**.
+4. Quan sát cảnh báo cửa trên IPC: ổn định hay chập chờn? Ở tab MONITOR, 0x3B3 xen kẽ những nội dung nào?
+5. Để hai nguồn cùng chạy ít nhất 10 s. Ở tab MONITOR bấm **PAUSE**, bấm **Take screenshot** khi thấy hai nội dung 0x3B3 xen kẽ, rồi bấm **EXPORT .CSV**.
+6. Quay lại khung FRAME COMPOSER, bấm **STOP**. Ở tab MONITOR bấm **RESUME**.
+7. Trong file CSV, lọc ADDRESS là 3B3 rồi tách hai nguồn theo cột SOURCE: dòng của Active Test có SOURCE là active_test, dòng của FRAME COMPOSER có SOURCE là manual. Đếm số dòng của mỗi nguồn trong 10 s liên tiếp theo TIMESTAMP_MS. Phần đếm này có thể làm sau buổi.
 
 ### Kết quả cần ghi
-- Chụp màn hình Raw Monitor lúc hai nội dung 0x3B3 xen kẽ.
+- Ảnh chụp màn hình Raw Monitor lúc hai nội dung 0x3B3 xen kẽ.
+- Từ file CSV: số dòng 0x3B3 của mỗi nguồn trong 10 s liên tiếp và tỷ lệ phần trăm.
 - Giải thích hiện tượng; liên hệ lỗi trên xe thật khi lắp thêm thiết bị gửi frame.""",
-            "hint": "IPC dùng frame mới nhất nhận được — frame nào đến sau sẽ ghi đè.",
+            "hint": "IPC dùng frame mới nhất nhận được, nên frame đến sau ghi đè trạng thái của frame trước.",
         },
         {
-            "title": "Kết thúc: tắt toàn bộ, xuất dữ liệu và trả bench",
+            "title": "Kết thúc: tắt toàn bộ, kiểm tra dữ liệu và trả bench",
             "evidence_type": "screenshot",
             "required_count": 1,
-            "instruction": """### Chuẩn đầu ra: CĐR4.1, CĐR5.1, CĐR5.3
+            "instruction": """### Chuẩn đầu ra: CĐR4.1, CĐR4.3, CĐR5.1, CĐR5.2
 ### Các bước
-1. Tắt mọi icon trong Active Test. Xác nhận IPC không còn đèn cảnh báo nào do app bật; chụp màn hình Active Test.
-2. **EXPORT .CSV** dữ liệu Raw Monitor của buổi.
-3. Chìa khóa OFF, rút USB, ngắt nguồn, dọn bàn (5S).
+1. Tắt mọi icon và chip cửa trong Active Test. Xác nhận IPC không còn đèn cảnh báo nào do app bật; bấm **Take screenshot** màn Active Test.
+2. Kiểm tra các file CSV đã xuất ở bước đo chu kỳ, bước xi-nhan và bước hai nguồn có trong thư mục Download của máy tính bảng (thông báo ghi Saved to Downloads). Không cần xuất thêm.
+3. Chìa khóa OFF, rút cáp USB OTG, ngắt nguồn bench, dọn bàn theo 5S.
+
+### Lưu ý
+- Sau khi tắt icon, app vẫn gửi frame OFF mỗi 10 ms, và luồng cần số 0x171 vẫn chạy mỗi 100 ms. Các luồng phát chỉ dừng khi rút cáp OTG hoặc khi vào màn OBD-II; trong bài này không dùng OBD-II.
 
 ### Kết quả cần ghi
 - Kết luận: các đèn và tín hiệu đã kiểm tra Đạt / Không đạt; tình trạng IPC.
@@ -190,7 +226,7 @@ Trong bước này: hiểu cách Active Test điều khiển IPC và cách đọ
         },
         {
             "text": "Active Test bật được đèn ABS trên IPC bình thường, nhưng trên xe thật đèn ABS không bao giờ sáng khi có lỗi ABS. Lỗi nhiều khả năng nằm ở đâu?",
-            "options": {"A": "Bóng đèn ABS trên IPC", "B": "Phần mềm Active Test", "C": "Phía ECU ABS / cảm biến / mạng gửi tín hiệu", "D": "Nguồn tablet"},
+            "options": {"A": "Bóng đèn ABS trên IPC", "B": "Phần mềm Active Test", "C": "Phía ECU ABS / cảm biến / mạng gửi tín hiệu", "D": "Nguồn máy tính bảng"},
             "answer": "C", "lo": "CĐR01",
             "hint": "Active Test chứng minh IPC + đèn tốt → khoanh vùng lỗi về phía nguồn tín hiệu.",
         },
@@ -235,12 +271,12 @@ Trong bước này: hiểu cách Active Test điều khiển IPC và cách đọ
         {
             "text": "Đã tắt hết đèn trên 0x416 nhưng Raw Monitor (▲ REQUEST) vẫn thấy 0x416 gửi mỗi 10 ms. Điều này là gì?",
             "options": {"A": "Lỗi app, phải khởi động lại", "B": "BCM đang phát 0x416", "C": "Bình thường: app tiếp tục gửi frame OFF để giữ đèn tắt", "D": "VCI bị kẹt bộ đệm"},
-            "answer": "C", "lo": "CĐR01",
+            "answer": "C", "lo": "CĐR02",
             "hint": "Sau khi tắt hết icon trên 1 ID, app vẫn gửi frame OFF mỗi 10 ms.",
         },
         {
             "text": "Active Test gửi đúng frame bật đèn Cảnh báo phanh (thấy trong ▲ REQUEST) nhưng đèn trên IPC không sáng, các đèn khác vẫn sáng. Kết luận hợp lý?",
-            "options": {"A": "Nghi đèn/mạch hiển thị của đèn đó trên IPC", "B": "Bus CAN đứt", "C": "Sai tốc độ CAN", "D": "Tablet hỏng"},
+            "options": {"A": "Nghi đèn/mạch hiển thị của đèn đó trên IPC", "B": "Bus CAN đứt", "C": "Sai tốc độ CAN", "D": "Máy tính bảng hỏng"},
             "answer": "A", "lo": "CĐR01",
             "hint": "Các đèn khác sáng → bus và tốc độ ổn; chỉ 1 đèn lỗi → khoanh vùng tại IPC/đèn đó.",
         },
@@ -248,28 +284,33 @@ Trong bước này: hiểu cách Active Test điều khiển IPC và cách đọ
     "report": [
         {
             "type": "free_text",
-            "text": "Bảng kết quả 6 đèn cảnh báo: tên đèn, CAN ID, frame ON, frame OFF, byte/bit thay đổi, Đạt/Không đạt. Viết 1 đoạn nhận xét tình trạng cụm đồng hồ. (CĐR01, CĐR04)",
+            "text": "Bảng kết quả 10 đèn báo (6 đèn cảnh báo và 4 đèn báo khác): tên đèn, CAN ID, frame ON, frame OFF, byte/bit thay đổi, Đạt/Không đạt. Viết 1 đoạn nhận xét tình trạng cụm đồng hồ. (CĐR01, CĐR04)",
             "hint": "Chỉ ghi số liệu nhóm đo được.",
-        },
-        {
-            "type": "image_upload",
-            "text": "Ảnh bảng giải mã bit-field: 4 cửa (B6, B7), cần số (B1), 5 nút điều hướng (B0/B2) — có cột hex, nhị phân và bit bật; kèm ảnh IPC khi bật ESP + ABS. (CĐR01)",
-            "hint": "Mỗi bảng ghi rõ CAN ID.",
+            "lo": "CĐR04",
         },
         {
             "type": "free_text",
-            "text": "Số liệu đo thời gian: chu kỳ gửi 0x421 (10 giá trị DELAY), chu kỳ nháy xi-nhan (5 lần đo), chu kỳ 0x171. Tính trung bình, sai số so với giá trị danh định và giải thích nguyên nhân sai lệch. (CĐR01, CĐR02)",
-            "hint": "Sai lệch có thể do bộ đệm USB, thời điểm app ghi nhận frame, độ phân giải đồng hồ tablet.",
+            "text": "Bảng giải mã bit-field: 4 cửa (B6, B7), cần số (B1), 5 nút điều hướng (B0/B2), có cột hex, nhị phân và bit bật; ghi kèm frame 0x416 đo được khi bật ESP + ABS. (CĐR01)",
+            "hint": "Mỗi bảng ghi rõ CAN ID. Ảnh chụp IPC và bảng vẽ tay nộp trong báo cáo giấy.",
+            "lo": "CĐR01",
+        },
+        {
+            "type": "free_text",
+            "text": "Số liệu đo thời gian: chu kỳ gửi 0x421 (10 giá trị DELAY), chu kỳ nháy xi-nhan trái (5 lần đo), chu kỳ gửi 0x171 (đọc ở cột DELAY). Tính trung bình, sai số so với giá trị danh định và giải thích nguyên nhân sai lệch. (CĐR01, CĐR02)",
+            "hint": "Sai lệch có thể do bộ đệm USB, thời điểm app ghi nhận frame, độ phân giải đồng hồ máy tính bảng.",
+            "lo": "CĐR01",
         },
         {
             "type": "free_text",
             "text": "Frame gộp và hai nguồn cùng 0x3B3: so sánh dự đoán với kết quả (ESP+ABS, 2 cửa, 4 cửa, nút UP); giải thích hiện tượng chập chờn và nêu 2 nguyên tắc an toàn khi gửi frame CAN trên xe thật. (CĐR01, CĐR05)",
             "hint": "Liên hệ thiết bị lắp thêm (camera, định vị…) trên xe thật.",
+            "lo": "CĐR05",
         },
         {
             "type": "free_text",
             "text": "Phân công trong nhóm (thao tác, quan sát IPC, ghi bảng) và tự đánh giá đóng góp của từng thành viên. (CĐR03)",
             "hint": "Ghi họ tên và vai trò từng thành viên có mặt.",
+            "lo": "CĐR03",
         },
     ],
 }

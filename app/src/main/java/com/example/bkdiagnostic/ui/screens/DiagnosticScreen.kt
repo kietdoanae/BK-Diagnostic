@@ -204,16 +204,11 @@ private fun DiagnosticHub(
                 code = "DIAG",
                 onBack = onBack,
                 bottomContent = {
-                    VciStatusStrip(
+                    com.example.bkdiagnostic.ui.components.VciConnectChip(
                         state = connectionState,
                         onConnect = { viewModel.connectUsb() },
                         onDisconnect = { viewModel.disconnectUsb() }
                     )
-                    config?.let {
-                        TechStatusChip("REQ", "0x%03X".format(it.requestCanId))
-                        TechStatusChip("RSP", "0x%03X".format(it.responseCanId))
-                    }
-                    Spacer(Modifier.width(56.dp)) // chừa chỗ nút trợ năng nổi ở mép phải
                 }
             )
 
@@ -244,7 +239,7 @@ private fun DiagnosticHub(
                         icon = Icons.Filled.Bolt,
                         title = stringResource(R.string.diagnostic_active_test_title),
                         description = stringResource(R.string.diagnostic_active_test_desc) +
-                            if (!isFord) " — chỉ hỗ trợ Ford" else "",
+                            if (!isFord) " (Ford only)" else "",
                         specs = listOf("BCM / IPC", "LAMPS · GAUGES", "GEAR · DOORS"),
                         accent = TechColors.Violet,
                         enabled = isFord,
@@ -253,16 +248,6 @@ private fun DiagnosticHub(
                     )
                 }
 
-                // ── Sắp có ────────────────────────────────────────────────
-                Row(
-                    modifier = Modifier.fillMaxWidth().height(132.dp),
-                    horizontalArrangement = Arrangement.spacedBy(18.dp)
-                ) {
-                    ComingSoonTile(Modifier.weight(1f), "D-03", Icons.Filled.Info, stringResource(R.string.diagnostic_coming_soon_ecu))
-                    ComingSoonTile(Modifier.weight(1f), "D-04", Icons.Filled.ShowChart, stringResource(R.string.diagnostic_coming_soon_graph))
-                    ComingSoonTile(Modifier.weight(1f), "D-05", Icons.Filled.Cable, stringResource(R.string.diagnostic_coming_soon_sensor))
-                    ComingSoonTile(Modifier.weight(1f), "D-06", Icons.Filled.SaveAlt, stringResource(R.string.diagnostic_coming_soon_logger))
-                }
             }
         }
     }
@@ -382,22 +367,6 @@ private fun HubFunctionCard(
         elevation = CardDefaults.cardElevation(defaultElevation = if (enabled) 3.dp else 0.dp)
     ) {
         Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 18.dp)) {
-            // Mã + đèn trạng thái
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(code, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = tone)
-                Spacer(Modifier.weight(1f))
-                Box(Modifier.size(12.dp).clip(CircleShape).background(if (enabled) TechColors.LedGreen else TechColors.LockGrey))
-                Spacer(Modifier.width(8.dp))
-                if (!enabled) {
-                    Icon(Icons.Filled.Lock, null, tint = TechColors.LockGrey, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                }
-                Text(
-                    stringResource(if (enabled) R.string.dash_status_ready else R.string.dash_status_locked),
-                    fontFamily = FontFamily.Monospace, fontSize = 15.sp, color = appColors.secondaryText
-                )
-            }
-
             Row(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -427,39 +396,9 @@ private fun HubFunctionCard(
                         lineHeight = 23.sp,
                         color = appColors.secondaryText
                     )
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        specs.forEach { spec ->
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.size(width = 10.dp, height = 3.dp).background(tone))
-                                Spacer(Modifier.width(10.dp))
-                                Text(spec, fontFamily = FontFamily.Monospace, fontSize = 15.sp, color = appColors.primaryText.copy(alpha = 0.8f))
-                            }
-                        }
-                    }
                 }
             }
 
-            // Nút mở lớn
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(58.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(if (enabled) tone else TechColors.LockGrey.copy(alpha = 0.4f))
-                    .padding(horizontal = 20.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    stringResource(R.string.diagnostic_btn_open).uppercase(),
-                    color = Color.White,
-                    fontWeight = FontWeight.Black,
-                    fontSize = 20.sp,
-                    letterSpacing = 2.sp,
-                    fontFamily = FontFamily.Monospace
-                )
-                Spacer(Modifier.weight(1f))
-                Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = Color.White, modifier = Modifier.size(30.dp))
-            }
         }
     }
 }

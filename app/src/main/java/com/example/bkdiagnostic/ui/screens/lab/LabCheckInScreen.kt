@@ -110,7 +110,7 @@ fun LabCheckInScreen(
                 }
                 otherActive?.let {
                     Text(stringResource(R.string.lab_checkin_other_active, it.run.groupNo), fontSize = 17.sp,
-                        color = TechColors.LedAmber, fontWeight = FontWeight.Bold)
+                        color = TechColors.AmberText, fontWeight = FontWeight.Bold)
                 }
                 if (members.isEmpty()) Text(stringResource(R.string.lab_group_empty), fontSize = 18.sp, color = c.secondaryText)
                 LazyVerticalGrid(
@@ -145,7 +145,7 @@ fun LabCheckInScreen(
                                 }
                                 if (!ui.canPractice(st.id)) {
                                     LabTag("⚠ " + stringResource(R.string.lab_quiz_not_passed_short),
-                                        if (teacherAllow) TechColors.LockGrey else TechColors.LedAmber)
+                                        if (teacherAllow) TechColors.LockGrey else TechColors.AmberText)
                                 }
                             }
                         }
@@ -155,7 +155,7 @@ fun LabCheckInScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (ui.preQuizRequired && !teacherAllow && members.any { !ui.canPractice(it.id) }) {
                         LabBigButton(stringResource(R.string.lab_teacher_allow_all), { confirmAllow = true },
-                            outlined = true, color = TechColors.LedAmber, height = 64.dp, fontSize = 18)
+                            outlined = true, color = TechColors.AmberText, height = 64.dp, fontSize = 18)
                     }
                     Spacer(Modifier.weight(1f))
                     Text(stringResource(R.string.lab_checkin_count, chosen.size), fontSize = 20.sp, color = c.primaryText,

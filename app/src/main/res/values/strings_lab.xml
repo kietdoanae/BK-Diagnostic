@@ -67,7 +67,7 @@
     <string name="lab_toggle_confirm_close">Close the quiz? Students will no longer be able to submit.</string>
     <string name="lab_close_session">Close session</string>
     <string name="lab_close_session_confirm">Close this session? Quizzes and practice will be locked; reports are graded on the web.</string>
-    <string name="lab_ungrouped_warning">%1$d students have no group — assign groups on the web.</string>
+    <string name="lab_ungrouped_warning">Students without a group: %1$d. Assign groups on the web.</string>
     <string name="lab_group_summary">Quiz passed %1$d/%2$d · Step %3$d/%4$d</string>
     <string name="lab_group_empty">No students in this group</string>
     <string name="lab_group_start_hint">Tap to check in and start</string>
@@ -96,7 +96,7 @@
     <string name="lab_quiz_question_n">QUESTION %1$d / %2$d</string>
     <string name="lab_quiz_submit">Submit</string>
     <string name="lab_quiz_submit_confirm">Submit? Answers cannot be changed afterwards.</string>
-    <string name="lab_quiz_submit_missing">%1$d questions are unanswered. Submit anyway?</string>
+    <string name="lab_quiz_submit_missing">Unanswered questions: %1$d. Submit anyway?</string>
     <string name="lab_quiz_leave_title">Discard this attempt?</string>
     <string name="lab_quiz_leave_body">Unsubmitted answers will be lost and no attempt is counted.</string>
     <string name="lab_quiz_leave_confirm">Discard</string>
@@ -104,7 +104,7 @@
     <string name="lab_quiz_failed">NOT PASSED</string>
     <string name="lab_quiz_submitted">SUBMITTED</string>
     <string name="lab_quiz_threshold">Pass mark: %1$d%%</string>
-    <string name="lab_quiz_attempts_left">%1$d attempts left</string>
+    <string name="lab_quiz_attempts_left">Attempts left: %1$d</string>
     <string name="lab_quiz_retry_hint">Review and retry on your next turn — you must pass to join the practice.</string>
     <string name="lab_quiz_next_student">Done — hand the tablet to the next student</string>
 
@@ -164,7 +164,7 @@
     <string name="lab_report_answered">Answered %1$d/%2$d</string>
     <string name="lab_report_finish">Finish</string>
     <string name="lab_report_finish_confirm">Save the report and finish this group\'s practice run?</string>
-    <string name="lab_report_finish_missing">%1$d questions are unanswered. Finish anyway?</string>
+    <string name="lab_report_finish_missing">Unanswered questions: %1$d. Finish anyway?</string>
 
     <!-- Kiosk -->
     <string name="kiosk_admin_label">BK Diagnostic — Station mode</string>

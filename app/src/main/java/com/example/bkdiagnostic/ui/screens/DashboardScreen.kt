@@ -98,7 +98,6 @@ fun DashboardScreen(
     val dObd           = stringResource(R.string.feature_obd_desc)
     val dSupport       = stringResource(R.string.feature_support_desc)
 
-    // Hàng 1 = các chức năng đang dùng được; hàng 2 = sắp có
     val features = remember(sCanMonitor, sActiveTest, sObd, canAccessLab) {
         listOf(
             DashboardFeature("can_monitor",    "01", sCanMonitor,    dDiagnostics,   Icons.Filled.Storage,         isEnabled = true),
@@ -106,12 +105,9 @@ fun DashboardScreen(
             DashboardFeature("obd",            "03", sObd,           dObd,           Icons.Filled.Speed,           isEnabled = true),
             DashboardFeature("lab_mode",       "04", sLabMode,       dLabMode,       Icons.Filled.Science,         isEnabled = canAccessLab),
             DashboardFeature("settings",       "05", sSettings,      dSettings,      Icons.Filled.Settings,        isEnabled = true),
-            DashboardFeature("update",         "06", sUpdate,        dUpdate,        Icons.Filled.SystemUpdateAlt),
-            DashboardFeature("remote_desktop", "07", sRemoteDesktop, dRemoteDesktop, Icons.Filled.DesktopWindows),
-            DashboardFeature("support",        "08", sSupport,       dSupport,       Icons.Filled.SupportAgent),
-        )
+        ).filter { it.isEnabled }   // chỉ hiện chức năng dùng được; chức năng chưa làm không hiện
     }
-    val featureRows = remember(features) { features.chunked(4) }
+    val featureRows = remember(features) { features.chunked(3) }
 
     val uiState by authViewModel.uiState.collectAsStateWithLifecycle()
     val isLoading = uiState is AuthUiState.Loading
@@ -129,19 +125,12 @@ fun DashboardScreen(
     val isInstructor = userProfile?.isInstructor ?: false
     val isStudent    = userProfile?.isStudent    ?: false
     val roleLabel = when {
-        isAdmin      -> "ADMIN"
-        isModerator  -> "MODERATOR"
-        isInstructor -> "INSTRUCTOR"
-        isStudent    -> "STUDENT"
-        else         -> "USER"
+        isAdmin      -> "Admin"
+        isModerator  -> "Moderator"
+        isInstructor -> "Instructor"
+        isStudent    -> "Student"
+        else         -> ""
     }
-    val roleIcon = when {
-        isAdmin     -> Icons.Filled.Security
-        isModerator -> Icons.Filled.Shield
-        else        -> Icons.Filled.Person
-    }
-    val roleBgColor   = if (isAdmin) Color(0xFFFFB300) else Color.White.copy(alpha = 0.18f)
-    val roleTextColor = if (isAdmin) Color(0xFF1A1A2E) else Color.White
     val initials = username.take(2).uppercase()
 
     // Trạng thái VCI cho dải trạng thái
@@ -162,19 +151,9 @@ fun DashboardScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(headerBrush)
-                .drawBehind {
-                    val step = 28.dp.toPx()
-                    val line = Color.White.copy(alpha = 0.06f)
-                    var x = 0f
-                    while (x < size.width) { drawLine(line, Offset(x, 0f), Offset(x, size.height), 1f); x += step }
-                    var y = 0f
-                    while (y < size.height) { drawLine(line, Offset(0f, y), Offset(size.width, y), 1f); y += step }
-                    // vạch sáng dưới đáy header
-                    drawLine(Cyan.copy(alpha = 0.7f), Offset(0f, size.height - 1.5f), Offset(size.width * 0.35f, size.height - 1.5f), 3f)
-                }
+                .background(Blue)
         ) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 16.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -182,10 +161,7 @@ fun DashboardScreen(
                     // Logo: khung vuông viền cyan
                     Box(
                         modifier = Modifier
-                            .size(56.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(Color.White.copy(alpha = 0.10f))
-                            .border(1.5.dp, Cyan.copy(alpha = 0.8f), RoundedCornerShape(8.dp)),
+                            .size(44.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(Icons.Filled.DirectionsCar, null, tint = Color.White, modifier = Modifier.size(34.dp))
@@ -193,50 +169,22 @@ fun DashboardScreen(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            stringResource(R.string.app_name).uppercase(),
-                            fontWeight = FontWeight.Black,
-                            fontSize = 28.sp,
-                            color = Color.White,
-                            letterSpacing = 2.sp
+                            stringResource(R.string.app_name),
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 24.sp,
+                            color = Color.White
                         )
                     }
 
+                    // Tên người dùng, vai trò ghi nhỏ bên dưới (không dùng huy hiệu màu)
                     Column(horizontalAlignment = Alignment.End) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(username, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Color.White)
-                            Row(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .background(roleBgColor)
-                                    .padding(horizontal = 8.dp, vertical = 3.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(roleIcon, null, tint = roleTextColor, modifier = Modifier.size(14.dp))
-                                Text(roleLabel, color = roleTextColor, fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
-                            }
-                        }
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .size(56.dp)
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.12f))
-                            .border(2.dp, Cyan.copy(alpha = 0.8f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(initials, color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp)
+                        Text(username, fontWeight = FontWeight.Medium, fontSize = 18.sp, color = Color.White)
+                        Text(roleLabel, fontSize = 14.sp, color = Color.White.copy(alpha = 0.75f))
                     }
 
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = Color.White.copy(alpha = 0.12f),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f))
+                        color = Color.Transparent
                     ) {
                         IconButton(
                             onClick = { authViewModel.logout() },
@@ -257,9 +205,9 @@ fun DashboardScreen(
                     }
                 }
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(8.dp))
 
-                // ── Dải trạng thái kiểu máy chẩn đoán ─────────────────────────
+                // ── Dải trạng thái ─────────────────────────
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -270,16 +218,7 @@ fun DashboardScreen(
                         led = if (vciOnline) LedGreen else LedRed,
                     )
                     TechStatusChip(label = "CAN", value = "${usb.preferredCanKbps} kbps")
-                    TechStatusChip(label = "UART", value = "${usb.preferredBaudRate}")
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        "${stringResource(R.string.dash_modules)} · ${features.count { it.isEnabled }}/${features.size}",
-                        color = Color.White.copy(alpha = 0.7f),
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 14.sp
-                    )
-                    // chừa chỗ cho nút đổi theme nổi ở mép phải màn hình
-                    Spacer(Modifier.width(56.dp))
+
                 }
             }
         }
@@ -313,6 +252,7 @@ fun DashboardScreen(
                             }
                         )
                     }
+                    repeat(3 - rowFeatures.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
@@ -332,48 +272,19 @@ private fun FeatureCard(
 
     Card(
         modifier = modifier
-            .alpha(if (feature.isEnabled) 1f else 0.55f)
             .clickable(
                 enabled = feature.isEnabled,
                 interactionSource = interaction,
                 indication = androidx.compose.material3.ripple(),
                 onClick = onClick,
-            )
-            // Khung góc kiểu HUD
-            .drawBehind {
-                val l = 22.dp.toPx()
-                val w = 3.dp.toPx()
-                val c = if (pressed) Cyan else accent
-                val r = size.width; val b = size.height
-                drawLine(c, Offset(0f, 0f), Offset(l, 0f), w); drawLine(c, Offset(0f, 0f), Offset(0f, l), w)
-                drawLine(c, Offset(r, 0f), Offset(r - l, 0f), w); drawLine(c, Offset(r, 0f), Offset(r, l), w)
-                drawLine(c, Offset(0f, b), Offset(l, b), w); drawLine(c, Offset(0f, b), Offset(0f, b - l), w)
-                drawLine(c, Offset(r, b), Offset(r - l, b), w); drawLine(c, Offset(r, b), Offset(r, b - l), w)
-            },
+            ),
         shape = RoundedCornerShape(6.dp),
         colors = CardDefaults.cardColors(containerColor = appColors.cardSurface),
         border = BorderStroke(1.dp, if (pressed) Cyan else appColors.dividerColor),
         elevation = CardDefaults.cardElevation(defaultElevation = if (feature.isEnabled) 3.dp else 0.dp)
     ) {
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp)) {
-            // Hàng trên: mã module + đèn trạng thái
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Spacer(Modifier.weight(1f))
-                Box(Modifier.size(10.dp).clip(CircleShape).background(if (feature.isEnabled) LedGreen else LockGrey))
-                Spacer(Modifier.width(6.dp))
-                if (!feature.isEnabled) {
-                    Icon(Icons.Filled.Lock, null, tint = LockGrey, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                }
-                Text(
-                    stringResource(if (feature.isEnabled) R.string.dash_status_ready else R.string.dash_status_locked),
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 13.sp,
-                    color = appColors.secondaryText
-                )
-            }
-
-            // Icon trong vòng chia vạch như mặt đồng hồ đo
+            // Icon
             BoxWithConstraints(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 contentAlignment = Alignment.Center
@@ -392,8 +303,8 @@ private fun FeatureCard(
 
             Text(
                 text = feature.title,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 26.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 24.sp,
                 lineHeight = 30.sp,
                 color = appColors.primaryText,
                 textAlign = TextAlign.Center,

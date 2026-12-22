@@ -42,8 +42,16 @@ object UnifiedRawFrameStore {
     /** Maximum entries giữ trong ring buffer */
     const val MAX_LOG = 50_000
 
+    /**
+     * Số frame gần nhất gửi lên màn hình Raw Monitor. Buffer vẫn giữ [MAX_LOG] frame
+     * cho CSV export; UI chỉ nhận cửa sổ cuối để không copy 50.000 phần tử mỗi lần emit
+     * (2026-12-22: copy toàn bộ deque mỗi 100 ms gây OutOfMemoryError khi Active Test
+     * gửi ~400 frame/s và Raw Monitor đang mở).
+     */
+    const val DISPLAY_MAX = 3_000
+
     /** Khoảng tối thiểu giữa 2 lần emit snapshot cho UI (ms). */
-    private const val EMIT_INTERVAL_MS = 100L
+    private const val EMIT_INTERVAL_MS = 200L
 
     // ── Storage ──────────────────────────────────────────────────────────────
 
@@ -54,6 +62,9 @@ object UnifiedRawFrameStore {
     private val seqCounter = AtomicInteger(0)
     /** Đếm phần tử deque (ConcurrentLinkedDeque.size là O(n)). */
     private val sizeCounter = AtomicInteger(0)
+    /** Đếm TX / RX trong buffer, cập nhật khi thêm và khi cắt bớt frame cũ. */
+    private val txCounter = AtomicInteger(0)
+    private val rxCounter = AtomicInteger(0)
 
     // ── Emit throttle ────────────────────────────────────────────────────────
     private val flushScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -124,12 +135,26 @@ object UnifiedRawFrameStore {
     fun clear() {
         deque.clear()
         sizeCounter.set(0)
+        txCounter.set(0)
+        rxCounter.set(0)
         seqCounter.set(0)
         _flow.value = emptyList()
     }
 
-    /** Snapshot list hiện tại (thread-safe). */
+    /** Snapshot toàn bộ buffer (thread-safe). Chỉ dùng khi export, không gọi định kỳ. */
     fun snapshot(): List<RawFrameEntry> = deque.toList()
+
+    /** Số frame TX và RX đang có trong buffer. */
+    fun counts(): Pair<Int, Int> = txCounter.get() to rxCounter.get()
+
+    /** [DISPLAY_MAX] frame mới nhất, theo thứ tự thời gian. */
+    private fun displayWindow(): List<RawFrameEntry> {
+        val out = ArrayList<RawFrameEntry>(minOf(sizeCounter.get(), DISPLAY_MAX))
+        val it = deque.descendingIterator()
+        while (out.size < DISPLAY_MAX && it.hasNext()) out.add(it.next())
+        out.reverse()
+        return out
+    }
 
     // ── Internal ─────────────────────────────────────────────────────────────
 
@@ -151,11 +176,14 @@ object UnifiedRawFrameStore {
         )
         // O(1) trim oldest if at capacity
         while (sizeCounter.get() >= MAX_LOG) {
-            if (deque.pollFirst() == null) { sizeCounter.set(0); break }
+            val old = deque.pollFirst()
+            if (old == null) { sizeCounter.set(0); break }
             sizeCounter.decrementAndGet()
+            (if (old.direction == Direction.TX) txCounter else rxCounter).decrementAndGet()
         }
         deque.addLast(entry)
         sizeCounter.incrementAndGet()
+        (if (direction == Direction.TX) txCounter else rxCounter).incrementAndGet()
 
         // Emit snapshot tối đa mỗi EMIT_INTERVAL_MS; frame cuối luôn được emit nhờ flush hẹn giờ
         val now = entry.timestampMs
@@ -175,7 +203,7 @@ object UnifiedRawFrameStore {
 
     private fun emitNow(now: Long) {
         lastEmitAt = now
-        _flow.value = deque.toList()
+        _flow.value = displayWindow()
     }
 
     /** Force emit snapshot — dùng khi UI cần fresh data ngay (vd: trước export). */

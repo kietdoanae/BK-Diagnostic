@@ -10,16 +10,17 @@ import { motion } from 'framer-motion'
  */
 
 const FRAMES = [
-  { id: '0x3B3', data: '44 88 C0 0C E6 00 03 3A', tag: 'WAKE', color: '#7C3AED' },
-  { id: '0x201', data: '00 00 00 0D AC 00 00 00', tag: 'RPM', color: '#EF5350' },
-  { id: '0x202', data: '00 00 00 00 F0 00 27 10', tag: 'SPD', color: '#42A5F5' },
+  { id: '0x3B3', data: '40 88 00 12 E6 00 03 3A', tag: 'WAKE', color: '#7C3AED' },
+  { id: '0x204', data: '00 00 00 05 DC 00 00 00', tag: 'RPM', color: '#EF5350' },
+  { id: '0x202', data: '00 00 00 00 F0 00 17 70', tag: 'SPD', color: '#42A5F5' },
+  { id: '0x156', data: '91 00 00 00 07 00 00 00', tag: 'TEMP', color: '#FFA726' },
   { id: '0x3B4', data: '88 07 00 00 00 00 00 00', tag: 'TPMS', color: '#FFA726' },
-  { id: '0x416', data: '40 00 02 12 00 50 80 02', tag: 'ABS', color: '#FFA726' },
+  { id: '0x416', data: '40 00 02 12 00 00 80 02', tag: 'ABS lamp', color: '#FFA726' },
   { id: '0x04C', data: '40 AF FF 12 00 50 00 02', tag: 'SRS', color: '#E53935' },
   { id: '0x421', data: '0C 4A 06 12 00 50 00 02', tag: 'MIL', color: '#FFA726' },
-  { id: '0x3C3', data: '01 48 10 01 10 00 00 02', tag: 'HBM', color: '#42A5F5' },
-  { id: '0x416', data: '40 00 02 12 00 E3 80 02', tag: 'ESP', color: '#FFA726' },
-  { id: '0x3B3', data: '44 88 C0 0C 10 50 40 02', tag: 'RIGHT', color: '#66BB6A' },
+  { id: '0x3C3', data: '0F 48 00 01 10 00 00 02', tag: 'HBM', color: '#42A5F5' },
+  { id: '0x416', data: '40 00 02 12 00 50 00 02', tag: 'ESP lamp', color: '#FFA726' },
+  { id: '0x3B2', data: '44 88 C0 0C 18 50 00 00', tag: 'RIGHT', color: '#66BB6A' },
 ]
 
 // Duplicate the array so the marquee can scroll seamlessly.

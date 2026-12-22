@@ -72,6 +72,11 @@ def check(lab):
             errs.append(f"{c} {ph}: duplicate question text")
     if not 3 <= len(lab["report"]) <= 5:
         errs.append(f"{c}: report={len(lab['report'])}")
+    for i, q in enumerate(lab["report"], 1):
+        if q.get("lo") is not None and q["lo"] not in LO_CODES:
+            errs.append(f"{c} report {i}: lo={q.get('lo')!r}")
+        if q["type"] not in ("free_text", "image_upload"):
+            errs.append(f"{c} report {i}: type")
     return errs
 
 
@@ -117,10 +122,11 @@ def main():
                     "  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;")
         for i, q in enumerate(l["report"], 1):
             o.append(
-                "INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint)\n"
-                f"VALUES ({lid}, 'report', {i}, '{q['type']}', {lit(q['text'])}, NULL, NULL, 1, {lit(q.get('hint', ''))})\n"
+                "INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)\n"
+                f"VALUES ({lid}, 'report', {i}, '{q['type']}', {lit(q['text'])}, NULL, NULL, 1, {lit(q.get('hint', ''))}, "
+                + (f"'{q['lo']}'" if q.get("lo") else "NULL") + ")\n"
                     "ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,\n"
-                    "  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint;")
+                    "  options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;")
         o.append("")
     o.append("COMMIT;")
     OUT.write_text("\n".join(o) + "\n", encoding="utf-8")

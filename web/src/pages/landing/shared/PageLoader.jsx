@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 
 /**
  * Loading animation khi trang chủ được tải.
  * Hiển thị logo và thanh tiến trình.
  */
 export default function PageLoader({ onComplete }) {
+  const { t } = useTranslation()
   const [progress, setProgress] = useState(0)
   const [isVisible, setIsVisible] = useState(true)
 
@@ -81,7 +83,7 @@ export default function PageLoader({ onComplete }) {
                 textTransform: 'uppercase',
               }}
             >
-              Embedded Diagnostic Platform
+              {t('landing.loader.tagline')}
             </motion.p>
           </motion.div>
 
