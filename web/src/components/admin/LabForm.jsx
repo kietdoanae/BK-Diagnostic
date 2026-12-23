@@ -31,7 +31,7 @@ export default function LabForm({ open, lab, onClose, onSaved }) {
           title: lab.title,
           description: lab.description || '',
           order_index: lab.order_index ?? 0,
-          pre_quiz_pass_threshold: lab.pre_quiz_pass_threshold ?? 70,
+          pre_quiz_pass_threshold: lab.pre_quiz_pass_threshold ?? 60,
           max_quiz_attempts: lab.max_quiz_attempts ?? 3,
           quiz_pre_count: lab.quiz_pre_count ?? 10,
           quiz_post_count: lab.quiz_post_count ?? 10,
@@ -41,7 +41,7 @@ export default function LabForm({ open, lab, onClose, onSaved }) {
       } else {
         form.setFieldsValue({
           order_index: 0,
-          pre_quiz_pass_threshold: 70,
+          pre_quiz_pass_threshold: 60,
           max_quiz_attempts: 3,
           quiz_pre_count: 10,
           quiz_post_count: 10,

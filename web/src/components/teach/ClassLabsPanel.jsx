@@ -67,7 +67,7 @@ export default function ClassLabsPanel({ classRow, onGrade, onChanged }) {
 
   async function start(lab) {
     setBusy(lab.id)
-    const { data, error } = await openSession({ class_id: classRow.id, lab_id: lab.id, pre_quiz_threshold: lab.pre_quiz_pass_threshold ?? 70 })
+    const { data, error } = await openSession({ class_id: classRow.id, lab_id: lab.id, pre_quiz_threshold: lab.pre_quiz_pass_threshold ?? 60 })
     setBusy(null)
     if (error) { message.error(error.code === '23505' ? t('lab3.session.alreadyOpen') : error.message); return }
     message.success(t('cls.startedOnBench', { lab: lab.code }))

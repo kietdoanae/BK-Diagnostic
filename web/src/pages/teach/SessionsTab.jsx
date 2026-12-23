@@ -112,11 +112,11 @@ export default function SessionsTab({ onGoGrading }) {
               options={labs.map((l) => ({ value: l.id, label: `${l.code} — ${l.title}` }))}
               onChange={(id) => {
                 const lab = labs.find((l) => l.id === id)
-                form.setFieldValue('pre_quiz_threshold', lab?.pre_quiz_pass_threshold ?? 70)
+                form.setFieldValue('pre_quiz_threshold', lab?.pre_quiz_pass_threshold ?? 60)
               }}
             />
           </Form.Item>
-          <Form.Item name="pre_quiz_threshold" label={t('lab3.session.threshold')} initialValue={70} rules={[{ required: true }]}>
+          <Form.Item name="pre_quiz_threshold" label={t('lab3.session.threshold')} initialValue={60} rules={[{ required: true }]}>
             <InputNumber min={0} max={100} addonAfter="%" style={{ width: 110 }} />
           </Form.Item>
           <Form.Item>
