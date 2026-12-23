@@ -70,14 +70,15 @@ Trong bước này: xác nhận bench an toàn trước khi cấp điện.
 
 ### Các bước
 1. Ngắt nguồn bench, chìa khóa ở **OFF**.
-2. Kiểm tra dây nguồn: dây đỏ ở cọc +, dây đen ở cọc −, không hở, không chạm khung.
+2. Kiểm tra dây nguồn: dây đỏ ở cọc +, dây đen ở cọc −, không hở, không chạm khung. Chụp chỗ đấu dây ở cọc nguồn bằng điện thoại để dán vào báo cáo.
 3. Kiểm tra giắc CAN-H, CAN-L tại VCI và tại hộp mô hình cắm chắc, không lỏng. Quan sát jumper điện trở 120 Ω trên module MCP2515 đang cắm; điện trở còn lại nằm trong hộp mô hình, không cần mở hộp. Không gắn thêm điện trở.
-4. Đọc điện áp không tải. Nếu bộ nguồn có nút bật/tắt ngõ ra riêng, bật bộ nguồn nhưng giữ ngõ ra ở OFF rồi đọc điện áp. Nếu không có nút này, rút giắc nguồn bench ra, bật bộ nguồn, đọc điện áp không tải rồi tắt bộ nguồn. Ghi giá trị đọc được.
+4. Đọc điện áp không tải. Nếu bộ nguồn có nút bật/tắt ngõ ra riêng, bật bộ nguồn nhưng giữ ngõ ra ở OFF rồi đọc điện áp. Nếu không có nút này, rút giắc nguồn bench ra, bật bộ nguồn, đọc điện áp không tải rồi tắt bộ nguồn. Ghi giá trị đọc được và chụp màn hình nguồn bằng điện thoại trước khi tắt.
 5. Sàng lọc theo 5S: trên bàn chỉ để dụng cụ dùng cho bài.
 
 ### Kết quả cần ghi
 - Điện áp nguồn đọc được (V) và cực tính (đúng / sai).
-- Tình trạng dây nguồn, giắc CAN và điện trở đầu cuối.$md$, 'none', 0, $md$Điện áp nguồn 12 V hợp lý nằm khoảng 12–14 V. Nếu màn hình nguồn báo quá dòng hoặc điện áp tụt mạnh, ngắt nguồn ngay và kiểm tra lại dây.$md$)
+- Tình trạng dây nguồn, giắc CAN và điện trở đầu cuối.
+- Ảnh chụp màn hình nguồn và chỗ đấu dây ở cọc nguồn, chụp trước khi cấp điện.$md$, 'none', 0, $md$Điện áp nguồn 12 V hợp lý nằm khoảng 12–14 V. Nếu màn hình nguồn báo quá dòng hoặc điện áp tụt mạnh, ngắt nguồn ngay và kiểm tra lại dây.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
@@ -392,7 +393,7 @@ Trong bước này: hiểu cách Active Test điều khiển IPC và cách đọ
 - Bench không có ECU ABS và ECU túi khí. IPC không nhận được frame của các ECU này, nên một số đèn cảnh báo có thể sáng liên tục sau bulb check. Nếu gặp, nhóm ghi lại đúng như quan sát.
 
 ### Active Test trên bench
-- Bench không có ECU động cơ hay ABS thật, nên app **phát thay** các frame broadcast của những ECU đó.
+- Bench không có ECU động cơ hay ABS thật, nên app **phát thay** các frame mà những ECU đó gửi định kỳ.
 - Khi mở màn hình **Active Test** lúc VCI đã kết nối, app tự gửi một lần chuỗi frame đánh thức cụm đồng hồ. Muốn gửi lại thì thoát ra rồi mở lại Active Test.
 - Bấm một icon thì app gửi **frame ON lặp mỗi 10 ms**. Bấm lại thì app vẫn gửi **frame OFF mỗi 10 ms** để giữ đèn tắt.
 - Với xi-nhan và hazard trên CAN 0x3B2, nội dung frame đổi luân phiên giữa frame ON và frame OFF mỗi **500 ms**, trong khi frame vẫn gửi mỗi 10 ms. Nhịp này ứng với 60 lần nháy mỗi phút, nằm ở biên dưới của khoảng 90 ± 30 lần/phút quy định cho đèn báo rẽ.
@@ -433,6 +434,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 2, $md$Chuẩn bị:
 4. Bấm icon **Cluster wake-up** (biểu tượng nút nguồn ON/OFF) một lần, ghi trạng thái IPC. Bấm **lần nữa để tắt** icon này; icon phải trở lại mờ. Ghi trạng thái IPC sau khi tắt. Frame OFF của icon này là 10 88 00 00 E6 00 03 38, có B0 báo khóa ở LOCK, nên IPC có thể tối đi; IPC sẽ nhận lại trạng thái ON ở Bước 6.
 5. Mở **Raw Monitor**, chọn bộ lọc **▲ REQUEST**, bấm **CLEAR**.
 6. Quay lại Active Test, bật rồi tắt chip **Driver door**. App chuyển 0x3B3 về frame nền 44 88 C0 0C E6 00 00 00, tức tất cả cửa đóng, và gửi frame này mỗi 10 ms.
+7. Mở lại **Raw Monitor** ở bộ lọc ▲ REQUEST, xác nhận dòng 0x3B3 mới nhất là 44 88 C0 0C E6 00 00 00. Ghi B6, B7 của frame nền rồi bấm **Take screenshot**.
 
 ### Lưu ý
 - Cluster wake-up và Lights on gửi chung CAN 0x3B3 với tín hiệu cửa. Giữ hai icon này ở trạng thái tắt trong các bước có giải mã cửa. Nếu lỡ bật, tắt nó đi rồi bật, tắt lại một chip cửa.
@@ -440,7 +442,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 2, $md$Chuẩn bị:
 
 ### Kết quả cần ghi
 - Danh sách đèn sáng khi bulb check và thời gian sáng của từng đèn; trạng thái IPC khi bật và sau khi tắt icon Cluster wake-up.
-- Bấm **Take screenshot** khi Raw Monitor đang hiện frame nền 0x3B3 = 44 88 C0 0C E6 00 00 00.$md$, 'screenshot', 1, $md$IPC không sáng: kiểm tra VCI Online và chìa khóa ON; thoát ra rồi mở lại Active Test để app gửi lại chuỗi đánh thức.$md$)
+- B6, B7 của frame nền 0x3B3 và ảnh chụp Raw Monitor ở Bước 7.$md$, 'screenshot', 1, $md$IPC không sáng: kiểm tra VCI Online và chìa khóa ON; thoát ra rồi mở lại Active Test để app gửi lại chuỗi đánh thức.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 INSERT INTO public.lab_steps (lab_id, step_order, title, instruction, evidence_type, required_count, hint)
@@ -528,11 +530,11 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 8, $md$Hai nguồn c
 4. Quan sát cảnh báo cửa trên IPC: ổn định hay chập chờn? Ở tab MONITOR, 0x3B3 xen kẽ những nội dung nào? Chuyển nhanh sang bộ lọc ▼ RESPONSE xem BCM có gửi 0x3B3 không, ghi nội dung nếu có, rồi quay lại ▲ REQUEST.
 5. Để hai nguồn cùng chạy ít nhất 10 s. Ở tab MONITOR bấm **PAUSE**, bấm **Take screenshot** khi thấy hai nội dung 0x3B3 xen kẽ, rồi bấm **EXPORT .CSV**.
 6. Quay lại khung FRAME COMPOSER, bấm **STOP**. Ở tab MONITOR bấm **RESUME**.
-7. Trong file CSV, lọc ADDRESS là 3B3 rồi tách hai nguồn theo cột SOURCE: dòng của Active Test có SOURCE là active_test, dòng của FRAME COMPOSER có SOURCE là manual. Đếm số dòng của mỗi nguồn trong 10 s liên tiếp theo TIMESTAMP_MS. Phần đếm này có thể làm sau buổi.
+7. Trong file CSV, lọc ADDRESS là 3B3 rồi tách hai nguồn theo cột SOURCE: dòng của Active Test có SOURCE là active_test, dòng của FRAME COMPOSER có SOURCE là manual. Đếm số dòng của mỗi nguồn trong 10 s liên tiếp theo TIMESTAMP_MS. Chu kỳ của mỗi nguồn = 10.000 / số dòng của nguồn đó trong 10 s (ms). Phần đếm này có thể làm sau buổi.
 
 ### Kết quả cần ghi
 - Ảnh chụp màn hình Raw Monitor lúc hai nội dung 0x3B3 xen kẽ.
-- Từ file CSV: số dòng 0x3B3 của mỗi nguồn trong 10 s liên tiếp và tỷ lệ phần trăm.
+- Từ file CSV: số dòng 0x3B3 của mỗi nguồn trong 10 s liên tiếp, chu kỳ suy ra và tỷ lệ phần trăm.
 - Giải thích hiện tượng; liên hệ lỗi trên xe thật khi lắp thêm thiết bị gửi frame.$md$, 'screenshot', 1, $md$IPC dùng frame mới nhất nhận được, nên frame đến sau ghi đè trạng thái của frame trước.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;

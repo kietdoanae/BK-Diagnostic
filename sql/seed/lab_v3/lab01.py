@@ -70,14 +70,15 @@ Trong bước này: xác nhận bench an toàn trước khi cấp điện.
 
 ### Các bước
 1. Ngắt nguồn bench, chìa khóa ở **OFF**.
-2. Kiểm tra dây nguồn: dây đỏ ở cọc +, dây đen ở cọc −, không hở, không chạm khung.
+2. Kiểm tra dây nguồn: dây đỏ ở cọc +, dây đen ở cọc −, không hở, không chạm khung. Chụp chỗ đấu dây ở cọc nguồn bằng điện thoại để dán vào báo cáo.
 3. Kiểm tra giắc CAN-H, CAN-L tại VCI và tại hộp mô hình cắm chắc, không lỏng. Quan sát jumper điện trở 120 Ω trên module MCP2515 đang cắm; điện trở còn lại nằm trong hộp mô hình, không cần mở hộp. Không gắn thêm điện trở.
-4. Đọc điện áp không tải. Nếu bộ nguồn có nút bật/tắt ngõ ra riêng, bật bộ nguồn nhưng giữ ngõ ra ở OFF rồi đọc điện áp. Nếu không có nút này, rút giắc nguồn bench ra, bật bộ nguồn, đọc điện áp không tải rồi tắt bộ nguồn. Ghi giá trị đọc được.
+4. Đọc điện áp không tải. Nếu bộ nguồn có nút bật/tắt ngõ ra riêng, bật bộ nguồn nhưng giữ ngõ ra ở OFF rồi đọc điện áp. Nếu không có nút này, rút giắc nguồn bench ra, bật bộ nguồn, đọc điện áp không tải rồi tắt bộ nguồn. Ghi giá trị đọc được và chụp màn hình nguồn bằng điện thoại trước khi tắt.
 5. Sàng lọc theo 5S: trên bàn chỉ để dụng cụ dùng cho bài.
 
 ### Kết quả cần ghi
 - Điện áp nguồn đọc được (V) và cực tính (đúng / sai).
-- Tình trạng dây nguồn, giắc CAN và điện trở đầu cuối.""",
+- Tình trạng dây nguồn, giắc CAN và điện trở đầu cuối.
+- Ảnh chụp màn hình nguồn và chỗ đấu dây ở cọc nguồn, chụp trước khi cấp điện.""",
             "hint": "Điện áp nguồn 12 V hợp lý nằm khoảng 12–14 V. Nếu màn hình nguồn báo quá dòng hoặc điện áp tụt mạnh, ngắt nguồn ngay và kiểm tra lại dây.",
         },
         {
