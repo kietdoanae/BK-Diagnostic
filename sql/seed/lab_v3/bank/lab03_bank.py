@@ -8,7 +8,7 @@ PRE_EXTRA = [
         "hint": "RPM = raw / 0,5 = raw × 2, nên độ phân giải là 2 rpm.",
     },
     {
-        "text": "Với công thức raw = km/h × 100, độ phân giải của kim tốc độ là bao nhiêu?",
+        "text": "Với công thức raw = km/h × 100, độ phân giải của tín hiệu tốc độ trong frame là bao nhiêu?",
         "options": {"A": "0,01 km/h", "B": "0,1 km/h", "C": "1 km/h", "D": "100 km/h"},
         "answer": "A", "lo": "CĐR02",
         "hint": "1 đơn vị raw = 1/100 km/h = 0,01 km/h.",
@@ -257,11 +257,11 @@ POST_EXTRA = [
         "options": {
             "A": "Tính lại hàm truyền kim RPM",
             "B": "Gửi frame 0x204 bằng Frame Composer",
-            "C": "Nguồn bench, chìa khóa ON và kết nối USB / wake-up",
+            "C": "Nguồn bench, chìa khóa ON và kết nối USB / chuỗi đánh thức",
             "D": "Thay cơ cấu kim của cụm đồng hồ",
         },
         "answer": "C", "lo": "CĐR01",
-        "hint": "Nút đầu tiên của lưu đồ: cụm đồng hồ có sáng không (nguồn, chìa khóa, wake-up).",
+        "hint": "Nút đầu tiên của lưu đồ: cụm đồng hồ có sáng không (nguồn, chìa khóa, chuỗi đánh thức).",
     },
     {
         "text": "Nhóm muốn kim RPM chỉ đúng 2501 rpm bằng Frame Composer. Kết luận nào đúng?",

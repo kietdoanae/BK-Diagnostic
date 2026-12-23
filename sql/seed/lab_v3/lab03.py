@@ -27,7 +27,7 @@ Thời lượng tính cho một nhóm trên một bench. Mỗi nhóm dùng một
 Trong bước này: hiểu cách cụm đồng hồ (IPC) biến byte trong frame CAN thành vị trí kim, để kiểm tra và hiệu chuẩn đồng hồ.
 
 ### Ba kim trên bench
-- **Kim vòng tua** nhận giá trị từ CAN 0x204. Giá trị thô raw bằng INT(RPM × 0,5), tức app bỏ phần lẻ. Raw nằm ở **B3 là byte cao, B4 là byte thấp**. Độ phân giải là 2 rpm, thanh trượt đặt được từ 0 đến 7000 rpm.
+- **Kim vòng tua** nhận giá trị từ CAN 0x204. Giá trị thô (raw) bằng INT(RPM × 0,5), tức app bỏ phần lẻ. Raw nằm ở **B3 là byte cao, B4 là byte thấp**. Độ phân giải là 2 rpm, thanh trượt đặt được từ 0 đến 7000 rpm.
 - **Kim tốc độ** nhận giá trị từ CAN 0x202. Raw bằng tốc độ tính theo km/h nhân 100, nằm ở **B6 là byte cao, B7 là byte thấp**; khi đang phát, B4 luôn là F0. Frame có độ phân giải 0,01 km/h nhưng thanh trượt chỉ đặt được số nguyên km/h, từ 0 đến 220 km/h. Giá trị lẻ phải gửi bằng FRAME COMPOSER.
 - **Kim nhiệt độ nước làm mát** nhận giá trị từ CAN 0x156. Giá trị nằm ở **B0**, còn B4 luôn là 07. Thanh trượt đặt được từ 60 đến 120 °C. B0 là hàm từng đoạn theo nhiệt độ đặt T, gồm hai đoạn gần tuyến tính và bão hòa ở 60 °C và 120 °C:
 - Khi T ≤ 60 °C, B0 bằng 110, đây là mức bão hòa dưới.
@@ -38,12 +38,12 @@ Trong bước này: hiểu cách cụm đồng hồ (IPC) biến byte trong fram
 ### Ví dụ tính
 1. 3000 rpm cho raw 1500, tức 0x05DC, nên frame 0x204 là **00 00 00 05 DC 00 00 00**.
 2. 60 km/h cho raw 6000, tức 0x1770, nên frame 0x202 là **00 00 00 00 F0 00 17 70**.
-3. 90 °C cho B0 = INT(105) + 40 = 145, tức 0x91, nên frame 0x156 là **91 00 00 00 07 00 00 00**.
+3. 90 °C cho B0 = INT(90 × 7/6) + 40 = 105 + 40 = 145, tức 0x91, nên frame 0x156 là **91 00 00 00 07 00 00 00**.
 
 ### Cách app gửi
 - Bấm nút **GAUGE** trong Active Test để mở panel **GAUGE CONTROL**, có ba thanh trượt RPM, SPEED và COOLANT.
 - Bấm **START** thì cứ mỗi 100 ms app gửi một lượt ba frame theo thứ tự RPM, tốc độ, nhiệt độ. Mỗi ID có chu kỳ 100 ms, cả ba ID cộng lại khoảng 30 frame/s.
-- Bấm **STOP** thì app ngừng phát và gửi một lần ba frame đưa kim về 0 rpm, 0 km/h và 60 °C: frame RPM toàn 00, frame tốc độ toàn 00 với B4 là 00 thay vì F0, và frame nhiệt độ 6E 00 00 00 07 00 00 00. Ba thanh trượt cũng trở về 0, 0 và 60 °C.
+- Bấm **STOP** thì app ngừng phát và gửi một lần ba frame đưa kim về 0 rpm, 0 km/h và 60 °C: frame RPM toàn 00, frame tốc độ toàn 00, kể cả B4 vốn là F0 khi đang phát, và frame nhiệt độ 6E 00 00 00 07 00 00 00. Ba thanh trượt cũng trở về 0, 0 và 60 °C.
 - Mọi frame app gửi đều hiện trong Raw Monitor ở bộ lọc **▲ REQUEST**. Cột DECODED ghi giá trị app đã gửi, ví dụ "Gauge RPM=3000".
 - Kéo thanh trượt đến khi số hiển thị đúng giá trị cần đặt. Nếu không dừng đúng được thì lấy giá trị app hiển thị làm giá trị đặt, rồi tính frame, B0 hoặc giới hạn R39 theo giá trị đó.
 - Cụm đồng hồ thường lọc và giảm chấn chuyển động của kim, nên kim không nhảy ngay theo frame mà đi dần tới vị trí mới. Chờ kim đứng yên rồi mới đọc.
@@ -58,14 +58,14 @@ Trong bước này: hiểu cách cụm đồng hồ (IPC) biến byte trong fram
             "hint": "Đọc kỹ 3 ví dụ tính, các bước sau đều dùng lại cách tính này.",
         },
         {
-            "title": "Chuẩn bị: wake-up IPC, mở GAUGE CONTROL và Raw Monitor",
+            "title": "Chuẩn bị: đánh thức IPC, mở GAUGE CONTROL và Raw Monitor",
             "evidence_type": "screenshot",
             "required_count": 1,
-            "instruction": """### Chuẩn đầu ra: CĐR2.1, CĐR3.1, CĐR5.2
+            "instruction": """### Chuẩn đầu ra: CĐR2.1, CĐR3.1, CĐR5.1, CĐR5.2
 
 ### Các bước
-1. Kiểm tra bench theo checklist an toàn: nguồn 12 V đúng cực, dây không chạm chập. Chìa khóa ở vị trí ON.
-2. Cắm cáp USB OTG vào VCI, bấm **Connect** cạnh ô trạng thái VCI trên thanh tiêu đề. Khi VCI đã kết nối, mở màn **Active Test**: app tự gửi chuỗi đánh thức cụm đồng hồ và báo "Cluster wake-up sent".
+1. Kiểm tra bench theo checklist an toàn: dây đỏ ở cọc +, dây đen ở cọc −, dây không chạm chập. Cấp nguồn bench, đọc điện áp trên màn hình nguồn, rồi bật chìa khóa ON.
+2. Cắm cáp USB OTG vào VCI, bấm **Connect** cạnh ô trạng thái VCI trên thanh tiêu đề. Kiểm tra **Settings → CAN Bus Speed** là 500 kbps. Khi VCI đã kết nối, mở màn hình **Active Test**: app tự gửi chuỗi đánh thức cụm đồng hồ và báo "Cluster wake-up sent".
 3. Nếu cụm đồng hồ chưa sáng, thoát ra rồi mở lại Active Test để app gửi lại chuỗi đánh thức.
 4. Bấm nút **GAUGE** để mở panel **GAUGE CONTROL**, để RPM và SPEED ở 0, COOLANT ở 60 °C, chưa bấm START.
 5. Mở **Raw Monitor**, tab MONITOR, chọn bộ lọc **▲ REQUEST** để chỉ xem frame app gửi.
@@ -79,7 +79,7 @@ Trong bước này: hiểu cách cụm đồng hồ (IPC) biến byte trong fram
             "title": "Kiểm tra kim RPM tại 5 điểm",
             "evidence_type": "raw_frames",
             "required_count": 1000,
-            "instruction": """### Chuẩn đầu ra: CĐR1.5, CĐR1.9, CĐR2.1
+            "instruction": """### Chuẩn đầu ra: CĐR1.3, CĐR1.5, CĐR1.9, CĐR2.1, CĐR2.3, CĐR3.2
 
 ### Các bước
 1. Trên giấy, tính trước frame 0x204 cho 5 điểm: 1000, 2000, 3000, 5000, 7000 rpm. Ví dụ 2000 rpm cho raw 1000, tức 0x03E8, nên B3 là 03 và B4 là E8.
@@ -101,9 +101,9 @@ Trong bước này: hiểu cách cụm đồng hồ (IPC) biến byte trong fram
 
 ### Các bước
 1. Tính trước frame 0x202 cho 5 điểm: 20, 40, 60, 100, 120 km/h. Ví dụ 40 km/h cho raw 4000, tức 0x0FA0, nên B6 là 0F và B7 là A0.
-2. Kéo thanh trượt SPEED đến từng điểm, giữ START.
+2. Kéo thanh trượt SPEED đến từng điểm trong lúc app vẫn đang phát, không bấm STOP.
 3. Ở mỗi điểm, chờ kim ổn định, chọn chip **10s** rồi bấm **Record 10 s** và đọc kim tốc độ.
-4. Kiểm tra trong Raw Monitor: khi đang START, B4 luôn là F0, giá trị nằm ở B6 và B7.
+4. Kiểm tra trong Raw Monitor: khi app đang phát, B4 luôn là F0, giá trị nằm ở B6 và B7.
 
 ### Kết quả cần ghi
 - Bảng giống bước RPM, thêm cột **đạt / không đạt** theo UN ECE R39: tốc độ hiển thị không nhỏ hơn tốc độ đặt và không lớn hơn 1,1 × tốc độ đặt + 4 km/h.
@@ -118,7 +118,7 @@ Trong bước này: hiểu cách cụm đồng hồ (IPC) biến byte trong fram
 
 ### Các bước
 1. Tính trước byte B0 của frame 0x156 cho 7 điểm: 60, 70, 80, 90, 100, 110, 120 °C, theo hàm từng đoạn ở mục 2.4.1.
-2. Kéo thanh trượt COOLANT đến từng điểm, giữ START.
+2. Kéo thanh trượt COOLANT đến từng điểm trong lúc app vẫn đang phát, không bấm STOP.
 3. Ở mỗi điểm, chờ kim ổn định, chọn chip **10s** rồi bấm **Record 10 s** và ghi vị trí kim, tính bằng số vạch kể từ vạch C hoặc phần trăm thang từ C đến H.
 4. Đối chiếu byte B0 ghi được trong Raw Monitor với bảng đã tính.
 5. Vẽ vị trí kim theo B0 của 7 điểm rồi nhận xét: vị trí kim có tỉ lệ với B0 không?
@@ -130,7 +130,7 @@ Trong bước này: hiểu cách cụm đồng hồ (IPC) biến byte trong fram
             "hint": "70 °C cho B0 = INT(81,67) + 40 = 121, tức 0x79. 100 °C cho B0 = INT(12,33) + 145 = 157, tức 0x9D. Từ 120 °C trở lên, B0 là 182, tức 0xB6.",
         },
         {
-            "title": "Kiểm chứng hàm truyền bằng Frame Composer",
+            "title": "Kiểm chứng hàm truyền bằng FRAME COMPOSER",
             "evidence_type": "screenshot",
             "required_count": 1,
             "instruction": """### Chuẩn đầu ra: CĐR1.5, CĐR2.1
@@ -140,7 +140,7 @@ Trong bước này: hiểu cách cụm đồng hồ (IPC) biến byte trong fram
 2. Nhóm tự chọn một giá trị RPM chưa đo, ví dụ 2500 rpm, rồi tự tính frame 0x204. Với 2500 rpm, raw là 1250, tức 0x04E2, frame là 00 00 00 04 E2 00 00 00.
 3. Mở **Raw Monitor**, tab **SEND**. Trong khung **FRAME COMPOSER** nhập CAN ID (hex) là 204, Data là 8 byte vừa tính, Interval (ms) là 100, rồi bấm **REPEAT**.
 4. Đọc kim RPM, so với giá trị nhóm chọn.
-5. Bấm **STOP**. Thử thêm: bấm **SEND ONCE** với cùng frame đó và quan sát kim.
+5. Bấm **STOP** trong FRAME COMPOSER, quan sát kim RPM trong khoảng 5 s. Sau đó bấm **SEND ONCE** với cùng frame đó và quan sát kim.
 
 ### Kết quả cần ghi
 - Chụp màn hình khung FRAME COMPOSER đang gửi lặp, thấy cả SEND LOG.
@@ -151,10 +151,10 @@ Trong bước này: hiểu cách cụm đồng hồ (IPC) biến byte trong fram
             "title": "Xuất dữ liệu và tổng hợp bảng hiệu chuẩn",
             "evidence_type": "screenshot",
             "required_count": 1,
-            "instruction": """### Chuẩn đầu ra: CĐR1.9, CĐR4.1, CĐR4.2, CĐR4.3
+            "instruction": """### Chuẩn đầu ra: CĐR1.9, CĐR2.3, CĐR4.1, CĐR4.2, CĐR4.3
 
 ### Các bước
-1. Trong GAUGE CONTROL đặt lại một điểm bất kỳ, ví dụ 3000 rpm, 60 km/h, 90 °C, bấm **START** rồi chờ khoảng 20 s.
+1. Trong GAUGE CONTROL đặt lại một điểm bất kỳ, ví dụ 3000 rpm, 60 km/h, 90 °C, bấm **START**. Trong Raw Monitor bấm **CLEAR** rồi chờ khoảng 20 s.
 2. Trong Raw Monitor, tab MONITOR, chọn bộ lọc **▲ REQUEST**, bấm **PAUSE** rồi bấm **EXPORT .CSV**. Khi thông báo Saved to Downloads hiện, bấm **Take screenshot**.
 3. Bấm **RESUME**, rồi bấm **STOP** trong GAUGE CONTROL.
 4. Mở file CSV trong thư mục Download của máy tính bảng hoặc chép sang máy tính. Lọc cột ADDRESS lần lượt theo 204, 202 và 156; đếm số dòng của mỗi ID trong 10 s liên tiếp theo TIMESTAMP_MS, rồi tính chu kỳ gửi trung bình bằng 10.000 / số dòng (ms). Phần đếm này có thể làm sau buổi. Số liệu hiệu chuẩn của các mục 3.5–3.7 vẫn lấy từ bảng đọc kim và các bản ghi Record.
@@ -177,10 +177,11 @@ Trong bước này: vẽ lưu đồ chẩn đoán cho triệu chứng **"kim đ�
 
 ### Gợi ý các nút quyết định
 1. Cụm đồng hồ có sáng không? Xét nguồn, chìa khóa và việc đánh thức qua Active Test.
-2. Frame của kim, tức 0x204, 0x202 hoặc 0x156, có xuất hiện trong Raw Monitor không?
-3. Giá trị trong frame có đúng với giá trị đặt không? Tính ngược từ byte để kiểm tra.
-4. Chu kỳ gửi có đều khoảng 100 ms không? Xem cột DELAY của các dòng cùng CAN ID.
-5. Frame đúng mà kim vẫn sai thì nghi phía cụm đồng hồ: cơ cấu kim hoặc hiệu chuẩn.
+2. VCI có Online không? ▼ RESPONSE có frame mới từ bus không? Nếu không, xét cáp USB, Settings → CAN Bus Speed và giắc CAN.
+3. Frame của kim, tức 0x204, 0x202 hoặc 0x156, có xuất hiện trong Raw Monitor ở ▲ REQUEST không?
+4. Giá trị trong frame có đúng với giá trị đặt không? Tính ngược từ byte để kiểm tra.
+5. Chu kỳ gửi có đều khoảng 100 ms không? Xem cột DELAY của các dòng cùng CAN ID.
+6. Frame đúng mà kim vẫn sai thì nghi phía cụm đồng hồ: cơ cấu kim hoặc hiệu chuẩn.
 
 ### Kết quả cần ghi
 - Lưu đồ vẽ tay hoặc vẽ máy, có ký hiệu bắt đầu, quyết định, hành động và kết luận.

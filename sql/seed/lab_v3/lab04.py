@@ -50,23 +50,24 @@ Trong bước này: nắm quy tắc an toàn và quy trình chẩn đoán dùng 
 ### Dấu hiệu theo từng khâu
 - Raw Monitor báo **VCI Offline**: lỗi nằm ở khâu máy tính bảng, cáp USB hoặc VCI.
 - **VCI Online** nhưng ▼ RESPONSE không có frame mới: kiểm tra vị trí chìa khóa trước, sau đó mới tới tốc độ CAN và đường bus.
-- Có frame ở ▲ REQUEST nhưng IPC không phản ứng: lỗi nằm phía IPC, cần xem chìa khóa, chuỗi wake-up và nguồn.
+- Có frame ở ▲ REQUEST nhưng IPC không phản ứng: lỗi nằm phía IPC, cần xem chìa khóa, chuỗi đánh thức và nguồn.
+- App ghi frame vào ▲ REQUEST ngay trước khi đẩy xuống VCI. Frame có ở ▲ REQUEST chỉ chứng tỏ app đã gửi, chưa chứng tỏ frame đã lên bus; phải xem thêm VCI Online và ▼ RESPONSE.
 - Đèn báo không tắt dù đã tắt icon: có nguồn khác đang gửi frame lặp, thường là FRAME COMPOSER.
 - Sai tốc độ CAN và rút giắc CAN tại khối nối VCI cho cùng một biểu hiện trên app: VCI Online và ▼ RESPONSE không có frame nào. Khi rút giắc tại VCI, bus của bench chỉ còn một điện trở 120 Ω ở phía hộp mô hình. Dây giữa IPC và BCM ngắn nên hai ECU này có thể vẫn trao đổi được với nhau, nhưng máy tính bảng không thấy frame nào. Muốn phân biệt hai lỗi, mở Settings → CAN Bus Speed xem giá trị và quan sát IPC.
 
 ### Lỗi trên bus CAN
 - Mỗi nút CAN có hai bộ đếm lỗi: TEC đếm lỗi khi phát, REC đếm lỗi khi nhận. Bộ đếm tăng khi nút phát hiện lỗi và giảm dần khi truyền, nhận thành công.
-- Khi cả hai bộ đếm còn nhỏ, nút ở trạng thái **error active**. Nút này phát error frame mỗi khi thấy lỗi, làm frame đang truyền bị hủy để các nút khác cùng biết.
-- Khi TEC hoặc REC vượt 127, nút chuyển sang **error passive**. Nút vẫn phát và nhận được, nhưng không còn phá frame của nút khác khi thấy lỗi.
+- Khi cả hai bộ đếm còn từ 127 trở xuống, nút ở trạng thái **error active**. Nút này phát error frame mỗi khi thấy lỗi, làm frame đang truyền bị hủy để các nút khác cùng biết.
+- Khi TEC hoặc REC vượt 127, nút chuyển sang **error passive**. Nút vẫn phát và nhận được, nhưng khi thấy lỗi chỉ phát cờ lỗi gồm 6 bit lặn, không phá được frame của nút khác.
 - Khi TEC vượt 255, nút vào trạng thái **bus-off** và tách khỏi bus, không phát gì nữa cho tới khi được khởi động lại.
-- VCI chạy ở chế độ normal. Khi bị đặt sai tốc độ, VCI thấy mọi frame trên bus đều sai và phát error frame, gây nhiễu bus cho tới khi chuyển sang error passive. Vì vậy trong lỗi sai tốc độ CAN, IPC có thể báo lỗi hoặc có biểu hiện bất thường.
+- VCI chạy ở chế độ normal. Khi bị đặt sai tốc độ, VCI thấy mọi frame trên bus đều sai và phát error frame. Nếu còn luồng frame OFF của Active Test đang chạy, VCI vẫn cố phát, lần phát nào cũng hỏng nên TEC tăng nhanh: VCI sang error passive rồi vào bus-off. MCP2515 tự khôi phục sau khi thấy đủ 128 lần 11 bit lặn liên tiếp trên bus, rồi quá trình này lặp lại. Vì vậy trong lỗi sai tốc độ CAN, IPC có thể báo lỗi hoặc có biểu hiện bất thường.
 - Bus CAN tốc độ cao cần hai điện trở 120 Ω ở hai đầu để chống phản xạ tín hiệu. Hai điện trở song song cho khoảng 60 Ω giữa CAN-H và CAN-L. Thiếu một điện trở thì điện trở bus tăng lên 120 Ω, tín hiệu phản xạ ở đầu hở làm sườn xung bị méo; bus ngắn như bench có thể vẫn chạy nhưng dễ lỗi khi dây dài. Thừa một điện trở thì ba điện trở song song chỉ còn khoảng 40 Ω, bộ phát phải cấp dòng lớn hơn và biên độ tín hiệu vi sai giảm.
 
 ### Lưu ý khi dùng app trong bài này
-- Bài này không dùng màn OBD-II. Mở màn OBD-II thì app dừng mọi luồng phát của Active Test và FRAME COMPOSER, đồng thời đổi cấu hình VCI, nên lỗi GV đang tạo có thể mất.
+- Bài này không dùng màn hình OBD-II. Mở màn hình OBD-II thì app dừng mọi luồng phát của Active Test và FRAME COMPOSER, đồng thời đổi cấu hình VCI, nên lỗi GV đang tạo có thể mất.
 - Tốc độ chọn trong **Settings → CAN Bus Speed** chỉ có hiệu lực khi VCI kết nối lại: bấm **Disconnect** rồi **Connect**.
 - Thiết lập tốc độ lưu theo tài khoản đăng nhập trên máy tính bảng, nên cuối buổi phải kiểm tra đã về 500 kbps. Không chọn 1000 kbps: bus của bench chạy 500 kbps, và module MCP2515 dùng thạch anh 8.000 MHz không tạo được đúng tốc độ 1000 kbps.
-- App gửi chuỗi frame wake-up cho IPC khi mở màn Active Test lúc VCI đang kết nối. Muốn gửi lại thì thoát ra rồi mở lại Active Test.
+- App gửi chuỗi frame đánh thức cho IPC khi mở màn hình Active Test lúc VCI đang kết nối. Muốn gửi lại thì thoát ra rồi mở lại Active Test.
 - Sau khi đã bật rồi tắt một icon, app vẫn phát frame OFF của icon đó mỗi 10 ms, nên RATE của ▲ REQUEST không về 0.""",
         },
         {
@@ -77,8 +78,8 @@ Trong bước này: nắm quy tắc an toàn và quy trình chẩn đoán dùng 
             "instruction": """### Chuẩn đầu ra: CĐR2.1, CĐR2.2, CĐR5.1, CĐR5.3
 ### Các bước
 1. Thực hiện 5S tại bench; kiểm tra bằng mắt giắc IPC, BCM, VCI và dây.
-2. Đọc điện áp trên màn hình nguồn bench, xác nhận dây đỏ ở cọc +, dây đen ở cọc −, rồi cấp nguồn và bật chìa khóa ON.
-3. Cắm cáp USB OTG, bấm **Connect**, mở Active Test: app gửi chuỗi wake-up và IPC sáng.
+2. Xác nhận dây đỏ ở cọc +, dây đen ở cọc − của nguồn bench, rồi cấp nguồn. Đọc điện áp trên màn hình nguồn, sau đó bật chìa khóa ON.
+3. Cắm cáp USB OTG, bấm **Connect**, mở Active Test: app gửi chuỗi đánh thức và IPC sáng.
 4. Kiểm tra Settings → CAN Bus Speed là 500 kbps. Mở Raw Monitor, bấm **CLEAR**, chọn **▼ RESPONSE**. Sau khoảng 30 s ghi FRAMES, RATE, UNIQUE IDs rồi bấm **Record 30 s** trong panel để lưu baseline.
 5. Active Test: bật rồi tắt 1 đèn báo, xác nhận IPC phản ứng; ở Raw Monitor chọn **▲ REQUEST** thấy frame app gửi.
 
@@ -95,7 +96,7 @@ Trong bước này: nắm quy tắc an toàn và quy trình chẩn đoán dùng 
 ### Các bước
 1. GV bấm STOP nếu FRAME COMPOSER đang gửi lặp (REPEAT), vào Settings → CAN Bus Speed chọn 125 hoặc 250 kbps, rồi bấm Disconnect và Connect để VCI nhận tốc độ mới. Nhóm không xem lúc GV thao tác.
 2. **Xác nhận triệu chứng**: trạng thái VCI, ▼ RESPONSE có frame mới không, IPC có biểu hiện gì. Ở lỗi này chưa bấm thêm lệnh Active Test cho tới khi sửa xong.
-3. **Thu thập dữ liệu**: FRAMES, RATE, UNIQUE IDs, so với baseline.
+3. **Thu thập dữ liệu**: ở Raw Monitor bấm **CLEAR**, chọn **▼ RESPONSE**, sau khoảng 30 s ghi FRAMES, RATE, UNIQUE IDs và so với baseline.
 4. **Đưa giả thuyết** và **kiểm tra cô lập**: mở Settings, đọc giá trị CAN Bus Speed.
 5. **Sửa và xác nhận**: chọn lại 500 kbps, bấm Disconnect rồi Connect, mở lại Active Test; bấm CLEAR rồi so số liệu với baseline; bấm Take screenshot.
 
@@ -111,7 +112,7 @@ Trong bước này: nắm quy tắc an toàn và quy trình chẩn đoán dùng 
 ### Các bước
 1. GV rút cáp USB OTG ở phía máy tính bảng hoặc phía VCI.
 2. **Xác nhận triệu chứng**: chip VCI trên Raw Monitor là Online hay Offline, danh sách frame có cập nhật không.
-3. **Thu thập dữ liệu**: thử gửi lệnh Active Test, ghi phản hồi của app.
+3. **Thu thập dữ liệu**: thử gửi lệnh Active Test, ghi phản hồi của app. Nếu Raw Monitor không cập nhật, ghi dấu – cho FRAMES, RATE, UNIQUE IDs.
 4. **Kiểm tra cô lập** theo thứ tự: cáp OTG phía máy tính bảng, rồi giắc USB của VCI, cuối cùng thử cáp OTG khác.
 5. **Sửa và xác nhận**: cắm lại cáp, cho phép truy cập USB nếu Android hỏi, bấm Connect, mở lại Active Test, gửi một lệnh rồi bấm Take screenshot.
 
@@ -122,14 +123,14 @@ Trong bước này: nắm quy tắc an toàn và quy trình chẩn đoán dùng 
             "title": "Lỗi mẫu 3 — IPC không phản ứng với lệnh (GV tạo)",
             "evidence_type": "active_test",
             "required_count": 2,
-            "hint": "Có frame ở ▲ REQUEST nhưng IPC không phản ứng thì khoanh vùng phía IPC: chìa khóa, wake-up.",
+            "hint": "Có frame ở ▲ REQUEST nhưng IPC không phản ứng thì khoanh vùng phía IPC: chìa khóa, chuỗi đánh thức.",
             "instruction": """### Chuẩn đầu ra: CĐR1.5, CĐR1.10
 ### Các bước
 1. GV xoay chìa khóa về OFF, không tắt nguồn bench.
 2. **Xác nhận triệu chứng**: bật một đèn báo trong Active Test, quan sát IPC.
-3. **Thu thập dữ liệu**: ▲ REQUEST có frame lệnh không? ▼ RESPONSE có khác baseline không?
-4. **Kiểm tra cô lập**: kiểm tra vị trí chìa khóa trước, rồi mới tới wake-up. Không tháo giắc hay dây nguồn IPC.
-5. **Sửa và xác nhận**: bật chìa ON; nếu IPC chưa sáng đủ thì thoát ra rồi mở lại Active Test để app gửi lại chuỗi wake-up. Bật lại ít nhất 2 đèn báo; GV xác nhận bằng mắt IPC phản ứng đúng.
+3. **Thu thập dữ liệu**: bấm **CLEAR**; ▲ REQUEST có frame lệnh không? Chọn ▼ RESPONSE, sau khoảng 30 s ghi FRAMES, RATE, UNIQUE IDs và so với baseline.
+4. **Kiểm tra cô lập**: kiểm tra vị trí chìa khóa trước, rồi mới tới chuỗi đánh thức. Không tháo giắc hay dây nguồn IPC.
+5. **Sửa và xác nhận**: bật chìa ON; nếu IPC chưa sáng đủ thì thoát ra rồi mở lại Active Test để app gửi lại chuỗi đánh thức. Bật lại ít nhất 2 đèn báo; GV xác nhận bằng mắt IPC phản ứng đúng.
 
 ### Kết quả cần ghi
 - Dữ liệu TX / RX lúc lỗi; nguyên nhân; các đèn dùng để xác nhận.""",
@@ -158,12 +159,12 @@ Trong bước này: nắm quy tắc an toàn và quy trình chẩn đoán dùng 
 - Một frame được phát lặp bằng FRAME COMPOSER ở tab SEND của Raw Monitor.
 - Giắc CAN bị rút tại khối nối VCI. GV rút khi đã tắt nguồn bench.
 
-Chỉ bốc trong các case chưa làm ở phần lỗi mẫu. Nhóm **không được** tháo điện trở đầu cuối, chập dây hay đảo cực.
+Bốc thăm trong cả 5 case. Nếu trúng lỗi đã làm ở phần lỗi mẫu, GV tạo lỗi theo cách khác lần trước, ví dụ đặt 125 kbps thay cho 250 kbps, hoặc rút cáp OTG ở đầu còn lại. Nhóm **không được** tháo điện trở đầu cuối, chập dây hay đảo cực.
 
 ### Các bước
 1. Bốc thăm case, báo GV tạo lỗi.
 2. Thực hiện đủ 5 bước chẩn đoán; tắt nguồn trước khi chạm dây, giắc.
-3. Sau khi sửa, bấm Take screenshot ở Raw Monitor hoặc Active Test; bổ sung nhánh lưu đồ.
+3. Sau khi sửa, nếu IPC chưa sáng đủ thì thoát ra rồi mở lại Active Test để app gửi lại chuỗi đánh thức. Bấm Take screenshot ở Raw Monitor hoặc Active Test; bổ sung nhánh lưu đồ.
 
 ### Kết quả cần ghi
 - Triệu chứng | số liệu so với baseline | giả thuyết | nguyên nhân thật | cách xác nhận | thời gian.""",
@@ -190,7 +191,7 @@ Chỉ bốc trong các case chưa làm ở phần lỗi mẫu. Nhóm **không đ
             "hint": "Bench phải trở về đúng trạng thái baseline trước khi rời bàn.",
             "instruction": """### Chuẩn đầu ra: CĐR1.9, CĐR4.1, CĐR4.2, CĐR4.3, CĐR5.1
 ### Các bước
-1. Kiểm tra bench đã hết lỗi: Settings → CAN Bus Speed là 500 kbps, FRAME COMPOSER không còn gửi lặp, chìa khóa ON. Thiết lập tốc độ lưu theo tài khoản nên buổi sau vẫn giữ.
+1. Kiểm tra bench đã hết lỗi: Settings → CAN Bus Speed là 500 kbps, FRAME COMPOSER không còn gửi lặp, giắc CAN tại khối nối VCI đã cắm chặt, chìa khóa ON. Thiết lập tốc độ lưu theo tài khoản nên buổi sau vẫn giữ. Bật rồi tắt 1 đèn báo trong Active Test, xác nhận IPC phản ứng đúng.
 2. Ở Raw Monitor bấm CLEAR, chọn ▼ RESPONSE. Sau khoảng 30 s ghi FRAMES, RATE, UNIQUE IDs rồi bấm **Record 30 s** để lưu bản ghi cuối buổi. Đọc điện áp trên màn hình nguồn.
 3. So với baseline đầu buổi, tính chênh lệch (%).
 4. Chọn ALL, bấm **PAUSE** rồi **EXPORT .CSV**. File chứa danh sách đang hiển thị, tối đa 50.000 frame gần nhất, lưu trong thư mục Download của máy tính bảng (thông báo ghi Saved to Downloads). Bấm **RESUME**.
@@ -243,7 +244,7 @@ Chỉ bốc trong các case chưa làm ở phần lỗi mẫu. Nhóm **không đ
         },
         {
             "text": "Raw Monitor bộ lọc ▲ REQUEST có frame do app gửi, nhưng IPC không phản ứng với lệnh Active Test. Giả thuyết hợp lý nhất là gì?",
-            "options": {"A": "Cáp USB bị rút", "B": "Máy tính bảng hết bộ nhớ", "C": "IPC chưa sẵn sàng (chìa khóa OFF hoặc chưa wake-up)", "D": "File CSV bị lỗi"},
+            "options": {"A": "Cáp USB bị rút", "B": "Máy tính bảng hết bộ nhớ", "C": "IPC chưa sẵn sàng (chìa khóa OFF hoặc chưa được đánh thức)", "D": "File CSV bị lỗi"},
             "answer": "C", "lo": "CĐR01",
             "hint": "Lệnh đã ra tới VCI → khoanh vùng phía IPC.",
         },

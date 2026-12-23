@@ -121,7 +121,7 @@ PRE_EXTRA = [
             "D": "OBD chỉ dùng được khi chìa khóa ở OFF",
         },
         "answer": "A", "lo": "CĐR02",
-        "hint": "Bench chỉ có IPC + BCM + chìa khóa. Vào màn OBD-II app còn dừng mọi lệnh đang phát, nên bài dùng Raw Monitor và Active Test.",
+        "hint": "Bench chỉ có IPC + BCM + chìa khóa. Vào màn hình OBD-II app còn dừng mọi lệnh đang phát, nên bài dùng Raw Monitor và Active Test.",
     },
     {
         "text": "Trong 5S, việc đưa dụng cụ không dùng cho bài ra khỏi bàn thực hành thuộc bước nào?",
@@ -159,7 +159,7 @@ POST_EXTRA = [
             "D": "VCI tự phát lại frame cũ khi mất kết nối",
         },
         "answer": "C", "lo": "CĐR02",
-        "hint": "Tắt icon thì app gửi frame OFF thay cho frame ON; frame OFF chỉ thôi xuống bus khi rút cáp USB OTG hoặc vào màn OBD-II.",
+        "hint": "Tắt icon thì app gửi frame OFF thay cho frame ON; frame OFF chỉ thôi xuống bus khi rút cáp USB OTG hoặc vào màn hình OBD-II.",
     },
     {
         "text": "CAN ID 0x3B3 đổi sang hệ thập phân bằng bao nhiêu?",
@@ -215,7 +215,7 @@ POST_EXTRA = [
     {
         "text": "▲ REQUEST có 0x3B3 lặp đều 10 ms, ▼ RESPONSE vẫn có frame, nhưng IPC không sáng khi bật Bật tắt taplo. Nên khoanh vùng ở đâu?",
         "options": {
-            "A": "Phía IPC: nguồn IPC, chìa khóa, wake-up",
+            "A": "Phía IPC: nguồn IPC, chìa khóa, chuỗi đánh thức",
             "B": "Cáp USB OTG giữa máy tính bảng và VCI",
             "C": "Tốc độ CAN đặt sai trong app",
             "D": "Chip CP2102 trong VCI bị hỏng",

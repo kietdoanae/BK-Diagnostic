@@ -14,6 +14,7 @@ LAB = {
 - Bench Ford Ranger: cụm đồng hồ (IPC) + BCM + cụm chìa khóa
 - VCI: CP2102 + STM32F103 + MCP2515, máy tính bảng chạy app BK Diagnostic
 - Nguồn bench 12 V có màn hình hiển thị điện áp
+- Đồng hồ bấm giờ hoặc điện thoại
 
 ### Thời lượng (3 giờ, kể cả chuẩn bị)
 Chuẩn bị bench, phân vai 15' → Kiểm tra đầu vào 15' → Ôn lý thuyết nền 25' → Thực hành 1,5 giờ → Câu hỏi báo cáo nhóm + kiểm tra cuối giờ 25' → Thu dọn, trả bench 10'.
@@ -27,18 +28,18 @@ Thời lượng tính cho một nhóm trên một bench. Mỗi nhóm cần một
 Trong bước này: nắm cấu trúc mạng CAN trên bench và cách thiết bị chẩn đoán "nghe" mạng trước khi thực hành.
 
 ### Mạng CAN trên bench
-- Bench gồm cụm đồng hồ IPC, BCM và cụm chìa khóa, nối chung một bus CAN hai dây **CAN-H** và **CAN-L**.
+- Trên bench có hai nút CAN là cụm đồng hồ IPC và BCM, nối chung một bus hai dây **CAN-H** và **CAN-L**. Khi cắm VCI, VCI là nút thứ ba. Cụm chìa khóa nối dây vào hộp mô hình, không phải một nút CAN.
 - Bus có sẵn hai **điện trở đầu cuối 120 Ω**, một trong hộp mô hình và một trên module MCP2515. Hai điện trở mắc song song nên điện trở tương đương giữa CAN-H và CAN-L khoảng 60 Ω. Trong bài chỉ quan sát, không gắn thêm điện trở.
 - Bus chạy ở tốc độ **500 kbps**, nên mỗi bit dài 1/500.000 s, tức **2 µs**. Bench dùng ID chuẩn **11 bit**, có giá trị từ 0x000 đến 0x7FF. Phần lớn frame trên bench có DLC bằng 8, tức mang **8 byte dữ liệu**.
 - CAN truyền tín hiệu vi sai. Ở trạng thái lặn (recessive), CAN-H và CAN-L cùng khoảng **2,5 V**. Ở trạng thái trội (dominant), CAN-H lên khoảng **3,5 V** và CAN-L xuống khoảng **1,5 V**. Bộ thu chỉ xét hiệu điện áp giữa hai dây, nên nhiễu tác động đồng thời lên cả hai dây gần như bị triệt tiêu.
-- Mọi nút trên bus phải chạy cùng tốc độ. Nút đặt sai tốc độ không đọc được frame nào, chỉ thấy lỗi.
+- Mọi nút trên bus phải chạy cùng tốc độ. Nút đặt sai tốc độ không đọc được frame nào, chỉ thấy lỗi, và còn phát error frame làm nhiễu các nút khác.
 - Bench không có ECU động cơ, nên bài này chỉ dùng Raw Monitor và Active Test.
 
 ### Cấu trúc frame CAN 2.0A
 - Một frame dữ liệu chuẩn gồm lần lượt: bit bắt đầu SOF; trường phân xử gồm 11 bit ID và bit RTR; trường điều khiển gồm bit IDE, bit dự trữ r0 và 4 bit DLC; trường dữ liệu từ 0 đến 8 byte; trường CRC 15 bit kèm 1 bit phân cách; trường ACK 2 bit; cuối cùng là 7 bit kết thúc EOF.
 - Với 8 byte dữ liệu, frame dài 1 + 12 + 6 + 64 + 16 + 2 + 7 = 108 bit. Giữa hai frame còn có 3 bit nghỉ, nên mỗi frame chiếm 111 bit thời gian trên bus.
 - Khi nhiều nút cùng phát, bus phân xử theo từng bit của ID. Bit trội 0 thắng bit lặn 1. Nút nào phát bit lặn mà đọc về bit trội sẽ dừng phát và chờ lượt sau. Vì vậy ID có giá trị nhỏ hơn được ưu tiên cao hơn, còn frame thắng vẫn truyền tiếp mà không bị hỏng.
-- Sau 5 bit liên tiếp cùng mức, bộ phát chèn thêm một bit ngược mức để bộ thu giữ đồng bộ. Đó là bit nhồi. Quy tắc này áp dụng từ SOF đến hết trường CRC, nên frame 8 byte có thể dài thêm tối đa 24 bit.
+- Sau 5 bit liên tiếp cùng mức, bộ phát chèn thêm một bit ngược mức để bộ thu giữ đồng bộ. Đó là bit nhồi. Quy tắc này áp dụng từ SOF đến hết 15 bit CRC; bit phân cách CRC, trường ACK và EOF không nhồi bit. Vì vậy frame 8 byte có thể dài thêm tối đa 24 bit.
 
 ### Chuỗi thiết bị chẩn đoán (VCI)
 - Lệnh đi từ **máy tính bảng** chạy app BK Diagnostic qua cáp USB OTG tới **CP2102**. CP2102 chuyển USB sang UART 460800 bps để nối với vi điều khiển **STM32F103**. STM32 điều khiển **MCP2515** qua SPI. MCP2515 là bộ điều khiển CAN, cùng bộ thu phát **TJA1050** nối ra bus CAN của bench.
@@ -46,17 +47,17 @@ Trong bước này: nắm cấu trúc mạng CAN trên bench và cách thiết b
 - Tốc độ CAN chọn trong **Settings → CAN Bus Speed**, mặc định 500 kbps. App chỉ gửi lệnh đặt tốc độ cho VCI lúc kết nối, nên sau khi đổi tốc độ phải bấm **Disconnect** rồi **Connect** thì VCI mới chạy tốc độ mới.
 
 ### Thông số đặc trưng cần đọc
-- **Chu kỳ frame**: phần lớn ECU phát frame theo chu kỳ cố định, gọi là phát định kỳ (broadcast). Cột **DELAY** trong Raw Monitor là thời gian tính từ frame trước có cùng CAN ID và cùng chiều. Nếu DELAY của một ID luôn khoảng 100 ms thì ID đó phát khoảng 10 frame mỗi giây.
-- **Chiều truyền**: bộ lọc **ALL** hiện mọi frame. Bộ lọc **▲ REQUEST** chỉ hiện frame app gửi xuống bus, gọi là frame TX. Bộ lọc **▼ RESPONSE** chỉ hiện frame VCI nhận từ bus, gọi là frame RX.
+- **Chu kỳ frame**: phần lớn ECU phát frame theo chu kỳ cố định, gọi là phát định kỳ (cyclic). Cột **DELAY** trong Raw Monitor là thời gian tính từ frame trước có cùng CAN ID và cùng chiều. Nếu DELAY của một ID luôn khoảng 100 ms thì ID đó phát khoảng 10 frame mỗi giây.
+- **Chiều truyền**: bộ lọc **ALL** hiện mọi frame. Bộ lọc **▲ REQUEST** chỉ hiện frame app gửi đi, gọi là frame TX (transmit). App ghi frame vào danh sách ngay trước khi đẩy xuống VCI, nên frame có ở ▲ REQUEST chưa chứng tỏ frame đã lên bus. Bộ lọc **▼ RESPONSE** chỉ hiện frame VCI nhận từ bus, gọi là frame RX (receive).
 - **FRAMES** là số frame đang hiện theo bộ lọc, đếm từ lần bấm **CLEAR** gần nhất.
 - **RATE** là số frame mỗi giây của danh sách đang hiện, tính trung bình trong 2 s gần nhất. Khi chọn ALL, RATE gồm cả frame nhận từ bus lẫn frame app gửi. Khi bấm **PAUSE**, ô RATE chỉ hiện dấu gạch ngang.
 - **UNIQUE IDs** là số CAN ID khác nhau trong danh sách đang hiện, cộng dồn từ lần CLEAR gần nhất.
 - Raw Monitor chỉ giữ **50.000 frame gần nhất**. Nên bấm CLEAR trước mỗi lần đo để số liệu gọn.
-- **Tải bus** là phần trăm thời gian bus bận truyền frame. Bỏ qua bit nhồi, tải bus (%) ≈ RATE × 111 / 500.000 × 100. Bit nhồi làm frame dài thêm nên tải thật cao hơn con số này một ít.
+- **Tải bus** là phần trăm thời gian bus bận truyền frame. Bỏ qua bit nhồi, tải bus (%) ≈ RATE × 111 / 500.000 × 100, với RATE đọc ở bộ lọc **ALL** để tính cả frame app gửi. Khi app không gửi gì, RATE của ALL bằng RATE của ▼ RESPONSE. Bit nhồi có thể làm frame 8 byte dài thêm tới 24 bit, tức khoảng 20 %, nên tải thật cao hơn con số tính được.
 
 ### An toàn điện và 5S
 - Trước khi cấp điện cho bench, đọc điện áp trên màn hình nguồn và kiểm tra **cực tính**: dây đỏ ở cọc +, dây đen ở cọc −. Đảo cực có thể làm hỏng BCM hoặc IPC ngay.
-- Chỉ tháo, lắp giắc khi đã **ngắt nguồn**. Không để dây hở chạm khung kim loại.
+- Chỉ tháo, lắp giắc nguồn và giắc CAN khi đã **ngắt nguồn** bench. Cáp USB OTG thì cắm, rút được khi bench đang có điện. Không để dây hở chạm khung kim loại.
 - 5S gồm Sàng lọc, Sắp xếp, Sạch sẽ, Săn sóc và Sẵn sàng.""",
             "hint": "RATE và UNIQUE IDs luôn tính theo bộ lọc đang chọn. Đổi bộ lọc thì hai số này đổi theo, dù lưu lượng trên bus không đổi.",
         },
@@ -70,7 +71,7 @@ Trong bước này: xác nhận bench an toàn trước khi cấp điện.
 ### Các bước
 1. Ngắt nguồn bench, chìa khóa ở **OFF**.
 2. Kiểm tra dây nguồn: dây đỏ ở cọc +, dây đen ở cọc −, không hở, không chạm khung.
-3. Kiểm tra giắc CAN-H, CAN-L tại VCI và tại hộp mô hình cắm chắc, không lỏng. Quan sát hai điện trở 120 Ω gắn sẵn, không gắn thêm.
+3. Kiểm tra giắc CAN-H, CAN-L tại VCI và tại hộp mô hình cắm chắc, không lỏng. Quan sát jumper điện trở 120 Ω trên module MCP2515 đang cắm; điện trở còn lại nằm trong hộp mô hình, không cần mở hộp. Không gắn thêm điện trở.
 4. Đọc điện áp không tải. Nếu bộ nguồn có nút bật/tắt ngõ ra riêng, bật bộ nguồn nhưng giữ ngõ ra ở OFF rồi đọc điện áp. Nếu không có nút này, rút giắc nguồn bench ra, bật bộ nguồn, đọc điện áp không tải rồi tắt bộ nguồn. Ghi giá trị đọc được.
 5. Sàng lọc theo 5S: trên bàn chỉ để dụng cụ dùng cho bài.
 
@@ -108,9 +109,9 @@ Trong bước này: so sánh lưu lượng CAN khi chìa khóa OFF và ON. Chỉ
 ### Các bước
 1. Phân vai: một bạn xoay chìa khóa, một bạn thao tác máy tính bảng, một bạn bấm giờ và ghi số liệu.
 2. Chìa khóa **OFF**. Trong Raw Monitor chọn bộ lọc **▼ RESPONSE**, bấm **CLEAR** và bắt đầu bấm giờ.
-3. Trong 30 giây, đọc **RATE** 3 lần khi màn hình đang LIVE (khoảng giây 10, 20, 30), lấy trung bình.
+3. Trong 30 giây, đọc **RATE** 3 lần khi màn hình đang LIVE (khoảng giây 10, 20 và 28), lấy trung bình.
 4. Tới giây 30 bấm **PAUSE**, đọc **FRAMES** và **UNIQUE IDs**. Đọc xong bấm **RESUME**.
-5. Xoay chìa khóa sang **ON**, chờ khoảng 5 giây, bấm **CLEAR** rồi làm lại bước 3 và 4.
+5. Xoay chìa khóa sang **ON**, chờ khoảng 5 giây, bấm **CLEAR**, bấm giờ lại từ 0 rồi làm lại bước 3 và 4.
 6. Giữ chìa ON. Trên panel chọn **30s** rồi bấm **Record 30 s**. Ghi số frame app báo khi ghi xong.
 
 ### Kết quả cần ghi
@@ -128,7 +129,7 @@ Trong bước này: đọc thông số đặc trưng của các frame định k�
 
 ### Các bước
 1. Giữ chìa ON, bộ lọc **▼ RESPONSE**.
-2. Bấm **PAUSE**, đếm số lần mỗi ID xuất hiện trong một màn hình, chọn **5 CAN ID** xuất hiện nhiều nhất.
+2. Bấm **PAUSE**, đếm số lần mỗi ID xuất hiện trong một màn hình, chọn **5 CAN ID** xuất hiện nhiều nhất. Nếu màn hình có ít hơn 5 ID thì lấy tất cả các ID thấy được.
 3. Vẫn để PAUSE. Với mỗi ID, đọc cột **DELAY** ở 3 frame khác nhau, tính chu kỳ trung bình (ms) và số frame/s = 1000 / chu kỳ.
 4. So các frame của cùng một ID trên màn hình, ghi byte nào thay đổi theo thời gian, byte nào luôn cố định. Đọc xong bấm **RESUME**.
 5. Bấm **Take screenshot** khi màn hình có thanh thống kê và các ID đã chọn.
@@ -154,7 +155,7 @@ Trong bước này: phân biệt frame do app gửi (▲ REQUEST) và frame nh�
 6. Trở lại Active Test, bấm icon Cluster wake-up lần nữa để tắt. Về Raw Monitor, chọn ▲ REQUEST, ghi 8 byte của 0x3B3. Bấm **PAUSE** đọc DELAY của 3 frame 0x3B3, rồi bấm **RESUME** và đọc RATE.
 
 ### Lưu ý
-- Tắt icon không làm app ngừng phát. App chuyển sang gửi frame OFF của 0x3B3, có B0 bằng 0x10, vẫn lặp mỗi 10 ms. Các luồng phát chỉ dừng khi rút cáp OTG hoặc khi vào màn OBD-II; trong bài này không dùng OBD-II.
+- Tắt icon không làm app ngừng phát. App chuyển sang gửi frame OFF của 0x3B3, có B0 bằng 0x10 báo khóa ở LOCK, vẫn lặp mỗi 10 ms. Vì vậy IPC có thể tối đi sau khi tắt icon; đó là bình thường. Các luồng phát chỉ dừng khi rút cáp OTG hoặc khi vào màn hình OBD-II; trong bài này không dùng OBD-II.
 - Khi mở Active Test lúc VCI đã kết nối, app gửi một lần chuỗi frame đánh thức cụm đồng hồ (SOURCE = active_test). Vì vậy ở ▲ REQUEST có thể thấy thêm một số ID khác, mỗi ID chỉ một lần.
 
 ### Kết quả cần ghi
@@ -233,7 +234,7 @@ Trong bước này: kết thúc an toàn, trả bench về trạng thái ban đ�
     "post": [
         {
             "text": "Trong Raw Monitor, chọn bộ lọc ▼ RESPONSE thì bạn đang xem frame nào?",
-            "options": {"A": "Frame do app gửi xuống bus", "B": "Frame VCI nhận được từ bus", "C": "Chỉ frame lỗi", "D": "Chỉ frame wake-up"},
+            "options": {"A": "Frame do app gửi xuống bus", "B": "Frame VCI nhận được từ bus", "C": "Chỉ frame lỗi", "D": "Chỉ frame đánh thức"},
             "answer": "B", "lo": "CĐR02",
             "hint": "▼ RESPONSE = RX, nhận từ bus; ▲ REQUEST = TX, app gửi.",
         },
