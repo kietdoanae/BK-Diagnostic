@@ -9,7 +9,7 @@ import UserBadge from '../../../components/UserBadge'
 import LanguageSwitcher from '../../../components/LanguageSwitcher'
 import logoSvg from '../../../assets/svg/bk-diagnostic-logo.svg'
 
-const SECTION_IDS = ['tong-quan', 'kien-truc', 'mobile', 'vehicles', 'web', 'lab', 'team']
+const SECTION_IDS = ['tong-quan', 'kien-truc', 'mobile', 'web', 'lab', 'team']
 
 export default function Navbar() {
   const { session, profile, role } = useAuth()
@@ -24,7 +24,6 @@ export default function Navbar() {
     { href: '#tong-quan',  label: t('landing.nav.overview') },
     { href: '#kien-truc',  label: t('landing.nav.architecture') },
     { href: '#mobile',     label: t('landing.nav.mobile') },
-    { href: '#vehicles',   label: t('landing.nav.vehicles') },
     { href: '#web',        label: t('landing.nav.web') },
     { href: '#lab',        label: t('landing.nav.lab') },
     { href: '#team',       label: t('landing.nav.team') },

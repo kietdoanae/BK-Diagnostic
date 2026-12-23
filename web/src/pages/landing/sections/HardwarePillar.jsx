@@ -1,48 +1,28 @@
-import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
-import { useInViewAnimation, fadeUp, fadeUpStagger, fadeUpItem } from '../shared/useInViewAnimation'
 import SectionHeader from '../shared/SectionHeader'
 import PlaceholderImage from '../shared/PlaceholderImage'
 
+const h3 = { margin: '0 0 12px', fontSize: 17, color: 'var(--ink-900)' }
+const ul = { margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14.5, lineHeight: 1.6, color: 'var(--ink-700)' }
+
 export default function HardwarePillar() {
-  const { ref, inView } = useInViewAnimation()
   const { t } = useTranslation()
 
   const COMPONENTS = t('landing.hardware.components', { returnObjects: true })
   const PROTOCOLS = t('landing.hardware.protocols', { returnObjects: true })
-
-  // [label, value, monospace?]
-  const SPECS = ['canBus', 'uart', 'frameFormat', 'power', 'termination', 'frameTypes'].map((k) => [
+  // [nhãn, giá trị, chữ đơn cách?]
+  const SPECS = ['canBus', 'uart', 'frameFormat', 'power', 'termination'].map((k) => [
     t(`landing.hardware.specs.${k}`),
     t(`landing.hardware.specs.${k}Val`),
-    k === 'frameFormat' || k === 'frameTypes',
+    k === 'frameFormat',
   ])
 
   return (
-    <motion.section
-      ref={ref}
-      initial="hidden"
-      animate={inView ? 'visible' : 'hidden'}
-      variants={fadeUp}
-      className="landing-section"
-      style={{ background: 'var(--paper)' }}
-    >
+    <section className="landing-section" style={{ background: 'var(--paper-soft)' }}>
       <div className="landing-container">
-        <SectionHeader
-          eyebrow={t('landing.hardware.eyebrow')}
-          title={t('landing.hardware.title')}
-          sub={t('landing.hardware.sub')}
-          align="left"
-        />
+        <SectionHeader title={t('landing.hardware.title')} sub={t('landing.hardware.sub')} />
 
-        {/* Hàng trên: Ảnh + Thành phần */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: '5fr 7fr',
-          gap: 32,
-          alignItems: 'center',
-          marginBottom: 32,
-        }} className="responsive-grid">
+        <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: '5fr 7fr', gap: 40, alignItems: 'start' }}>
           <PlaceholderImage
             path="hardware/vci-box.webp"
             alt={t('landing.hardware.imgAlt')}
@@ -50,101 +30,30 @@ export default function HardwarePillar() {
             caption={t('landing.hardware.imgCaption')}
           />
 
-          <div style={{
-            background: 'var(--paper-soft)',
-            borderRadius: 'var(--radius-card)',
-            padding: 28,
-            border: '1px solid var(--rule)',
-          }}>
-            <h3 style={{ margin: '0 0 16px', fontSize: 18, color: 'var(--ink-900)' }}>{t('landing.hardware.componentsTitle')}</h3>
-            <motion.ul
-              variants={fadeUpStagger}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
-              style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 12 }}
-            >
-              {COMPONENTS.map((c, i) => (
-                <motion.li key={i} variants={fadeUpItem} style={{ display: 'flex', gap: 10, fontSize: 14, color: 'var(--ink-700)' }}>
-                  <span style={{ color: 'var(--green-600)', fontWeight: 700 }}>✓</span>
-                  <span>{c}</span>
-                </motion.li>
-              ))}
-            </motion.ul>
-          </div>
-        </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+            <div>
+              <h3 style={h3}>{t('landing.hardware.componentsTitle')}</h3>
+              <ul style={ul}>{COMPONENTS.map((c, i) => <li key={i}>{c}</li>)}</ul>
+            </div>
 
-        {/* Bảng spec */}
-        <div style={{
-          background: 'var(--paper-soft)',
-          borderRadius: 'var(--radius-card)',
-          padding: 24,
-          border: '1px solid var(--rule)',
-          marginBottom: 32,
-        }}>
-          <h3 style={{ margin: '0 0 16px', fontSize: 18, color: 'var(--ink-900)' }}>{t('landing.hardware.specsTitle')}</h3>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
-            <tbody>
-              {SPECS.map(([k, v, mono], i) => (
-                <tr key={i} style={{ borderBottom: i < SPECS.length - 1 ? '1px solid var(--rule)' : 'none' }}>
-                  <td style={{ padding: '12px 12px 12px 0', color: 'var(--ink-500)', width: '35%', fontWeight: 500, verticalAlign: 'top' }}>{k}</td>
-                  <td style={{ padding: '12px 0', color: 'var(--ink-900)', fontFamily: mono ? 'var(--font-mono)' : 'inherit', fontSize: mono ? 13 : 14, overflowWrap: 'anywhere' }}>{v}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            <div>
+              <h3 style={h3}>{t('landing.hardware.specsTitle')}</h3>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+                <tbody>
+                  {SPECS.map(([k, v, mono], i) => (
+                    <tr key={i} style={{ borderTop: '1px solid var(--rule)' }}>
+                      <td style={{ padding: '9px 12px 9px 0', color: 'var(--ink-500)', width: '32%', verticalAlign: 'top' }}>{k}</td>
+                      <td style={{ padding: '9px 0', color: 'var(--ink-900)', fontFamily: mono ? 'var(--font-mono)' : 'inherit', fontSize: mono ? 13 : 14, overflowWrap: 'anywhere' }}>{v}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-        {/* 2 thẻ ngang: Frame protocol | Giao thức hỗ trợ */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-          gap: 24,
-        }}>
-          <div style={{
-            background: 'var(--paper-soft)',
-            borderRadius: 'var(--radius-card)',
-            padding: 24,
-            border: '1px solid var(--rule)',
-          }}>
-            <h3 style={{ margin: '0 0 12px', fontSize: 16, color: 'var(--ink-900)' }}>{t('landing.hardware.uartTitle')}</h3>
-            <pre style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: 13,
-              background: 'var(--paper)',
-              padding: 14,
-              borderRadius: 8,
-              border: '1px solid var(--rule)',
-              color: 'var(--ink-900)',
-              margin: '0 0 12px',
-              overflow: 'auto',
-            }}>{t('landing.hardware.uartCode')}</pre>
-            <p style={{ fontSize: 13, color: 'var(--ink-500)', lineHeight: 1.6, margin: 0 }}>
-              {t('landing.hardware.uartDesc')}
-            </p>
-          </div>
-
-          <div style={{
-            background: 'var(--paper-soft)',
-            borderRadius: 'var(--radius-card)',
-            padding: 24,
-            border: '1px solid var(--rule)',
-          }}>
-            <h3 style={{ margin: '0 0 12px', fontSize: 16, color: 'var(--ink-900)' }}>{t('landing.hardware.protocolsTitle')}</h3>
-            <motion.ul
-              variants={fadeUpStagger}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
-              style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}
-            >
-              {PROTOCOLS.map((p, i) => (
-                <motion.li key={i} variants={fadeUpItem} style={{ display: 'flex', gap: 10, fontSize: 13, color: 'var(--ink-700)' }}>
-                  <span style={{ color: 'var(--bk-blue-500)' }}>●</span>
-                  <span>{p}</span>
-                </motion.li>
-              ))}
-            </motion.ul>
+            <div>
+              <h3 style={h3}>{t('landing.hardware.protocolsTitle')}</h3>
+              <ul style={ul}>{PROTOCOLS.map((p, i) => <li key={i}>{p}</li>)}</ul>
+            </div>
           </div>
         </div>
       </div>
@@ -154,6 +63,6 @@ export default function HardwarePillar() {
           .landing-container .responsive-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
-    </motion.section>
+    </section>
   )
 }

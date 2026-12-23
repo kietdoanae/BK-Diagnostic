@@ -18,35 +18,13 @@ export default function Footer() {
       animate={inView ? 'visible' : 'hidden'}
       variants={fadeUpStagger}
       style={{
-        background: 'linear-gradient(180deg, var(--bk-navy-900) 0%, #060f3a 100%)',
+        background: 'var(--bk-navy-900)',
         color: '#fff',
         padding: '56px 24px 32px',
         position: 'relative',
         overflow: 'hidden',
       }}
     >
-      {/* Decorative background elements */}
-      <div style={{
-        position: 'absolute',
-        top: 0,
-        left: '10%',
-        width: 300,
-        height: 300,
-        borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(21,101,192,0.08) 0%, transparent 70%)',
-        pointerEvents: 'none',
-      }} />
-      <div style={{
-        position: 'absolute',
-        bottom: 0,
-        right: '10%',
-        width: 200,
-        height: 200,
-        borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(212,160,23,0.06) 0%, transparent 70%)',
-        pointerEvents: 'none',
-      }} />
-
       <div className="landing-container" style={{ position: 'relative', zIndex: 1 }}>
         <motion.div
           variants={fadeUpStagger}
@@ -61,7 +39,6 @@ export default function Footer() {
           <motion.div variants={fadeUpItem}>
             <motion.div
               style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}
-              whileHover={{ x: 4 }}
             >
               <img src={logoSvg} alt="BK Diagnostic" style={{ width: 36, height: 36 }} />
               <span style={{ fontWeight: 700, fontSize: 17, color: '#fff' }}>BK Diagnostic</span>
@@ -95,7 +72,6 @@ export default function Footer() {
                 <li key={i}>
                   <motion.a
                     href={link.href}
-                    whileHover={{ x: 6, color: '#fff' }}
                     style={{
                       color: 'rgba(255,255,255,0.75)',
                       fontSize: 14,
@@ -127,13 +103,12 @@ export default function Footer() {
               ].map((item, i) => (
                 <li key={i}>
                   {item.to ? (
-                    <motion.div whileHover={{ x: 6 }} style={{ display: 'inline-block' }}>
+                    <div style={{ display: 'inline-block' }}>
                       <Link to={item.to} style={{ color: 'rgba(255,255,255,0.75)', fontSize: 14, textDecoration: 'none' }}>{item.label}</Link>
-                    </motion.div>
+                    </div>
                   ) : (
                     <motion.a
                       href={item.href}
-                      whileHover={{ x: 6, color: '#fff' }}
                       style={{ color: 'rgba(255,255,255,0.75)', fontSize: 14, textDecoration: 'none', display: 'inline-block' }}
                     >{item.label}</motion.a>
                   )}
@@ -157,7 +132,6 @@ export default function Footer() {
                 <motion.li
                   key={i}
                   style={{ color: 'rgba(255,255,255,0.75)', fontSize: 14 }}
-                  whileHover={{ x: 4 }}
                 >{text}</motion.li>
               ))}
             </ul>
