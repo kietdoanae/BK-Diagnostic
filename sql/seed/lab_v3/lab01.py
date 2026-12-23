@@ -132,8 +132,8 @@ Trong bước này: đọc thông số đặc trưng của các frame định k�
 1. Giữ chìa ON, bộ lọc **▼ RESPONSE**.
 2. Bấm **PAUSE**, đếm số lần mỗi ID xuất hiện trong một màn hình, chọn **5 CAN ID** xuất hiện nhiều nhất. Nếu màn hình có ít hơn 5 ID thì lấy tất cả các ID thấy được.
 3. Vẫn để PAUSE. Với mỗi ID, đọc cột **DELAY** ở 3 frame khác nhau, tính chu kỳ trung bình (ms) và số frame/s = 1000 / chu kỳ.
-4. So các frame của cùng một ID trên màn hình, ghi byte nào thay đổi theo thời gian, byte nào luôn cố định. Đọc xong bấm **RESUME**.
-5. Bấm **Take screenshot** khi màn hình có thanh thống kê và các ID đã chọn.
+4. So các frame của cùng một ID trên màn hình, ghi byte nào thay đổi theo thời gian, byte nào luôn cố định.
+5. Vẫn để PAUSE, bấm **Take screenshot** khi màn hình có thanh thống kê và các ID đã chọn. Chụp xong bấm **RESUME**.
 
 ### Kết quả cần ghi
 - Bảng: CAN ID, chu kỳ (ms), số frame/giây, byte thay đổi.
@@ -197,7 +197,7 @@ Trong bước này: kết thúc an toàn, trả bench về trạng thái ban đ�
 
 ### Kết quả cần ghi
 - Checklist kết thúc đã đủ 4 mục.""",
-            "hint": "Luôn ngắt nguồn trước khi tháo bất kỳ giắc nào.",
+            "hint": "Luôn ngắt nguồn trước khi tháo giắc nguồn và giắc CAN.",
         },
     ],
     "pre": [
@@ -279,7 +279,7 @@ Trong bước này: kết thúc an toàn, trả bench về trạng thái ban đ�
         },
         {
             "type": "free_text",
-            "text": "Liệt kê các khâu của chuỗi thiết bị chẩn đoán từ máy tính bảng tới bus CAN (IPC, BCM, chìa khóa) và chuẩn giao tiếp giữa từng khâu. (CĐR02)",
+            "text": "Liệt kê các khâu của chuỗi thiết bị chẩn đoán từ máy tính bảng tới bus CAN của bench (IPC, BCM) và chuẩn giao tiếp giữa từng khâu. (CĐR02)",
             "hint": "Ghi USB, UART 460800 bps, SPI, CAN 500 kbps đúng chỗ. Sơ đồ khối vẽ ở báo cáo giấy.",
             "lo": "CĐR02",
         },

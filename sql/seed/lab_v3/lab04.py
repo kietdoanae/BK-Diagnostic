@@ -50,7 +50,7 @@ Trong bước này: nắm quy tắc an toàn và quy trình chẩn đoán dùng 
 ### Dấu hiệu theo từng khâu
 - Raw Monitor báo **VCI Offline**: lỗi nằm ở khâu máy tính bảng, cáp USB hoặc VCI.
 - **VCI Online** nhưng ▼ RESPONSE không có frame mới: kiểm tra vị trí chìa khóa trước, sau đó mới tới tốc độ CAN và đường bus.
-- Có frame ở ▲ REQUEST nhưng IPC không phản ứng: lỗi nằm phía IPC, cần xem chìa khóa, chuỗi đánh thức và nguồn.
+- VCI Online, ▼ RESPONSE vẫn có frame mới, có frame ở ▲ REQUEST nhưng IPC không phản ứng: lỗi nằm phía IPC, cần xem chìa khóa, chuỗi đánh thức và nguồn.
 - App ghi frame vào ▲ REQUEST ngay trước khi đẩy xuống VCI. Frame có ở ▲ REQUEST chỉ chứng tỏ app đã gửi, chưa chứng tỏ frame đã lên bus; phải xem thêm VCI Online và ▼ RESPONSE.
 - Đèn báo không tắt dù đã tắt icon: có nguồn khác đang gửi frame lặp, thường là FRAME COMPOSER.
 - Sai tốc độ CAN và rút giắc CAN tại khối nối VCI cho cùng một biểu hiện trên app: VCI Online và ▼ RESPONSE không có frame nào. Khi rút giắc tại VCI, bus của bench chỉ còn một điện trở 120 Ω ở phía hộp mô hình. Dây giữa IPC và BCM ngắn nên hai ECU này có thể vẫn trao đổi được với nhau, nhưng máy tính bảng không thấy frame nào. Muốn phân biệt hai lỗi, mở Settings → CAN Bus Speed xem giá trị và quan sát IPC.
@@ -59,7 +59,7 @@ Trong bước này: nắm quy tắc an toàn và quy trình chẩn đoán dùng 
 - Mỗi nút CAN có hai bộ đếm lỗi: TEC đếm lỗi khi phát, REC đếm lỗi khi nhận. Bộ đếm tăng khi nút phát hiện lỗi và giảm dần khi truyền, nhận thành công.
 - Khi cả hai bộ đếm còn từ 127 trở xuống, nút ở trạng thái **error active**. Nút này phát error frame mỗi khi thấy lỗi, làm frame đang truyền bị hủy để các nút khác cùng biết.
 - Khi TEC hoặc REC vượt 127, nút chuyển sang **error passive**. Nút vẫn phát và nhận được, nhưng khi thấy lỗi chỉ phát cờ lỗi gồm 6 bit lặn, không phá được frame của nút khác.
-- Khi TEC vượt 255, nút vào trạng thái **bus-off** và tách khỏi bus, không phát gì nữa cho tới khi được khởi động lại.
+- Khi TEC vượt 255, nút vào trạng thái **bus-off** và tách khỏi bus, không phát gì nữa cho tới khi khôi phục hoặc được khởi động lại.
 - VCI chạy ở chế độ normal. Khi bị đặt sai tốc độ, VCI thấy mọi frame trên bus đều sai và phát error frame. Nếu còn luồng frame OFF của Active Test đang chạy, VCI vẫn cố phát, lần phát nào cũng hỏng nên TEC tăng nhanh: VCI sang error passive rồi vào bus-off. MCP2515 tự khôi phục sau khi thấy đủ 128 lần 11 bit lặn liên tiếp trên bus, rồi quá trình này lặp lại. Vì vậy trong lỗi sai tốc độ CAN, IPC có thể báo lỗi hoặc có biểu hiện bất thường.
 - Bus CAN tốc độ cao cần hai điện trở 120 Ω ở hai đầu để chống phản xạ tín hiệu. Hai điện trở song song cho khoảng 60 Ω giữa CAN-H và CAN-L. Thiếu một điện trở thì điện trở bus tăng lên 120 Ω, tín hiệu phản xạ ở đầu hở làm sườn xung bị méo; bus ngắn như bench có thể vẫn chạy nhưng dễ lỗi khi dây dài. Thừa một điện trở thì ba điện trở song song chỉ còn khoảng 40 Ω, bộ phát phải cấp dòng lớn hơn và biên độ tín hiệu vi sai giảm.
 
@@ -80,7 +80,7 @@ Trong bước này: nắm quy tắc an toàn và quy trình chẩn đoán dùng 
 1. Thực hiện 5S tại bench; kiểm tra bằng mắt giắc IPC, BCM, VCI và dây.
 2. Xác nhận dây đỏ ở cọc +, dây đen ở cọc − của nguồn bench, rồi cấp nguồn. Đọc điện áp trên màn hình nguồn, sau đó bật chìa khóa ON.
 3. Cắm cáp USB OTG, bấm **Connect**, mở Active Test: app gửi chuỗi đánh thức và IPC sáng.
-4. Kiểm tra Settings → CAN Bus Speed là 500 kbps. Mở Raw Monitor, bấm **CLEAR**, chọn **▼ RESPONSE**. Sau khoảng 30 s ghi FRAMES, RATE, UNIQUE IDs rồi bấm **Record 30 s** trong panel để lưu baseline.
+4. Kiểm tra Settings → CAN Bus Speed là 500 kbps; nếu khác thì chọn lại 500 kbps rồi bấm Disconnect và Connect. Mở Raw Monitor, bấm **CLEAR**, chọn **▼ RESPONSE**. Sau khoảng 30 s ghi FRAMES, RATE, UNIQUE IDs rồi bấm **Record 30 s** trong panel để lưu baseline.
 5. Active Test: bật rồi tắt 1 đèn báo, xác nhận IPC phản ứng; ở Raw Monitor chọn **▲ REQUEST** thấy frame app gửi.
 
 ### Kết quả cần ghi
@@ -276,7 +276,7 @@ Bốc thăm trong cả 5 case. Nếu trúng lỗi đã làm ở phần lỗi m�
         },
         {
             "type": "free_text",
-            "text": "Bảng 5 lỗi (3 mẫu + 2 case): Triệu chứng | Số liệu Raw Monitor / Active Test (FRAMES, RATE, UNIQUE IDs) | Giả thuyết | Nguyên nhân thật | Cách xác nhận | Thời gian chẩn đoán.",
+            "text": "Bảng tổng hợp 5 lỗi (3 mẫu + 2 case): Triệu chứng | Số liệu Raw Monitor / Active Test (FRAMES, RATE, UNIQUE IDs) | Giả thuyết | Nguyên nhân thật | Cách xác nhận | Thời gian chẩn đoán.",
             "hint": "Viết theo đúng 5 bước của quy trình chẩn đoán.",
             "lo": "CĐR01",
         },

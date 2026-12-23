@@ -121,7 +121,7 @@ Trong bước này: hiểu cách cụm đồng hồ (IPC) biến byte trong fram
 2. Kéo thanh trượt COOLANT đến từng điểm trong lúc app vẫn đang phát, không bấm STOP.
 3. Ở mỗi điểm, chờ kim ổn định, chọn chip **10s** rồi bấm **Record 10 s** và ghi vị trí kim, tính bằng số vạch kể từ vạch C hoặc phần trăm thang từ C đến H.
 4. Đối chiếu byte B0 ghi được trong Raw Monitor với bảng đã tính.
-5. Vẽ vị trí kim theo B0 của 7 điểm rồi nhận xét: vị trí kim có tỉ lệ với B0 không?
+5. Vẽ vị trí kim theo B0 của 7 điểm rồi nhận xét: vị trí kim có thay đổi đều theo B0 không?
 
 ### Kết quả cần ghi
 - Bảng: nhiệt độ đặt, B0 tính (hex), B0 ghi được, vị trí kim.
@@ -158,7 +158,7 @@ Trong bước này: hiểu cách cụm đồng hồ (IPC) biến byte trong fram
 2. Trong Raw Monitor, tab MONITOR, chọn bộ lọc **▲ REQUEST**, bấm **PAUSE** rồi bấm **EXPORT .CSV**. Khi thông báo Saved to Downloads hiện, bấm **Take screenshot**.
 3. Bấm **RESUME**, rồi bấm **STOP** trong GAUGE CONTROL.
 4. Mở file CSV trong thư mục Download của máy tính bảng hoặc chép sang máy tính. Lọc cột ADDRESS lần lượt theo 204, 202 và 156; đếm số dòng của mỗi ID trong 10 s liên tiếp theo TIMESTAMP_MS, rồi tính chu kỳ gửi trung bình bằng 10.000 / số dòng (ms). Phần đếm này có thể làm sau buổi. Số liệu hiệu chuẩn của các mục 3.5–3.7 vẫn lấy từ bảng đọc kim và các bản ghi Record.
-5. Hoàn thiện 3 bảng RPM, tốc độ, nhiệt độ trên giấy hoặc Excel, vẽ đồ thị kim chỉ theo giá trị đặt.
+5. Hoàn thiện 3 bảng RPM, tốc độ, nhiệt độ trên giấy hoặc Excel, vẽ đồ thị kim chỉ theo giá trị đặt; riêng kim nhiệt độ vẽ theo B0.
 6. Với kim RPM và kim tốc độ, ghi sai số lớn nhất và vị trí xảy ra. Kim nhiệt độ không có thang số nên không tính sai số; ghi số điểm B0 ghi được khớp với B0 tính và nhận xét ở Bước 5 mục 3.7.
 7. Kết luận cho từng kim: **đạt / cần hiệu chỉnh / hỏng**, kèm lý do.
 
@@ -293,7 +293,7 @@ Trong bước này: vẽ lưu đồ chẩn đoán cho triệu chứng **"kim đ�
         },
         {
             "type": "free_text",
-            "text": "Kim nhiệt độ: từ vị trí kim nhóm ghi được ở 7 điểm 60–120 °C, vị trí kim có tỉ lệ với B0 không? Nếu có đoạn lệch khỏi tỉ lệ thì ở dải nào? Kết quả này ảnh hưởng gì khi dùng kim để đánh giá nhiệt độ động cơ? (CĐR01, CĐR04)",
+            "text": "Kim nhiệt độ: từ vị trí kim nhóm ghi được ở 7 điểm 60–120 °C, vị trí kim có thay đổi đều theo B0 không? Nếu có đoạn lệch khỏi đường thẳng thì ở dải nào? Kết quả này ảnh hưởng gì khi dùng kim để đánh giá nhiệt độ động cơ? (CĐR01, CĐR04)",
             "hint": "Trả lời dựa trên số liệu nhóm đo, dẫn vị trí kim và B0 ở các điểm.",
             "lo": "CĐR01",
         },

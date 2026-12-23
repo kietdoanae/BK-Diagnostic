@@ -303,7 +303,7 @@ Trong bước này: hiểu cách Active Test điều khiển IPC và cách đọ
         },
         {
             "type": "free_text",
-            "text": "Frame gộp và hai nguồn cùng 0x3B3: so sánh dự đoán với kết quả (ESP+ABS, 2 cửa, 4 cửa, nút UP); giải thích hiện tượng chập chờn và nêu 2 nguyên tắc an toàn khi gửi frame CAN trên xe thật. (CĐR01, CĐR05)",
+            "text": "Frame gộp và hai nguồn cùng 0x3B3: so sánh dự đoán với kết quả (ESP+ABS, 2 cửa, 4 cửa, nút UP); giải thích hiện tượng quan sát được trên IPC và nêu 2 nguyên tắc an toàn khi gửi frame CAN trên xe thật. (CĐR01, CĐR05)",
             "hint": "Liên hệ thiết bị lắp thêm (camera, định vị…) trên xe thật.",
             "lo": "CĐR05",
         },

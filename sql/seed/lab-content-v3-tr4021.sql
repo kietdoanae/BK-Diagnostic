@@ -123,8 +123,8 @@ Trong bước này: đọc thông số đặc trưng của các frame định k�
 1. Giữ chìa ON, bộ lọc **▼ RESPONSE**.
 2. Bấm **PAUSE**, đếm số lần mỗi ID xuất hiện trong một màn hình, chọn **5 CAN ID** xuất hiện nhiều nhất. Nếu màn hình có ít hơn 5 ID thì lấy tất cả các ID thấy được.
 3. Vẫn để PAUSE. Với mỗi ID, đọc cột **DELAY** ở 3 frame khác nhau, tính chu kỳ trung bình (ms) và số frame/s = 1000 / chu kỳ.
-4. So các frame của cùng một ID trên màn hình, ghi byte nào thay đổi theo thời gian, byte nào luôn cố định. Đọc xong bấm **RESUME**.
-5. Bấm **Take screenshot** khi màn hình có thanh thống kê và các ID đã chọn.
+4. So các frame của cùng một ID trên màn hình, ghi byte nào thay đổi theo thời gian, byte nào luôn cố định.
+5. Vẫn để PAUSE, bấm **Take screenshot** khi màn hình có thanh thống kê và các ID đã chọn. Chụp xong bấm **RESUME**.
 
 ### Kết quả cần ghi
 - Bảng: CAN ID, chu kỳ (ms), số frame/giây, byte thay đổi.
@@ -178,7 +178,7 @@ Trong bước này: kết thúc an toàn, trả bench về trạng thái ban đ�
 4. Thu dọn dây, cáp về vị trí; vệ sinh bàn (5S).
 
 ### Kết quả cần ghi
-- Checklist kết thúc đã đủ 4 mục.$md$, 'none', 0, $md$Luôn ngắt nguồn trước khi tháo bất kỳ giắc nào.$md$)
+- Checklist kết thúc đã đủ 4 mục.$md$, 'none', 0, $md$Luôn ngắt nguồn trước khi tháo giắc nguồn và giắc CAN.$md$)
 ON CONFLICT (lab_id, step_order) DO UPDATE SET title = EXCLUDED.title, instruction = EXCLUDED.instruction,
   evidence_type = EXCLUDED.evidence_type, required_count = EXCLUDED.required_count, hint = EXCLUDED.hint;
 DELETE FROM public.lab_questions WHERE lab_id = (SELECT id FROM public.labs WHERE code = 'LAB-01') AND phase = 'pre_lab' AND question_order > 20;
@@ -353,7 +353,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'report', 2, 'free_t
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'report', 3, 'free_text', $md$Liệt kê các khâu của chuỗi thiết bị chẩn đoán từ máy tính bảng tới bus CAN (IPC, BCM, chìa khóa) và chuẩn giao tiếp giữa từng khâu. (CĐR02)$md$, NULL, NULL, 1, $md$Ghi USB, UART 460800 bps, SPI, CAN 500 kbps đúng chỗ. Sơ đồ khối vẽ ở báo cáo giấy.$md$, 'CĐR02')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-01'), 'report', 3, 'free_text', $md$Liệt kê các khâu của chuỗi thiết bị chẩn đoán từ máy tính bảng tới bus CAN của bench (IPC, BCM) và chuẩn giao tiếp giữa từng khâu. (CĐR02)$md$, NULL, NULL, 1, $md$Ghi USB, UART 460800 bps, SPI, CAN 500 kbps đúng chỗ. Sơ đồ khối vẽ ở báo cáo giấy.$md$, 'CĐR02')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -889,7 +889,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'report', 3, 'free_t
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'report', 4, 'free_text', $md$Frame gộp và hai nguồn cùng 0x3B3: so sánh dự đoán với kết quả (ESP+ABS, 2 cửa, 4 cửa, nút UP); giải thích hiện tượng chập chờn và nêu 2 nguyên tắc an toàn khi gửi frame CAN trên xe thật. (CĐR01, CĐR05)$md$, NULL, NULL, 1, $md$Liên hệ thiết bị lắp thêm (camera, định vị…) trên xe thật.$md$, 'CĐR05')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-02'), 'report', 4, 'free_text', $md$Frame gộp và hai nguồn cùng 0x3B3: so sánh dự đoán với kết quả (ESP+ABS, 2 cửa, 4 cửa, nút UP); giải thích hiện tượng quan sát được trên IPC và nêu 2 nguyên tắc an toàn khi gửi frame CAN trên xe thật. (CĐR01, CĐR05)$md$, NULL, NULL, 1, $md$Liên hệ thiết bị lắp thêm (camera, định vị…) trên xe thật.$md$, 'CĐR05')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1007,7 +1007,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 5, $md$Kiểm tra ki
 2. Kéo thanh trượt COOLANT đến từng điểm trong lúc app vẫn đang phát, không bấm STOP.
 3. Ở mỗi điểm, chờ kim ổn định, chọn chip **10s** rồi bấm **Record 10 s** và ghi vị trí kim, tính bằng số vạch kể từ vạch C hoặc phần trăm thang từ C đến H.
 4. Đối chiếu byte B0 ghi được trong Raw Monitor với bảng đã tính.
-5. Vẽ vị trí kim theo B0 của 7 điểm rồi nhận xét: vị trí kim có tỉ lệ với B0 không?
+5. Vẽ vị trí kim theo B0 của 7 điểm rồi nhận xét: vị trí kim có thay đổi đều theo B0 không?
 
 ### Kết quả cần ghi
 - Bảng: nhiệt độ đặt, B0 tính (hex), B0 ghi được, vị trí kim.
@@ -1038,7 +1038,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 7, $md$Xuất dữ l
 2. Trong Raw Monitor, tab MONITOR, chọn bộ lọc **▲ REQUEST**, bấm **PAUSE** rồi bấm **EXPORT .CSV**. Khi thông báo Saved to Downloads hiện, bấm **Take screenshot**.
 3. Bấm **RESUME**, rồi bấm **STOP** trong GAUGE CONTROL.
 4. Mở file CSV trong thư mục Download của máy tính bảng hoặc chép sang máy tính. Lọc cột ADDRESS lần lượt theo 204, 202 và 156; đếm số dòng của mỗi ID trong 10 s liên tiếp theo TIMESTAMP_MS, rồi tính chu kỳ gửi trung bình bằng 10.000 / số dòng (ms). Phần đếm này có thể làm sau buổi. Số liệu hiệu chuẩn của các mục 3.5–3.7 vẫn lấy từ bảng đọc kim và các bản ghi Record.
-5. Hoàn thiện 3 bảng RPM, tốc độ, nhiệt độ trên giấy hoặc Excel, vẽ đồ thị kim chỉ theo giá trị đặt.
+5. Hoàn thiện 3 bảng RPM, tốc độ, nhiệt độ trên giấy hoặc Excel, vẽ đồ thị kim chỉ theo giá trị đặt; riêng kim nhiệt độ vẽ theo B0.
 6. Với kim RPM và kim tốc độ, ghi sai số lớn nhất và vị trí xảy ra. Kim nhiệt độ không có thang số nên không tính sai số; ghi số điểm B0 ghi được khớp với B0 tính và nhận xét ở Bước 5 mục 3.7.
 7. Kết luận cho từng kim: **đạt / cần hiệu chỉnh / hỏng**, kèm lý do.
 
@@ -1237,7 +1237,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'report', 2, 'free_t
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'report', 3, 'free_text', $md$Kim nhiệt độ: từ vị trí kim nhóm ghi được ở 7 điểm 60–120 °C, vị trí kim có tỉ lệ với B0 không? Nếu có đoạn lệch khỏi tỉ lệ thì ở dải nào? Kết quả này ảnh hưởng gì khi dùng kim để đánh giá nhiệt độ động cơ? (CĐR01, CĐR04)$md$, NULL, NULL, 1, $md$Trả lời dựa trên số liệu nhóm đo, dẫn vị trí kim và B0 ở các điểm.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-03'), 'report', 3, 'free_text', $md$Kim nhiệt độ: từ vị trí kim nhóm ghi được ở 7 điểm 60–120 °C, vị trí kim có thay đổi đều theo B0 không? Nếu có đoạn lệch khỏi đường thẳng thì ở dải nào? Kết quả này ảnh hưởng gì khi dùng kim để đánh giá nhiệt độ động cơ? (CĐR01, CĐR04)$md$, NULL, NULL, 1, $md$Trả lời dựa trên số liệu nhóm đo, dẫn vị trí kim và B0 ở các điểm.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
@@ -1297,7 +1297,7 @@ Trong bước này: nắm quy tắc an toàn và quy trình chẩn đoán dùng 
 ### Dấu hiệu theo từng khâu
 - Raw Monitor báo **VCI Offline**: lỗi nằm ở khâu máy tính bảng, cáp USB hoặc VCI.
 - **VCI Online** nhưng ▼ RESPONSE không có frame mới: kiểm tra vị trí chìa khóa trước, sau đó mới tới tốc độ CAN và đường bus.
-- Có frame ở ▲ REQUEST nhưng IPC không phản ứng: lỗi nằm phía IPC, cần xem chìa khóa, chuỗi đánh thức và nguồn.
+- VCI Online, ▼ RESPONSE vẫn có frame mới, có frame ở ▲ REQUEST nhưng IPC không phản ứng: lỗi nằm phía IPC, cần xem chìa khóa, chuỗi đánh thức và nguồn.
 - App ghi frame vào ▲ REQUEST ngay trước khi đẩy xuống VCI. Frame có ở ▲ REQUEST chỉ chứng tỏ app đã gửi, chưa chứng tỏ frame đã lên bus; phải xem thêm VCI Online và ▼ RESPONSE.
 - Đèn báo không tắt dù đã tắt icon: có nguồn khác đang gửi frame lặp, thường là FRAME COMPOSER.
 - Sai tốc độ CAN và rút giắc CAN tại khối nối VCI cho cùng một biểu hiện trên app: VCI Online và ▼ RESPONSE không có frame nào. Khi rút giắc tại VCI, bus của bench chỉ còn một điện trở 120 Ω ở phía hộp mô hình. Dây giữa IPC và BCM ngắn nên hai ECU này có thể vẫn trao đổi được với nhau, nhưng máy tính bảng không thấy frame nào. Muốn phân biệt hai lỗi, mở Settings → CAN Bus Speed xem giá trị và quan sát IPC.
@@ -1306,7 +1306,7 @@ Trong bước này: nắm quy tắc an toàn và quy trình chẩn đoán dùng 
 - Mỗi nút CAN có hai bộ đếm lỗi: TEC đếm lỗi khi phát, REC đếm lỗi khi nhận. Bộ đếm tăng khi nút phát hiện lỗi và giảm dần khi truyền, nhận thành công.
 - Khi cả hai bộ đếm còn từ 127 trở xuống, nút ở trạng thái **error active**. Nút này phát error frame mỗi khi thấy lỗi, làm frame đang truyền bị hủy để các nút khác cùng biết.
 - Khi TEC hoặc REC vượt 127, nút chuyển sang **error passive**. Nút vẫn phát và nhận được, nhưng khi thấy lỗi chỉ phát cờ lỗi gồm 6 bit lặn, không phá được frame của nút khác.
-- Khi TEC vượt 255, nút vào trạng thái **bus-off** và tách khỏi bus, không phát gì nữa cho tới khi được khởi động lại.
+- Khi TEC vượt 255, nút vào trạng thái **bus-off** và tách khỏi bus, không phát gì nữa cho tới khi khôi phục hoặc được khởi động lại.
 - VCI chạy ở chế độ normal. Khi bị đặt sai tốc độ, VCI thấy mọi frame trên bus đều sai và phát error frame. Nếu còn luồng frame OFF của Active Test đang chạy, VCI vẫn cố phát, lần phát nào cũng hỏng nên TEC tăng nhanh: VCI sang error passive rồi vào bus-off. MCP2515 tự khôi phục sau khi thấy đủ 128 lần 11 bit lặn liên tiếp trên bus, rồi quá trình này lặp lại. Vì vậy trong lỗi sai tốc độ CAN, IPC có thể báo lỗi hoặc có biểu hiện bất thường.
 - Bus CAN tốc độ cao cần hai điện trở 120 Ω ở hai đầu để chống phản xạ tín hiệu. Hai điện trở song song cho khoảng 60 Ω giữa CAN-H và CAN-L. Thiếu một điện trở thì điện trở bus tăng lên 120 Ω, tín hiệu phản xạ ở đầu hở làm sườn xung bị méo; bus ngắn như bench có thể vẫn chạy nhưng dễ lỗi khi dây dài. Thừa một điện trở thì ba điện trở song song chỉ còn khoảng 40 Ω, bộ phát phải cấp dòng lớn hơn và biên độ tín hiệu vi sai giảm.
 
@@ -1324,7 +1324,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 2, $md$An toàn, 5S 
 1. Thực hiện 5S tại bench; kiểm tra bằng mắt giắc IPC, BCM, VCI và dây.
 2. Xác nhận dây đỏ ở cọc +, dây đen ở cọc − của nguồn bench, rồi cấp nguồn. Đọc điện áp trên màn hình nguồn, sau đó bật chìa khóa ON.
 3. Cắm cáp USB OTG, bấm **Connect**, mở Active Test: app gửi chuỗi đánh thức và IPC sáng.
-4. Kiểm tra Settings → CAN Bus Speed là 500 kbps. Mở Raw Monitor, bấm **CLEAR**, chọn **▼ RESPONSE**. Sau khoảng 30 s ghi FRAMES, RATE, UNIQUE IDs rồi bấm **Record 30 s** trong panel để lưu baseline.
+4. Kiểm tra Settings → CAN Bus Speed là 500 kbps; nếu khác thì chọn lại 500 kbps rồi bấm Disconnect và Connect. Mở Raw Monitor, bấm **CLEAR**, chọn **▼ RESPONSE**. Sau khoảng 30 s ghi FRAMES, RATE, UNIQUE IDs rồi bấm **Record 30 s** trong panel để lưu baseline.
 5. Active Test: bật rồi tắt 1 đèn báo, xác nhận IPC phản ứng; ở Raw Monitor chọn **▲ REQUEST** thấy frame app gửi.
 
 ### Kết quả cần ghi
@@ -1754,7 +1754,7 @@ VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'report', 1, 'free_t
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
-VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'report', 2, 'free_text', $md$Bảng 5 lỗi (3 mẫu + 2 case): Triệu chứng | Số liệu Raw Monitor / Active Test (FRAMES, RATE, UNIQUE IDs) | Giả thuyết | Nguyên nhân thật | Cách xác nhận | Thời gian chẩn đoán.$md$, NULL, NULL, 1, $md$Viết theo đúng 5 bước của quy trình chẩn đoán.$md$, 'CĐR01')
+VALUES ((SELECT id FROM public.labs WHERE code = 'LAB-04'), 'report', 2, 'free_text', $md$Bảng tổng hợp 5 lỗi (3 mẫu + 2 case): Triệu chứng | Số liệu Raw Monitor / Active Test (FRAMES, RATE, UNIQUE IDs) | Giả thuyết | Nguyên nhân thật | Cách xác nhận | Thời gian chẩn đoán.$md$, NULL, NULL, 1, $md$Viết theo đúng 5 bước của quy trình chẩn đoán.$md$, 'CĐR01')
 ON CONFLICT (lab_id, phase, question_order) DO UPDATE SET question_type = EXCLUDED.question_type, question_text = EXCLUDED.question_text,
   options = EXCLUDED.options, correct_answer = EXCLUDED.correct_answer, points = EXCLUDED.points, hint = EXCLUDED.hint, lo = EXCLUDED.lo;
 INSERT INTO public.lab_questions (lab_id, phase, question_order, question_type, question_text, options, correct_answer, points, hint, lo)
