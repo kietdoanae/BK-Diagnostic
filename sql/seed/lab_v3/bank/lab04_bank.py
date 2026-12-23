@@ -40,7 +40,7 @@ PRE_EXTRA = [
   'answer': 'C', 'lo': 'CĐR01',
   'hint': 'VCI còn Online → USB ổn; không có frame hợp lệ → tốc độ CAN hoặc dây bus.'},
  # pre #11 Q-0144
- {'text': 'Trong chuỗi Tablet → USB → VCI → bus CAN → IPC, khâu nào chuyển lệnh từ USB thành frame CAN?',
+ {'text': 'Trong chuỗi máy tính bảng → USB → VCI → bus CAN → IPC, khâu nào chuyển lệnh từ USB thành frame CAN?',
   'options': {'A': 'VCI (STM32 + MCP2515)', 'B': 'BCM của bench', 'C': 'Cụm chìa khóa', 'D': 'Cụm đồng hồ IPC'},
   'answer': 'A', 'lo': 'CĐR02',
   'hint': 'VCI nhận lệnh qua USB, MCP2515 phát và nhận frame trên bus CAN.'},
@@ -130,7 +130,7 @@ PRE_EXTRA = [
   'answer': 'C', 'lo': 'CĐR01',
   'hint': 'Không có mốc thì khó biết số liệu lúc lỗi có bất thường hay không.'},
  # pre #23 Q-0463
- {'text': 'Raw Monitor báo VCI Offline. Theo chuỗi Tablet → USB → VCI → bus → IPC, lỗi có nhiều khả năng ở đâu?',
+ {'text': 'Raw Monitor báo VCI Offline. Theo chuỗi máy tính bảng → USB → VCI → bus → IPC, lỗi có nhiều khả năng ở đâu?',
   'options': {'A': 'Khâu máy tính bảng, USB hoặc VCI', 'B': 'Kim RPM trên IPC', 'C': 'Đèn báo ABS', 'D': 'Cần số'},
   'answer': 'A', 'lo': 'CĐR01',
   'hint': 'Mất kết nối VCI là dấu hiệu khâu gần máy tính bảng.'},
@@ -192,10 +192,10 @@ PRE_EXTRA = [
   'hint': 'Đừng sửa ngay khi đoán được; cần dữ liệu chứng minh giả thuyết trước.'},
  # pre #31 Q-0471
  {'text': 'Thứ tự đúng của chuỗi khoanh vùng lỗi dùng trong LAB-04 là gì?',
-  'options': {'A': 'Tablet → VCI → USB → IPC → bus',
-              'B': 'IPC → bus → Tablet → USB → VCI',
-              'C': 'Tablet → USB → VCI → bus → IPC',
-              'D': 'VCI → Tablet → bus → USB → IPC'},
+  'options': {'A': 'Máy tính bảng → VCI → USB → IPC → bus',
+              'B': 'IPC → bus → máy tính bảng → USB → VCI',
+              'C': 'Máy tính bảng → USB → VCI → bus → IPC',
+              'D': 'VCI → máy tính bảng → bus → USB → IPC'},
   'answer': 'C', 'lo': 'CĐR01',
   'hint': 'Lệnh đi từ máy tính bảng qua USB, VCI, ra bus CAN rồi tới IPC.'},
  # pre #32 Q-0472
@@ -272,7 +272,7 @@ POST_EXTRA = [
  {'text': 'Bus chạy 500 kbps. Thời gian của một bit trên bus là bao nhiêu?',
   'options': {'A': '2 µs', 'B': '5 µs', 'C': '8 µs', 'D': '0,5 µs'},
   'answer': 'A', 'lo': 'CĐR01',
-  'hint': '1 / 500 000 bit/s = 2 µs; ở 125 kbps là 8 µs nên không giải mã được.'},
+  'hint': '1 / 500.000 bit/s = 2 µs; ở 125 kbps là 8 µs nên không giải mã được.'},
  # post #8 Q-0161
  {'text': 'Bấm bật Check Engine, bộ lọc ▲ REQUEST thấy 0x421. Frame nào xác nhận app đã gửi lệnh BẬT?',
   'options': {'A': '00 4A 06 12 00 50 00 02',
@@ -476,7 +476,7 @@ POST_EXTRA = [
   'answer': 'A', 'lo': 'CĐR01',
   'hint': 'Bit 4 = 0x10, đặt ở cả B0 và B2.'},
  # post #37 Q-0517
- {'text': 'Lưu đồ đi theo chuỗi Tablet → USB → VCI → bus → IPC. Ô quyết định đầu tiên hợp lý là gì?',
+ {'text': 'Lưu đồ đi theo chuỗi máy tính bảng → USB → VCI → bus → IPC. Ô quyết định đầu tiên hợp lý là gì?',
   'options': {'A': 'Kim RPM có chỉ đúng giá trị không?',
               'B': 'Raw Monitor có báo VCI Online không?',
               'C': 'Đèn ABS có sáng khi bật không?',

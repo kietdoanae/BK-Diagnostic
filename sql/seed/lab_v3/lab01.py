@@ -29,7 +29,7 @@ Trong bước này: nắm cấu trúc mạng CAN trên bench và cách thiết b
 ### Mạng CAN trên bench
 - Bench gồm cụm đồng hồ IPC, BCM và cụm chìa khóa, nối chung một bus CAN hai dây **CAN-H** và **CAN-L**.
 - Bus có sẵn hai **điện trở đầu cuối 120 Ω**, một trong hộp mô hình và một trên module MCP2515. Hai điện trở mắc song song nên điện trở tương đương giữa CAN-H và CAN-L khoảng 60 Ω. Trong bài chỉ quan sát, không gắn thêm điện trở.
-- Bus chạy ở tốc độ **500 kbps**, nên mỗi bit dài 1/500 000 s, tức **2 µs**. Bench dùng ID chuẩn **11 bit**, có giá trị từ 0x000 đến 0x7FF. Phần lớn frame trên bench có DLC bằng 8, tức mang **8 byte dữ liệu**.
+- Bus chạy ở tốc độ **500 kbps**, nên mỗi bit dài 1/500.000 s, tức **2 µs**. Bench dùng ID chuẩn **11 bit**, có giá trị từ 0x000 đến 0x7FF. Phần lớn frame trên bench có DLC bằng 8, tức mang **8 byte dữ liệu**.
 - CAN truyền tín hiệu vi sai. Ở trạng thái lặn (recessive), CAN-H và CAN-L cùng khoảng **2,5 V**. Ở trạng thái trội (dominant), CAN-H lên khoảng **3,5 V** và CAN-L xuống khoảng **1,5 V**. Bộ thu chỉ xét hiệu điện áp giữa hai dây, nên nhiễu tác động đồng thời lên cả hai dây gần như bị triệt tiêu.
 - Mọi nút trên bus phải chạy cùng tốc độ. Nút đặt sai tốc độ không đọc được frame nào, chỉ thấy lỗi.
 - Bench không có ECU động cơ, nên bài này chỉ dùng Raw Monitor và Active Test.
@@ -41,7 +41,7 @@ Trong bước này: nắm cấu trúc mạng CAN trên bench và cách thiết b
 - Sau 5 bit liên tiếp cùng mức, bộ phát chèn thêm một bit ngược mức để bộ thu giữ đồng bộ. Đó là bit nhồi. Quy tắc này áp dụng từ SOF đến hết trường CRC, nên frame 8 byte có thể dài thêm tối đa 24 bit.
 
 ### Chuỗi thiết bị chẩn đoán (VCI)
-- Lệnh đi từ **máy tính bảng** chạy app BK Diagnostic qua cáp USB OTG tới **CP2102**. CP2102 chuyển USB sang UART 460 800 bps để nối với vi điều khiển **STM32F103**. STM32 điều khiển **MCP2515** qua SPI. MCP2515 là bộ điều khiển CAN, cùng bộ thu phát **TJA1050** nối ra bus CAN của bench.
+- Lệnh đi từ **máy tính bảng** chạy app BK Diagnostic qua cáp USB OTG tới **CP2102**. CP2102 chuyển USB sang UART 460800 bps để nối với vi điều khiển **STM32F103**. STM32 điều khiển **MCP2515** qua SPI. MCP2515 là bộ điều khiển CAN, cùng bộ thu phát **TJA1050** nối ra bus CAN của bench.
 - VCI lấy nguồn từ máy tính bảng qua cáp USB OTG, không có nguồn riêng.
 - Tốc độ CAN chọn trong **Settings → CAN Bus Speed**, mặc định 500 kbps. App chỉ gửi lệnh đặt tốc độ cho VCI lúc kết nối, nên sau khi đổi tốc độ phải bấm **Disconnect** rồi **Connect** thì VCI mới chạy tốc độ mới.
 
@@ -52,7 +52,7 @@ Trong bước này: nắm cấu trúc mạng CAN trên bench và cách thiết b
 - **RATE** là số frame mỗi giây của danh sách đang hiện, tính trung bình trong 2 s gần nhất. Khi chọn ALL, RATE gồm cả frame nhận từ bus lẫn frame app gửi. Khi bấm **PAUSE**, ô RATE chỉ hiện dấu gạch ngang.
 - **UNIQUE IDs** là số CAN ID khác nhau trong danh sách đang hiện, cộng dồn từ lần CLEAR gần nhất.
 - Raw Monitor chỉ giữ **50.000 frame gần nhất**. Nên bấm CLEAR trước mỗi lần đo để số liệu gọn.
-- **Tải bus** là phần trăm thời gian bus bận truyền frame. Bỏ qua bit nhồi, tải bus (%) ≈ RATE × 111 / 500 000 × 100. Bit nhồi làm frame dài thêm nên tải thật cao hơn con số này một ít.
+- **Tải bus** là phần trăm thời gian bus bận truyền frame. Bỏ qua bit nhồi, tải bus (%) ≈ RATE × 111 / 500.000 × 100. Bit nhồi làm frame dài thêm nên tải thật cao hơn con số này một ít.
 
 ### An toàn điện và 5S
 - Trước khi cấp điện cho bench, đọc điện áp trên màn hình nguồn và kiểm tra **cực tính**: dây đỏ ở cọc +, dây đen ở cọc −. Đảo cực có thể làm hỏng BCM hoặc IPC ngay.

@@ -30,7 +30,7 @@ Trong bước này: hiểu cách Active Test điều khiển IPC và cách đọ
 ### Đèn báo và bulb check
 - Trên xe, các ECU như ECU động cơ, ABS, túi khí gửi trạng thái qua CAN. **IPC** đọc các frame này rồi bật hoặc tắt đèn báo tương ứng. Ký hiệu đèn báo trên cụm đồng hồ theo tiêu chuẩn ISO 2575.
 - **Bulb check**: khi bật khóa ON, các đèn cảnh báo sáng vài giây rồi tắt. Đèn nào không sáng lúc này thì đèn hoặc mạch hiển thị của nó đã hỏng, và lỗi thật của hệ thống đó sẽ không được báo cho người lái.
-- Bench không có ECU ABS và ECU túi khí. IPC không nhận được tin nhắn của các ECU này, nên một số đèn cảnh báo có thể sáng liên tục sau bulb check. Nếu gặp, nhóm ghi lại đúng như quan sát.
+- Bench không có ECU ABS và ECU túi khí. IPC không nhận được frame của các ECU này, nên một số đèn cảnh báo có thể sáng liên tục sau bulb check. Nếu gặp, nhóm ghi lại đúng như quan sát.
 
 ### Active Test trên bench
 - Bench không có ECU động cơ hay ABS thật, nên app **phát thay** các frame broadcast của những ECU đó.
@@ -154,7 +154,7 @@ Trong bước này: hiểu cách Active Test điều khiển IPC và cách đọ
 
 ### Kết quả cần ghi
 - Bảng 5 khoảng đổi trạng thái của xi-nhan trái (ms), trung bình, sai số so với 500 ms.
-- Tần số nháy, tính bằng 60 000 / (2 × Δt TB) lần/phút với Δt TB tính bằng ms. Nội dung 0x3B2 lúc đèn sáng của trái, phải, hazard; byte nào khác nhau.""",
+- Tần số nháy, tính bằng 60.000 / (2 × Δt TB) lần/phút với Δt TB tính bằng ms. Nội dung 0x3B2 lúc đèn sáng của trái, phải, hazard; byte nào khác nhau.""",
             "hint": "Sáng 500 ms và tắt 500 ms là một chu kỳ 1 s, tức 60 lần/phút.",
         },
         {

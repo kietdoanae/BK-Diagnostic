@@ -6,7 +6,7 @@ LAB = {
     "title": "Quy trình chẩn đoán và chẩn đoán lỗi trên mạng CAN",
     "pre_threshold": 60,
     "description": """### Chuẩn đầu ra
-- **CĐR01** – Đo, kiểm tra được tín hiệu điện áp của các cảm biến/phần tử chấp hành và thông số vận hành của động cơ. Trong bài này: áp dụng quy trình chẩn đoán 5 bước; dùng số liệu Raw Monitor (FRAMES, RATE, UNIQUE IDs, ▲/▼) và Active Test để khoanh vùng lỗi trong chuỗi Tablet → USB → VCI → bus CAN → IPC; vẽ lưu đồ chẩn đoán; tính chênh lệch so với baseline. Ứng với CĐR1.5, CĐR1.8, CĐR1.9, CĐR1.10.
+- **CĐR01** – Đo, kiểm tra được tín hiệu điện áp của các cảm biến/phần tử chấp hành và thông số vận hành của động cơ. Trong bài này: áp dụng quy trình chẩn đoán 5 bước; dùng số liệu Raw Monitor (FRAMES, RATE, UNIQUE IDs, ▲/▼) và Active Test để khoanh vùng lỗi trong chuỗi máy tính bảng → USB → VCI → bus CAN → IPC; vẽ lưu đồ chẩn đoán; tính chênh lệch so với baseline. Ứng với CĐR1.5, CĐR1.8, CĐR1.9, CĐR1.10.
 - **CĐR02** – Sử dụng an toàn, đúng kỹ thuật các dụng cụ/thiết bị đo. Trong bài này: đọc điện áp trên màn hình nguồn bench và kiểm tra cực tính trước khi cấp nguồn; dùng đúng chức năng của thiết bị chẩn đoán. Ứng với CĐR2.1, CĐR2.2.
 - **CĐR03** – Cải thiện khả năng làm việc nhóm. Trong bài này: phân vai, phối hợp khi chẩn đoán lỗi chưa biết trước. Ứng với CĐR3.1, CĐR3.2.
 - **CĐR04** – Viết được một bài báo cáo thí nghiệm hoàn chỉnh. Trong bài này: báo cáo có bảng số liệu từng lỗi, biểu đồ cột RATE, lưu đồ và nhận xét. Ứng với CĐR4.1, CĐR4.2, CĐR4.3.
@@ -43,7 +43,7 @@ Trong bước này: nắm quy tắc an toàn và quy trình chẩn đoán dùng 
 ### Quy trình chẩn đoán 5 bước
 1. **Xác nhận triệu chứng**: mô tả đúng điều quan sát được, chưa vội kết luận.
 2. **Thu thập dữ liệu** bằng Raw Monitor và Active Test: FRAMES, RATE, UNIQUE IDs, frame ở ▲ REQUEST và ▼ RESPONSE, cột DELAY.
-3. **Đưa giả thuyết**: lỗi nằm ở khâu nào trong chuỗi Tablet → USB → VCI → bus → IPC.
+3. **Đưa giả thuyết**: lỗi nằm ở khâu nào trong chuỗi máy tính bảng → USB → VCI → bus → IPC.
 4. **Kiểm tra cô lập**: mỗi lần chỉ thay đổi **một** yếu tố và ghi kết quả.
 5. **Sửa và xác nhận**: so số liệu với baseline, thử lại chức năng.
 
@@ -65,7 +65,7 @@ Trong bước này: nắm quy tắc an toàn và quy trình chẩn đoán dùng 
 ### Lưu ý khi dùng app trong bài này
 - Bài này không dùng màn OBD-II. Mở màn OBD-II thì app dừng mọi luồng phát của Active Test và FRAME COMPOSER, đồng thời đổi cấu hình VCI, nên lỗi GV đang tạo có thể mất.
 - Tốc độ chọn trong **Settings → CAN Bus Speed** chỉ có hiệu lực khi VCI kết nối lại: bấm **Disconnect** rồi **Connect**.
-- Thiết lập tốc độ lưu theo tài khoản đăng nhập trên máy tính bảng, nên cuối buổi phải kiểm tra đã về 500 kbps. Không chọn 1000 kbps: bus của bench chạy 500 kbps, và module MCP2515 dùng thạch anh 8 MHz không tạo được đúng tốc độ 1000 kbps.
+- Thiết lập tốc độ lưu theo tài khoản đăng nhập trên máy tính bảng, nên cuối buổi phải kiểm tra đã về 500 kbps. Không chọn 1000 kbps: bus của bench chạy 500 kbps, và module MCP2515 dùng thạch anh 8.000 MHz không tạo được đúng tốc độ 1000 kbps.
 - App gửi chuỗi frame wake-up cho IPC khi mở màn Active Test lúc VCI đang kết nối. Muốn gửi lại thì thoát ra rồi mở lại Active Test.
 - Sau khi đã bật rồi tắt một icon, app vẫn phát frame OFF của icon đó mỗi 10 ms, nên RATE của ▲ REQUEST không về 0.""",
         },
@@ -141,7 +141,7 @@ Trong bước này: nắm quy tắc an toàn và quy trình chẩn đoán dùng 
             "hint": "Gợi ý ô quyết định: VCI có Online không? ▼ RESPONSE có frame mới không? Lệnh Active Test có tác dụng không?",
             "instruction": """### Chuẩn đầu ra: CĐR1.8, CĐR3.1
 ### Các bước
-1. Cả nhóm vẽ trên giấy A3 lưu đồ chẩn đoán chung cho 3 lỗi mẫu theo chuỗi Tablet → USB → VCI → bus → IPC.
+1. Cả nhóm vẽ trên giấy A3 lưu đồ chẩn đoán chung cho 3 lỗi mẫu theo chuỗi máy tính bảng → USB → VCI → bus → IPC.
 2. Mỗi ô quyết định ghi câu hỏi Có/Không và dữ liệu dùng để trả lời: Raw Monitor, Active Test hay Settings.
 3. Đưa GV xem lưu đồ rồi bấm **Step done**. Lưu đồ dùng tiếp cho 2 case bốc thăm và nộp kèm báo cáo giấy.""",
         },
@@ -269,7 +269,7 @@ Chỉ bốc trong các case chưa làm ở phần lỗi mẫu. Nhóm **không đ
     "report": [
         {
             "type": "free_text",
-            "text": "Mô tả lưu đồ chẩn đoán của nhóm cho chuỗi Tablet → USB → VCI → bus → IPC (3 lỗi mẫu + 2 case): liệt kê các ô quyết định theo thứ tự, mỗi ô ghi câu hỏi Có/Không và dữ liệu dùng để trả lời. Lưu đồ vẽ tay nộp kèm báo cáo giấy.",
+            "text": "Mô tả lưu đồ chẩn đoán của nhóm cho chuỗi máy tính bảng → USB → VCI → bus → IPC (3 lỗi mẫu + 2 case): liệt kê các ô quyết định theo thứ tự, mỗi ô ghi câu hỏi Có/Không và dữ liệu dùng để trả lời. Lưu đồ vẽ tay nộp kèm báo cáo giấy.",
             "hint": "Ô đầu tiên nên hỏi VCI có Online không.",
             "lo": "CĐR01",
         },

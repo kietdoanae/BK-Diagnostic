@@ -36,7 +36,7 @@ PRE_EXTRA = [
         "text": "STM32F103 giao tiếp với MCP2515 bằng chuẩn nào?",
         "options": {"A": "UART", "B": "USB", "C": "CAN", "D": "SPI"},
         "answer": "D", "lo": "CĐR02",
-        "hint": "Chuỗi: Tablet → USB → CP2102 → UART → STM32 → SPI → MCP2515 → CAN.",
+        "hint": "Chuỗi: máy tính bảng → USB → CP2102 → UART → STM32 → SPI → MCP2515 → CAN.",
     },
     {
         "text": "Ở trạng thái trội (dominant), điện áp vi sai CAN-H trừ CAN-L xấp xỉ bao nhiêu?",
@@ -99,7 +99,7 @@ PRE_EXTRA = [
         "text": "Ở tốc độ 500 kbps, thời gian của một bit trên bus CAN là bao nhiêu?",
         "options": {"A": "0,5 µs", "B": "2 µs", "C": "5 µs", "D": "20 µs"},
         "answer": "B", "lo": "CĐR01",
-        "hint": "Thời gian bit = 1 / 500 000 bit/s = 2 µs.",
+        "hint": "Thời gian bit = 1 / 500.000 bit/s = 2 µs.",
     },
     {
         "text": "Frame định kỳ (broadcast) do ECU trên bench phát có đặc điểm nào?",
@@ -142,7 +142,7 @@ POST_EXTRA = [
         "text": "Bộ lọc ALL đọc được RATE = 280 frame/s. Mỗi frame khoảng 111 bit, bus 500 kbps. Tải bus xấp xỉ bao nhiêu?",
         "options": {"A": "0,6 %", "B": "62 %", "C": "3,1 %", "D": "6,2 %"},
         "answer": "D", "lo": "CĐR01",
-        "hint": "Tải ≈ 280 × 111 / 500 000 × 100 ≈ 6,2 %.",
+        "hint": "Tải ≈ 280 × 111 / 500.000 × 100 ≈ 6,2 %.",
     },
     {
         "text": "Bus có 3 ID định kỳ với chu kỳ 20 ms, 100 ms và 500 ms. Tổng RATE của 3 ID này xấp xỉ?",

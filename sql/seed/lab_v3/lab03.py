@@ -108,7 +108,7 @@ Trong bước này: hiểu cách cụm đồng hồ (IPC) biến byte trong fram
 ### Kết quả cần ghi
 - Bảng giống bước RPM, thêm cột **đạt / không đạt** theo UN ECE R39: tốc độ hiển thị không nhỏ hơn tốc độ đặt và không lớn hơn 1,1 × tốc độ đặt + 4 km/h.
 - Các bản ghi frame của 5 điểm, tổng ít nhất 1000 frame.""",
-            "hint": "100 km/h cho raw 10000, tức 0x2710, frame là 00 00 00 00 F0 00 27 10. Ở 60 km/h, giới hạn trên của R39 là 1,1 × 60 + 4 = 70 km/h.",
+            "hint": "100 km/h cho raw 10.000, tức 0x2710, frame là 00 00 00 00 F0 00 27 10. Ở 60 km/h, giới hạn trên của R39 là 1,1 × 60 + 4 = 70 km/h.",
         },
         {
             "title": "Kiểm tra kim nhiệt độ nước — hàm truyền từng đoạn",
@@ -157,7 +157,7 @@ Trong bước này: hiểu cách cụm đồng hồ (IPC) biến byte trong fram
 1. Trong GAUGE CONTROL đặt lại một điểm bất kỳ, ví dụ 3000 rpm, 60 km/h, 90 °C, bấm **START** rồi chờ khoảng 20 s.
 2. Trong Raw Monitor, tab MONITOR, chọn bộ lọc **▲ REQUEST**, bấm **PAUSE** rồi bấm **EXPORT .CSV**. Khi thông báo Saved to Downloads hiện, bấm **Take screenshot**.
 3. Bấm **RESUME**, rồi bấm **STOP** trong GAUGE CONTROL.
-4. Mở file CSV trong thư mục Download của máy tính bảng hoặc chép sang máy tính. Lọc cột ADDRESS lần lượt theo 204, 202 và 156; đếm số dòng của mỗi ID trong 10 s liên tiếp theo TIMESTAMP_MS, rồi tính chu kỳ gửi trung bình bằng 10 000 / số dòng (ms). Phần đếm này có thể làm sau buổi. Số liệu hiệu chuẩn của các mục 3.5–3.7 vẫn lấy từ bảng đọc kim và các bản ghi Record.
+4. Mở file CSV trong thư mục Download của máy tính bảng hoặc chép sang máy tính. Lọc cột ADDRESS lần lượt theo 204, 202 và 156; đếm số dòng của mỗi ID trong 10 s liên tiếp theo TIMESTAMP_MS, rồi tính chu kỳ gửi trung bình bằng 10.000 / số dòng (ms). Phần đếm này có thể làm sau buổi. Số liệu hiệu chuẩn của các mục 3.5–3.7 vẫn lấy từ bảng đọc kim và các bản ghi Record.
 5. Hoàn thiện 3 bảng RPM, tốc độ, nhiệt độ trên giấy hoặc Excel, vẽ đồ thị kim chỉ theo giá trị đặt.
 6. Với kim RPM và kim tốc độ, ghi sai số lớn nhất và vị trí xảy ra. Kim nhiệt độ không có thang số nên không tính sai số; ghi số điểm B0 ghi được khớp với B0 tính và nhận xét ở Bước 5 mục 3.7.
 7. Kết luận cho từng kim: **đạt / cần hiệu chỉnh / hỏng**, kèm lý do.
