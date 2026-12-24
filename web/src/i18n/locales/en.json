@@ -837,7 +837,7 @@
         {
           "code": "LAB-03",
           "title": "Gauge testing and calibration",
-          "desc": "RPM / speed / temperature transfer functions, calibration tables and error analysis against UN ECE R39."
+          "desc": "Engine speed, vehicle speed and temperature transfer functions, calibration tables and error analysis against UN ECE R39."
         },
         {
           "code": "LAB-04",

@@ -837,7 +837,7 @@
         {
           "code": "LAB-03",
           "title": "Kiểm tra và hiệu chuẩn đồng hồ",
-          "desc": "Hàm truyền RPM / tốc độ / nhiệt độ, lập bảng hiệu chuẩn, tính sai số và đánh giá theo UN ECE R39."
+          "desc": "Hàm truyền vòng tua, tốc độ, nhiệt độ; lập bảng hiệu chuẩn, tính sai số và đánh giá theo UN ECE R39."
         },
         {
           "code": "LAB-04",
