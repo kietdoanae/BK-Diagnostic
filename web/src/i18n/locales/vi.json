@@ -1265,7 +1265,7 @@
       "usb": "USB"
     },
     "layerDesc": {
-      "power": "Nguồn 12 V cắm vào hai giắc 4 mm đỏ/đen trên mặt hộp, bên trong cấp cho IPC, BCM và ổ khóa. Trong VCI, module MCP2515 lấy 5 V từ chân 5V của Blue Pill; mạch logic của STM32 chạy 3,3 V.",
+      "power": "Nguồn 12 V cắm vào hai giắc 4 mm đỏ/đen trên mặt hộp, bên trong cấp cho IPC, BCM và ổ khóa. VCI lấy 5 V từ cổng USB của máy tính bảng qua CP2102; module MCP2515 chạy 5 V, mạch logic của STM32 chạy 3,3 V.",
       "can": "Bus CAN 500 kbps (CAN_H vàng, CAN_L cam). Trong hộp, IPC và BCM chung bus với giắc DLC (chân 6/14); dây DLC–DB9 đưa bus sang VCI. Bus chỉ có hai điện trở 120 Ω, đều gắn sẵn: R1 trong hộp mô hình, R2 trên module MCP2515 trong VCI.",
       "spi": "SPI1 của STM32 nối với bộ điều khiển CAN MCP2515. Chân INT không nối; firmware hỏi vòng MCP2515 trong vòng lặp chính.",
       "uart": "USART1 giữa STM32 và CP2102. TX và RX nối chéo.",

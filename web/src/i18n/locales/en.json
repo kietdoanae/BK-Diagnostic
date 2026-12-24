@@ -1265,7 +1265,7 @@
       "usb": "USB"
     },
     "layerDesc": {
-      "power": "12 V bench supply into the red/black 4 mm jacks on the box top; inside the box it feeds the IPC, BCM and ignition switch. In the VCI the MCP2515 module is fed 5 V from the Blue Pill 5V pin; the STM32 logic runs at 3.3 V.",
+      "power": "12 V bench supply into the red/black 4 mm jacks on the box top; inside the box it feeds the IPC, BCM and ignition switch. The VCI takes USB 5 V from the tablet through the CP2102; the MCP2515 module runs on 5 V and the STM32 logic at 3.3 V.",
       "can": "CAN bus (500 kbps, CAN_H yellow / CAN_L orange). Inside the box IPC and BCM share the bus with the DLC socket (pins 6/14); a DLC–DB9 cable takes it to the VCI. Only two 120 Ω terminators, both built in: R1 inside the model box, R2 on the MCP2515 module in the VCI.",
       "spi": "STM32 SPI1 to the MCP2515 CAN controller. The INT pin is not wired; the firmware polls the MCP2515 in its main loop.",
       "uart": "USART1 between STM32 and CP2102. TX and RX are crossed.",

@@ -1903,7 +1903,7 @@ var COMP={
   mcp2515:{
     t:'MCP2515 MODULE',
     s:'CAN Controller + TJA1050 Transceiver',
-    d:[['Supply','5 V VCC from the Blue Pill 5V pin'],
+    d:[['Supply','5 V VCC (USB 5 V from the tablet)'],
        ['SPI Speed','4.5 MHz (chip limit 10 MHz)'],
        ['CAN Speed','500 kbps on this bench (firmware: 125 / 250 / 500)'],
        ['Crystal','8 MHz → CNF1 / CNF2 / CNF3 registers'],
@@ -1982,7 +1982,7 @@ var WIRE={
   },
   vcc33:{
     t:'5 V — Blue Pill to MCP2515',s:'Module Power Supply',
-    d:[['Source','Blue Pill 5V pin (USB 5 V rail)'],
+    d:[['Source','USB 5 V from the tablet, through the CP2102'],
        ['Note','MCP2515 and TJA1050 on the module run at 5 V; STM32 GPIO is 3.3 V']],
     tip_en:'The TJA1050 transceiver needs 5 V, so the module is fed from the 5 V rail, not from 3.3 V. Measure 5 V between VCC and GND on the module header if the MCP2515 does not answer.',
     tip_vi:'Transceiver TJA1050 cần 5 V nên module lấy nguồn từ đường 5 V, không lấy từ 3,3 V. Nếu MCP2515 không trả lời, đo 5 V giữa VCC và GND trên hàng chân của module.'
