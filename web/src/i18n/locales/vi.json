@@ -150,8 +150,8 @@
     "errRateLimit": "Quá nhiều lần thử. Vui lòng đợi vài phút rồi thử lại.",
     "welcomeBack": "Chào mừng quay lại",
     "welcomeDesc": "Đăng nhập để tiếp tục với hệ thống chẩn đoán CAN bus",
-    "feat1": "Chẩn đoán xe qua cổng OBD-II",
-    "feat2": "Hỗ trợ Ford, Toyota, Hyundai và nhiều hãng khác",
+    "feat1": "Mô hình cụm đồng hồ Ford Ranger 2019",
+    "feat2": "Raw Monitor và Active Test trên CAN 500 kbps",
     "feat3": "Theo dõi CAN bus thời gian thực",
     "copyright": "© 2026 BK Diagnostic · HCMUT",
     "enterCredentials": "Nhập thông tin đăng nhập của bạn",
@@ -1267,7 +1267,7 @@
     "layerDesc": {
       "power": "Nguồn 12 V cắm vào hai giắc 4 mm đỏ/đen trên mặt hộp, bên trong cấp cho IPC, BCM và ổ khóa. Mạch logic 3,3 V lấy từ Blue Pill cấp cho MCP2515 trong VCI.",
       "can": "Bus CAN 500 kbps (CAN_H vàng, CAN_L cam). Trong hộp, IPC và BCM chung bus với giắc DLC (chân 6/14); dây DLC–DB9 đưa bus sang VCI. Bus chỉ có hai điện trở 120 Ω, đều gắn sẵn: R1 trong hộp mô hình, R2 trên module MCP2515 trong VCI.",
-      "spi": "SPI1 của STM32 nối với bộ điều khiển CAN MCP2515, kèm chân INT kích EXTI0 khi có frame mới.",
+      "spi": "SPI1 của STM32 nối với bộ điều khiển CAN MCP2515. Chân INT không nối; firmware hỏi vòng MCP2515 trong vòng lặp chính.",
       "uart": "USART1 giữa STM32 và CP2102. TX và RX nối chéo.",
       "usb": "Cáp USB từ CP2102 qua đầu OTG vào tablet Android (cổng COM ảo)."
     },

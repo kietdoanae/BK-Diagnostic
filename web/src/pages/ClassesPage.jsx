@@ -44,7 +44,7 @@ export function ClassFormModal({ open, classRow, onClose, onSaved }) {
     >
       <Form form={form} layout="vertical">
         <Form.Item name="code" label={t('lab3.class.code')} rules={[{ required: true, whitespace: true }]}>
-          <Input placeholder="L01-CO3053" />
+          <Input placeholder="TR4021-L01" />
         </Form.Item>
         <Form.Item name="name" label={t('lab3.class.name')} rules={[{ required: true, whitespace: true }]}>
           <Input placeholder={t('lab3.class.namePlaceholder')} />

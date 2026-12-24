@@ -150,8 +150,8 @@
     "errRateLimit": "Too many attempts. Please wait a few minutes and try again.",
     "welcomeBack": "Welcome back",
     "welcomeDesc": "Sign in to continue with the CAN bus diagnostics system",
-    "feat1": "Vehicle diagnostics via OBD-II port",
-    "feat2": "Supports Ford, Toyota, Hyundai and many more",
+    "feat1": "Ford Ranger 2019 instrument cluster test bench",
+    "feat2": "Raw CAN monitor and Active Test at 500 kbps",
     "feat3": "Real-time CAN bus monitoring",
     "copyright": "© 2026 BK Diagnostic · HCMUT",
     "enterCredentials": "Enter your credentials",
@@ -1267,7 +1267,7 @@
     "layerDesc": {
       "power": "12 V bench supply into the red/black 4 mm jacks on the box top; inside the box it feeds the IPC, BCM and ignition switch. 3.3 V logic from the Blue Pill to the MCP2515 in the VCI.",
       "can": "CAN bus (500 kbps, CAN_H yellow / CAN_L orange). Inside the box IPC and BCM share the bus with the DLC socket (pins 6/14); a DLC–DB9 cable takes it to the VCI. Only two 120 Ω terminators, both built in: R1 inside the model box, R2 on the MCP2515 module in the VCI.",
-      "spi": "STM32 SPI1 to the MCP2515 CAN controller, plus the INT line that raises EXTI0 when a frame arrives.",
+      "spi": "STM32 SPI1 to the MCP2515 CAN controller. The INT pin is not wired; the firmware polls the MCP2515 in its main loop.",
       "uart": "USART1 between STM32 and CP2102. TX and RX are crossed.",
       "usb": "USB cable from the CP2102 through an OTG adapter into the Android tablet (virtual COM port)."
     },
