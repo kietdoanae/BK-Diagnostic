@@ -259,8 +259,6 @@ svg#dia{
   d="M 452,240 C 494,240 515,240 558,240" onclick="wInfo('spi_miso')"/>
 <path id="w_mosi" class="wire" stroke="#86efac" stroke-width="2"
   d="M 452,260 C 494,260 515,260 558,260" onclick="wInfo('spi_mosi')"/>
-<path id="w_int"  class="wire" stroke="#FB923C" stroke-width="2"
-  d="M 452,282 C 494,288 515,286 558,282" onclick="wInfo('int_pb0')"/>
 
 <!-- UART: STM32 to CP2102 -->
 <path id="w_tx"   class="wire" stroke="#60A5FA" stroke-width="2.5"
@@ -900,8 +898,8 @@ svg#dia{
   <text x="190" y="154" text-anchor="end" fill="#4ade80" font-size="5">MISO</text>
   <circle cx="202" cy="170" r="4.5" fill="#86efac" filter="url(#sglow)"/>
   <text x="190" y="174" text-anchor="end" fill="#86efac" font-size="5">MOSI</text>
-  <circle cx="202" cy="192" r="4.5" fill="#FB923C" filter="url(#sglow)"/>
-  <text x="190" y="196" text-anchor="end" fill="#FB923C" font-size="5">INT</text>
+  <circle cx="202" cy="192" r="4.5" fill="#1f2937" stroke="#FB923C" stroke-width="1" stroke-dasharray="2,1.5" style="cursor:pointer" onclick="wInfo('int_pb0')"/>
+  <text x="190" y="196" text-anchor="end" fill="#FB923C" font-size="5" opacity=".75">INT n.c.</text>
 
   <!-- Bottom label -->
   <text x="101" y="323" text-anchor="middle" fill="rgba(255,255,255,.48)"
@@ -1386,9 +1384,9 @@ svg#dia{
   <!-- 3.3V abs=175 → local cy=115 -->
   <circle cx="0" cy="115" r="4.5" fill="#ff5555" filter="url(#sglow)"/>
   <text x="12" y="119" fill="#ff5555" font-size="5.5">3.3V</text>
-  <!-- PA4/CS abs=200 → local cy=140 -->
+  <!-- PB0/CS abs=200 → local cy=140 -->
   <circle cx="0" cy="140" r="4.5" fill="#22C55E" filter="url(#sglow)"/>
-  <text x="12" y="144" fill="#22C55E" font-size="5.5">PA4 / CS</text>
+  <text x="12" y="144" fill="#22C55E" font-size="5.5">PB0 / CS</text>
   <!-- PA5/SCK abs=220 → local cy=160 -->
   <circle cx="0" cy="160" r="4.5" fill="#16a34a" filter="url(#sglow)"/>
   <text x="12" y="164" fill="#16a34a" font-size="5.5">PA5 / SCK</text>
@@ -1398,9 +1396,6 @@ svg#dia{
   <!-- PA7/MOSI abs=260 → local cy=200 -->
   <circle cx="0" cy="200" r="4.5" fill="#86efac" filter="url(#sglow)"/>
   <text x="12" y="204" fill="#86efac" font-size="5.5">PA7 / MOSI</text>
-  <!-- PB0/INT abs=282 → local cy=222 -->
-  <circle cx="0" cy="222" r="4.5" fill="#FB923C" filter="url(#sglow)"/>
-  <text x="12" y="226" fill="#FB923C" font-size="5.5">PB0 / INT</text>
 
   <!-- ── Right connector signal pins ── -->
   <!-- PA9/TX abs=218 → local cy=158 -->
@@ -1774,7 +1769,7 @@ svg#dia{
 
 <!-- Flow labels -->
 <text x="206"  y="490" text-anchor="middle" fill="#FFD700" font-size="7.5" opacity=".55" letter-spacing="1">CAN Bus 500kbps</text>
-<text x="505"  y="490" text-anchor="middle" fill="#22C55E" font-size="7.5" opacity=".55" letter-spacing="1">SPI 10MHz</text>
+<text x="505"  y="490" text-anchor="middle" fill="#22C55E" font-size="7.5" opacity=".55" letter-spacing="1">SPI 4.5 MHz</text>
 <text x="774"  y="490" text-anchor="middle" fill="#60A5FA" font-size="7.5" opacity=".55" letter-spacing="1">UART 460800</text>
 <text x="1050" y="490" text-anchor="middle" fill="#A78BFA" font-size="7.5" opacity=".55" letter-spacing="1">USB CDC FS</text>
 
@@ -1807,13 +1802,13 @@ svg#dia{
   <div class="sr"><span class="sl">DLC Pin 14</span><span class="sv">CAN_L → DLC–DB9 cable → VCI</span></div>
   <div class="tsec" style="color:#22C55E">SPI BUS (STM32 to MCP2515)</div>
   <div class="sr"><span class="sl">Mode</span><span class="sv">SPI Mode 0,0 (CPOL=0 CPHA=0)</span></div>
-  <div class="sr"><span class="sl">Speed</span><span class="sv">10 MHz max</span></div>
+  <div class="sr"><span class="sl">Speed</span><span class="sv">4.5 MHz (72 MHz ÷ 16)</span></div>
   <div class="sr"><span class="sl">Frame</span><span class="sv">8-bit MSB first</span></div>
-  <div class="sr"><span class="sl">CS - PA4</span><span class="sv">Active LOW (software GPIO)</span></div>
+  <div class="sr"><span class="sl">CS - PB0</span><span class="sv">Active LOW (software GPIO)</span></div>
   <div class="sr"><span class="sl">SCK - PA5</span><span class="sv">Clock idle LOW</span></div>
   <div class="sr"><span class="sl">MISO - PA6</span><span class="sv">MCP2515 to STM32</span></div>
   <div class="sr"><span class="sl">MOSI - PA7</span><span class="sv">STM32 to MCP2515</span></div>
-  <div class="sr"><span class="sl">INT - PB0</span><span class="sv">Falling edge EXTI ISR</span></div>
+  <div class="sr"><span class="sl">INT</span><span class="sv">Not wired (firmware polls)</span></div>
   <div class="tsec" style="color:#60A5FA">UART (STM32 to CP2102)</div>
   <div class="sr"><span class="sl">Port</span><span class="sv">USART1 (PA9 TX / PA10 RX)</span></div>
   <div class="sr"><span class="sl">Baud Rate</span><span class="sv">460800 bps</span></div>
@@ -1839,7 +1834,6 @@ svg#dia{
   <div class="lr"><div class="ll" style="background:#22C55E"></div>SPI Bus</div>
   <div class="lr"><div class="ll" style="background:#60A5FA"></div>UART Serial</div>
   <div class="lr"><div class="ll" style="background:#A78BFA"></div>USB Data</div>
-  <div class="lr"><div class="ll" style="background:#FB923C"></div>Interrupt (INT)</div>
 </div>
 
 <script>
@@ -1910,10 +1904,10 @@ var COMP={
     t:'MCP2515 MODULE',
     s:'CAN Controller + TJA1050 Transceiver',
     d:[['Supply','5 V VCC (or 3.3 V depending on module)'],
-       ['SPI Speed','10 MHz max'],
-       ['CAN Speed','Up to 1 Mbps'],
+       ['SPI Speed','4.5 MHz (chip limit 10 MHz)'],
+       ['CAN Speed','500 kbps on this bench (firmware: 125 / 250 / 500)'],
        ['Crystal','8 MHz → CNF1 / CNF2 / CNF3 registers'],
-       ['INT Pin','Active LOW → EXTI0 falling edge on PB0'],
+       ['INT Pin','Not wired: firmware polls the MCP2515 over SPI'],
        ['TJA1050','5 V differential CAN bus transceiver'],
        ['Termination','120 Ω on the module (jumper J1) = R2, VCI end of the bus; R1 120 Ω is inside the model box']],
     tip_en:'WARNING: If the module runs at 5 V but the STM32 is 3.3 V, check whether CS / SCK / MOSI need a level shifter. Confirm the crystal frequency matches the CNF1/CNF2/CNF3 values in firmware.',
@@ -1925,9 +1919,9 @@ var COMP={
     d:[['Core','ARM Cortex-M3 (no FPU)'],
        ['Clock','72 MHz (HSE 8 MHz × PLL 9)'],
        ['Flash / RAM','64 KB / 20 KB'],
-       ['SPI1','PA4(CS)  PA5(SCK)  PA6(MISO)  PA7(MOSI)'],
+       ['SPI1','PA5(SCK)  PA6(MISO)  PA7(MOSI)  ·  CS = PB0 (GPIO)'],
        ['USART1','PA9(TX)  PA10(RX)  @  460800 bps'],
-       ['EXTI0','PB0 — INT from MCP2515 (falling edge)'],
+       ['MCP2515 INT','Not wired: polled in the main loop'],
        ['LED','PC13 (active-low, onboard)'],
        ['VIO','3.3 V (all GPIO)']],
     tip_en:'DEBUG: Connect ST-Link to the SWD header (SWDIO, SWDCLK, GND, 3.3 V). Use STM32CubeIDE or OpenOCD. Set a breakpoint inside HAL_SPI_TransmitReceive() and verify MISO/MOSI with a logic analyzer.',
@@ -1994,7 +1988,7 @@ var WIRE={
     tip_vi:'Nhiều module MCP2515 chỉ dùng 5 V. Kiểm tra jumper 3.3 V hoặc LDO trên module trước khi kết nối với STM32.'
   },
   spi_cs:{
-    t:'CS (Chip Select) — PA4',s:'SPI Control Signal',
+    t:'CS (Chip Select) — PB0',s:'SPI Control Signal',
     d:[['Logic','Active LOW'],['Control','Software GPIO (not hardware NSS)'],
        ['Timing','Assert LOW before first byte, deassert HIGH after last byte']],
     tip_en:'Use software CS for precise timing control. STM32 hardware NSS is not compatible with MCP2515 multi-byte transfers.',
@@ -2022,12 +2016,12 @@ var WIRE={
     tip_vi:'Byte đầu tiên trên MOSI luôn là lệnh MCP2515. Gửi RESET (0xC0) khi khởi động trước khi cấu hình bất kỳ register nào.'
   },
   int_pb0:{
-    t:'INT — PB0 from MCP2515',s:'Interrupt Signal',
-    d:[['Logic','Active LOW (idle HIGH via MCP2515 pull-up)'],
-       ['Trigger','EXTI0 falling edge → EXTI0_IRQn'],
-       ['Latency','< 1 µs from CAN frame received to interrupt']],
-    tip_en:'In the ISR, only set a flag — do not perform SPI reads. Read the CANINTF register in the main loop to avoid blocking the interrupt handler.',
-    tip_vi:'Trong ISR chỉ set flag, không thực hiện SPI read. Đọc CANINTF register trong main loop để tránh block interrupt handler.'
+    t:'INT — MCP2515 (not wired)',s:'Interrupt output, unused',
+    d:[['Logic','Active LOW output of the MCP2515'],
+       ['On this VCI','Not connected to the STM32'],
+       ['Instead','Firmware polls the MCP2515 over SPI in its main loop']],
+    tip_en:'There is no jumper on INT, so do not look for a signal there. If frames are missing, check SPI (CS on PB0, SCK, MISO, MOSI) and the CAN bit rate first.',
+    tip_vi:'Chân INT không có dây nối nên không cần đo ở đây. Nếu mất khung, kiểm tra SPI (CS ở PB0, SCK, MISO, MOSI) và tốc độ CAN trước.'
   },
   uart_tx:{
     t:'UART TX — PA9 to CP2102 RX',s:'UART Transmit',
@@ -2148,7 +2142,7 @@ document.addEventListener('DOMContentLoaded',function(){
   if(leg){
     leg.querySelector('h4').textContent=UI.legTitle;
     var rows=leg.querySelectorAll('.lr');
-    var labels=[UI.legPwr,UI.legGnd,UI.legCanH,UI.legCanL,UI.legSpi,UI.legUart,UI.legUsb,UI.legInt];
+    var labels=[UI.legPwr,UI.legGnd,UI.legCanH,UI.legCanL,UI.legSpi,UI.legUart,UI.legUsb];
     rows.forEach(function(r,i){
       var ll=r.querySelector('.ll');
       r.textContent='';
