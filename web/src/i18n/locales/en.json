@@ -719,7 +719,7 @@
       "features": [
         {
           "title": "Active Test",
-          "desc": "Tap a warning lamp on the cluster picture and the real lamp on the bench lights up. Drag a slider and the RPM, speed or temperature needle follows."
+          "desc": "Tap a warning lamp on the cluster picture and the real lamp on the bench lights up. Drag a slider to set RPM and speed, and the real cluster on the bench follows."
         },
         {
           "title": "CAN Monitor (Raw Monitor)",
@@ -743,7 +743,7 @@
           "title": "Active Test"
         },
         {
-          "title": "Gauge control"
+          "title": "GAUGE CONTROL"
         },
         {
           "title": "LAB station"
@@ -1340,7 +1340,7 @@
       "ipc": {
         "short": "IPC cluster",
         "name": "Ford Ranger instrument cluster (IPC)",
-        "role": "Cluster mounted face-up on the box top. Listens on CAN: tablet frames move the RPM needle."
+        "role": "Cluster mounted face-up on the box top. Listens on CAN: tablet frames move the speed needle and change the RPM reading on its screen."
       },
       "bcm": {
         "short": "BCM",
