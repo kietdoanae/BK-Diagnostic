@@ -236,7 +236,7 @@ export const PART_ROWS = {
 
 export const LAYER_ROWS = {
   power: [['voltage', '12 V bench → box jacks · VCI: USB 5 V from the tablet → CP2102 → MCP2515 module 5 V, STM32 logic 3.3 V'], ['note', 'Common GND inside the box']],
-  can: [['standard', 'ISO 11898-2 · CAN 2.0A (11-bit)'], ['speed', '500 kbps (app/firmware default) · fw: 125/250/500/1000'], ['levels', 'Dominant H 3.5 V / L 1.5 V · recessive 2.5 V'], ['termination', 'R1 120 Ω (model box) + R2 120 Ω (MCP2515) → 60 Ω'], ['cable', 'DLC pin 6 / 14 → DLC – DB9 cable → VCI']],
+  can: [['standard', 'ISO 11898-2 · CAN 2.0A (11-bit)'], ['speed', '500 kbps (app/firmware default) · fw: 125/250/500'], ['levels', 'Dominant H 3.5 V / L 1.5 V · recessive 2.5 V'], ['termination', 'R1 120 Ω (model box) + R2 120 Ω (MCP2515) → 60 Ω'], ['cable', 'DLC pin 6 / 14 → DLC – DB9 cable → VCI']],
   spi: [['mode', 'SPI Mode 0 (CPOL 0, CPHA 0) · MSB first'], ['speed', '4.5 MHz (72 MHz / 16)'], ['cs', 'PB0 software CS, active LOW']],
   uart: [['port', 'USART1 PA9 / PA10'], ['speed', '460800 bps · 8N1 · 3.3 V TTL'], ['note', 'TX ↔ RX crossed']],
   usb: [['class', 'USB CDC virtual COM'], ['speed', 'Full Speed 12 Mbps'], ['ids', 'VID 0x10C4 / PID 0xEA60']],

@@ -7,7 +7,7 @@ Số phiên bản khai báo trong `Core/Inc/fw_version.h`. Tệp .bin của từ
 | 1.2.1 | 24/12/2026 | BKDiagnostic_banva2_2026-12-24.bin | 18.256 byte | 01c82373ad45a3ab703dd5b31535b784a41e38e2 | Đang chạy trong hộp VCI, nạp 10:13 ngày 24/12/2026, kiểm tra sau nạp đạt |
 | 1.2.0 | 24/12/2026 | BKDiagnostic_banva_2026-12-24.bin | 18.076 byte | 4fc3bbb8e9e96e40e7a3465bcccdff8477bb6d96 | Đã nạp 10:01 ngày 24/12/2026, thay bằng 1.2.1 sau 12 phút |
 | 1.1.0 | 11/12/2026 | BKDiagnostic_truoc_banva_dung_tu_git.bin | 17.864 byte | 379ae3ffb2bbbe642eb8661d6c87868431ed0ca0 | Dựng lại từ kho mã trước khi vá; không trùng với bản đọc từ mạch |
-| 1.0.0 | 15/06/2026 | không lưu | | | Mã nguồn kế thừa, commit 2d0b25d |
+| 1.0.0 | 15/06/2026 | không lưu | | | Bản chốt trong kho mã, commit 2d0b25d, dùng làm mốc so sánh |
 
 Bản đọc nguyên từ mạch trước khi nạp ngày 24/12/2026 lưu ở `VCI_doc_tu_mach_truoc_khi_nap_2026-12-24.bin` (17.496 byte dùng, SHA-1 ad5ee5f698269d21fd05858bc7d8d4dd0f9697f0). Dùng tệp này nếu cần quay lại đúng trạng thái trước ngày 24/12.
 
@@ -26,7 +26,7 @@ Bản đọc nguyên từ mạch trước khi nạp ngày 24/12/2026 lưu ở `V
 - Thêm lệnh SET_FILTER 0x21: đặt mask và filter của MCP2515, giữ nguyên sau khi phục hồi bus-off.
 
 **1.0.0**
-- Mã nguồn kế thừa trong kho mã tính đến 15/06/2026.
+- Bản chốt trong kho mã tính đến 15/06/2026, dùng làm mốc so sánh. Đã có khung ACK, ERROR, STATUS, UART 460800 bps và phần kiểm tra bus mỗi 200 ms.
 
 ## Kiểm tra bản đang chạy
 
