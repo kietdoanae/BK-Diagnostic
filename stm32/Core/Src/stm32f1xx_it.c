@@ -47,8 +47,8 @@ void SysTick_Handler(void)
 /* ── Peripheral ISRs ──────────────────────────────────────────────────────────── */
 
 /**
- * @brief  EXTI0 — PB0 (MCP2515 INT pin, active-low falling edge)
- *         HAL clears the pending bit and calls HAL_GPIO_EXTI_Callback(GPIO_PIN_0).
+ * @brief  EXTI0 — không còn dùng. PB0 hiện là chân CS của MCP2515, chân INT
+ *         không nối về MCU và ngắt EXTI0 không được bật trong NVIC.
  */
 void EXTI0_IRQHandler(void)
 {

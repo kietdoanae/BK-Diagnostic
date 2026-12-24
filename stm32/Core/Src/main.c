@@ -153,10 +153,10 @@ static void MX_GPIO_Init(void)
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-    /* ── PA10 : USART1 RX (Input Floating) ─── */
+    /* ── PA10 : USART1 RX (Input Pull-up, tránh nhiễu khi rút cáp USB) ─── */
     GPIO_InitStruct.Pin  = GPIO_PIN_10;
     GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Pull = GPIO_PULLUP;
     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
     /* MCP2515 INT pin: KHÔNG dùng nữa sau khi đổi phần cứng. RX frame được
@@ -234,6 +234,19 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
     if (huart->Instance == USART1)
     {
         Comm_UART_TxCallback();
+    }
+}
+
+/**
+ * @brief  Called by HAL on UART error (overrun, framing, noise).
+ *         HAL đã dừng nhận; xoá cờ tràn rồi bật lại để không mất kênh lệnh.
+ */
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
+{
+    if (huart->Instance == USART1)
+    {
+        __HAL_UART_CLEAR_OREFLAG(huart);
+        Comm_RestartRx();
     }
 }
 

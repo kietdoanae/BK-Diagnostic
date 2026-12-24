@@ -12,7 +12,7 @@
  *   // In while(1):
  *   App_Run();
  *
- *   // In stm32f4xx_it.c or main.c:
+ *   // In stm32f1xx_it.c or main.c:
  *   void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
  *       if (huart->Instance == USART1) Comm_UART_RxCallback();
  *   }
@@ -21,14 +21,15 @@
  * STM32CubeMX configuration:
  *
  *  SPI1   : Full-Duplex Master, PA5(SCK) PA6(MISO) PA7(MOSI)
- *           Prescaler=16 (500 kHz init), NSS=Software
+ *           Prescaler=16 (72 MHz / 16 = 4,5 MHz), NSS=Software
  *  GPIO   : PB0 → Output PP, No pull  (MCP2515 CS — chuyển từ PA4)
  *  USART1 : Async, 460800 8N1, PA9(TX) PA10(RX), Global IT enabled
  *  NVIC   : USART1 global interrupt enabled
  *
  *  MCP2515 INT pin: KHÔNG nối vào MCU. RX frame phát hiện bằng polling
- *  MCP2515_RxAvailable() trong vòng main loop (đủ nhanh vì App_Run mỗi
- *  iteration ≤ 10 ms — xem comment trong App_Run bên dưới).
+ *  MCP2515_RxAvailable() trong vòng main loop. Vòng lặp rảnh quay rất nhanh;
+ *  trường hợp xấu nhất là khi gửi khung CAN mà không có nút nào ACK, mỗi
+ *  lệnh chờ tối đa 10 ms (xem comment trong App_Run bên dưới).
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
@@ -90,6 +91,9 @@ void App_Run(void)
 {
     if (!s_initialized) return;
 
+    /* ── Bật lại nhận UART nếu kênh nhận đã dừng sau lỗi ── */
+    Comm_EnsureRx();
+
     /* ── Send any error deferred from ISR ── */
     Comm_ProcessPendingError();
 
@@ -102,9 +106,9 @@ void App_Run(void)
 
     /* ── Forward incoming CAN frames to Android ──
      * Polling-only sau khi bỏ INT pin. MCP2515 có 2 RX buffer + BUKT rollover
-     * nên giữ được ~500 µs traffic peak. Main loop ở đây không sleep, mỗi
-     * vòng tối đa ~10 ms (MCP2515_SendFrame timeout) → polling không mất
-     * frame ở tải OBD2 / Active Test bình thường.                          */
+     * nên chịu được hai khung liền nhau (khoảng 500 µs ở 500 kbps). Vòng lặp
+     * không sleep; ở tải mô hình khoảng 280 khung/s thì đọc kịp. Nếu bus dồn
+     * khung trong lúc đang gửi lệnh, MCP2515 báo tràn và mã 0x23 được gửi lên. */
     if (MCP2515_RxAvailable()) {
         Protocol_PollCanRx();
     }

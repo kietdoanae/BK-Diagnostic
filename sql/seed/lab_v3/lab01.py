@@ -4,11 +4,11 @@ LAB = {
     "title": "Thiết bị chẩn đoán và mạng CAN trên bench",
     "pre_threshold": 60,
     "description": """### Chuẩn đầu ra
-- **CĐR01** – Đo, kiểm tra được tín hiệu điện áp của các cảm biến/phần tử chấp hành và thông số vận hành của động cơ. Trong bài này: đo và giải thích tốc độ bus, chu kỳ frame, số CAN ID, chiều truyền của frame khi chìa khóa OFF và ON; tính tải bus; làm đúng trình tự thí nghiệm. Ứng với CĐR1.3, CĐR1.5, CĐR1.6, CĐR1.8, CĐR1.9, CĐR1.10.
-- **CĐR02** – Sử dụng an toàn, đúng kỹ thuật các dụng cụ/thiết bị đo. Trong bài này: kết nối đúng chuỗi máy tính bảng – CP2102 – STM32 – MCP2515 – bus CAN; dùng đúng VCI và Raw Monitor; nhận biết sai lệch của chu kỳ đo so với chu kỳ danh định. Ứng với CĐR2.1, CĐR2.2, CĐR2.3.
-- **CĐR03** – Cải thiện khả năng làm việc nhóm. Trong bài này: phân vai trong nhóm khi đo và ghi số liệu. Ứng với CĐR3.1, CĐR3.2.
-- **CĐR04** – Viết được một bài báo cáo thí nghiệm hoàn chỉnh. Trong bài này: trình bày bảng số liệu, biểu đồ và nhận xét trong báo cáo. Ứng với CĐR4.1, CĐR4.2, CĐR4.3.
-- **CĐR05** – Tuân thủ các quy định đặt ra khi thực hiện thí nghiệm. Trong bài này: kiểm tra điện áp và cực tính nguồn 12 V trước khi cấp nguồn; thực hiện 5S khi kết thúc. Ứng với CĐR5.1, CĐR5.3.
+- **CĐR01** – Đo, kiểm tra được tín hiệu điện áp của các cảm biến/phần tử chấp hành và thông số vận hành của động cơ. Trong bài này: đo và giải thích tốc độ bus, chu kỳ frame, số CAN ID, chiều truyền của frame trước và sau khi đánh thức IPC; tính tải bus; làm đúng trình tự thí nghiệm. Ứng với CĐR1.3, 1.5, 1.6, 1.8, 1.9, 1.10.
+- **CĐR02** – Sử dụng an toàn, đúng kỹ thuật các dụng cụ/thiết bị đo. Trong bài này: kết nối đúng chuỗi máy tính bảng – CP2102 – STM32 – MCP2515 – bus CAN; dùng đúng VCI và Raw Monitor; nhận biết sai lệch của chu kỳ đo so với chu kỳ danh định. Ứng với CĐR2.1, 2.2, 2.3.
+- **CĐR03** – Cải thiện khả năng làm việc nhóm. Trong bài này: phân vai trong nhóm khi đo và ghi số liệu. Ứng với CĐR3.1, 3.2.
+- **CĐR04** – Viết được một bài báo cáo thí nghiệm hoàn chỉnh. Trong bài này: trình bày bảng số liệu, biểu đồ và nhận xét trong báo cáo. Ứng với CĐR4.1, 4.2, 4.3.
+- **CĐR05** – Tuân thủ các quy định đặt ra khi thực hiện thí nghiệm. Trong bài này: kiểm tra điện áp và cực tính nguồn 12 V trước khi cấp nguồn; thực hiện 5S khi kết thúc. Ứng với CĐR5.1, 5.3.
 
 ### Thiết bị
 - Bench Ford Ranger: cụm đồng hồ (IPC) + BCM + cụm chìa khóa
@@ -29,6 +29,7 @@ Trong bước này: nắm cấu trúc mạng CAN trên bench và cách thiết b
 
 ### Mạng CAN trên bench
 - Trên bench có hai nút CAN là cụm đồng hồ IPC và BCM, nối chung một bus hai dây **CAN-H** và **CAN-L**. Khi cắm VCI, VCI là nút thứ ba. Cụm chìa khóa nối dây vào hộp mô hình, không phải một nút CAN.
+- Khi mới cấp nguồn, bus của bench im lặng. IPC chỉ thức dậy và phát frame sau khi nhận frame trạng thái khóa điện **0x3B3**. Trên xe, BCM phát frame này theo vị trí chìa khóa. Trên bench, app phát thay: mỗi lần mở màn hình Active Test khi VCI đã kết nối, app gửi một chuỗi frame đánh thức. Chuỗi này chỉ gửi một lần: nếu sau đó không còn frame 0x3B3, IPC phát thưa trong vài giây rồi ngủ lại. Muốn giữ IPC thức thì bật icon Cluster wake-up để app phát 0x3B3 mỗi 10 ms. Xoay chìa khóa trên bench không làm đổi lưu lượng bus.
 - Bus có sẵn hai **điện trở đầu cuối 120 Ω**, một trong hộp mô hình và một trên module MCP2515. Hai điện trở mắc song song nên điện trở tương đương giữa CAN-H và CAN-L khoảng 60 Ω. Trong bài chỉ quan sát, không gắn thêm điện trở.
 - Bus chạy ở tốc độ **500 kbps**, nên mỗi bit dài 1/500.000 s, tức **2 µs**. Bench dùng ID chuẩn **11 bit**, có giá trị từ 0x000 đến 0x7FF. Phần lớn frame trên bench có DLC bằng 8, tức mang **8 byte dữ liệu**.
 - CAN truyền tín hiệu vi sai. Ở trạng thái lặn (recessive), CAN-H và CAN-L cùng khoảng **2,5 V**. Ở trạng thái trội (dominant), CAN-H lên khoảng **3,5 V** và CAN-L xuống khoảng **1,5 V**. Bộ thu chỉ xét hiệu điện áp giữa hai dây, nên nhiễu tác động đồng thời lên cả hai dây gần như bị triệt tiêu.
@@ -69,7 +70,7 @@ Trong bước này: nắm cấu trúc mạng CAN trên bench và cách thiết b
 Trong bước này: xác nhận bench an toàn trước khi cấp điện.
 
 ### Các bước
-1. Ngắt nguồn bench, chìa khóa ở **OFF**.
+1. Ngắt nguồn bench.
 2. Kiểm tra dây nguồn: dây đỏ ở cọc +, dây đen ở cọc −, không hở, không chạm khung. Chụp chỗ đấu dây ở cọc nguồn bằng điện thoại để dán vào báo cáo.
 3. Kiểm tra giắc CAN-H, CAN-L tại VCI và tại hộp mô hình cắm chắc, không lỏng. Quan sát jumper điện trở 120 Ω trên module MCP2515 đang cắm; điện trở còn lại nằm trong hộp mô hình, không cần mở hộp. Không gắn thêm điện trở.
 4. Đọc điện áp không tải. Nếu bộ nguồn có nút bật/tắt ngõ ra riêng, bật bộ nguồn nhưng giữ ngõ ra ở OFF rồi đọc điện áp. Nếu không có nút này, rút giắc nguồn bench ra, bật bộ nguồn, đọc điện áp không tải rồi tắt bộ nguồn. Ghi giá trị đọc được và chụp màn hình nguồn bằng điện thoại trước khi tắt.
@@ -101,25 +102,25 @@ Trong bước này: kết nối đúng chuỗi máy tính bảng → CP2102 → 
             "hint": "Vẫn hiện VCI Offline: rút ra cắm lại cáp OTG, kiểm tra đầu cắm rồi bấm Connect lần nữa. Cáp lỏng thì VCI mất cả nguồn lẫn kết nối.",
         },
         {
-            "title": "Nghe lưu lượng nền: chìa khóa OFF và ON",
+            "title": "Nghe lưu lượng nền: trước và sau khi đánh thức IPC",
             "evidence_type": "raw_frames",
             "required_count": 20,
             "instruction": """### Chuẩn đầu ra: CĐR1.5, CĐR1.6, CĐR1.10, CĐR3.1, CĐR3.2
-Trong bước này: so sánh lưu lượng CAN khi chìa khóa OFF và ON. Chỉ nghe, không gửi gì.
+Trong bước này: so sánh lưu lượng CAN trước và sau khi IPC được đánh thức. Sau khi đánh thức, app phát frame 0x3B3 để giữ IPC thức; số liệu đọc ở ▼ RESPONSE nên chỉ tính frame nhận từ bus.
 
 ### Các bước
-1. Phân vai: một bạn xoay chìa khóa, một bạn thao tác máy tính bảng, một bạn bấm giờ và ghi số liệu.
-2. Chìa khóa **OFF**. Trong Raw Monitor chọn bộ lọc **▼ RESPONSE**, bấm **CLEAR** và bắt đầu bấm giờ.
+1. Phân vai: một bạn thao tác máy tính bảng, một bạn quan sát IPC, một bạn bấm giờ và ghi số liệu.
+2. Từ lúc cấp nguồn chưa mở Active Test nên IPC chưa được đánh thức. Trong Raw Monitor chọn bộ lọc **▼ RESPONSE**, bấm **CLEAR** và bắt đầu bấm giờ.
 3. Trong 30 giây, đọc **RATE** 3 lần khi màn hình đang LIVE (khoảng giây 10, 20 và 28), lấy trung bình.
 4. Tới giây 30 bấm **PAUSE**, đọc **FRAMES** và **UNIQUE IDs**. Đọc xong bấm **RESUME**.
-5. Xoay chìa khóa sang **ON**, chờ khoảng 5 giây, bấm **CLEAR**, bấm giờ lại từ 0 rồi làm lại bước 3 và 4.
-6. Giữ chìa ON. Trên panel chọn **30s** rồi bấm **Record 30 s**. Ghi số frame app báo khi ghi xong.
+5. Trên panel bấm **Open Active Test** để app gửi chuỗi đánh thức, rồi bấm bật icon **Cluster wake-up** và để nguyên trạng thái bật. Bấm **Open Raw Monitor** trên panel để trở lại Raw Monitor. Chờ khoảng 5 giây, bấm **CLEAR**, bấm giờ lại từ 0 rồi làm lại bước 3 và 4.
+6. Trong panel bước chọn **30s** rồi bấm **Record 30 s**. Ghi số frame app báo khi ghi xong.
 
 ### Kết quả cần ghi
-- Bảng so sánh OFF / ON: FRAMES, RATE trung bình, UNIQUE IDs.
-- Số frame của bản ghi Record 30 s khi chìa ON.
-- Nhận xét: trạng thái chìa khóa ảnh hưởng thế nào đến lưu lượng bus?""",
-            "hint": "RATE chỉ tính các frame đang hiện theo bộ lọc. Nếu bus im lặng khi chìa ON, kiểm tra CAN Bus Speed 500 kbps và giắc CAN; báo GV nếu vẫn không có frame.",
+- Bảng so sánh trước / sau khi đánh thức IPC: FRAMES, RATE trung bình, UNIQUE IDs.
+- Số frame của bản ghi Record 30 s sau khi đánh thức.
+- Nhận xét: việc đánh thức IPC ảnh hưởng thế nào đến lưu lượng bus?""",
+            "hint": "RATE chỉ tính các frame đang hiện theo bộ lọc. Trước khi đánh thức, ▼ RESPONSE không có frame là đúng với bench. Đã bật Cluster wake-up mà bus vẫn im lặng thì kiểm tra CAN Bus Speed 500 kbps và giắc CAN; báo GV nếu vẫn không có frame.",
         },
         {
             "title": "Xác định chu kỳ và danh sách ID",
@@ -129,7 +130,7 @@ Trong bước này: so sánh lưu lượng CAN khi chìa khóa OFF và ON. Chỉ
 Trong bước này: đọc thông số đặc trưng của các frame định kỳ do các ECU trên bench phát ra.
 
 ### Các bước
-1. Giữ chìa ON, bộ lọc **▼ RESPONSE**.
+1. IPC đã được đánh thức và icon Cluster wake-up đang bật từ bước trước. Giữ bộ lọc **▼ RESPONSE**.
 2. Bấm **PAUSE**, đếm số lần mỗi ID xuất hiện trong một màn hình, chọn **5 CAN ID** xuất hiện nhiều nhất. Nếu màn hình có ít hơn 5 ID thì lấy tất cả các ID thấy được.
 3. Vẫn để PAUSE. Với mỗi ID, đọc cột **DELAY** ở 3 frame khác nhau, tính chu kỳ trung bình (ms) và số frame/s = 1000 / chu kỳ.
 4. So các frame của cùng một ID trên màn hình, ghi byte nào thay đổi theo thời gian, byte nào luôn cố định.
@@ -148,7 +149,7 @@ Trong bước này: đọc thông số đặc trưng của các frame định k�
 Trong bước này: phân biệt frame do app gửi (▲ REQUEST) và frame nhận từ bus (▼ RESPONSE).
 
 ### Các bước
-1. Trên panel bấm **Open Active Test**. Bấm icon **Cluster wake-up** (biểu tượng ON/OFF) để bật. Lệnh bật được lưu làm bằng chứng của bước.
+1. Trên panel bấm **Open Active Test**. Icon **Cluster wake-up** (biểu tượng ON/OFF) đang bật từ bước trước: bấm tắt rồi bấm bật lại. Lệnh bật được lưu làm bằng chứng của bước.
 2. Bấm **Open Raw Monitor**, chọn bộ lọc **▲ REQUEST**, bấm **CLEAR**.
 3. Quan sát CAN ID **0x3B3** và ghi 8 byte dữ liệu. App gửi lặp frame này với chu kỳ danh định **10 ms**.
 4. Bấm **PAUSE**, đọc DELAY của 3 frame 0x3B3, tính chu kỳ trung bình và sai lệch so với 10 ms (%). Bấm **RESUME**.
@@ -156,7 +157,7 @@ Trong bước này: phân biệt frame do app gửi (▲ REQUEST) và frame nh�
 6. Trở lại Active Test, bấm icon Cluster wake-up lần nữa để tắt. Về Raw Monitor, chọn ▲ REQUEST, ghi 8 byte của 0x3B3. Bấm **PAUSE** đọc DELAY của 3 frame 0x3B3, rồi bấm **RESUME** và đọc RATE.
 
 ### Lưu ý
-- Tắt icon không làm app ngừng phát. App chuyển sang gửi frame OFF của 0x3B3, có B0 bằng 0x10 báo khóa ở LOCK, vẫn lặp mỗi 10 ms. Vì vậy IPC có thể tối đi sau khi tắt icon; đó là bình thường. Các luồng phát chỉ dừng khi rút cáp OTG hoặc khi vào màn hình OBD-II; trong bài này không dùng OBD-II.
+- Tắt icon không làm app ngừng phát. App chuyển sang gửi frame OFF của 0x3B3, có B0 bằng 0x10 báo chìa khóa ở LOCK, vẫn lặp mỗi 10 ms. Vì vậy IPC có thể tối đi sau khi tắt icon; đó là bình thường. Các luồng phát vẫn chạy khi đổi qua lại giữa Active Test và Raw Monitor; chúng dừng khi rút cáp OTG hoặc vào màn hình OBD-II. Trong bài này không dùng OBD-II.
 - Khi mở Active Test lúc VCI đã kết nối, app gửi một lần chuỗi frame đánh thức cụm đồng hồ (SOURCE = active_test). Vì vậy ở ▲ REQUEST có thể thấy thêm một số ID khác, mỗi ID chỉ một lần.
 
 ### Kết quả cần ghi
@@ -174,12 +175,12 @@ Trong bước này: lưu dữ liệu đo để phân tích và làm báo cáo.
 ### Các bước
 1. Trong Raw Monitor chọn bộ lọc **ALL**, bấm **CLEAR**. Lúc này app vẫn phát frame OFF của 0x3B3 nên danh sách có cả TX lẫn RX.
 2. Chờ khoảng 30 giây rồi bấm **PAUSE**.
-3. Bấm **EXPORT .CSV**. Thông báo có tên file chỉ hiện vài giây: bấm **Take screenshot** ngay và ghi tên file. Xong bấm **RESUME**.
-4. Mở file CSV trong thư mục Download của máy tính bảng (thông báo ghi Saved to Downloads) hoặc chép sang máy tính. Kiểm tra file có cột chiều truyền **DIRECTION** và cột nguồn **SOURCE**.
+3. Bấm **EXPORT .CSV**. Thông báo có tên tệp chỉ hiện vài giây: bấm **Take screenshot** ngay và ghi tên tệp. Xong bấm **RESUME**.
+4. Mở tệp CSV trong thư mục Download của máy tính bảng (thông báo ghi Saved to Downloads) hoặc chép sang máy tính. Kiểm tra tệp có cột chiều truyền **DIRECTION** và cột nguồn **SOURCE**.
 5. Thời gian ghi = (TIMESTAMP_MS dòng cuối − TIMESTAMP_MS dòng đầu) / 1000. Đếm số dòng TX, số dòng RX và số dòng của CAN ID đã chọn ở bước Xác định chu kỳ và danh sách ID (mục 3.7).
 
 ### Kết quả cần ghi
-- Tên file, tổng số dòng, số dòng TX / RX, thời gian ghi, số dòng của CAN ID đã chọn.""",
+- Tên tệp, tổng số dòng, số dòng TX / RX, thời gian ghi, số dòng của CAN ID đã chọn.""",
             "hint": "EXPORT .CSV chỉ xuất các frame đang hiện theo bộ lọc, tối đa 50.000 frame gần nhất. Chọn ALL trước khi xuất. Dòng app gửi có DIRECTION = TX, SOURCE = active_test.",
         },
         {
@@ -191,7 +192,7 @@ Trong bước này: kết thúc an toàn, trả bench về trạng thái ban đ�
 
 ### Các bước
 1. Tắt mọi icon đang bật trong Active Test. Nếu đã đổi CAN Bus Speed thì trả về 500 kbps.
-2. Chìa khóa về **OFF**, rút cáp USB OTG. Lúc này app mới thôi phát frame xuống bus.
+2. Rút cáp USB OTG. Khi cáp đã rút, app không còn phát frame xuống bus.
 3. Ngắt nguồn bench.
 4. Thu dọn dây, cáp về vị trí; vệ sinh bàn (5S).
 
@@ -203,7 +204,7 @@ Trong bước này: kết thúc an toàn, trả bench về trạng thái ban đ�
     "pre": [
         {
             "text": "Bus CAN của bench IPC + BCM Ford Ranger chạy ở tốc độ nào?",
-            "options": {"A": "125 kbps", "B": "250 kbps", "C": "500 kbps", "D": "1 Mbps"},
+            "options": {"A": "125 kbps", "B": "250 kbps", "C": "500 kbps", "D": "1000 kbps"},
             "answer": "C", "lo": "CĐR01",
             "hint": "Bench dùng CAN 500 kbps, ID 11-bit; app đặt 500 kbps khi kết nối.",
         },
@@ -246,19 +247,19 @@ Trong bước này: kết thúc an toàn, trả bench về trạng thái ban đ�
             "hint": "App gửi lặp khoảng 10 ms một lần, nên 1000 / 10 = 100 frame/s.",
         },
         {
-            "text": "Raw Monitor hiện VCI Online nhưng ▼ RESPONSE không có frame nào khi chìa ON. Cần kiểm tra gì trước?",
+            "text": "Raw Monitor hiện VCI Online nhưng ▼ RESPONSE không có frame nào dù đã mở Active Test để đánh thức IPC. Cần kiểm tra gì trước?",
             "options": {"A": "Cài lại app", "B": "Thay máy tính bảng khác", "C": "Đổi sang màn hình OBD-II", "D": "Tốc độ CAN 500 kbps và giắc CAN-H/CAN-L tại VCI"},
             "answer": "D", "lo": "CĐR02",
             "hint": "VCI Online nghĩa là đoạn máy tính bảng – VCI ổn; mất frame thường do sai tốc độ hoặc dây CAN.",
         },
         {
-            "text": "Khi chìa khóa OFF, số frame/s và UNIQUE IDs giảm rõ so với ON. Giải thích hợp lý nhất?",
-            "options": {"A": "VCI bị hỏng khi chìa OFF", "B": "Bus đổi sang 125 kbps", "C": "Các ECU ngừng hoặc giảm phát frame khi không có nguồn ON/ở chế độ ngủ", "D": "App tự xóa frame"},
+            "text": "Trước khi mở Active Test, ▼ RESPONSE không có frame nào. Sau khi app gửi chuỗi đánh thức, bus có vài chục frame mỗi giây. Giải thích hợp lý nhất?",
+            "options": {"A": "VCI chỉ nhận được frame sau khi mở Active Test", "B": "Bus đổi sang 125 kbps", "C": "IPC ở chế độ ngủ, chỉ phát frame sau khi nhận frame đánh thức", "D": "App tự xóa frame"},
             "answer": "C", "lo": "CĐR01",
-            "hint": "ECU thân xe giảm giao tiếp hoặc ngủ khi chìa OFF để tiết kiệm điện.",
+            "hint": "ECU thân xe ngủ để tiết kiệm điện và thức dậy khi nhận frame trạng thái khóa điện; trên bench app phát thay frame này.",
         },
         {
-            "text": "Trong file CSV xuất từ Raw Monitor, cột nào giúp tách frame app gửi khỏi frame nhận từ bus?",
+            "text": "Trong tệp CSV xuất từ Raw Monitor, cột nào giúp tách frame app gửi khỏi frame nhận từ bus?",
             "options": {"A": "DLC", "B": "DIRECTION / SOURCE", "C": "TIMESTAMP_MS", "D": "ADDRESS"},
             "answer": "B", "lo": "CĐR02",
             "hint": "DIRECTION cho biết TX/RX; SOURCE = active_test với frame do Active Test gửi.",
@@ -267,7 +268,7 @@ Trong bước này: kết thúc an toàn, trả bench về trạng thái ban đ�
     "report": [
         {
             "type": "free_text",
-            "text": "Bảng thông số mạng CAN quan sát được: so sánh chìa OFF / ON (FRAMES, RATE trung bình, UNIQUE IDs) và 5 CAN ID chính (chu kỳ ms, frame/s, byte thay đổi). Nhận xét kết quả. (CĐR01, CĐR04)",
+            "text": "Bảng thông số mạng CAN quan sát được: so sánh trước / sau khi đánh thức IPC (FRAMES, RATE trung bình, UNIQUE IDs) và 5 CAN ID chính (chu kỳ ms, frame/s, byte thay đổi). Nhận xét kết quả. (CĐR01, CĐR04)",
             "hint": "Chỉ ghi số liệu nhóm đo thật trên bench.",
             "lo": "CĐR01",
         },
@@ -285,7 +286,7 @@ Trong bước này: kết thúc an toàn, trả bench về trạng thái ban đ�
         },
         {
             "type": "free_text",
-            "text": "Phân công công việc trong nhóm (ai xoay chìa khóa, ai thao tác máy tính bảng, ai bấm giờ và ghi số liệu) và cách nhóm đổi vai giữa các bước. (CĐR03)",
+            "text": "Phân công công việc trong nhóm (ai thao tác máy tính bảng, ai quan sát IPC, ai bấm giờ và ghi số liệu) và cách nhóm đổi vai giữa các bước. (CĐR03)",
             "hint": "Ghi họ tên và vai trò từng thành viên có mặt.",
             "lo": "CĐR03",
         },

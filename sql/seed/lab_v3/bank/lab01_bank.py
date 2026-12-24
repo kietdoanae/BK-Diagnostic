@@ -1,4 +1,4 @@
-"""Ngân hàng câu hỏi bổ sung LAB-01 — Thiết bị chẩn đoán và mạng CAN trên bench.
+"""Ngân hàng câu hỏi bổ sung LAB-01 – Thiết bị chẩn đoán và mạng CAN trên bench.
 
 Số liệu lấy từ lab01.py, lab02.py, lab04.py và spec 2026-12-12-lab-content-tr4021-v3-design.md.
 """
@@ -65,7 +65,7 @@ PRE_EXTRA = [
     {
         "text": "Thời điểm đúng để tháo hoặc lắp giắc CAN-H/CAN-L tại VCI là khi nào?",
         "options": {
-            "A": "Khi chìa khóa ở ON để thấy ngay kết quả",
+            "A": "Khi bench đang có điện để thấy ngay kết quả",
             "B": "Sau khi đã ngắt nguồn bench",
             "C": "Khi đang chạy Record 30 s trên panel",
             "D": "Khi app đang gửi frame Active Test",
@@ -118,7 +118,7 @@ PRE_EXTRA = [
             "A": "Bench không có ECU động cơ nên không có ECU thật nào trả lời OBD-II",
             "B": "OBD chỉ chạy ở tốc độ CAN 125 kbps",
             "C": "VCI không có bộ điều khiển CAN",
-            "D": "OBD chỉ dùng được khi chìa khóa ở OFF",
+            "D": "OBD chỉ dùng được khi IPC đang ngủ",
         },
         "answer": "A", "lo": "CĐR02",
         "hint": "Bench chỉ có IPC + BCM + chìa khóa. Vào màn hình OBD-II app còn dừng mọi lệnh đang phát, nên bài dùng Raw Monitor và Active Test.",
@@ -133,7 +133,7 @@ PRE_EXTRA = [
 
 POST_EXTRA = [
     {
-        "text": "Chìa ON, chưa bật Active Test. Bấm Record 30 s, app báo đã ghi 8400 frame. Lưu lượng trung bình của bus xấp xỉ bao nhiêu?",
+        "text": "IPC đã được đánh thức, icon Cluster wake-up đang bật. Bấm Record 30 s, app báo đã ghi 8400 frame. Lưu lượng trung bình của bus xấp xỉ bao nhiêu?",
         "options": {"A": "28 frame/s", "B": "280 frame/s", "C": "840 frame/s", "D": "2800 frame/s"},
         "answer": "B", "lo": "CĐR01",
         "hint": "8400 frame / 30 s = 280 frame/s.",
@@ -180,7 +180,7 @@ POST_EXTRA = [
         "hint": "Đếm từ B0: B0 = 40, B1 = 88, B2 = 00, B3 = 12.",
     },
     {
-        "text": "Nhóm để bộ lọc ở ▼ RESPONSE rồi bấm EXPORT .CSV. File CSV thu được có gì?",
+        "text": "Nhóm để bộ lọc ở ▼ RESPONSE rồi bấm EXPORT .CSV. Tệp CSV thu được có gì?",
         "options": {
             "A": "Toàn bộ frame của buổi, cả TX lẫn RX",
             "B": "Chỉ các frame app gửi qua Active Test",
@@ -196,7 +196,7 @@ POST_EXTRA = [
             "A": "Đổi tốc độ CAN sang 125 kbps",
             "B": "Rút ra cắm lại cáp OTG, kiểm tra đầu cắm vì VCI lấy nguồn qua cáp này",
             "C": "Tháo giắc CAN-H khi bench đang có điện",
-            "D": "Xoay chìa khóa về OFF rồi bấm EXPORT .CSV",
+            "D": "Ngắt nguồn bench rồi bấm EXPORT .CSV",
         },
         "answer": "B", "lo": "CĐR02",
         "hint": "VCI còn Offline là lỗi ở đoạn máy tính bảng – VCI; tốc độ CAN chưa liên quan.",
@@ -213,9 +213,9 @@ POST_EXTRA = [
         "hint": "Cấp điện cho bench, cắm OTG, mở Raw Monitor xác nhận VCI Online rồi kiểm tra CAN Bus Speed.",
     },
     {
-        "text": "▲ REQUEST có 0x3B3 lặp đều 10 ms, ▼ RESPONSE vẫn có frame, nhưng IPC không sáng khi bật Bật tắt taplo. Nên khoanh vùng ở đâu?",
+        "text": "▲ REQUEST có 0x3B3 lặp đều 10 ms, ▼ RESPONSE vẫn có frame, nhưng IPC không sáng khi bật icon Cluster wake-up. Nên khoanh vùng ở đâu?",
         "options": {
-            "A": "Phía IPC: nguồn IPC, chìa khóa, chuỗi đánh thức",
+            "A": "Phía IPC: nguồn IPC, giắc IPC",
             "B": "Cáp USB OTG giữa máy tính bảng và VCI",
             "C": "Tốc độ CAN đặt sai trong app",
             "D": "Chip CP2102 trong VCI bị hỏng",
@@ -224,15 +224,15 @@ POST_EXTRA = [
         "hint": "Có TX và RX đúng nghĩa là máy tính bảng – VCI – bus ổn; lệnh tới nhưng IPC không phản ứng → nghi IPC.",
     },
     {
-        "text": "Bảng so sánh ghi UNIQUE IDs: chìa OFF = 3, chìa ON = 9. Kết luận nào đúng?",
+        "text": "Bảng so sánh ghi UNIQUE IDs: trước khi đánh thức IPC = 0, sau khi đánh thức = 38. Kết luận nào đúng?",
         "options": {
-            "A": "Bus đổi tốc độ khi xoay chìa khóa",
-            "B": "VCI bỏ sót 6 ID khi chìa ở OFF",
-            "C": "Khi chìa ON có thêm ít nhất 6 CAN ID xuất hiện",
-            "D": "Mỗi ECU phát thêm 6 frame khi chìa ON",
+            "A": "Bus đổi tốc độ sau khi đánh thức",
+            "B": "VCI bỏ sót 38 ID lúc chưa đánh thức",
+            "C": "Sau khi đánh thức có 38 CAN ID khác nhau xuất hiện trên bus",
+            "D": "Mỗi ECU phát 38 frame mỗi giây sau khi đánh thức",
         },
         "answer": "C", "lo": "CĐR01",
-        "hint": "UNIQUE IDs đếm số ID khác nhau; tăng từ 3 lên 9 nghĩa là có thêm ít nhất 6 ID khi chìa ON (nhiều hơn nếu có ID chỉ có lúc OFF).",
+        "hint": "UNIQUE IDs đếm số ID khác nhau, không đếm số frame. Lúc IPC còn ngủ bus im lặng nên bằng 0; sau khi đánh thức có 38 ID khác nhau.",
     },
     {
         "text": "Cột DELAY của một ID đọc được 90, 110, 100, 95 ms. Chu kỳ ghi vào bảng nên là bao nhiêu?",
@@ -241,7 +241,7 @@ POST_EXTRA = [
         "hint": "Trung bình (90 + 110 + 100 + 95) / 4 ≈ 99 ms → chu kỳ khoảng 100 ms.",
     },
     {
-        "text": "Bản ghi 30 giây có một ID chu kỳ 100 ms. Lọc ID này trong file CSV, số dòng xấp xỉ bao nhiêu?",
+        "text": "Bản ghi 30 giây có một ID chu kỳ 100 ms. Lọc ID này trong tệp CSV, số dòng xấp xỉ bao nhiêu?",
         "options": {"A": "30 dòng", "B": "100 dòng", "C": "3000 dòng", "D": "300 dòng"},
         "answer": "D", "lo": "CĐR01",
         "hint": "100 ms/frame → 10 frame/s × 30 s = 300 dòng.",
@@ -249,12 +249,12 @@ POST_EXTRA = [
     {
         "text": "Kết thúc buổi thực hành, thứ tự thao tác nào đúng?",
         "options": {
-            "A": "Tắt icon Active Test → chìa OFF, rút OTG → ngắt nguồn bench → 5S",
+            "A": "Tắt icon Active Test → rút OTG → ngắt nguồn bench → 5S",
             "B": "Ngắt nguồn bench → tắt icon Active Test → rút OTG → 5S",
             "C": "Rút OTG → tháo giắc CAN → tắt icon Active Test → ngắt nguồn",
-            "D": "5S → ngắt nguồn bench → tắt icon Active Test → chìa OFF",
+            "D": "5S → ngắt nguồn bench → tắt icon Active Test → rút OTG",
         },
         "answer": "A", "lo": "CĐR05",
-        "hint": "Tắt icon trước (app chuyển sang phát frame OFF), chìa OFF và rút OTG để app thôi phát, ngắt nguồn, cuối cùng 5S.",
+        "hint": "Tắt icon trước (app chuyển sang phát frame OFF), rút OTG để app thôi phát, ngắt nguồn, cuối cùng 5S.",
     },
 ]

@@ -11,7 +11,7 @@
  *   FRAME_SET_FILTER (0x21) → MCP2515 RX mask/filter (0 = accept all), kept across BUS-OFF
  *   FRAME_PING     (0x30) → Comm_SendAck()
  *
- * CAN RX forwarding (interrupt-driven via MCP2515 INT pin PB0):
+ * CAN RX forwarding (polling CANINTF mỗi vòng lặp; chân INT không nối):
  *   MCP2515_ReceiveFrame() → FRAME_CAN_RX (0x01) → Android
  */
 
@@ -26,7 +26,6 @@ typedef enum {
     CAN_BAUD_125  = 125,
     CAN_BAUD_250  = 250,
     CAN_BAUD_500  = 500,
-    CAN_BAUD_1000 = 1000,
 } CanBaudRate_t;
 
 void Protocol_Init(void);
@@ -39,25 +38,25 @@ void Protocol_DispatchFrame(const CommFrame_t *frame);
 
 /**
  * @brief  Check MCP2515 for incoming CAN frames and forward to Android.
- *         Call from main loop (polling) or from MCP2515 INT EXTI callback.
+ *         Call from main loop (polling).
  */
 void Protocol_PollCanRx(void);
 
 /**
  * @brief  Re-initialize MCP2515 with a new CAN baud rate.
- * @param  baud_kbps  One of: 125, 250, 500, 1000
+ * @param  baud_kbps  One of: 125, 250, 500 (thạch anh 8 MHz không đạt 1000)
  * @return true on success
  */
 bool Protocol_SetCanBaud(uint16_t baud_kbps);
 
 /**
  * @brief  Periodic bus health check (Phase 7).
- *         Reads EFLG/TEC/REC, reports state changes to Android, auto-recovers
+ *         Reads EFLG, reports state changes to Android, auto-recovers
  *         from BUS-OFF. Call every iteration of App_Run() — it self-throttles.
  *
  *         Reports (via Comm_SendError):
- *           ERR_BUS_WARNING     — error counter > 96 (rising edge only)
- *           ERR_BUS_PASSIVE     — error counter > 127 (rising edge only)
+ *           ERR_BUS_WARNING     — error counter ≥ 96 (rising edge only)
+ *           ERR_BUS_PASSIVE     — error counter ≥ 128 (rising edge only)
  *           ERR_BUS_OFF         — TXBO set; followed by auto-reset + reload
  *           ERR_BUS_RECOVERED   — successful recovery from BUS-OFF
  *           ERR_RX_BUF_OVERFLOW — RXB0 or RXB1 overflowed (frames lost)

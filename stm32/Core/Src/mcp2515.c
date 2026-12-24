@@ -71,6 +71,8 @@ MCP2515_Status_t MCP2515_Reset(void)
     return MCP2515_OK;
 }
 
+static void write_std_id_reg(uint8_t base, uint16_t id11);
+
 /* ── MCP2515_Init ────────────────────────────────────────────────────────── */
 MCP2515_Status_t MCP2515_Init(void)
 {
@@ -84,15 +86,24 @@ MCP2515_Status_t MCP2515_Init(void)
     reg_write(MCP2515_REG_CNF2, MCP2515_CNF2_500KBPS);
     reg_write(MCP2515_REG_CNF3, MCP2515_CNF3_500KBPS);
 
-    /* 3. RXB0: accept all messages (mask = 0, filter = 0) */
-    reg_write(MCP2515_REG_RXB0CTRL, 0x64);  /* RXM[1:0]=11 + BUKT=1 enables rollover to RXB1 */
-    reg_write(MCP2515_REG_RXB1CTRL, 0x60);  /* RXM[1:0]=11 accept all messages in RXB1 */
-    reg_write(MCP2515_REG_RXM0SIDH, 0x00);
-    reg_write(MCP2515_REG_RXM0SIDH + 1, 0x00);  /* RXM0SIDL */
-    reg_write(MCP2515_REG_RXF0SIDH, 0x00);
-    reg_write(MCP2515_REG_RXF0SIDH + 1, 0x00);  /* RXF0SIDL */
+    /* 3. Nhận mọi khung chuẩn 11-bit HỢP LỆ: RXM = 00, mask = 0.
+     *    Không dùng RXM = 11: ở chế độ đó MCP2515 nạp cả phần khung bị lỗi
+     *    vào bộ đệm, nên khi phát mà không nút nào ACK thì máy tính bảng
+     *    nhận một dòng khung rỗng (ID 0, DLC 0) không dứt.
+     *    Mask và filter không có giá trị mặc định sau reset nên ghi đủ.   */
+    write_std_id_reg(MCP2515_REG_RXM0SIDH, 0x000);
+    write_std_id_reg(MCP2515_REG_RXM1SIDH, 0x000);
+    write_std_id_reg(MCP2515_REG_RXF0SIDH, 0x000);
+    write_std_id_reg(MCP2515_REG_RXF1SIDH, 0x000);
+    write_std_id_reg(MCP2515_REG_RXF2SIDH, 0x000);
+    write_std_id_reg(MCP2515_REG_RXF3SIDH, 0x000);
+    write_std_id_reg(MCP2515_REG_RXF4SIDH, 0x000);
+    write_std_id_reg(MCP2515_REG_RXF5SIDH, 0x000);
+    reg_write(MCP2515_REG_RXB0CTRL, MCP2515_RXB0CTRL_ACCEPT_ALL);  /* BUKT = 1: tràn sang RXB1 */
+    reg_write(MCP2515_REG_RXB1CTRL, MCP2515_RXB1CTRL_ACCEPT_ALL);
 
-    /* 4. Enable RX interrupts on pin INT (PB0) — both RXB0 and RXB1 */
+    /* 4. Bật cờ ngắt RX0/RX1 trong CANINTE. Chân INT không nối về MCU;
+     *    firmware đọc cờ CANINTF bằng polling.                          */
     reg_write(MCP2515_REG_CANINTE, MCP2515_INTF_RX0IF | MCP2515_INTF_RX1IF);
 
     /* 5. Switch to Normal mode */
@@ -135,6 +146,9 @@ MCP2515_Status_t MCP2515_SendFrame(const CAN_Frame_t *frame)
     uint32_t t_start = HAL_GetTick();
     while (reg_read(MCP2515_REG_TXB0CTRL) & 0x08) {  /* bit3 = TXREQ */
         if ((HAL_GetTick() - t_start) > 10) {
+            /* Khung cũ chưa được nút nào ACK: huỷ yêu cầu phát (TXREQ = 0) để
+             * nó không tự bắn ra khi bus hoạt động trở lại.              */
+            reg_bit_modify(MCP2515_REG_TXB0CTRL, 0x08, 0x00);
             return MCP2515_TIMEOUT;
         }
     }
@@ -179,9 +193,11 @@ static MCP2515_Status_t read_rx_buffer(uint8_t instr, CAN_Frame_t *frame)
     uint8_t dlc  = spi_transfer(0x00) & 0x0F;
 
     frame->id  = ((uint16_t)sidh << 3) | (sidl >> 5);
+    if (dlc > 8) dlc = 8;                 /* DLC 9..15 trên bus vẫn chỉ có 8 byte */
     frame->dlc = dlc;
+    for (uint8_t i = 0; i < 8; i++) frame->data[i] = 0;   /* không để sót dữ liệu khung trước */
 
-    for (uint8_t i = 0; i < dlc && i < 8; i++) {
+    for (uint8_t i = 0; i < dlc; i++) {
         frame->data[i] = spi_transfer(0x00);
     }
     cs_high();
@@ -222,6 +238,16 @@ void MCP2515_ApplyTiming(uint8_t cnf1, uint8_t cnf2, uint8_t cnf3)
 }
 
 /* ── Phase 7: Bus health helpers ─────────────────────────────────────────── */
+
+bool MCP2515_TxPending(void)
+{
+    return (reg_read(MCP2515_REG_TXB0CTRL) & 0x08) != 0;   /* bit3 = TXREQ */
+}
+
+void MCP2515_AbortTx(void)
+{
+    reg_bit_modify(MCP2515_REG_TXB0CTRL, 0x08, 0x00);
+}
 
 uint8_t MCP2515_ReadEflg(void)
 {
@@ -277,6 +303,12 @@ MCP2515_Status_t MCP2515_SetAcceptanceFilter(uint16_t id, uint16_t mask)
         /* Tắt lọc: trả về đúng cấu hình của MCP2515_Init() */
         write_std_id_reg(MCP2515_REG_RXM0SIDH, 0x000);
         write_std_id_reg(MCP2515_REG_RXM1SIDH, 0x000);
+        write_std_id_reg(MCP2515_REG_RXF0SIDH, 0x000);
+        write_std_id_reg(MCP2515_REG_RXF1SIDH, 0x000);
+        write_std_id_reg(MCP2515_REG_RXF2SIDH, 0x000);
+        write_std_id_reg(MCP2515_REG_RXF3SIDH, 0x000);
+        write_std_id_reg(MCP2515_REG_RXF4SIDH, 0x000);
+        write_std_id_reg(MCP2515_REG_RXF5SIDH, 0x000);
         reg_write(MCP2515_REG_RXB0CTRL, MCP2515_RXB0CTRL_ACCEPT_ALL);
         reg_write(MCP2515_REG_RXB1CTRL, MCP2515_RXB1CTRL_ACCEPT_ALL);
     } else {

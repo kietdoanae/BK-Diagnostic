@@ -68,7 +68,7 @@
 #define MCP2515_EFLG_TXWAR    (1U << 2)  /* TEC ≥ 96                           */
 #define MCP2515_EFLG_RXEP     (1U << 3)  /* REC ≥ 128 (error-passive)          */
 #define MCP2515_EFLG_TXEP     (1U << 4)  /* TEC ≥ 128 (error-passive)          */
-#define MCP2515_EFLG_TXBO     (1U << 5)  /* TEC = 255 (BUS-OFF)                */
+#define MCP2515_EFLG_TXBO     (1U << 5)  /* TEC > 255 (BUS-OFF)                */
 #define MCP2515_EFLG_RX0OVR   (1U << 6)  /* RXB0 overflow                      */
 #define MCP2515_EFLG_RX1OVR   (1U << 7)  /* RXB1 overflow                      */
 
@@ -89,7 +89,8 @@
 #define MCP2515_INTF_MERRF  (1 << 7)
 
 /* ── CAN Bit-timing for 500 kbps @ 8 MHz crystal ──────────────────────── */
-/* Fosc=8MHz, BRP=0 → TQ=250ns, PropSeg+PS1=6TQ, PS2=3TQ → 500 kbps       */
+/* Fosc=8MHz, BRP=0 → TQ=250ns; 8 TQ/bit = Sync 1 + Prop 1 + PS1 3 + PS2 3
+ * → 500 kbps, điểm lấy mẫu 62,5 %                                       */
 #define MCP2515_CNF1_500KBPS  0x00  /* BRP=0, SJW=1TQ                     */
 #define MCP2515_CNF2_500KBPS  0x90  /* BTLMODE=1, SAM=0, PS1=3TQ, Prop=1TQ*/
 #define MCP2515_CNF3_500KBPS  0x02  /* PS2=3TQ                             */
@@ -138,6 +139,10 @@ void MCP2515_ApplyTiming(uint8_t cnf1, uint8_t cnf2, uint8_t cnf3);
 /** @brief Read the EFLG register (Error Flag bits — TXBO, EWARN, RXxOVR…). */
 uint8_t MCP2515_ReadEflg(void);
 
+/* Khung trong TXB0 còn chờ phát (chưa nút nào ACK) / huỷ khung đó. */
+bool MCP2515_TxPending(void);
+void MCP2515_AbortTx(void);
+
 /** @brief Read the TEC register (Transmit Error Counter, 0–255). */
 uint8_t MCP2515_ReadTec(void);
 
@@ -166,8 +171,8 @@ uint8_t MCP2515_ReadRegister(uint8_t addr);
 /* RXBnCTRL: RXM[1:0] (bit 6..5) = 11 → tắt lọc, nhận mọi frame;
  *           RXM[1:0] = 00       → chỉ nhận frame khớp mask/filter.
  *           BUKT (bit 2, chỉ RXB0) = cho tràn sang RXB1.                    */
-#define MCP2515_RXB0CTRL_ACCEPT_ALL  0x64
-#define MCP2515_RXB1CTRL_ACCEPT_ALL  0x60
+#define MCP2515_RXB0CTRL_ACCEPT_ALL  0x04
+#define MCP2515_RXB1CTRL_ACCEPT_ALL  0x00
 #define MCP2515_RXB0CTRL_FILTERED    0x04
 #define MCP2515_RXB1CTRL_FILTERED    0x00
 

@@ -28,6 +28,7 @@
 #define COMM_UART         huart1
 #define COMM_SOF          0xAAU
 #define COMM_EOF          0x55U
+#define COMM_RX_MAX_LEN   13U   /* lệnh dài nhất từ máy tính bảng: SEND_CAN 13 byte */
 #define COMM_MAX_PAYLOAD  255U
 
 /* ── Frame types: Android → STM32 ───────────────────────────────────────── */
@@ -51,8 +52,8 @@
 /* Phase 7 — added in v2 firmware */
 #define ERR_TX_QUEUE_OVR     0x10U  /* UART TX queue full → frame dropped       */
 #define ERR_BAD_LENGTH       0x11U  /* Payload length out-of-range for frame    */
-#define ERR_BUS_WARNING      0x20U  /* CAN error counter > 96 (EFLG.EWARN)      */
-#define ERR_BUS_PASSIVE      0x21U  /* CAN error counter > 127 (EFLG.TXEP/RXEP) */
+#define ERR_BUS_WARNING      0x20U  /* CAN error counter ≥ 96 (EFLG.EWARN)      */
+#define ERR_BUS_PASSIVE      0x21U  /* CAN error counter ≥ 128 (EFLG.TXEP/RXEP) */
 #define ERR_BUS_OFF          0x22U  /* CAN bus off (EFLG.TXBO) — auto-recovery  */
 #define ERR_RX_BUF_OVERFLOW  0x23U  /* MCP2515 RXB0/RXB1 overflow (frames lost) */
 #define ERR_BUS_RECOVERED    0x24U  /* Auto-recovery from BUS-OFF succeeded     */
@@ -93,6 +94,12 @@ typedef struct {
 extern UART_HandleTypeDef COMM_UART;
 
 void Comm_Init(void);
+
+/** @brief Bật lại nhận UART sau lỗi tràn/khung (gọi từ HAL_UART_ErrorCallback). */
+void Comm_RestartRx(void);
+
+/** @brief Gọi mỗi vòng App_Run: bật lại nhận UART nếu kênh nhận đang dừng. */
+void Comm_EnsureRx(void);
 
 /**
  * @brief  Send a frame to Android.

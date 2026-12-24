@@ -17,9 +17,8 @@ typedef struct {
 static const CanTiming_t s_timing_500kbps  = { 0x00, 0x90, 0x02 };
 static const CanTiming_t s_timing_250kbps  = { 0x01, 0x90, 0x02 };
 static const CanTiming_t s_timing_125kbps  = { 0x03, 0x90, 0x02 };
-/* Lưu ý: với thạch anh 8 MHz, bộ giá trị này cho 5 TQ x 250 ns = 1,25 us/bit, tức 800 kbps,
-   không phải 1 Mbit/s. Ứng dụng đã bỏ lựa chọn 1000 kbps. */
-static const CanTiming_t s_timing_1000kbps = { 0x00, 0x80, 0x01 };
+/* Không hỗ trợ 1000 kbps: với thạch anh 8 MHz, ít nhất 5 TQ x 250 ns = 1,25 us/bit,
+   tức tối đa 800 kbps. Lệnh SET_BAUD 1000 trả về ERR_CAN_BAUD_FAIL. */
 
 /* ── Phase 7: bus health state ───────────────────────────────────────────── */
 /* Current baud — needed to reload MCP2515 after BUS-OFF auto-recovery       */
@@ -60,9 +59,12 @@ static bool decode_send_can_payload(const uint8_t *p, uint8_t len,
 {
     if (len < 13) return false;  /* must be exactly 13 bytes */
 
-    out->id  = ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16)
-             | ((uint32_t)p[2] <<  8) |  (uint32_t)p[3];
-    out->dlc = p[4] & 0x0F;
+    uint32_t id = ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16)
+                | ((uint32_t)p[2] <<  8) |  (uint32_t)p[3];
+    /* Chỉ hỗ trợ ID chuẩn 11 bit và DLC 0..8; ngoài dải thì báo ERR_BAD_FRAME */
+    if (id > 0x7FFU || p[4] > 8U) return false;
+    out->id  = (uint16_t)id;
+    out->dlc = p[4];
     memcpy(out->data, &p[5], 8);
     return true;
 }
@@ -82,7 +84,6 @@ bool Protocol_SetCanBaud(uint16_t baud_kbps)
         case 125:  t = &s_timing_125kbps;  break;
         case 250:  t = &s_timing_250kbps;  break;
         case 500:  t = &s_timing_500kbps;  break;
-        case 1000: t = &s_timing_1000kbps; break;
         default:
             Comm_SendError(ERR_CAN_BAUD_FAIL);
             return false;
@@ -189,7 +190,9 @@ void Protocol_PollCanRx(void)
 {
     CAN_Frame_t can_frame;
 
-    while (MCP2515_RxAvailable()) {
+    /* Giới hạn số khung mỗi lượt để lệnh từ máy tính bảng và kiểm tra bus
+     * vẫn được phục vụ khi bus dồn khung hoặc SPI đọc sai.               */
+    for (uint8_t n = 0; n < 8U && MCP2515_RxAvailable(); n++) {
         if (MCP2515_ReceiveFrame(&can_frame) == MCP2515_OK) {
             uint8_t payload[13];
             encode_can_rx_payload(&can_frame, payload);
@@ -214,7 +217,6 @@ static bool recover_from_bus_off(void)
     switch (s_current_baud_kbps) {
         case 125:  t = &s_timing_125kbps;  break;
         case 250:  t = &s_timing_250kbps;  break;
-        case 1000: t = &s_timing_1000kbps; break;
         case 500:
         default:   t = &s_timing_500kbps;  break;
     }
@@ -261,6 +263,22 @@ void Protocol_PeriodicHealthCheck(void)
 
     /* ── 2. Read CAN bus error state from MCP2515 ──────────────────────── */
     uint8_t eflg = MCP2515_ReadEflg();
+
+    /* Khung phát còn treo qua hai lượt kiểm tra liên tiếp nghĩa là không nút
+     * nào ACK (bảng đồng hồ chưa cấp điện, giắc chưa cắm). Huỷ để nó không
+     * tự bắn ra khi bus hoạt động trở lại, và báo cho máy tính bảng.        */
+    static bool s_tx_pending_seen = false;
+    if (MCP2515_TxPending()) {
+        if (s_tx_pending_seen) {
+            MCP2515_AbortTx();
+            Comm_SendError(ERR_CAN_SEND_FAIL);
+            s_tx_pending_seen = false;
+        } else {
+            s_tx_pending_seen = true;
+        }
+    } else {
+        s_tx_pending_seen = false;
+    }
 
     /* RX buffer overflow (frames lost on CAN bus side) */
     uint8_t ovr_bits = eflg & (MCP2515_EFLG_RX0OVR | MCP2515_EFLG_RX1OVR);

@@ -1,9 +1,9 @@
-"""Ngân hàng câu hỏi bổ sung Bài 4 (LAB-04) — gộp từ bank LAB-05, LAB-06 cũ (2026-12-13).
+"""Ngân hàng câu hỏi bổ sung Bài 4 (LAB-04) – gộp từ bank LAB-05, LAB-06 cũ (2026-12-13).
 22/12/2026: sửa theo REVIEW_LAB-04. Giữ vị trí câu (mã Q-xxxx đi theo vị trí); câu trùng ý được thay tại chỗ."""
 
 PRE_EXTRA = [
  # pre #6 Q-0139
- {'text': 'Cuối buổi, đưa bench về trạng thái chuẩn (tắt nguồn, rút USB, xếp cáp đúng chỗ) thuộc chữ S nào trong 5S?',
+ {'text': 'Cuối buổi, đưa bench về trạng thái chuẩn (rút USB, ngắt nguồn, xếp cáp đúng chỗ) thuộc chữ S nào trong 5S?',
   'options': {'A': 'Sàng lọc', 'B': 'Sắp xếp', 'C': 'Săn sóc', 'D': 'Sẵn sàng'},
   'answer': 'D', 'lo': 'CĐR05',
   'hint': 'Sẵn sàng = trả bench về trạng thái chuẩn để buổi sau dùng ngay.'},
@@ -11,10 +11,10 @@ PRE_EXTRA = [
  {'text': 'Các lỗi GV được phép tạo trên bench trong LAB-04 có đặc điểm chung nào?',
   'options': {'A': 'Phải thay linh kiện mới mới sửa được',
               'B': 'An toàn và phục hồi được hoàn toàn',
-              'C': 'Chỉ xảy ra khi chìa khóa ở ON',
+              'C': 'Chỉ xảy ra khi IPC đã được đánh thức',
               'D': 'Luôn làm IPC ghi lại mã lỗi'},
   'answer': 'B', 'lo': 'CĐR05',
-  'hint': 'Chỉ dùng lỗi cấu hình, kết nối USB, chìa khóa, frame lặp và giắc CAN rút khi đã tắt nguồn; không làm hỏng thiết bị.'},
+  'hint': 'Chỉ dùng lỗi cấu hình, kết nối USB, trạng thái khóa điện do app phát, frame lặp và giắc CAN rút khi đã tắt nguồn; không làm hỏng thiết bị.'},
  # pre #8 Q-0141
  {'text': 'Trước khi cấp nguồn cho bench, cần kiểm tra gì ở nguồn 12 V?',
   'options': {'A': 'Điện áp trên màn hình nguồn và đúng cực (+/−)',
@@ -69,7 +69,7 @@ PRE_EXTRA = [
  {'text': 'Vì sao LAB-04 không dùng màn hình OBD để đọc mã lỗi khi chẩn đoán?',
   'options': {'A': 'Vì app không hỗ trợ CAN 500 kbps',
               'B': 'Vì VCI chỉ đọc được ID 29-bit',
-              'C': 'Vì mã lỗi chỉ đọc được khi chìa OFF',
+              'C': 'Vì mã lỗi chỉ đọc được khi IPC đang ngủ',
               'D': 'Vì bench không có PCM, BCM không trả lời OBD'},
   'answer': 'D', 'lo': 'CĐR01',
   'hint': 'Bench chỉ có IPC + BCM + chìa khóa, nên chỉ dùng Active Test và Raw Monitor.'},
@@ -104,7 +104,7 @@ PRE_EXTRA = [
               'C': 'Câu hỏi Có/Không và dữ liệu dùng để trả lời',
               'D': 'Mã lỗi OBD tương ứng với bước đó'},
   'answer': 'C', 'lo': 'CĐR01',
-  'hint': 'Vd: "Có frame ở ▼ RESPONSE?" — trả lời bằng Raw Monitor.'},
+  'hint': 'Vd: "Có frame ở ▼ RESPONSE?" – trả lời bằng Raw Monitor.'},
  # pre #20 Q-0153
  {'text': 'Câu nào là mô tả triệu chứng, KHÔNG phải giả thuyết nguyên nhân?',
   'options': {'A': 'Cáp OTG bị đứt ngầm bên trong',
@@ -131,15 +131,15 @@ PRE_EXTRA = [
   'hint': 'Không có mốc thì khó biết số liệu lúc lỗi có bất thường hay không.'},
  # pre #23 Q-0463
  {'text': 'Raw Monitor báo VCI Offline. Theo chuỗi máy tính bảng → USB → VCI → bus → IPC, lỗi có nhiều khả năng ở đâu?',
-  'options': {'A': 'Khâu máy tính bảng, USB hoặc VCI', 'B': 'Kim RPM trên IPC', 'C': 'Đèn báo ABS', 'D': 'Cần số'},
+  'options': {'A': 'Khâu máy tính bảng, USB hoặc VCI', 'B': 'Đồng hồ vòng tua trên IPC', 'C': 'Đèn báo ABS', 'D': 'Cần số'},
   'answer': 'A', 'lo': 'CĐR01',
   'hint': 'Mất kết nối VCI là dấu hiệu khâu gần máy tính bảng.'},
  # pre #24 Q-0464
  {'text': 'Đèn báo trên IPC vẫn sáng dù nhóm đã tắt icon trong Active Test. Nên kiểm tra gì?',
   'options': {'A': 'Số UNIQUE IDs của bộ lọc ▼ RESPONSE',
-              'B': 'Tên file CSV',
+              'B': 'Tên tệp CSV',
               'C': 'Độ sáng màn hình máy tính bảng',
-              'D': 'Filter ▲ REQUEST và SEND LOG ở tab SEND, xem có frame nào đang được gửi lặp'},
+              'D': 'Bộ lọc ▲ REQUEST và SEND LOG ở tab SEND, xem có frame nào đang được gửi lặp'},
   'answer': 'D', 'lo': 'CĐR01',
   'hint': 'Một nguồn khác, vd FRAME COMPOSER ở chế độ REPEAT, có thể vẫn đang gửi frame.'},
  # pre #25 Q-0465 (thay câu trùng ý với Q-0134)
@@ -178,7 +178,7 @@ PRE_EXTRA = [
  {'text': 'Lỗi sai tốc độ CAN và lỗi rút giắc CAN tại khối nối VCI đều cho VCI Online nhưng ▼ RESPONSE không có frame mới. Cách phân biệt nhanh, không cần tháo lắp?',
   'options': {'A': 'Xem giá trị CAN Bus Speed trong Settings',
               'B': 'Đếm số đèn đang sáng trên IPC',
-              'C': 'Bấm EXPORT .CSV và mở file',
+              'C': 'Bấm EXPORT .CSV và mở tệp',
               'D': 'Đổi bộ lọc sang ALL'},
   'answer': 'A', 'lo': 'CĐR01',
   'hint': 'Kiểm tra cấu hình trước, không tháo lắp; nếu đúng 500 kbps mới tắt nguồn kiểm tra giắc CAN.'},
@@ -217,7 +217,7 @@ PRE_EXTRA = [
   'answer': 'B', 'lo': 'CĐR01',
   'hint': '▲ REQUEST = frame app gửi (TX); ▼ RESPONSE = frame nhận từ bus (RX).'},
  # pre #35 Q-0475
- {'text': 'Chìa khóa đã ON, VCI Online nhưng IPC vẫn chưa sáng đủ. Cách cho app gửi lại chuỗi đánh thức là gì?',
+ {'text': 'Bench đã có nguồn, VCI Online nhưng IPC vẫn chưa sáng đủ. Cách cho app gửi lại chuỗi đánh thức là gì?',
   'options': {'A': 'Đổi tốc độ CAN sang 125 kbps rồi đổi lại',
               'B': 'Bấm EXPORT .CSV',
               'C': 'Thoát ra rồi mở lại màn hình Active Test',
@@ -243,7 +243,7 @@ PRE_EXTRA = [
   'answer': 'B', 'lo': 'CĐR04',
   'hint': 'Kết quả biểu diễn dưới dạng đồ thị phải có tên trục, đơn vị và chú thích.'},
  # pre #39 Q-0479 (thay câu gắn nhãn CĐR)
- {'text': 'Bấm EXPORT .CSV khi đang chọn bộ lọc ▼ RESPONSE thì file CSV chứa gì?',
+ {'text': 'Bấm EXPORT .CSV khi đang chọn bộ lọc ▼ RESPONSE thì tệp CSV chứa gì?',
   'options': {'A': 'Danh sách đang hiển thị theo bộ lọc ▼ RESPONSE, tối đa 50.000 frame gần nhất',
               'B': 'Toàn bộ frame của buổi, cả TX lẫn RX',
               'C': 'Chỉ frame app gửi đi',
@@ -254,7 +254,7 @@ PRE_EXTRA = [
  {'text': 'Ở case bốc thăm B, việc xác nhận cuối cùng sau khi sửa phải làm bằng cách nào?',
   'options': {'A': 'Dùng Active Test bật rồi tắt ít nhất 2 đèn báo hoặc cần số',
               'B': 'Chỉ chụp màn hình trạng thái kết nối VCI',
-              'C': 'Chỉ xuất file CSV của Raw Monitor',
+              'C': 'Chỉ xuất tệp CSV của Raw Monitor',
               'D': 'Hỏi nhóm bên cạnh xem IPC có sáng không'},
   'answer': 'A', 'lo': 'CĐR01',
   'hint': 'Case B yêu cầu bằng chứng Active Test: bật/tắt ít nhất 2 chức năng.'}]
@@ -263,7 +263,7 @@ POST_EXTRA = [
  # post #6 Q-0159
  {'text': 'GV đổi một thiết lập trong Settings rồi bấm Disconnect và Connect. Sau đó Raw Monitor báo VCI Online nhưng ▼ RESPONSE không còn frame. Nguyên nhân hợp lý nhất?',
   'options': {'A': 'Cáp USB OTG bị lỏng',
-              'B': 'Chìa khóa bị xoay về OFF',
+              'B': 'Icon Cluster wake-up bị tắt',
               'C': 'CAN Bus Speed bị đổi khác 500 kbps',
               'D': 'Đèn báo trên IPC bị cháy'},
   'answer': 'C', 'lo': 'CĐR01',
@@ -287,21 +287,21 @@ POST_EXTRA = [
   'answer': 'D', 'lo': 'CĐR01',
   'hint': '0x40 = 0100 0000b → chỉ bit 6 bằng 1.'},
  # post #10 Q-0163
- {'text': 'Lỗi 3: ▲ REQUEST có frame lệnh, IPC không phản ứng, kiểm tra thấy chìa khóa đang OFF. Cách sửa phù hợp?',
-  'options': {'A': 'Bật chìa ON; nếu IPC chưa sáng đủ thì thoát ra rồi mở lại Active Test để app gửi lại chuỗi đánh thức',
+ {'text': 'Lỗi 3: ▲ REQUEST có frame lệnh, IPC không phản ứng, 0x3B3 ở ▲ REQUEST có B0 = 0x10. Cách sửa phù hợp?',
+  'options': {'A': 'Bật icon Cluster wake-up để app phát lại trạng thái ON; nếu màn hình IPC chưa sáng thì bật rồi tắt nút Driver door',
               'B': 'Đổi tốc độ CAN sang 125 kbps rồi gửi lại lệnh',
               'C': 'Thay cáp OTG mới rồi gửi lại lệnh',
               'D': 'Xuất CSV rồi khởi động lại máy tính bảng'},
   'answer': 'A', 'lo': 'CĐR01',
-  'hint': 'IPC cần chìa ON; app gửi chuỗi đánh thức khi mở Active Test lúc VCI đang kết nối.'},
+  'hint': 'B0 = 0x10 là app đang báo khóa ở LOCK; bật Cluster wake-up để IPC nhận lại trạng thái ON.'},
  # post #11 Q-0164
- {'text': 'Chìa khóa ON, IPC sáng, VCI Online, CAN Bus Speed đúng 500 kbps, nhưng ▼ RESPONSE không có frame và Active Test không tác dụng. Nên kiểm tra gì tiếp?',
+ {'text': 'IPC sáng, VCI Online, CAN Bus Speed đúng 500 kbps, nhưng ▼ RESPONSE không có frame và Active Test không tác dụng. Nên kiểm tra gì tiếp?',
   'options': {'A': 'Cài lại app trên máy tính bảng',
               'B': 'Thay cáp USB OTG khác',
               'C': 'Giắc CAN-H / CAN-L tại khối nối của VCI (tắt nguồn trước)',
               'D': 'Đổi vị trí cần số trong Active Test'},
   'answer': 'C', 'lo': 'CĐR01',
-  'hint': 'USB, tốc độ và chìa khóa đã loại trừ → khâu tiếp theo là đường bus CAN phía VCI.'},
+  'hint': 'USB, tốc độ và trạng thái IPC đã loại trừ → khâu tiếp theo là đường bus CAN phía VCI.'},
  # post #12 Q-0165
  {'text': 'Lỗi 2: chỉ thay cáp OTG bằng cáp khác, app kết nối lại VCI ngay. Kết luận đúng là gì?',
   'options': {'A': 'Giắc USB của VCI bị lỏng', 'B': 'Cáp OTG cũ là nguyên nhân', 'C': 'Tốc độ CAN bị đặt sai', 'D': 'Cổng USB của máy tính bảng hỏng'},
@@ -324,7 +324,7 @@ POST_EXTRA = [
   'answer': 'A', 'lo': 'CĐR01',
   'hint': 'App tự gửi một chuỗi frame đánh thức khi mở Active Test lúc VCI đang kết nối.'},
  # post #15 Q-0168
- {'text': 'Để xác nhận sau khi sửa, nhóm đặt kim RPM 2000 rpm (0x204, raw = RPM × 0,5, B3 cao – B4 thấp). Frame đúng là?',
+ {'text': 'Để xác nhận sau khi sửa, nhóm đặt đồng hồ vòng tua 2000 rpm (0x204, raw = RPM × 0,5, B3 cao – B4 thấp). Frame đúng là?',
   'options': {'A': '00 00 00 07 D0 00 00 00',
               'B': '00 00 00 E8 03 00 00 00',
               'C': '00 00 00 03 E8 00 00 00',
@@ -353,15 +353,15 @@ POST_EXTRA = [
   'hint': 'ABS dùng B6 = 0x80; ESP (B5 = 0x50) vẫn giữ nguyên.'},
  # post #20 Q-0173
  {'text': 'Kết thúc buổi thực hành, thứ tự trả bench đúng là gì?',
-  'options': {'A': 'Rút USB → xếp cáp → tắt nguồn bench',
-              'B': 'Tắt nguồn bench → rút USB → xếp cáp, dụng cụ',
-              'C': 'Xếp cáp → rút USB → tắt nguồn bench',
-              'D': 'Rút giắc CAN → tắt nguồn → rút USB'},
+  'options': {'A': 'Xếp cáp, dụng cụ → rút cáp USB OTG → ngắt nguồn bench',
+              'B': 'Rút cáp USB OTG → ngắt nguồn bench → xếp cáp, dụng cụ',
+              'C': 'Ngắt nguồn bench → xếp cáp, dụng cụ → rút cáp USB OTG',
+              'D': 'Rút giắc CAN → ngắt nguồn bench → rút cáp USB OTG'},
   'answer': 'B', 'lo': 'CĐR05',
-  'hint': 'Luôn tắt nguồn trước, sau đó rút USB và sắp xếp theo 5S.'},
+  'hint': 'Theo bước trả bench của bài: rút cáp USB OTG, ngắt nguồn bench, rồi xếp cáp, dụng cụ theo 5S.'},
  # post #21 Q-0501
  {'text': 'Nhóm thấy VCI Online nhưng Raw Monitor không có frame hợp lệ nào ở ▼ RESPONSE. Hai khâu nên nghi ngờ trước là gì?',
-  'options': {'A': 'Đèn báo và kim RPM',
+  'options': {'A': 'Đèn báo và đồng hồ vòng tua',
               'B': 'Cấu hình tốc độ CAN và đường dây bus',
               'C': 'Pin máy tính bảng và độ sáng màn hình',
               'D': 'Cần số và nút điều hướng'},
@@ -416,7 +416,7 @@ POST_EXTRA = [
   'answer': 'D', 'lo': 'CĐR02',
   'hint': 'Phải bấm Disconnect rồi Connect thì VCI mới nhận tốc độ mới.'},
  # post #28 Q-0508
- {'text': 'Kim RPM đứng yên dù đã bấm STOP trong GAUGE CONTROL. SEND LOG có 0x204 = 00 00 00 07 D0 00 00 00 đang lặp (raw = RPM × 0,5, B3 cao – B4 thấp). Kim đang chỉ khoảng bao nhiêu?',
+ {'text': 'Đồng hồ vòng tua đứng yên dù đã bấm STOP trong GAUGE CONTROL. SEND LOG có 0x204 = 00 00 00 07 D0 00 00 00 đang lặp (raw = RPM × 0,5, B3 cao – B4 thấp). Đồng hồ đang chỉ khoảng bao nhiêu?',
   'options': {'A': '2000 rpm', 'B': '1000 rpm', 'C': '3500 rpm', 'D': '4000 rpm'},
   'answer': 'D', 'lo': 'CĐR01',
   'hint': 'B3–B4 = 0x07D0 = 2000 = raw; RPM = raw / 0,5 = 4000.'},
@@ -426,12 +426,12 @@ POST_EXTRA = [
   'answer': 'B', 'lo': 'CĐR01',
   'hint': 'B6–B7 = 0x1F40 = 8000; km/h = 8000 / 100 = 80.'},
  # post #30 Q-0510
- {'text': 'Byte B0 của frame 0x156 là 0x9D. Với 90 °C < T < 120 °C, app tính B0 = (T − 90) × 37/30 + 145, lấy phần nguyên. Kim nhiệt độ nước chỉ bao nhiêu?',
+ {'text': 'Byte B0 của frame 0x156 là 0x9D. Với 90 °C < T < 120 °C, app tính B0 = (T − 90) × 37/30 + 145, lấy phần nguyên. Nhiệt độ đặt trên app là bao nhiêu?',
   'options': {'A': '90 °C', 'B': '120 °C', 'C': '100 °C', 'D': '110 °C'},
   'answer': 'C', 'lo': 'CĐR01',
   'hint': '0x9D = 157; 157 − 145 = 12; (T − 90) × 37/30 = 12 → T = 100 °C.'},
  # post #31 Q-0511
- {'text': 'VCI Online nhưng ▼ RESPONSE trống khi chìa ON. Bước cô lập nào nên làm trước?',
+ {'text': 'VCI Online nhưng ▼ RESPONSE trống dù đã mở Active Test để đánh thức IPC. Bước cô lập nào nên làm trước?',
   'options': {'A': 'Xem Settings → CAN Bus Speed; nếu đúng 500 kbps mới tắt nguồn kiểm tra giắc CAN',
               'B': 'Tắt nguồn và thay IPC bằng cụm đồng hồ khác',
               'C': 'Rút USB và cài lại app trên máy tính bảng',
@@ -441,7 +441,7 @@ POST_EXTRA = [
  # post #32 Q-0512
  {'text': 'Raw Monitor báo VCI Offline. Nhóm đã cắm chắc lại cáp OTG phía máy tính bảng nhưng vẫn Offline. Điểm cần kiểm tra tiếp theo là gì?',
   'options': {'A': 'Tốc độ CAN trong Settings',
-              'B': 'Kim RPM và kim tốc độ trên IPC',
+              'B': 'Đồng hồ vòng tua và kim tốc độ trên IPC',
               'C': 'Giắc CAN-H/CAN-L phía IPC',
               'D': 'Đầu cáp OTG phía VCI (giắc USB của VCI)'},
   'answer': 'D', 'lo': 'CĐR01',
@@ -454,7 +454,7 @@ POST_EXTRA = [
  # post #34 Q-0514
  {'text': 'Baseline: 0x421 chỉ do app gửi, khoảng 100 frame/s. Lúc lỗi, ▲ REQUEST đếm 0x421 khoảng 110 frame/s. Giải thích hợp lý nhất?',
   'options': {'A': 'App tự tăng tốc độ gửi khi đèn sáng',
-              'B': 'Bus đã chuyển sang 1 Mbps',
+              'B': 'Bus đã chuyển sang 1000 kbps',
               'C': 'Có thêm một nguồn gửi 0x421 với chu kỳ khoảng 100 ms',
               'D': 'IPC đang trả lời lại từng frame 0x421'},
   'answer': 'C', 'lo': 'CĐR01',
@@ -477,10 +477,10 @@ POST_EXTRA = [
   'hint': 'Bit 4 = 0x10, đặt ở cả B0 và B2.'},
  # post #37 Q-0517
  {'text': 'Lưu đồ đi theo chuỗi máy tính bảng → USB → VCI → bus → IPC. Ô quyết định đầu tiên hợp lý là gì?',
-  'options': {'A': 'Kim RPM có chỉ đúng giá trị không?',
+  'options': {'A': 'Đồng hồ vòng tua có chỉ đúng giá trị không?',
               'B': 'Raw Monitor có báo VCI Online không?',
               'C': 'Đèn ABS có sáng khi bật không?',
-              'D': 'File CSV có đủ cột SOURCE không?'},
+              'D': 'Tệp CSV có đủ cột SOURCE không?'},
   'answer': 'B', 'lo': 'CĐR01',
   'hint': 'Kiểm tra từ khâu gần máy tính bảng nhất: VCI đã kết nối chưa.'},
  # post #38 Q-0518 (thay câu trùng ý với Q-0167)
@@ -503,7 +503,7 @@ POST_EXTRA = [
  {'text': 'Trong lưu đồ, ô đầu tiên "VCI có Online không?" trả lời Có. Ô quyết định tiếp theo hợp lý là gì?',
   'options': {'A': '▼ RESPONSE có frame mới từ bus không?',
               'B': 'Màn hình máy tính bảng có đủ sáng không?',
-              'C': 'File CSV đã xuất chưa?',
+              'C': 'Tệp CSV đã xuất chưa?',
               'D': 'Cần số đang ở vị trí nào?'},
   'answer': 'A', 'lo': 'CĐR01',
   'hint': 'Đi tiếp theo chuỗi: sau USB/VCI là bus CAN, trả lời bằng ▼ RESPONSE.'}]

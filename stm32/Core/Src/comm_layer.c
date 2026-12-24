@@ -15,7 +15,7 @@ static RxState_t   s_rx_state = RX_WAIT_SOF;
 /* Ping-pong RX buffers — ISR ghi vào s_rx_buffers[s_rx_isr_idx], main đọc
  * s_rx_buffers[s_rx_ready_idx] sau khi s_frame_ready được set. Tránh ISR ghi
  * đè frame đang được main xử lý khi 2 lệnh Android đến trong cùng cửa sổ
- * MCP2515_SendFrame block (50 ms). */
+ * MCP2515_SendFrame block (tối đa 10 ms). */
 static CommFrame_t      s_rx_buffers[2];
 static volatile uint8_t s_rx_isr_idx   = 0;  /* slot ISR đang build           */
 static volatile uint8_t s_rx_ready_idx = 0;  /* slot main đọc                  */
@@ -29,8 +29,8 @@ static uint8_t s_rx_byte;
 static volatile uint8_t s_pending_error = 0xFF;  /* 0xFF = no pending error */
 
 /* ── Non-blocking TX queue ───────────────────────────────────────────────── */
-/* 16 slots × 260 bytes ≈ 4 kB SRAM — đủ buffer cho burst CAN_RX khi main bị
- * block bởi MCP2515_SendFrame (50 ms timeout) hoặc recover_from_bus_off.    */
+/* 16 slots × 260 bytes ≈ 4 kB SRAM — hàng đợi phát UART không chặn: main
+ * đưa khung vào hàng, ngắt TX gửi lần lượt. Hàng đầy thì bỏ khung và đếm. */
 #define TX_QUEUE_DEPTH  16U
 #define TX_FRAME_MAX    260U
 
@@ -68,7 +68,27 @@ void Comm_Init(void)
     s_rx_xor       = 0;
     s_rx_isr_idx   = 0;
     s_rx_ready_idx = 0;
+    /* Xoá cờ tràn có thể đã chốt nếu máy tính bảng gửi byte trước khi khởi tạo xong */
+    __HAL_UART_CLEAR_OREFLAG(&COMM_UART);
     HAL_UART_Receive_IT(&COMM_UART, &s_rx_byte, 1);
+}
+
+/* ── Comm_RestartRx ──────────────────────────────────────────────────────── */
+/* Bật lại nhận UART sau lỗi (ORE/FE/NE): HAL tắt ngắt nhận khi gặp lỗi tràn,
+ * nếu không bật lại thì STM32 không còn nhận lệnh cho tới khi cấp nguồn lại. */
+void Comm_RestartRx(void)
+{
+    s_rx_state = RX_WAIT_SOF;
+    HAL_UART_Receive_IT(&COMM_UART, &s_rx_byte, 1);
+}
+
+/* ── Comm_EnsureRx ───────────────────────────────────────────────────────── */
+/* Lưới an toàn gọi từ vòng lặp chính: nếu kênh nhận đang rảnh thì bật lại. */
+void Comm_EnsureRx(void)
+{
+    if (COMM_UART.RxState == HAL_UART_STATE_READY) {
+        Comm_RestartRx();
+    }
 }
 
 /* ── Comm_SendFrame ──────────────────────────────────────────────────────── */
@@ -170,6 +190,14 @@ bool Comm_ProcessByte(uint8_t byte)
             break;
 
         case RX_WAIT_LEN:
+            if (byte > COMM_RX_MAX_LEN) {
+                /* LEN hỏng: lệnh dài nhất là 13 byte. Đồng bộ lại ngay thay vì
+                 * nuốt tới 255 byte tiếp theo.                              */
+                s_rx_state      = RX_WAIT_SOF;
+                s_pending_error = ERR_BAD_LENGTH;
+                s_bad_rx_frames++;
+                break;
+            }
             isr_frame->len = byte;
             s_rx_xor      ^= byte;
             s_rx_idx       = 0;

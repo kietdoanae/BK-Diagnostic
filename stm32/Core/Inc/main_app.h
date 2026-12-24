@@ -7,6 +7,7 @@
 #define MAIN_APP_H
 
 #include "stm32f1xx_hal.h"
+#include "fw_version.h"
 
 void App_Init(void);
 void App_Run(void);

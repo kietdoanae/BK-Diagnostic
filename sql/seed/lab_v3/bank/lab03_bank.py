@@ -2,7 +2,7 @@
 
 PRE_EXTRA = [
     {
-        "text": "Với công thức raw = RPM × 0,5, khi raw tăng thêm 1 đơn vị thì kim RPM tăng bao nhiêu?",
+        "text": "Với công thức raw = RPM × 0,5, khi raw tăng thêm 1 đơn vị thì đồng hồ vòng tua tăng bao nhiêu?",
         "options": {"A": "0,5 rpm", "B": "1 rpm", "C": "2 rpm", "D": "4 rpm"},
         "answer": "C", "lo": "CĐR02",
         "hint": "RPM = raw / 0,5 = raw × 2, nên độ phân giải là 2 rpm.",
@@ -31,24 +31,24 @@ PRE_EXTRA = [
         "hint": "0x202 = tốc độ, 0x204 = RPM, 0x156 = nhiệt độ nước, 0x171 = cần số.",
     },
     {
-        "text": "Theo hàm truyền của kim nhiệt độ, khi đặt nhiệt độ từ 120 °C trở lên, byte B0 của frame 0x156 là bao nhiêu?",
+        "text": "Theo hàm truyền nhiệt độ nước mà app dùng, khi đặt nhiệt độ từ 120 °C trở lên, byte B0 của frame 0x156 là bao nhiêu?",
         "options": {"A": "0xB6", "B": "0x6E", "C": "0x91", "D": "0x78"},
         "answer": "A", "lo": "CĐR01",
         "hint": "T ≥ 120 °C → 182 = 0xB6 (giá trị bão hòa).",
     },
     {
-        "text": "Đặt RPM = 3000, kim chỉ 2900 rpm. Sai số tuyệt đối là bao nhiêu?",
+        "text": "Đặt RPM = 3000, đồng hồ chỉ 2900 rpm. Sai số tuyệt đối là bao nhiêu?",
         "options": {"A": "+100 rpm", "B": "−3,3 %", "C": "−100 rpm", "D": "+3,3 %"},
         "answer": "C", "lo": "CĐR01",
-        "hint": "Sai số tuyệt đối = kim chỉ − giá trị đặt = 2900 − 3000 = −100 rpm.",
+        "hint": "Sai số tuyệt đối = đồng hồ chỉ − giá trị đặt = 2900 − 3000 = −100 rpm.",
     },
     {
         "text": "Trước khi cấp nguồn cho bench, việc nào bắt buộc phải làm?",
         "options": {
-            "A": "Bấm START trong GAUGE CONTROL để thử kim",
+            "A": "Bấm START trong GAUGE CONTROL để thử đồng hồ",
             "B": "Kiểm tra nguồn 12 V đúng cực và dây không chạm chập",
-            "C": "Đặt slider RPM ở 7000 rpm để thử dải đo",
-            "D": "Mở Frame Composer và gửi thử frame 0x204",
+            "C": "Đặt thanh trượt RPM ở 7000 rpm để thử dải đo",
+            "D": "Mở FRAME COMPOSER và gửi thử frame 0x204",
         },
         "answer": "B", "lo": "CĐR05",
         "hint": "Checklist an toàn: đúng cực 12 V, không chạm chập, rồi mới cấp nguồn.",
@@ -65,7 +65,7 @@ PRE_EXTRA = [
         "hint": "Frame app gửi đều hiện với chiều ▲ REQUEST.",
     },
     {
-        "text": "Tính trước frame 0x204 để kim RPM chỉ 5000 rpm (raw = RPM × 0,5; B3 = byte cao, B4 = byte thấp):",
+        "text": "Tính trước frame 0x204 để đồng hồ vòng tua chỉ 5000 rpm (raw = RPM × 0,5; B3 = byte cao, B4 = byte thấp):",
         "options": {
             "A": "00 00 00 09 C4 00 00 00",
             "B": "00 00 00 13 88 00 00 00",
@@ -76,7 +76,7 @@ PRE_EXTRA = [
         "hint": "5000 × 0,5 = 2500 = 0x09C4 → B3 = 09, B4 = C4.",
     },
     {
-        "text": "Xe chạy thật 100 km/h, đồng hồ hiển thị 98 km/h. Theo UN ECE R39, kết luận nào đúng?",
+        "text": "Xe chạy thật 100 km/h, đồng hồ hiển thị 98 km/h. Theo UN R39, kết luận nào đúng?",
         "options": {
             "A": "Đạt, vì sai số chỉ 2 %",
             "B": "Đạt, vì nhỏ hơn 1,1 × 100 + 4 km/h",
@@ -87,7 +87,7 @@ PRE_EXTRA = [
         "hint": "R39: tốc độ hiển thị không được nhỏ hơn tốc độ thật.",
     },
     {
-        "text": "Đo kim RPM tại 5 điểm 1000, 2000, 3000, 5000, 7000 rpm, kim lệch cố định +50 rpm ở mọi điểm. Sai số tương đối lớn nhất ở điểm nào?",
+        "text": "Đo đồng hồ vòng tua tại 5 điểm 1000, 2000, 3000, 5000, 7000 rpm, đồng hồ lệch cố định +50 rpm ở mọi điểm. Sai số tương đối lớn nhất ở điểm nào?",
         "options": {"A": "7000 rpm", "B": "1000 rpm", "C": "3000 rpm", "D": "Bằng nhau ở mọi điểm"},
         "answer": "B", "lo": "CĐR01",
         "hint": "Cùng sai số tuyệt đối, chia cho giá trị đặt nhỏ nhất cho % lớn nhất: 50/1000 = 5 %.",
@@ -98,13 +98,13 @@ PRE_EXTRA = [
             "A": "Vì bus CAN 500 kbps chỉ cho phép dữ liệu 2 byte",
             "B": "Vì B4 đã bị chiếm bởi giá trị F0",
             "C": "Vì cần 1 byte cho phần nguyên, 1 byte cho dấu",
-            "D": "Vì raw lên tới 22000 ở 220 km/h, vượt 255",
+            "D": "Vì raw lên tới 22.000 ở 220 km/h, vượt 255",
         },
         "answer": "D", "lo": "CĐR01",
-        "hint": "1 byte tối đa 255; 220 × 100 = 22000 cần 2 byte (tối đa 65535).",
+        "hint": "1 byte tối đa 255; 220 × 100 = 22.000 cần 2 byte (tối đa 65.535).",
     },
     {
-        "text": "Hàm truyền của kim nhiệt độ nước khác hàm truyền của kim RPM ở điểm nào?",
+        "text": "Hàm truyền nhiệt độ nước mà app dùng khác hàm truyền vòng tua ở điểm nào?",
         "options": {
             "A": "Nhiệt độ là hàm từng đoạn: hai đoạn gần tuyến tính, bão hòa ở 60 °C và 120 °C; RPM chỉ có một hệ số 0,5",
             "B": "Nhiệt độ dùng 2 byte, RPM chỉ dùng 1 byte",
@@ -123,15 +123,15 @@ PRE_EXTRA = [
             "D": "Vì đồng hồ sai làm BCM ngừng phát frame",
         },
         "answer": "C", "lo": "CĐR01",
-        "hint": "Người lái dựa vào kim để biết tốc độ, vòng tua, nhiệt độ động cơ.",
+        "hint": "Người lái dựa vào đồng hồ để biết tốc độ, vòng tua, nhiệt độ động cơ.",
     },
     {
-        "text": "Ở bước kiểm tra kim RPM, bằng chứng (≥ 1000 frame) được tạo bằng cách nào?",
+        "text": "Ở bước kiểm tra đồng hồ vòng tua, bằng chứng (≥ 1000 frame) được tạo bằng cách nào?",
         "options": {
             "A": "Bấm START trong GAUGE CONTROL, app tự tính là bằng chứng",
             "B": "Bấm Record N s trong panel bước trong lúc gauge đang gửi",
-            "C": "Gửi frame 0x204 bằng Frame Composer 200 lần",
-            "D": "Chụp ảnh kim đồng hồ ở 5 điểm đo",
+            "C": "Gửi frame 0x204 bằng FRAME COMPOSER 200 lần",
+            "D": "Chụp ảnh đồng hồ ở 5 điểm đo",
         },
         "answer": "B", "lo": "CĐR02",
         "hint": "Bấm START không tự thành bằng chứng; panel cộng số frame trong các bản ghi Record N s.",
@@ -141,18 +141,18 @@ PRE_EXTRA = [
 POST_EXTRA = [
     {
         "text": "Raw Monitor ghi được frame 0x202: 00 00 00 00 F0 00 1F 40. Kim tốc độ phải chỉ bao nhiêu?",
-        "options": {"A": "8 km/h", "B": "80 km/h", "C": "800 km/h", "D": "16000 rpm"},
+        "options": {"A": "8 km/h", "B": "80 km/h", "C": "800 km/h", "D": "16.000 rpm"},
         "answer": "B", "lo": "CĐR01",
         "hint": "B6–B7 = 0x1F40 = 8000; 8000 / 100 = 80 km/h.",
     },
     {
-        "text": "Frame 0x204 ghi được: 00 00 00 07 D0 00 00 00. Kim RPM phải chỉ bao nhiêu?",
+        "text": "Frame 0x204 ghi được: 00 00 00 07 D0 00 00 00. Đồng hồ vòng tua phải chỉ bao nhiêu?",
         "options": {"A": "1000 rpm", "B": "2000 rpm", "C": "20 km/h", "D": "4000 rpm"},
         "answer": "D", "lo": "CĐR01",
         "hint": "0x07D0 = 2000 = raw; RPM = 2000 / 0,5 = 4000.",
     },
     {
-        "text": "Frame 0x156 ghi được có B0 = 0x85. Giá trị nhiệt độ đặt trên slider là bao nhiêu?",
+        "text": "Frame 0x156 ghi được có B0 = 0x85. Giá trị nhiệt độ đặt trên thanh trượt là bao nhiêu?",
         "options": {"A": "80 °C", "B": "70 °C", "C": "90 °C", "D": "100 °C"},
         "answer": "A", "lo": "CĐR01",
         "hint": "80 × 7/6 = 93,3 → INT = 93; 93 + 40 = 133 = 0x85.",
@@ -164,7 +164,7 @@ POST_EXTRA = [
         "hint": "(110 − 90) × 37/30 = 24,67 → 24; 24 + 145 = 169 = 0xA9.",
     },
     {
-        "text": "Đặt tốc độ 120 km/h, kim tốc độ chỉ 134 km/h. Theo UN ECE R39, điểm đo này:",
+        "text": "Đặt tốc độ 120 km/h, kim tốc độ chỉ 134 km/h. Theo UN R39, điểm đo này:",
         "options": {
             "A": "Đạt, vì nằm trong 120–136 km/h",
             "B": "Không đạt, vì lệch hơn 10 %",
@@ -175,18 +175,18 @@ POST_EXTRA = [
         "hint": "Giới hạn trên 1,1 × 120 + 4 = 136 km/h; 134 nằm trong khoảng cho phép.",
     },
     {
-        "text": "Đặt 3000 rpm, Raw Monitor ghi đúng 00 00 00 05 DC 00 00 00 đều mỗi 100 ms, nhưng kim chỉ 2500 rpm. Khoanh vùng lỗi:",
+        "text": "Đặt 3000 rpm, Raw Monitor ghi đúng 00 00 00 05 DC 00 00 00 đều mỗi 100 ms, nhưng đồng hồ chỉ 2500 rpm. Khoanh vùng lỗi:",
         "options": {
             "A": "Lỗi app tính sai hàm truyền",
-            "B": "Nghi phía cụm đồng hồ (cơ cấu kim, hiệu chuẩn)",
+            "B": "Nghi phía cụm đồng hồ (phần hiển thị, hiệu chuẩn)",
             "C": "Lỗi VCI không gửi được frame",
             "D": "Sai tốc độ CAN trên app",
         },
         "answer": "B", "lo": "CĐR01",
-        "hint": "Frame đúng giá trị và đúng chu kỳ mà kim vẫn sai → lỗi nằm ở phía IPC.",
+        "hint": "Frame đúng giá trị và đúng chu kỳ mà đồng hồ vẫn sai → lỗi nằm ở phía IPC.",
     },
     {
-        "text": "Nhóm chọn 4500 rpm để kiểm chứng bằng Frame Composer. Ô Data phải nhập gì?",
+        "text": "Nhóm chọn 4500 rpm để kiểm chứng bằng FRAME COMPOSER. Ô Data phải nhập gì?",
         "options": {
             "A": "00 00 00 11 94 00 00 00",
             "B": "00 00 00 CA 08 00 00 00",
@@ -197,7 +197,7 @@ POST_EXTRA = [
         "hint": "4500 × 0,5 = 2250 = 0x08CA → B3 = 08, B4 = CA.",
     },
     {
-        "text": "Nhóm nhập CAN ID = 516 trong Frame Composer (vì 0x204 = 516 thập phân), kim RPM không lên. Nguyên nhân?",
+        "text": "Nhóm nhập CAN ID = 516 trong FRAME COMPOSER (vì 0x204 = 516 thập phân), đồng hồ vòng tua không lên. Nguyên nhân?",
         "options": {
             "A": "Data phải nhập ở dạng thập phân",
             "B": "Interval 100 ms là quá chậm",
@@ -219,7 +219,7 @@ POST_EXTRA = [
         "hint": "DELAY = thời gian tính từ frame trước có cùng CAN ID và cùng chiều, nên đọc ở dòng 0x204 / 0x202 / 0x156 là ra chu kỳ gửi của frame đó.",
     },
     {
-        "text": "Muốn kim chỉ 3000 rpm, nhóm gửi bằng Frame Composer: 00 00 00 DC 05 00 00 00. Lỗi trong frame này là gì?",
+        "text": "Muốn đồng hồ chỉ 3000 rpm, nhóm gửi bằng FRAME COMPOSER: 00 00 00 DC 05 00 00 00. Lỗi trong frame này là gì?",
         "options": {
             "A": "Sai CAN ID, phải dùng 0x202",
             "B": "Quên nhân raw với 0,5",
@@ -227,7 +227,7 @@ POST_EXTRA = [
             "D": "Đảo thứ tự byte cao và byte thấp",
         },
         "answer": "D", "lo": "CĐR02",
-        "hint": "Đúng là B3 = 05 (byte cao), B4 = DC (byte thấp); 0xDC05 = 56325 vượt dải.",
+        "hint": "Đúng là B3 = 05 (byte cao), B4 = DC (byte thấp); 0xDC05 = 56.325 vượt dải.",
     },
     {
         "text": "Gauge đang START. Trong bản ghi Record 10 s, số frame có ID 0x204, 0x202 và 0x156 cộng lại xấp xỉ bao nhiêu?",
@@ -242,7 +242,7 @@ POST_EXTRA = [
         "hint": "25,5 × 100 = 2550 = 0x09F6 → B6 = 09, B7 = F6.",
     },
     {
-        "text": "Đặt tốc độ 40 km/h, kim chỉ 49 km/h. Theo UN ECE R39, kết luận nào đúng?",
+        "text": "Đặt tốc độ 40 km/h, kim chỉ 49 km/h. Theo UN R39, kết luận nào đúng?",
         "options": {
             "A": "Đạt, vì hiển thị lớn hơn tốc độ thật",
             "B": "Không đạt, vì vượt giới hạn trên 48 km/h",
@@ -255,16 +255,16 @@ POST_EXTRA = [
     {
         "text": "Cụm đồng hồ không sáng, Raw Monitor không có frame nào. Theo lưu đồ, nên kiểm tra gì trước?",
         "options": {
-            "A": "Tính lại hàm truyền kim RPM",
-            "B": "Gửi frame 0x204 bằng Frame Composer",
-            "C": "Nguồn bench, chìa khóa ON và kết nối USB / chuỗi đánh thức",
+            "A": "Tính lại hàm truyền đồng hồ vòng tua",
+            "B": "Gửi frame 0x204 bằng FRAME COMPOSER",
+            "C": "Nguồn bench và kết nối USB / chuỗi đánh thức",
             "D": "Thay cơ cấu kim của cụm đồng hồ",
         },
         "answer": "C", "lo": "CĐR01",
-        "hint": "Nút đầu tiên của lưu đồ: cụm đồng hồ có sáng không (nguồn, chìa khóa, chuỗi đánh thức).",
+        "hint": "Nút đầu tiên của lưu đồ: cụm đồng hồ có sáng không (nguồn, chuỗi đánh thức).",
     },
     {
-        "text": "Nhóm muốn kim RPM chỉ đúng 2501 rpm bằng Frame Composer. Kết luận nào đúng?",
+        "text": "Nhóm muốn đồng hồ vòng tua chỉ đúng 2501 rpm bằng FRAME COMPOSER. Kết luận nào đúng?",
         "options": {
             "A": "Được, raw = 0x09C5",
             "B": "Được, chỉ cần đổi B4 thành 0xE3",
