@@ -106,7 +106,7 @@ const mcpTerm = (name) => v(POS.mcp2515[0] - 0.72, 0.52, POS.mcp2515[2] - 0.2 + 
 export const DB9 = [POS.vci[0] - 3.3, 0.42, 0.68]
 
 // Blue Pill 2×20 headers — only the signals used by the firmware are labelled
-export const BP_LEFT = { PA4: 8, PA5: 9, PA6: 10, PA7: 11, PB0: 12, '3V3': 16, GND: 17 }
+export const BP_LEFT = { PA4: 8, PA5: 9, PA6: 10, PA7: 11, PB0: 12, '5V': 16, GND: 17 }
 export const BP_RIGHT = { PA9: 5, PA10: 6, GND: 18 }
 const bpPin = (side, name) => {
   const idx = side === 'L' ? BP_LEFT[name] : BP_RIGHT[name]
@@ -171,8 +171,8 @@ export const WIRES = [
     pts: [JACK_P_IN, v(JACK_P_IN.x + 0.6, 1.4, JACK_P_IN.z + 1.2), v(-3.0, 1.35, 2.0), v(IGN_IN.x - 0.35, 1.05, IGN_IN.z - 0.1), v(IGN_IN.x - 0.1, IGN_IN.y + 0.08, IGN_IN.z)] },
   { id: 'ign_bcm', layer: 'power', color: COLORS.ign, r: 0.035, harness: true, ign: true, from: 'Ignition lock', to: 'BCM (C2280G/2 · C2280B/J1)',
     pts: [v(IGN_IN.x + 0.1, IGN_IN.y - 0.08, IGN_IN.z), v(IGN_IN.x - 0.2, 0.55, IGN_IN.z - 0.15), v(BCM_IGN.x, 0.5, BCM_IGN.z + 0.4), BCM_IGN] },
-  { id: 'v33', layer: 'power', color: COLORS.v33, r: 0.028, from: 'Blue Pill 3V3', to: 'MCP2515 VCC',
-    pts: jumper(bpPin('L', '3V3'), mcpPin('VCC'), 1.05) },
+  { id: 'v33', layer: 'power', color: COLORS.v33, r: 0.028, from: 'Blue Pill 5V', to: 'MCP2515 VCC',
+    pts: jumper(bpPin('L', '5V'), mcpPin('VCC'), 1.05) },
   { id: 'gnd_spi', layer: 'power', color: COLORS.gnd, r: 0.028, from: 'Blue Pill GND', to: 'MCP2515 GND',
     pts: jumper(bpPin('L', 'GND'), mcpPin('GND'), 1.1) },
   { id: 'gnd_uart', layer: 'power', color: COLORS.gnd, r: 0.028, from: 'Blue Pill GND', to: 'CP2102 GND',
@@ -227,7 +227,7 @@ export const PART_ROWS = {
   term1: [['value', '120 Ω'], ['placement', 'Inside the model box (IPC/BCM end of the bus)'], ['termination', 'R1 ∥ R2 = 60 Ω across CAN_H–CAN_L'], ['note', 'Built in — no extra resistor needs to be added']],
   term2: [['value', '120 Ω'], ['placement', 'On the MCP2515 module, inside the VCI (VCI end of the bus)'], ['termination', 'R1 ∥ R2 = 60 Ω across CAN_H–CAN_L'], ['note', 'Built in — no extra resistor needs to be added']],
   vci: [['placement', 'Under the tablet'], ['contents', 'Black enclosure · perfboard: MCP2515 + TJA1050 · STM32F103C8T6 · CP2102 · USB hub'], ['can', 'DB9 port (DLC – DB9 cable) → screw terminal CAN_H / CAN_L'], ['frame', 'AA | TYPE | LEN | PAYLOAD | XOR | 55'], ['types', '0x10 SEND_CAN · 0x20 SET_BAUD · 0x21 SET_FILTER · 0x30 PING · 0x01 CAN_RX']],
-  mcp2515: [['chip', 'MCP2515 CAN controller + TJA1050 transceiver'], ['clock', '8 MHz crystal'], ['spi', 'Mode 0 · ≤ 10 MHz (runs 4.5 MHz)'], ['power', 'VCC ← Blue Pill 3V3'], ['pins', 'CS · SO · SI · SCK → PB0 · PA6 · PA7 · PA5 (INT not wired — polling)'], ['can', 'Terminal CAN_H / CAN_L / GND'], ['termination', 'On-board 120 Ω = R2 (VCI end of the bus)']],
+  mcp2515: [['chip', 'MCP2515 CAN controller + TJA1050 transceiver'], ['clock', '8 MHz crystal'], ['spi', 'Mode 0 · ≤ 10 MHz (runs 4.5 MHz)'], ['power', 'VCC 5 V ← Blue Pill 5V pin'], ['pins', 'CS · SO · SI · SCK → PB0 · PA6 · PA7 · PA5 (INT not wired — polling)'], ['can', 'Terminal CAN_H / CAN_L / GND'], ['termination', 'On-board 120 Ω = R2 (VCI end of the bus)']],
   stm32: [['chip', 'STM32F103C8T6 · Cortex-M3 · 72 MHz'], ['memory', '64 KB Flash / 20 KB RAM'], ['spi', 'SPI1: PA5 SCK · PA6 MISO · PA7 MOSI · PB0 CS'], ['irq', 'MCP2515 INT not wired — polled in main loop'], ['uart', 'USART1: PA9 TX · PA10 RX · 460800 8N1'], ['led', 'PC13 (active-low)'], ['debug', 'SWD PA13 / PA14']],
   cp2102: [['chip', 'Silicon Labs CP2102'], ['usb', 'VID 0x10C4 / PID 0xEA60 · Full Speed 12 Mbps'], ['uart', 'RXD ← PA9 · TXD → PA10 · 3.3 V TTL'], ['speed', '460800 8N1']],
   tablet: [['app', 'BKDiagnostic · Jetpack Compose'], ['placement', 'On a stand above the VCI'], ['usb', 'OTG host · usb-serial-for-android'], ['speed', 'USB CDC/VCP · 460800 8N1'], ['cloud', 'Supabase']],
@@ -235,7 +235,7 @@ export const PART_ROWS = {
 }
 
 export const LAYER_ROWS = {
-  power: [['voltage', '12 V bench → box jacks · 3.3 V logic in the VCI'], ['note', 'Common GND inside the box']],
+  power: [['voltage', '12 V bench → box jacks · 5 V to the MCP2515 module · 3.3 V logic on the STM32'], ['note', 'Common GND inside the box']],
   can: [['standard', 'ISO 11898-2 · CAN 2.0A (11-bit)'], ['speed', '500 kbps (app/firmware default) · fw: 125/250/500/1000'], ['levels', 'Dominant H 3.5 V / L 1.5 V · recessive 2.5 V'], ['termination', 'R1 120 Ω (model box) + R2 120 Ω (MCP2515) → 60 Ω'], ['cable', 'DLC pin 6 / 14 → DLC – DB9 cable → VCI']],
   spi: [['mode', 'SPI Mode 0 (CPOL 0, CPHA 0) · MSB first'], ['speed', '4.5 MHz (72 MHz / 16)'], ['cs', 'PB0 software CS, active LOW']],
   uart: [['port', 'USART1 PA9 / PA10'], ['speed', '460800 bps · 8N1 · 3.3 V TTL'], ['note', 'TX ↔ RX crossed']],

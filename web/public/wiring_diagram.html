@@ -1381,9 +1381,9 @@ svg#dia{
   <text x="5"  y="336" fill="rgba(255,255,255,.16)" font-size="3.5">72MHz</text>
 
   <!-- ── Left connector signal pins ── -->
-  <!-- 3.3V abs=175 → local cy=115 -->
+  <!-- 5V abs=175 → local cy=115 -->
   <circle cx="0" cy="115" r="4.5" fill="#ff5555" filter="url(#sglow)"/>
-  <text x="12" y="119" fill="#ff5555" font-size="5.5">3.3V</text>
+  <text x="12" y="119" fill="#ff5555" font-size="5.5">5V</text>
   <!-- PB0/CS abs=200 → local cy=140 -->
   <circle cx="0" cy="140" r="4.5" fill="#22C55E" filter="url(#sglow)"/>
   <text x="12" y="144" fill="#22C55E" font-size="5.5">PB0 / CS</text>
@@ -1827,7 +1827,7 @@ svg#dia{
 <!-- LEGEND -->
 <div id="leg">
   <h4>SIGNAL LEGEND</h4>
-  <div class="lr"><div class="ll" style="background:#ff5555"></div>Power 12V / 3.3V</div>
+  <div class="lr"><div class="ll" style="background:#ff5555"></div>Power 12V / 5V</div>
   <div class="lr"><div class="ll" style="background:#6b7280"></div>Ground (GND)</div>
   <div class="lr"><div class="ll" style="background:#FFD700"></div>CAN High (CAN_H)</div>
   <div class="lr"><div class="ll" style="background:#FFA500"></div>CAN Low (CAN_L)</div>
@@ -1847,7 +1847,7 @@ var UI={
   btnLearn:  isVi?'📚 Chế Độ Layer' :'📚 Layer Mode',
   btnTbl:    isVi?'📋 Bảng Protocol' :'📋 Protocol Table',
   legTitle:  isVi?'CHÚ THÍCH TÍN HIỆU':'SIGNAL LEGEND',
-  legPwr:    isVi?'Nguồn 12V / 3.3V' :'Power 12V / 3.3V',
+  legPwr:    isVi?'Nguồn 12V / 5V' :'Power 12V / 5V',
   legGnd:    isVi?'Mass (GND)'        :'Ground (GND)',
   legCanH:   'CAN High (CAN_H)',
   legCanL:   'CAN Low (CAN_L)',
@@ -1903,15 +1903,15 @@ var COMP={
   mcp2515:{
     t:'MCP2515 MODULE',
     s:'CAN Controller + TJA1050 Transceiver',
-    d:[['Supply','5 V VCC (or 3.3 V depending on module)'],
+    d:[['Supply','5 V VCC from the Blue Pill 5V pin'],
        ['SPI Speed','4.5 MHz (chip limit 10 MHz)'],
        ['CAN Speed','500 kbps on this bench (firmware: 125 / 250 / 500)'],
        ['Crystal','8 MHz → CNF1 / CNF2 / CNF3 registers'],
        ['INT Pin','Not wired: firmware polls the MCP2515 over SPI'],
        ['TJA1050','5 V differential CAN bus transceiver'],
        ['Termination','120 Ω on the module (jumper J1) = R2, VCI end of the bus; R1 120 Ω is inside the model box']],
-    tip_en:'WARNING: If the module runs at 5 V but the STM32 is 3.3 V, check whether CS / SCK / MOSI need a level shifter. Confirm the crystal frequency matches the CNF1/CNF2/CNF3 values in firmware.',
-    tip_vi:'CẢNH BÁO: Nếu module chạy 5 V nhưng STM32 là 3.3 V, kiểm tra xem CS / SCK / MOSI có cần level-shift không. Xác nhận tần số thạch anh khớp với giá trị CNF1/CNF2/CNF3 trong firmware.'
+    tip_en:'NOTE: The module runs at 5 V and the STM32 GPIO at 3.3 V, with no level shifter on this prototype. A level shifter on the SPI lines is the proper design for a production board. Confirm the crystal frequency matches the CNF1/CNF2/CNF3 values in firmware.',
+    tip_vi:'LƯU Ý: Module chạy 5 V còn GPIO của STM32 là 3,3 V, bản mẫu này chưa có mạch chuyển mức. Bản hoàn chỉnh nên thêm mạch chuyển mức trên các đường SPI. Xác nhận tần số thạch anh khớp với giá trị CNF1/CNF2/CNF3 trong firmware.'
   },
   stm32:{
     t:'STM32F103C8T6 BLUE PILL',
@@ -1981,11 +1981,11 @@ var WIRE={
     tip_vi:'CAN_H và CAN_L nên xoắn nhau ≥ 20 vòng/mét để chống nhiễu EMI từ môi trường ô tô.'
   },
   vcc33:{
-    t:'3.3 V — STM32 to MCP2515',s:'Logic Power Supply',
-    d:[['Source','Onboard LDO from STM32 (500 mA max)'],
-       ['Warning','Verify MCP2515 module supports 3.3 V input!']],
-    tip_en:'Many MCP2515 modules run on 5 V only. Check for a 3.3 V jumper or onboard LDO before connecting to the STM32.',
-    tip_vi:'Nhiều module MCP2515 chỉ dùng 5 V. Kiểm tra jumper 3.3 V hoặc LDO trên module trước khi kết nối với STM32.'
+    t:'5 V — Blue Pill to MCP2515',s:'Module Power Supply',
+    d:[['Source','Blue Pill 5V pin (USB 5 V rail)'],
+       ['Note','MCP2515 and TJA1050 on the module run at 5 V; STM32 GPIO is 3.3 V']],
+    tip_en:'The TJA1050 transceiver needs 5 V, so the module is fed from the 5 V rail, not from 3.3 V. Measure 5 V between VCC and GND on the module header if the MCP2515 does not answer.',
+    tip_vi:'Transceiver TJA1050 cần 5 V nên module lấy nguồn từ đường 5 V, không lấy từ 3,3 V. Nếu MCP2515 không trả lời, đo 5 V giữa VCC và GND trên hàng chân của module.'
   },
   spi_cs:{
     t:'CS (Chip Select) — PB0',s:'SPI Control Signal',
@@ -2005,8 +2005,8 @@ var WIRE={
     t:'MISO — PA6',s:'SPI Data: MCP2515 → STM32',
     d:[['Direction','MCP2515 → STM32'],['Data','CAN frames, register values'],
        ['Idle','HIGH (pulled up inside MCP2515)']],
-    tip_en:'If MISO is stuck HIGH or LOW: MCP2515 is not powered correctly or CS is not being asserted. Check the 3V3/GND jumpers to the module and the CS wire on PB0, then send PING from the app: no reply means the SPI link is still broken.',
-    tip_vi:'Nếu MISO luôn HIGH hoặc LOW: MCP2515 chưa được cấp nguồn đúng hoặc CS không được assert. Kiểm tra dây 3V3/GND tới module và dây CS ở PB0, rồi gửi PING từ app: không có phản hồi là đường SPI vẫn hỏng.'
+    tip_en:'If MISO is stuck HIGH or LOW: MCP2515 is not powered correctly or CS is not being asserted. Check the 5V/GND jumpers to the module and the CS wire on PB0, then send PING from the app: no reply means the SPI link is still broken.',
+    tip_vi:'Nếu MISO luôn HIGH hoặc LOW: MCP2515 chưa được cấp nguồn đúng hoặc CS không được assert. Kiểm tra dây 5V/GND tới module và dây CS ở PB0, rồi gửi PING từ app: không có phản hồi là đường SPI vẫn hỏng.'
   },
   spi_mosi:{
     t:'MOSI — PA7',s:'SPI Data: STM32 → MCP2515',
