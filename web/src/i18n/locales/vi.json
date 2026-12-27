@@ -663,7 +663,7 @@
     },
     "hero": {
       "badge": "Đồ án tốt nghiệp · Bộ môn Kỹ thuật Ô tô, ĐH Bách khoa TP.HCM · 2026",
-      "title": "Thiết bị mô phỏng giao tiếp CAN\ncho điện tử thân xe Ford Ranger 2019",
+      "title": "Thiết kế mô hình giảng dạy\nmạng CAN trên xe Ford Ranger",
       "desc": "Đề tài gồm một hộp giao tiếp CAN, ứng dụng Android trên máy tính bảng và trang web quản lý lớp. Cả ba dùng cùng bench điện tử thân xe Ford Ranger 2019 để sinh viên Kỹ thuật Ô tô thực hành mạng CAN và quy trình chẩn đoán.",
       "btnExplore": "Xem kiến trúc",
       "btnLab": "Xem các bài thí nghiệm",
@@ -944,7 +944,7 @@
       "eyebrow": "Đường dữ liệu hệ thống"
     },
     "footer": {
-      "description": "Thiết bị mô phỏng giao tiếp CAN cho điện tử thân xe Ford Ranger 2019.\nĐồ án tốt nghiệp ngành Kỹ thuật Ô tô.",
+      "description": "Thiết kế mô hình giảng dạy mạng CAN trên xe Ford Ranger.\nĐồ án tốt nghiệp ngành Kỹ thuật Ô tô.",
       "navLabel": "Điều hướng",
       "navLinks": [
         {

@@ -663,7 +663,7 @@
     },
     "hero": {
       "badge": "Graduation project · Dept. of Automotive Engineering, HCMUT · 2026",
-      "title": "CAN Communication Simulator\nfor Ford Ranger 2019 Body Electronics",
+      "title": "Design of a Teaching Model for\nthe CAN Network on the Ford Ranger",
       "desc": "The project consists of a CAN interface box, an Android tablet app and a class-management website. All three work with a Ford Ranger 2019 body-electronics bench, so Automotive Engineering students can practise on the CAN network and diagnostic procedures.",
       "btnExplore": "See the architecture",
       "btnLab": "See the labs",
@@ -944,7 +944,7 @@
       "eyebrow": "System data path"
     },
     "footer": {
-      "description": "CAN communication simulator for Ford Ranger 2019 body electronics.\nAutomotive Engineering graduation project.",
+      "description": "Design of a teaching model for the CAN network on the Ford Ranger.\nAutomotive Engineering graduation project.",
       "navLabel": "Navigation",
       "navLinks": [
         {
