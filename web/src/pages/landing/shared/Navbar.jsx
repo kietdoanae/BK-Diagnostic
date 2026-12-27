@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../../hooks/useAuth'
 import UserBadge from '../../../components/UserBadge'
 import LanguageSwitcher from '../../../components/LanguageSwitcher'
+import { LAB_ENABLED } from '../../../features'
 import logoSvg from '../../../assets/svg/bk-diagnostic-logo.svg'
 
 const SECTION_IDS = ['tong-quan', 'kien-truc', 'mobile', 'web', 'lab', 'team']
@@ -24,7 +25,7 @@ export default function Navbar() {
     { href: '#tong-quan',  label: t('landing.nav.overview') },
     { href: '#kien-truc',  label: t('landing.nav.architecture') },
     { href: '#mobile',     label: t('landing.nav.mobile') },
-    { href: '#web',        label: t('landing.nav.web') },
+    ...(LAB_ENABLED ? [{ href: '#web', label: t('landing.nav.web') }] : []),
     { href: '#lab',        label: t('landing.nav.lab') },
     { href: '#team',       label: t('landing.nav.team') },
   ]

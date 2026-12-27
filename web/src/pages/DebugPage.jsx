@@ -6,11 +6,12 @@ import { PageHero } from '../components/shell/ShellParts'
 import ActivityLogTab from './admin/ActivityLogTab'
 import { ExportsTab } from './AdminPage'
 import SessionsTab from './teach/SessionsTab'
+import { LAB_ENABLED } from '../features'
 
 const SECTIONS = {
   logs: { Icon: ProfileOutlined, label: 'nav.activityLog', Body: ActivityLogTab },
   exports: { Icon: FolderOpenOutlined, label: 'nav.canExports', Body: ExportsTab },
-  sessions: { Icon: PlayCircleOutlined, label: 'nav.benchSessions', Body: SessionsTab },
+  ...(LAB_ENABLED ? { sessions: { Icon: PlayCircleOutlined, label: 'nav.benchSessions', Body: SessionsTab } } : {}),
 }
 
 /** /debug/:section — logs and exported files, kept apart from teaching/admin for troubleshooting. */

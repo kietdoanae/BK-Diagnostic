@@ -2,6 +2,7 @@
  * Dashboard — kept deliberately small.
  *  - instructor / admin: 3 numbers, labs running on the bench now, my classes (cards), new class.
  *  - student: Android app how-to + recent CAN exports.
+ * With LAB switched off (src/features.js) everyone gets the second view.
  * Logs and errors live under Debug & logs in the sidebar, not here.
  */
 import { useEffect, useState } from 'react'
@@ -18,6 +19,7 @@ import { listClasses, listSessions, countClassLabs } from '../../services/labV3A
 import { getLogStatsV2 } from '../../services/api'
 import { ShellCard } from '../../components/shell/ShellParts'
 import { TEACH_PLUS, ADMIN_PLUS, timeAgo, formatNumber } from '../../components/shell/shellUtils'
+import { LAB_ENABLED } from '../../features'
 
 function ListSkeleton({ rows = 3 }) {
   return (
@@ -175,7 +177,8 @@ export default function OverviewPanel({ onOpenProfile }) {
   const { session, profile, role } = useAuth()
   const lang = (i18n.language || 'en').slice(0, 2)
   const isTeach = TEACH_PLUS.includes(role)
-  const exports = useMyExports(isTeach ? null : session?.user?.id)
+  const showTeach = LAB_ENABLED && isTeach
+  const exports = useMyExports(showTeach ? null : session?.user?.id)
 
   const missingProfile = !profile?.full_name || (!isTeach && !profile?.mssv)
 
@@ -186,7 +189,7 @@ export default function OverviewPanel({ onOpenProfile }) {
           action={<Button size="small" type="primary" onClick={onOpenProfile}>{t('overview.completeProfileBtn')}</Button>} />
       )}
 
-      {isTeach ? <TeachHome lang={lang} /> : (
+      {showTeach ? <TeachHome lang={lang} /> : (
         <Row gutter={[16, 16]}>
           <Col xs={24} lg={12}><AppHowTo /></Col>
           <Col xs={24} lg={12}>

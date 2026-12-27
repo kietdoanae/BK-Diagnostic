@@ -16,12 +16,12 @@ import './pipeline/PipelineDiagram.css'
  *   - IPC 0x720 / BCM 0x7A0 (Ford Ranger) .................... app protocol/ford/FordProtocol.kt
  */
 const NODES = [
-  { key: 'vehicle', Icon: VehicleIcon, spec: 'IPC · BCM · 11-bit' },
+  { key: 'vehicle', Icon: VehicleIcon, spec: 'IPC · 11-bit' },
   { key: 'can', Icon: CanControllerIcon, spec: 'MCP2515 + TJA1050' },
   { key: 'mcu', Icon: McuIcon, spec: 'Cortex-M3 · 72 MHz' },
   { key: 'bridge', Icon: BridgeIcon, spec: 'USB ↔ UART' },
   { key: 'app', Icon: TabletIcon, spec: 'Android · Kotlin' },
-  { key: 'cloud', Icon: CloudIcon, spec: 'Supabase · React' },
+  { key: 'cloud', Icon: CloudIcon, spec: 'PostgreSQL' },
 ]
 
 // LINKS[i] joins NODES[i] → NODES[i + 1]

@@ -1,14 +1,14 @@
 // Interactive 3D wiring view (lazy-loaded chunk: three + R3F + drei live here only).
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
-import { Button, Switch, Segmented, Tooltip } from 'antd'
+import { Button, Switch, Tooltip } from 'antd'
 import { CloseOutlined } from '@ant-design/icons'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { BenchContext } from './context'
 import Scene from './Scene'
-import { LAYERS, WIRE_BY_ID, PART_ROWS, LAYER_ROWS, KEY_POSITIONS, CAMERA_PRESETS, COLORS } from './data'
+import { LAYERS, WIRE_BY_ID, PART_ROWS, LAYER_ROWS, CAMERA_PRESETS, COLORS } from './data'
 
 const glass = {
   background: 'rgba(15,23,42,0.72)',
@@ -32,7 +32,7 @@ function Rows({ rows, t }) {
   )
 }
 
-function InfoPanel({ id, keyPos, setKey, onClose }) {
+function InfoPanel({ id, onClose }) {
   const { t } = useTranslation()
   const wire = WIRE_BY_ID[id]
   const layer = wire?.layer
@@ -78,20 +78,13 @@ function InfoPanel({ id, keyPos, setKey, onClose }) {
           <span><span style={{ display: 'inline-block', width: 18, height: 4, borderRadius: 2, background: COLORS.canl, marginRight: 6, verticalAlign: 'middle' }} />CAN_L</span>
         </div>
       )}
-      {wire?.ign && <div style={{ marginTop: 10, fontSize: 12, color: '#fda4af' }}>{t('wiring3d.ignNote')}</div>}
       <Rows rows={wire ? LAYER_ROWS[layer] : PART_ROWS[id]} t={t} />
-      {id === 'ignition' && (
-        <div style={{ marginTop: 14 }}>
-          <div style={{ fontSize: 12, color: '#94a3b8', marginBottom: 6 }}>{t('wiring3d.keyPosition')}</div>
-          <Segmented size="small" block value={keyPos} onChange={setKey} options={KEY_POSITIONS.map((p) => ({ label: p, value: p }))} />
-        </div>
-      )}
     </motion.div>
   )
 }
 
 // Termination legend — the bus has exactly two 120 Ω resistors, both already built in:
-// R1 inside the model box, R2 on the MCP2515 module in the VCI → 60 Ω across CAN_H–CAN_L.
+// R1 inside the instrument cluster, R2 on the MCP2515 module in the VCI → 60 Ω across CAN_H–CAN_L.
 function TermLegend({ onPick }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(true)
@@ -124,16 +117,8 @@ function TermLegend({ onPick }) {
             {/* CAN_H / CAN_L rails */}
             <line x1={58} y1={50} x2={282} y2={50} stroke={COLORS.canh} strokeWidth="3" />
             <line x1={58} y1={86} x2={282} y2={86} stroke={COLORS.canl} strokeWidth="3" />
-            <text x={170} y={45} textAnchor="middle" fill={COLORS.canh} fontSize="9.5" fontWeight="700">CAN_H</text>
-            <text x={170} y={99} textAnchor="middle" fill={COLORS.canl} fontSize="9.5" fontWeight="700">CAN_L</text>
-            {/* IPC / BCM taps */}
-            {[[144, 'IPC'], [198, 'BCM']].map(([x, n]) => (
-              <g key={n}>
-                <line x1={x} y1={50} x2={x} y2={86} stroke="#475569" strokeDasharray="2 2" />
-                <rect x={x - 17} y={60} width={34} height={16} rx={3} fill="#0f172a" stroke="#64748b" />
-                <text x={x} y={71.5} textAnchor="middle" fill="#e2e8f0" fontSize="9.5" fontWeight="600">{n}</text>
-              </g>
-            ))}
+            <text x={170} y={45} textAnchor="middle" fill={COLORS.canh} fontSize="9.5" fontWeight="700">CAN-H</text>
+            <text x={170} y={99} textAnchor="middle" fill={COLORS.canl} fontSize="9.5" fontWeight="700">CAN-L</text>
           </svg>
           <div style={{ fontSize: 12, color: '#e2e8f0', marginTop: 6, lineHeight: 1.5 }}>
             {t('wiring3d.termLegend.total')}
@@ -156,46 +141,18 @@ export default function Wiring3DView() {
   const [flowOn, setFlowOn] = useState(true)
   const [autoRotate, setAutoRotate] = useState(false)
   const [labels, setLabels] = useState(true)
-  const [keyPos, setKeyPos] = useState('RUN')
   const [preset, setPreset] = useState({ id: 'overview', n: 0 })
   const [dpr, setDpr] = useState(1.5)
   const labelLayer = useRef(null)
-  const startTimer = useRef(null)
-  const afterStart = useRef(false)
-
-  // START is momentary: spring back to RUN
-  useEffect(() => {
-    clearTimeout(startTimer.current)
-    if (keyPos === 'START') {
-      afterStart.current = true
-      startTimer.current = setTimeout(() => setKeyPos('RUN'), 1100)
-    }
-    return () => clearTimeout(startTimer.current)
-  }, [keyPos])
-
-  const setKey = useCallback((p) => {
-    if (p !== 'RUN') afterStart.current = false
-    setKeyPos(p)
-  }, [])
-
-  const cycleKey = useCallback(() => {
-    setSelected('ignition')
-    setKeyPos((k) => {
-      if (k === 'RUN' && afterStart.current) { afterStart.current = false; return 'LOCK' }
-      const i = KEY_POSITIONS.indexOf(k)
-      return KEY_POSITIONS[(i + 1) % KEY_POSITIONS.length]
-    })
-  }, [])
 
   useEffect(() => () => { document.body.style.cursor = '' }, [])
 
   const bench = useMemo(() => ({
     selected, hovered, setHovered, hoveredLayer, labelLayer,
     select: (id) => setSelected((cur) => (id && cur === id && !WIRE_BY_ID[id] ? cur : id)),
-    layers, flowOn, autoRotate, labels, keyPos,
-    ignOn: keyPos !== 'LOCK',
+    layers, flowOn, autoRotate, labels,
     focusLayer: selected && WIRE_BY_ID[selected] ? WIRE_BY_ID[selected].layer : null,
-  }), [selected, hovered, hoveredLayer, layers, flowOn, autoRotate, labels, keyPos])
+  }), [selected, hovered, hoveredLayer, layers, flowOn, autoRotate, labels])
 
   const animating = flowOn || autoRotate || selected != null
   const views = Object.keys(CAMERA_PRESETS)
@@ -214,7 +171,7 @@ export default function Wiring3DView() {
         >
           <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.5)} />
           <Suspense fallback={null}>
-            <Scene preset={preset} onCycleKey={cycleKey} />
+            <Scene preset={preset} />
           </Suspense>
         </Canvas>
       </BenchContext.Provider>
@@ -273,9 +230,6 @@ export default function Wiring3DView() {
             </Tooltip>
           )
         })}
-        <span style={{ fontSize: 12, color: '#94a3b8', marginLeft: 8 }}>
-          {t('wiring3d.keyPosition')}: <b style={{ color: keyPos === 'LOCK' ? '#94a3b8' : '#4ade80' }}>{keyPos}</b>
-        </span>
       </div>
 
       {/* termination legend */}
@@ -288,7 +242,7 @@ export default function Wiring3DView() {
 
       <AnimatePresence>
         {selected && (
-          <InfoPanel key={selected} id={selected} keyPos={keyPos} setKey={setKey} onClose={() => setSelected(null)} />
+          <InfoPanel key={selected} id={selected} onClose={() => setSelected(null)} />
         )}
       </AnimatePresence>
     </div>

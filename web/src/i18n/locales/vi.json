@@ -234,7 +234,7 @@
     "profileComplete": "Đầy đủ",
     "profileIncomplete": "Thiếu {{count}} mục",
     "completeProfile": "Hoàn thiện hồ sơ",
-    "completeProfileDesc": "Bổ sung họ tên và MSSV để giảng viên đối chiếu với danh sách lớp.",
+    "completeProfileDesc": "Bổ sung họ tên và MSSV để giảng viên nhận ra tài khoản của bạn.",
     "completeProfileBtn": "Cập nhật ngay",
     "openSessions": "Buổi học đang mở",
     "noOpenSessions": "Hiện không có buổi học nào đang mở",
@@ -253,11 +253,11 @@
     "noExports": "Chưa có file: hãy xuất log CAN từ ứng dụng",
     "app": {
       "title": "Bắt đầu với ứng dụng Android",
-      "desc": "Phần thực hành chạy trên ứng dụng BK Diagnostic (máy tính bảng), kết nối với xe qua bộ chuyển đổi USB-CAN.",
+      "desc": "Ứng dụng BK Diagnostic chạy trên máy tính bảng, nối với bench qua hộp giao tiếp CAN.",
       "step1": "Cài BK Diagnostic trên máy tính bảng của phòng lab (xin file APK từ giảng viên)",
       "step2": "Đăng nhập bằng chính tài khoản này",
-      "step3": "Cắm bộ chuyển đổi USB-CAN và chọn hãng, dòng xe",
-      "step4": "Đọc dữ liệu trực tiếp, chạy kiểm tra chủ động và xuất log CAN; file xuất sẽ hiện ở đây"
+      "step3": "Cắm hộp giao tiếp CAN vào máy tính bảng, mở Automatic Mode hoặc Manual Mode",
+      "step4": "Theo dõi khung trong CAN Monitor và xuất log CAN; file xuất sẽ hiện ở đây"
     }
   },
   "dashboardPage": {
@@ -657,28 +657,28 @@
       "architecture": "Kiến trúc",
       "mobile": "Ứng dụng",
       "web": "Trang web",
-      "lab": "Bài thí nghiệm",
+      "lab": "Buổi thí nghiệm",
       "team": "Tác giả",
       "openMenu": "Mở menu điều hướng"
     },
     "hero": {
       "badge": "Đồ án tốt nghiệp · Bộ môn Kỹ thuật Ô tô, ĐH Bách khoa TP.HCM · 2026",
       "title": "Thiết kế mô hình giảng dạy\nmạng CAN trên xe Ford Ranger",
-      "desc": "Đề tài gồm một hộp giao tiếp CAN, ứng dụng Android trên máy tính bảng và trang web quản lý lớp. Cả ba dùng cùng bench điện tử thân xe Ford Ranger 2019 để sinh viên Kỹ thuật Ô tô thực hành mạng CAN và quy trình chẩn đoán.",
+      "desc": "Mô hình gồm bench cụm đồng hồ Ford Ranger và bộ giả lập BCM: một hộp giao tiếp CAN nối với ứng dụng Android trên máy tính bảng. Sinh viên Kỹ thuật Ô tô dùng mô hình để đo tín hiệu trên hai dây CAN, đọc khung và tự gửi khung điều khiển đồng hồ.",
       "btnExplore": "Xem kiến trúc",
-      "btnLab": "Xem các bài thí nghiệm",
+      "btnLab": "Xem buổi thí nghiệm",
       "imgAlt": "Bench điện tử thân xe Ford Ranger 2019 cạnh máy tính bảng đang mở màn hình Active Test, VCI ở trạng thái Online",
-      "imgCaption": ""
+      "imgCaption": "Ảnh chụp khi bench còn BCM và cụm chìa khóa"
     },
     "context": {
       "title": "Vì sao làm đề tài này",
       "p1": "Máy chẩn đoán thương mại như Autel, Launch hay Bosch ESI có giá cao và không cho xem bên trong. Sinh viên dùng máy chỉ thấy kết quả đã giải mã, không thấy khung CAN thô và không tự giải mã được.",
-      "p2": "Đề tài phát triển tiếp bench cụm đồng hồ Ford Ranger của phòng thí nghiệm, vốn có từ một đồ án trước, thành một trạm thực hành mở: hộp giao tiếp CAN làm từ mô-đun phổ thông, ứng dụng hiện từng khung CAN thô, trang web quản lý lớp và bộ tài liệu cho 4 bài thí nghiệm.",
-      "p3": "Bench gồm cụm đồng hồ, BCM và cụm chìa khóa của Ford Ranger 2019 (PX III). Từ 124.608 khung CAN ghi được, đề tài xác định 75 CAN ID và lập thành cơ sở dữ liệu CAN. Ứng dụng cũng có phần chẩn đoán OBD-II theo SAE J1979, nhưng bench không có ECU động cơ nên phần này chạy với một ECU mô phỏng."
+      "p2": "Đề tài phát triển tiếp bench cụm đồng hồ Ford Ranger từ một đồ án trước thành công cụ dạy mạng CAN: hộp giao tiếp CAN làm từ mô-đun phổ thông, ứng dụng hiện từng khung CAN thô và một buổi thí nghiệm 4 giờ kèm phiếu thí nghiệm.",
+      "p3": "Bench chỉ giữ cụm đồng hồ, vai trò của BCM do ứng dụng đảm nhận. Từ 124.608 khung CAN ghi được khi bench còn đủ BCM và cụm chìa khóa, đề tài xác định 75 CAN ID và lập thành cơ sở dữ liệu CAN. Ứng dụng cũng có phần chẩn đoán OBD-II theo SAE J1979."
     },
     "architecture": {
       "title": "Kiến trúc hệ thống",
-      "sub": "Hộp giao tiếp nối bench với máy tính bảng qua USB. Ứng dụng trên máy tính bảng dùng để thực hành, trang web dùng để quản lý lớp. Sơ đồ dưới đây là đường đi của dữ liệu."
+      "sub": "Hộp giao tiếp nối bench với máy tính bảng qua USB. Sơ đồ dưới đây là đường đi của dữ liệu."
     },
     "hardware": {
       "title": "Hộp giao tiếp CAN (VCI)",
@@ -690,7 +690,7 @@
         "STM32F103 (Blue Pill): vi điều khiển trung gian, đọc MCP2515 qua SPI",
         "Mô-đun MCP2515 + TJA1050: bộ điều khiển và bộ thu phát CAN, thạch anh 8.000 MHz",
         "CP2102: chuyển USB sang UART, cắm vào cổng USB OTG của máy tính bảng",
-        "Bench Ford Ranger: cụm đồng hồ (IPC), BCM và cụm chìa khóa trên một tấm gá"
+        "Bench Ford Ranger: cụm đồng hồ (IPC), nguồn 12 V và giắc chẩn đoán"
       ],
       "specsTitle": "Thông số",
       "specs": {
@@ -703,7 +703,7 @@
         "power": "Nguồn",
         "powerVal": "5 V lấy từ cổng USB OTG của máy tính bảng",
         "termination": "Điện trở đầu cuối",
-        "terminationVal": "2 × 120 Ω (một ở hộp bench, một trên mô-đun MCP2515)"
+        "terminationVal": "2 × 120 Ω (một trong cụm đồng hồ, một trên mô-đun MCP2515)"
       },
       "protocolsTitle": "Giao thức",
       "protocols": [
@@ -718,32 +718,28 @@
       "featuresTitle": "Tính năng",
       "features": [
         {
-          "title": "Active Test",
-          "desc": "Chạm vào đèn báo trên ảnh cụm đồng hồ thì đèn thật trên bench sáng. Kéo thanh trượt để đặt vòng tua và tốc độ, đồng hồ thật trên bench đổi theo."
+          "title": "Automatic Mode",
+          "desc": "Ứng dụng phát các khung thay cho BCM. Chạm vào đèn báo hoặc kéo thanh trượt vòng tua, tốc độ thì đồng hồ thật trên bench đổi theo, khung tương ứng hiện ngay bên cạnh."
         },
         {
-          "title": "CAN Monitor (Raw Monitor)",
+          "title": "Manual Mode",
+          "desc": "Sinh viên tự tính, nhập ID và từng byte rồi gửi một lần hoặc gửi lặp theo chu kỳ."
+        },
+        {
+          "title": "CAN Monitor",
           "desc": "Hiện từng khung CAN với thời điểm, chiều gửi, ID và dữ liệu. Có lọc, tạm dừng và xuất CSV."
         },
         {
-          "title": "Frame Composer",
-          "desc": "Tự nhập ID và dữ liệu rồi gửi lên bus để thử một giả thuyết giải mã."
-        },
-        {
-          "title": "Chẩn đoán OBD-II",
-          "desc": "Đọc thông tin ECU, dữ liệu hiện tại và mã lỗi theo SAE J1979, chạy với ECU mô phỏng."
-        },
-        {
-          "title": "Trạm thực hành LAB",
-          "desc": "Cả nhóm dùng chung một máy tính bảng: chọn tên mình, làm quiz và ghi bằng chứng cho từng bước."
+          "title": "OBD-II Diagnostics",
+          "desc": "Đọc thông tin ECU, dữ liệu hiện tại và mã lỗi theo SAE J1979; có ECU mô phỏng để học khi chưa nối vào xe."
         }
       ],
       "screens": [
         {
-          "title": "Active Test"
+          "title": "Cụm đồng hồ và đèn báo"
         },
         {
-          "title": "GAUGE CONTROL"
+          "title": "Thanh trượt vòng tua, tốc độ"
         },
         {
           "title": "Trạm LAB"
@@ -821,28 +817,28 @@
       ]
     },
     "labCatalog": {
-      "title": "Bốn bài thí nghiệm",
-      "sub": "Soạn cho học phần TR4021 Kỹ thuật Chẩn đoán và Bảo dưỡng Ô tô. Mỗi bài 3–4 giờ, gồm quiz đầu buổi, thực hành, quiz cuối buổi và báo cáo nhóm.",
+      "title": "Một buổi thí nghiệm, bốn phần",
+      "sub": "Soạn cho học phần TR4021 Kỹ thuật Chẩn đoán và Bảo dưỡng Ô tô. Buổi học dài 4 giờ; mỗi nhóm điền phiếu thí nghiệm in sẵn rồi nộp lại cho giảng viên.",
       "items": [
         {
-          "code": "LAB-01",
-          "title": "Thiết bị chẩn đoán và mạng CAN",
-          "desc": "An toàn điện, kết nối VCI, đo tốc độ bus, chu kỳ khung, số ID; phân biệt khung TX/RX trong Raw Monitor."
+          "code": "Phần 1",
+          "title": "Lớp vật lý của bus",
+          "desc": "Tìm chân CAN-H, CAN-L trên giắc chẩn đoán; đo điện trở đầu cuối trước và sau khi nối hộp giao tiếp."
         },
         {
-          "code": "LAB-02",
-          "title": "Đèn báo và tín hiệu thân xe",
-          "desc": "Active Test bật/tắt đèn cảnh báo, giải mã bit cửa, cần số, nút điều hướng; đo chu kỳ nháy xi nhan; khung gộp nhiều tín hiệu."
+          "code": "Phần 2",
+          "title": "Quan sát bus",
+          "desc": "Đo dạng sóng CAN-H, CAN-L bằng dao động ký, tính tốc độ bus, đọc một khung và đo chu kỳ gửi."
         },
         {
-          "code": "LAB-03",
-          "title": "Kiểm tra và hiệu chuẩn đồng hồ",
-          "desc": "Hàm truyền vòng tua, tốc độ, nhiệt độ; lập bảng hiệu chuẩn, tính sai số và đánh giá theo UN ECE R39."
+          "code": "Phần 3",
+          "title": "Chế độ tự động",
+          "desc": "Điều khiển đèn báo và kim đồng hồ, ghi lại khung tương ứng; quan sát đồng hồ khi ngừng nhận khung."
         },
         {
-          "code": "LAB-04",
-          "title": "Quy trình chẩn đoán và chẩn đoán lỗi",
-          "desc": "Quy trình chẩn đoán 5 bước, 3 lỗi mẫu và 2 tình huống bốc thăm do giảng viên tạo; lưu đồ chẩn đoán, so sánh với trạng thái chuẩn."
+          "code": "Phần 4",
+          "title": "Chế độ thủ công",
+          "desc": "Tự tính các byte cho một tốc độ, một vòng tua và đèn ABS, gửi khung rồi đối chiếu trên đồng hồ thật."
         }
       ]
     },
@@ -890,7 +886,7 @@
           "name": "Đoàn Anh Kiệt",
           "mssv": "2211716",
           "role": "Sinh viên thực hiện",
-          "work": "Giải mã CAN · Ứng dụng Android · Trang web · Nội dung bài thí nghiệm"
+          "work": "Giải mã CAN · Ứng dụng Android · Bài thí nghiệm · Trang web"
         }
       ],
       "mssvLabel": "MSSV",
@@ -904,16 +900,16 @@
     },
     "pipeline": {
       "caption": "",
-      "ariaLabel": "Đường dữ liệu hệ thống: CAN bus của bench, MCP2515, STM32, CP2102, ứng dụng Android, máy chủ",
+      "ariaLabel": "Đường dữ liệu hệ thống: CAN bus của bench, MCP2515, STM32, CP2102, ứng dụng Android, máy chủ tài khoản",
       "legendRx": "RX · bus → máy chủ",
       "legendTx": "TX · ứng dụng → bus",
       "board": "Bo mạch giao tiếp BK",
       "frameLabel": "Khung UART:",
       "nodes": {
         "vehicle": {
-          "name": "ECU trên bench",
+          "name": "Cụm đồng hồ trên bench",
           "role": "Ford Ranger 2019",
-          "desc": "IPC và BCM trao đổi khung broadcast trên CAN 500 kbps; địa chỉ chẩn đoán IPC 0x720, BCM 0x7A0."
+          "desc": "Cụm đồng hồ nhận khung trên CAN 500 kbps và phát khung trạng thái của nó; trong cụm đồng hồ có một điện trở đầu cuối 120 Ω."
         },
         "can": {
           "name": "MCP2515",
@@ -933,12 +929,12 @@
         "app": {
           "name": "Ứng dụng máy tính bảng",
           "role": "Android · USB OTG",
-          "desc": "Giải mã khung theo thời gian thực: bảng đồng hồ trực tiếp, đọc DTC (ECU DEMO), giám sát khung thô và gửi khung kiểm tra ngược xuống bus."
+          "desc": "Phát khung thay cho BCM, cho sinh viên tự soạn khung, theo dõi khung thô và đọc OBD-II."
         },
         "cloud": {
-          "name": "Máy chủ & Web",
-          "role": "Supabase · trang web",
-          "desc": "Auth và Postgres lưu lớp học, lượt chạy bài lab và bằng chứng; giảng viên xem kết quả trên trang web qua HTTPS."
+          "name": "Máy chủ tài khoản",
+          "role": "Supabase",
+          "desc": "Lưu tài khoản, tùy chọn của người dùng và file CAN đã xuất."
         }
       },
       "eyebrow": "Đường dữ liệu hệ thống"
@@ -965,7 +961,7 @@
         },
         {
           "href": "#lab",
-          "label": "Bài thí nghiệm"
+          "label": "Buổi thí nghiệm"
         },
         {
           "href": "#team",
@@ -979,7 +975,7 @@
       "facultyName": "Khoa Kỹ thuật Giao thông",
       "deptName": "Bộ môn Kỹ thuật Ô tô",
       "copyright": "© 2026 BK Diagnostic · Đồ án tốt nghiệp · Trường ĐH Bách khoa, ĐHQG-HCM · Khoa Kỹ thuật Giao thông",
-      "linkLabs": "Danh mục bài thí nghiệm",
+      "linkLabs": "Buổi thí nghiệm",
       "linkWorkflow": "Quy trình buổi học"
     },
     "imagePending": "Chờ ảnh"
@@ -1238,7 +1234,7 @@
   "wiring3d": {
     "mode3d": "3D tương tác",
     "mode2d": "Sơ đồ 2D",
-    "subtitle3d": "Hộp mô hình (IPC trên mặt, BCM + ổ khóa bên trong, giắc DLC) → dây DLC–DB9 → VCI (MCP2515 · STM32 · CP2102) → tablet Android → Supabase",
+    "subtitle3d": "Bench (cụm đồng hồ IPC, giắc DLC, nguồn 12 V) → dây DLC–DB9 → VCI (MCP2515 · STM32 · CP2102) → máy tính bảng Android",
     "subtitle2d": "Sơ đồ gốc (OBD-II · MCP2515 · STM32 · CP2102 · Android)",
     "loading": "Đang tải cảnh 3D…",
     "noWebgl": "Chế độ 3D cần WebGL",
@@ -1248,10 +1244,10 @@
     "view": "Góc nhìn",
     "views": {
       "overview": "Tổng quan",
-      "ipc": "Hộp mô hình",
+      "ipc": "Bench",
       "can": "CAN bus",
       "vci": "Hộp VCI",
-      "tablet": "Tablet"
+      "tablet": "Máy tính bảng"
     },
     "signalFlow": "Luồng tín hiệu",
     "autoRotate": "Tự xoay",
@@ -1265,36 +1261,31 @@
       "usb": "USB"
     },
     "layerDesc": {
-      "power": "Nguồn 12 V cắm vào hai giắc 4 mm đỏ/đen trên mặt hộp, bên trong cấp cho IPC, BCM và ổ khóa. VCI lấy 5 V từ cổng USB của máy tính bảng qua CP2102; module MCP2515 chạy 5 V, mạch logic của STM32 chạy 3,3 V.",
-      "can": "Bus CAN 500 kbps (CAN_H vàng, CAN_L cam). Trong hộp, IPC và BCM chung bus với giắc DLC (chân 6/14); dây DLC–DB9 đưa bus sang VCI. Bus chỉ có hai điện trở 120 Ω, đều gắn sẵn: R1 trong hộp mô hình, R2 trên module MCP2515 trong VCI.",
+      "power": "Nguồn 12 V cắm vào hai giắc 4 mm đỏ/đen trên mặt bench và cấp cho cụm đồng hồ. VCI lấy 5 V từ cổng USB của máy tính bảng qua CP2102; mô-đun MCP2515 chạy 5 V, mạch logic của STM32 chạy 3,3 V.",
+      "can": "Bus CAN 500 kbps (CAN-H vàng, CAN-L cam). Cụm đồng hồ nối với giắc DLC ở chân 6 và 14; dây DLC–DB9 đưa bus sang VCI. Bus có hai điện trở 120 Ω, đều có sẵn: R1 trong cụm đồng hồ, R2 trên mô-đun MCP2515 trong VCI.",
       "spi": "SPI1 của STM32 nối với bộ điều khiển CAN MCP2515. Chân INT không nối; firmware hỏi vòng MCP2515 trong vòng lặp chính.",
       "uart": "USART1 giữa STM32 và CP2102. TX và RX nối chéo.",
-      "usb": "Cáp USB từ CP2102 qua đầu OTG vào tablet Android (cổng COM ảo)."
+      "usb": "Cáp USB từ CP2102 qua đầu OTG vào máy tính bảng Android (cổng COM ảo)."
     },
-    "cableNote": "Dây DLC–DB9: đầu OBD-II cắm trên mặt hộp, đầu DB9 cắm vào cạnh trái VCI dưới tablet.",
-    "ignNote": "Ổ khóa → BCM theo sơ đồ in trên mặt hộp (C2280G/2 · C2280B/J1).",
+    "cableNote": "Dây DLC–DB9: đầu OBD-II cắm trên mặt hộp, đầu DB9 cắm vào cạnh trái VCI dưới máy tính bảng.",
     "component": "Linh kiện",
     "close": "Đóng",
-    "keyPosition": "Chìa khóa",
-    "keyHint": "Bấm vào chìa khóa trong cảnh để vặn. RUN đánh thức đồng hồ (đèn nền + quét kim); START tự nhả về RUN.",
     "hint": "Kéo để xoay · cuộn để zoom · kéo chuột phải để di chuyển · bấm vào linh kiện hoặc dây",
     "rows": {
       "output": "Đầu ra",
       "feeds": "Cấp cho",
       "note": "Lưu ý",
-      "positions": "Vị trí",
       "pins": "Chân",
       "bus": "Bus",
       "ids": "CAN ID",
       "formula": "Công thức",
       "timing": "Chu kỳ",
       "power": "Nguồn",
-      "dids": "DID",
       "value": "Giá trị",
       "placement": "Vị trí lắp",
       "contents": "Bên trong",
-      "frame": "Frame UART",
-      "types": "Loại frame",
+      "frame": "Khung UART",
+      "types": "Loại khung",
       "chip": "Chip",
       "clock": "Xung nhịp",
       "spi": "SPI",
@@ -1314,7 +1305,7 @@
       "voltage": "Điện áp",
       "standard": "Chuẩn",
       "levels": "Mức điện áp",
-      "termination": "Kết cuối",
+      "termination": "Điện trở đầu cuối",
       "mode": "Chế độ",
       "cs": "Chip select",
       "port": "Cổng",
@@ -1322,7 +1313,6 @@
       "size": "Kích thước",
       "top": "Mặt trên",
       "inside": "Bên trong",
-      "key": "Chìa khóa",
       "connector": "Giắc",
       "cable": "Dây nối"
     },
@@ -1330,47 +1320,37 @@
       "psu": {
         "short": "Nguồn 12V",
         "name": "Nguồn bàn 12 V",
-        "role": "Cấp nguồn cho hộp mô hình qua hai giắc 4 mm trên mặt hộp."
-      },
-      "ignition": {
-        "short": "Khóa điện",
-        "name": "Cụm khóa điện & chìa khóa Ford Ranger",
-        "role": "Ổ khóa nằm trong hộp, chìa thò ra qua lỗ tròn ở mặt trước để vặn. LOCK / ACC / RUN / START. Bật khóa thì BCM thức dậy."
+        "role": "Cấp nguồn cho cụm đồng hồ qua hai giắc 4 mm trên mặt bench."
       },
       "ipc": {
         "short": "Đồng hồ IPC",
         "name": "Cụm đồng hồ táp-lô Ford Ranger (IPC)",
-        "role": "Đồng hồ táp-lô gắn ngửa trên mặt hộp. Nghe bus CAN: khung từ máy tính bảng làm kim tốc độ quay và đổi số vòng tua trên màn hình."
-      },
-      "bcm": {
-        "short": "BCM",
-        "name": "Hộp điều khiển thân xe Ford Ranger (BCM)",
-        "role": "Module thân xe nằm trong hộp mô hình. Trả lời yêu cầu UDS (Active Test / đọc DID) từ app."
+        "role": "Đồng hồ gắn ngửa trên mặt bench. Cụm đồng hồ nhận khung CAN từ máy tính bảng để đổi vòng tua, tốc độ và đèn báo; bên trong có một điện trở đầu cuối 120 Ω."
       },
       "term1": {
-        "short": "R1 120 Ω (trong hộp)",
-        "name": "Điện trở kết cuối R1 120 Ω (có sẵn trong hộp mô hình)",
-        "role": "Kết cuối đầu bus phía IPC/BCM. Đã lắp sẵn bên trong hộp mô hình, sinh viên không cần gắn thêm điện trở."
+        "short": "R1 120 Ω (trong IPC)",
+        "name": "Điện trở đầu cuối R1 120 Ω (có sẵn trong cụm đồng hồ)",
+        "role": "Điện trở đầu cuối của bus ở phía bench. Đã có sẵn trong cụm đồng hồ, không cần gắn thêm."
       },
       "term2": {
         "short": "R2 120 Ω (trên MCP2515)",
-        "name": "Điện trở kết cuối R2 120 Ω (có sẵn trên module MCP2515)",
-        "role": "Kết cuối đầu bus phía VCI. Điện trở 120 Ω hàn sẵn trên module MCP2515 (bật bằng jumper J1), nằm trong hộp VCI."
+        "name": "Điện trở đầu cuối R2 120 Ω (có sẵn trên mô-đun MCP2515)",
+        "role": "Điện trở đầu cuối của bus ở phía VCI. Điện trở 120 Ω hàn sẵn trên mô-đun MCP2515 (bật bằng jumper J1), nằm trong hộp VCI."
       },
       "vci": {
         "short": "Hộp VCI",
         "name": "BK VCI (bộ giao tiếp xe)",
-        "role": "Hộp chuyển đổi đặt dưới tablet. Nhận bus CAN qua dây DLC–DB9 rồi chuyển sang USB cho tablet."
+        "role": "Hộp chuyển đổi đặt dưới máy tính bảng. Nhận bus CAN qua dây DLC–DB9 rồi chuyển sang USB cho máy tính bảng."
       },
       "mcp2515": {
         "short": "MCP2515",
-        "name": "Module CAN MCP2515 + TJA1050",
-        "role": "Bộ điều khiển và thu phát CAN: chuyển tín hiệu bus thành frame để STM32 đọc qua SPI."
+        "name": "Mô-đun CAN MCP2515 + TJA1050",
+        "role": "Bộ điều khiển và thu phát CAN: chuyển tín hiệu bus thành khung để STM32 đọc qua SPI."
       },
       "stm32": {
         "short": "STM32 Blue Pill",
         "name": "STM32F103C8T6 \"Blue Pill\"",
-        "role": "Firmware gateway: đọc frame CAN qua SPI rồi đóng gói theo giao thức frame UART gửi lên app."
+        "role": "Firmware gateway: đọc khung CAN qua SPI rồi đóng gói theo giao thức khung UART gửi lên app."
       },
       "cp2102": {
         "short": "CP2102",
@@ -1378,33 +1358,33 @@
         "role": "Biến UART của STM32 thành cổng COM ảo qua USB cho Android."
       },
       "tablet": {
-        "short": "Tablet Android",
-        "name": "Tablet Android: app BKDiagnostic",
-        "role": "USB OTG host chạy các bài lab (raw monitor, active test, dashboard) và đồng bộ kết quả lên cloud."
+        "short": "Máy tính bảng Android",
+        "name": "Máy tính bảng Android: app BKDiagnostic",
+        "role": "Phát khung thay cho BCM, theo dõi khung CAN và đọc OBD-II."
       },
       "cloud": {
         "short": "Supabase",
         "name": "Cloud Supabase",
-        "role": "Lưu tài khoản, dữ liệu lab và log hoạt động từ app, được hiển thị trên web này."
+        "role": "Lưu tài khoản, tùy chọn của người dùng và file CAN đã xuất."
       },
       "box": {
-        "short": "Hộp mô hình",
-        "name": "Hộp mô hình (IPC + BCM Ford Ranger)",
-        "role": "Hộp chữ nhật cao khoảng 12 cm. Mặt trên có IPC, sơ đồ dây in sẵn, giắc DLC và giắc nguồn 12 V. Bên trong là BCM, ổ khóa và R1. Chìa khóa thò ra qua lỗ tròn ở mặt trước."
+        "short": "Bench",
+        "name": "Bench cụm đồng hồ Ford Ranger",
+        "role": "Mặt trên có cụm đồng hồ, giắc DLC và hai giắc nguồn 12 V. Vai trò của BCM do ứng dụng trên máy tính bảng đảm nhận."
       },
       "dlc": {
         "short": "DLC (OBD-II)",
         "name": "Giắc DLC (SAE J1962, OBD-II)",
-        "role": "Giắc chẩn đoán 16 chân trên mặt hộp. CAN_H ở chân 6, CAN_L ở chân 14. Dây DLC–DB9 cắm vào đây rồi nối sang VCI."
+        "role": "Giắc chẩn đoán 16 chân trên mặt hộp. CAN-H ở chân 6, CAN-L ở chân 14. Dây DLC–DB9 cắm vào đây rồi nối sang VCI."
       }
     },
     "termLegend": {
-      "title": "Điện trở kết cuối CAN: chỉ có 2 con, đều có sẵn",
-      "boxTitle": "Hộp mô hình",
-      "boxSub": "R1 lắp sẵn bên trong",
+      "title": "Điện trở đầu cuối: chỉ có hai, đều có sẵn",
+      "boxTitle": "Cụm đồng hồ (IPC)",
+      "boxSub": "R1 có sẵn bên trong",
       "vciTitle": "Hộp VCI",
-      "vciSub": "R2 trên module MCP2515",
-      "total": "R1 // R2 = 60 Ω giữa CAN_H và CAN_L. IPC và BCM chỉ rẽ nhánh vào bus, không có điện trở riêng.",
+      "vciSub": "R2 trên mô-đun MCP2515",
+      "total": "R1 // R2 = 60 Ω giữa CAN-H và CAN-L khi đã nối VCI.",
       "note": "Không gắn thêm điện trở 120 Ω nào khác. Bấm vào R1 hoặc R2 để xem vị trí trong cảnh 3D."
     }
   },

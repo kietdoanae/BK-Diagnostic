@@ -119,7 +119,7 @@ svg#dia{
 <body>
 
 <div id="topbar">
-  <div id="brand">&#x2699; Model box &middot; DLC&ndash;DB9 &middot; MCP2515 &middot; STM32 &middot; CP2102 &middot; Android</div>
+  <div id="brand">&#x2699; Bench &middot; DLC&ndash;DB9 &middot; MCP2515 &middot; STM32 &middot; CP2102 &middot; Android</div>
   <button class="btn" id="btnFlow" onclick="toggleFlow()">&#x26A1; Data Flow</button>
   <button class="btn" id="btnLearn" onclick="toggleLearn()">&#x1F4DA; Layer Mode</button>
   <button class="btn" id="btnTbl" onclick="openTbl()">&#x1F4CB; Protocol Table</button>
@@ -297,14 +297,14 @@ svg#dia{
 </g>
 
 <!-- ══════════════════════════════════════
-     COMPONENT 1: MODEL BOX (Ford Ranger IPC + BCM)
+     COMPONENT 1: BENCH (Ford Ranger IPC)
      translate(18,63.4) scale .78 · DLC CAN_H/CAN_L exit at x=130, y=203/217
-     Top panel: IPC, DLC socket, 12 V jacks · inside: BCM, ignition lock, R1
+     Top panel: IPC, DLC socket, 12 V jacks · R1 is inside the IPC
      ══════════════════════════════════════ -->
 <g class="comp" transform="translate(18,63.4) scale(0.78)" onclick="cInfo('box')">
-  <rect x="0" y="0" width="144" height="452" rx="8" fill="#141518" stroke="#4b5563" stroke-width="1.5"/>
-  <text x="72" y="15" text-anchor="middle" fill="rgba(255,255,255,.72)" font-size="8.5" font-weight="bold" letter-spacing="1.2">MODEL BOX</text>
-  <text x="72" y="25" text-anchor="middle" fill="rgba(255,255,255,.32)" font-size="5">≈ 12 cm tall · Ford Ranger IPC + BCM</text>
+  <rect x="0" y="0" width="144" height="266" rx="8" fill="#141518" stroke="#4b5563" stroke-width="1.5"/>
+  <text x="72" y="15" text-anchor="middle" fill="rgba(255,255,255,.72)" font-size="8.5" font-weight="bold" letter-spacing="1.2">BENCH</text>
+  <text x="72" y="25" text-anchor="middle" fill="rgba(255,255,255,.32)" font-size="5">Ford Ranger IPC · R1 120 Ω inside</text>
 
   <!-- top panel -->
   <rect x="6" y="32" width="132" height="226" rx="5" fill="#0b0c0e" stroke="#2f3540" stroke-width=".8"/>
@@ -347,37 +347,6 @@ svg#dia{
   <text x="68" y="232" fill="rgba(255,255,255,.5)" font-size="5.5">12 V jacks</text>
   <text x="68" y="240" fill="rgba(255,255,255,.3)" font-size="5">← bench PSU</text>
 
-  <!-- inside the box -->
-  <rect x="6" y="266" width="132" height="178" rx="5" fill="none" stroke="#4b5563" stroke-width=".9" stroke-dasharray="5,3"/>
-  <text x="12" y="277" fill="rgba(255,255,255,.4)" font-size="5.5" font-weight="bold" letter-spacing=".8">INSIDE</text>
-  <!-- BCM -->
-  <g onclick="event.stopPropagation();cInfo('bcm')" style="cursor:pointer">
-    <rect x="14" y="284" width="80" height="50" rx="4" fill="#1a1c20" stroke="#6b7280" stroke-width="1"/>
-    <text x="54" y="305" text-anchor="middle" fill="#e5e7eb" font-size="8" font-weight="bold">BCM</text>
-    <text x="54" y="316" text-anchor="middle" fill="rgba(255,255,255,.35)" font-size="5">C2280B/J5 pin 9 · 10</text>
-    <text x="54" y="325" text-anchor="middle" fill="rgba(255,255,255,.3)" font-size="5">12 V · C2280A pin 18</text>
-  </g>
-  <path d="M 94,300 L 114,300 L 114,258" fill="none" stroke="#FFD700" stroke-width="1.1" opacity=".75"/>
-  <path d="M 94,310 L 120,310 L 120,258" fill="none" stroke="#FFA500" stroke-width="1.1" opacity=".75"/>
-  <!-- R1 -->
-  <g onclick="event.stopPropagation();cInfo('r1')" style="cursor:pointer">
-    <rect x="100" y="345" width="34" height="34" rx="3" fill="#15803d" stroke="#166534" stroke-width=".8"/>
-    <path d="M 106,362 l 4,-4 l 4,8 l 4,-8 l 4,8 l 4,-4" fill="none" stroke="#fde68a" stroke-width="1.2"/>
-    <text x="117" y="374" text-anchor="middle" fill="#fff" font-size="5.5" font-weight="bold">R1 120 Ω</text>
-  </g>
-  <path d="M 114,345 L 114,310" fill="none" stroke="#FFD700" stroke-width="1" opacity=".6"/>
-  <path d="M 128,345 L 128,316 L 120,316" fill="none" stroke="#FFA500" stroke-width="1" opacity=".6"/>
-  <!-- ignition lock + key (front face hole) -->
-  <g onclick="event.stopPropagation();cInfo('ignition')" style="cursor:pointer">
-    <circle cx="44" cy="384" r="22" fill="#0b0c0e" stroke="#9ca3af" stroke-width="1.4"/>
-    <circle cx="44" cy="384" r="12" fill="#6b7280" stroke="#d1d5db" stroke-width="1"/>
-    <rect x="41" y="364" width="6" height="40" rx="2" fill="#16181c" stroke="#4b5563" stroke-width=".8" transform="rotate(-35 44 384)"/>
-    <text x="44" y="418" text-anchor="middle" fill="rgba(255,255,255,.55)" font-size="6" font-weight="bold">Ignition key</text>
-    <text x="44" y="427" text-anchor="middle" fill="rgba(255,255,255,.3)" font-size="5">through front-face hole</text>
-  </g>
-  <path d="M 66,384 L 80,384 L 80,334" fill="none" stroke="#f472b6" stroke-width="1.1" stroke-dasharray="3,2"/>
-  <text x="84" y="398" fill="rgba(255,255,255,.3)" font-size="5">IGN → BCM</text>
-  <text x="84" y="406" fill="rgba(255,255,255,.22)" font-size="4.5">C2280G/2 · B/J1</text>
 </g>
 
 <!-- ══════════════════════════════════════
@@ -1793,11 +1762,11 @@ svg#dia{
     <span style="color:#5bc8f5;font-size:11px;font-weight:bold;letter-spacing:2px">PROTOCOL SPECS</span>
     <button onclick="closeTbl()" style="background:#1e2d3d;border:none;color:#8b949e;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:12px">&#x2715;</button>
   </div>
-  <div class="tsec" style="color:#FFD700">CAN BUS (model box DLC → DB9 → MCP2515)</div>
+  <div class="tsec" style="color:#FFD700">CAN BUS (bench DLC → DB9 → MCP2515)</div>
   <div class="sr"><span class="sl">Standard</span><span class="sv">ISO 11898-2 High-Speed CAN</span></div>
   <div class="sr"><span class="sl">Baud Rate</span><span class="sv">500 kbps</span></div>
   <div class="sr"><span class="sl">Voltage dominant</span><span class="sv">CAN_H 3.5V / CAN_L 1.5V</span></div>
-  <div class="sr"><span class="sl">Termination</span><span class="sv">2 × 120 Ω built in: R1 in model box + R2 on MCP2515 module → 60 Ω</span></div>
+  <div class="sr"><span class="sl">Termination</span><span class="sv">2 × 120 Ω built in: R1 inside the IPC + R2 on MCP2515 module → 60 Ω</span></div>
   <div class="sr"><span class="sl">DLC Pin 6</span><span class="sv">CAN_H → DLC–DB9 cable → VCI</span></div>
   <div class="sr"><span class="sl">DLC Pin 14</span><span class="sv">CAN_L → DLC–DB9 cable → VCI</span></div>
   <div class="tsec" style="color:#22C55E">SPI BUS (STM32 to MCP2515)</div>
@@ -1860,20 +1829,18 @@ var UI={
 /* ── Component data ──────────────────────────────────── */
 var COMP={
   box:{
-    t:isVi?'HỘP MÔ HÌNH':'MODEL BOX',
-    s:isVi?'IPC + BCM Ford Ranger trong hộp chữ nhật cao ~12 cm':'Ford Ranger IPC + BCM in a ~12 cm tall box',
-    d:isVi?[['Mặt trên','IPC (gắn ngửa) · giắc DLC · giắc nguồn 12 V · sơ đồ dây in sẵn'],
-       ['Bên trong','BCM · ổ khóa · R1 120 Ω'],
-       ['Chìa khóa','Thò ra qua lỗ tròn ở mặt trước để vặn'],
+    t:'BENCH',
+    s:isVi?'Bench cụm đồng hồ Ford Ranger':'Ford Ranger cluster bench',
+    d:isVi?[['Mặt trên','IPC (gắn ngửa) · giắc DLC · giắc nguồn 12 V'],
+       ['Điện trở đầu cuối','R1 120 Ω có sẵn trong cụm đồng hồ'],
        ['Nguồn','12 V từ bộ nguồn bàn qua giắc 4 mm đỏ/đen'],
        ['Ra ngoài','Giắc DLC chân 6/14 → dây DLC–DB9 → VCI dưới tablet']]
-      :[['Top face','IPC (face-up) · DLC socket · 12 V jacks · printed wiring'],
-       ['Inside','BCM · ignition lock · R1 120 Ω'],
-       ['Key','Comes out through a round hole in the front face'],
+      :[['Top face','IPC (face-up) · DLC socket · 12 V jacks'],
+       ['Termination','R1 120 Ω inside the cluster'],
        ['Power','12 V bench supply into the red/black 4 mm jacks'],
        ['Out','DLC pins 6/14 → DLC–DB9 cable → VCI under the tablet']],
-    tip_en:'TIP: Check the 12 V reading on the bench supply display first, then turn the key to RUN: the IPC lights up when the box is powered correctly.',
-    tip_vi:'MẸO: Xem số 12 V trên màn hình bộ nguồn trước, rồi vặn chìa sang RUN: IPC sáng là hộp đã có nguồn đúng.'
+    tip_en:'TIP: Check the 12 V reading on the bench supply display before connecting the DLC–DB9 cable.',
+    tip_vi:'MẸO: Xem số 12 V trên màn hình bộ nguồn trước khi nối dây DLC–DB9.'
   },
   ipc:{
     t:'IPC — FORD RANGER',s:isVi?'Đồng hồ táp-lô gắn ngửa trên mặt hộp':'Instrument cluster, face-up on the box top',
@@ -1885,19 +1852,9 @@ var COMP={
     d:[['Pin 6','CAN_H'],['Pin 14','CAN_L'],[isVi?'Dây nối':'Cable',isVi?'Dây DLC–DB9 sang cổng DB9 của VCI':'DLC–DB9 cable to the VCI DB9 port']],
     tip_en:'',tip_vi:''
   },
-  bcm:{
-    t:'BCM — FORD RANGER',s:isVi?'Module thân xe nằm trong hộp':'Body Control Module inside the box',
-    d:[['CAN','C2280B/J5 pin 9 · 10'],['UDS','0x7A0 / 0x7A8'],['DIDs','0xD000 – 0xDFFF'],['12 V','C2280A pin 18 (≥ 11 V)']],
-    tip_en:'',tip_vi:''
-  },
-  ignition:{
-    t:isVi?'Ổ KHÓA + CHÌA':'IGNITION LOCK + KEY',s:isVi?'Trong hộp, chìa thò ra qua lỗ tròn mặt trước':'Inside the box, key through the round front-face hole',
-    d:[[isVi?'Vị trí':'Positions','LOCK · ACC · RUN · START'],[isVi?'Nối':'Wiring',isVi?'Bật khóa → BCM (C2280G/2 · C2280B/J1, theo sơ đồ in trên mặt hộp)':'Switched ignition → BCM (C2280G/2 · C2280B/J1, per panel print)']],
-    tip_en:'',tip_vi:''
-  },
   r1:{
-    t:'R1 120 Ω',s:isVi?'Điện trở kết cuối gắn sẵn trong hộp':'Termination built into the box',
-    d:[[isVi?'Vị trí':'Placement',isVi?'Đầu IPC/BCM của bus':'IPC/BCM end of the bus'],[isVi?'Kết cuối':'Termination','R1 ∥ R2 = 60 Ω']],
+    t:'R1 120 Ω',s:isVi?'Điện trở đầu cuối có sẵn trong cụm đồng hồ':'Terminator built into the cluster',
+    d:[[isVi?'Vị trí':'Placement',isVi?'Đầu bus phía bench':'Bench end of the bus'],[isVi?'Kết cuối':'Termination','R1 ∥ R2 = 60 Ω']],
     tip_en:'',tip_vi:''
   },
   mcp2515:{
@@ -1909,7 +1866,7 @@ var COMP={
        ['Crystal','8 MHz → CNF1 / CNF2 / CNF3 registers'],
        ['INT Pin','Not wired: firmware polls the MCP2515 over SPI'],
        ['TJA1050','5 V differential CAN bus transceiver'],
-       ['Termination','120 Ω on the module (jumper J1) = R2, VCI end of the bus; R1 120 Ω is inside the model box']],
+       ['Termination','120 Ω on the module (jumper J1) = R2, VCI end of the bus; R1 120 Ω is inside the IPC']],
     tip_en:'NOTE: The module runs at 5 V and the STM32 GPIO at 3.3 V, with no level shifter on this prototype. A level shifter on the SPI lines is the proper design for a production board. Confirm the crystal frequency matches the CNF1/CNF2/CNF3 values in firmware.',
     tip_vi:'LƯU Ý: Module chạy 5 V còn GPIO của STM32 là 3,3 V, bản mẫu này chưa có mạch chuyển mức. Bản hoàn chỉnh nên thêm mạch chuyển mức trên các đường SPI. Xác nhận tần số thạch anh khớp với giá trị CNF1/CNF2/CNF3 trong firmware.'
   },
@@ -1959,7 +1916,7 @@ var COMP={
 /* ── Wire data ───────────────────────────────────────── */
 var WIRE={
   cable:{
-    t:isVi?'DÂY DLC–DB9':'DLC–DB9 CABLE',s:isVi?'Nối hộp mô hình với VCI':'Links the model box to the VCI',
+    t:isVi?'DÂY DLC–DB9':'DLC–DB9 CABLE',s:isVi?'Nối bench với VCI':'Links the bench to the VCI',
     d:[[isVi?'Đầu 1':'End 1',isVi?'Phích OBD-II cắm vào giắc DLC trên mặt hộp':'OBD-II plug into the DLC socket on the box top'],
        [isVi?'Đầu 2':'End 2',isVi?'Phích DB9 cắm vào cạnh trái VCI dưới tablet':'DB9 plug into the left side of the VCI under the tablet'],
        [isVi?'Tín hiệu':'Signals','CAN_H (DLC 6) · CAN_L (DLC 14)']],

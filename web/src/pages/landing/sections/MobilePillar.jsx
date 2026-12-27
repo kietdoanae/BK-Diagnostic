@@ -1,10 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import SectionHeader from '../shared/SectionHeader'
+import { LAB_ENABLED } from '../../../features'
 import PlaceholderImage from '../shared/PlaceholderImage'
 
 // Ảnh chụp màn hình thật của app trên máy tính bảng, xem public/landing/app/
-const SCREEN_IMGS = ['app/active-test.webp', 'app/gauge-control.webp', 'app/lab-station.webp', 'app/prelab-quiz.webp']
+const SCREEN_IMGS = [
+  'app/active-test.webp', 'app/gauge-control.webp',
+  ...(LAB_ENABLED ? ['app/lab-station.webp', 'app/prelab-quiz.webp'] : []),
+]
 
 export default function MobilePillar() {
   const { t } = useTranslation()
@@ -62,7 +66,7 @@ export default function MobilePillar() {
           </div>
         </div>
 
-        <div style={{ maxWidth: 820 }}>
+        {LAB_ENABLED && <div style={{ maxWidth: 820 }}>
           <h3 style={{ margin: '0 0 8px', fontSize: 18, color: 'var(--ink-900)' }}>{t('landing.mobile.labTitle')}</h3>
           <p style={{ fontSize: 15, color: 'var(--ink-700)', lineHeight: 1.7, margin: '0 0 12px' }}>
             {t('landing.mobile.labDesc')}
@@ -72,7 +76,7 @@ export default function MobilePillar() {
               <li key={i}><strong style={{ color: 'var(--ink-900)', fontWeight: 600 }}>{s.label}</strong>: {s.sub}</li>
             ))}
           </ol>
-        </div>
+        </div>}
       </div>
 
       <style>{`

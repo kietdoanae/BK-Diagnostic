@@ -7,11 +7,11 @@ import { useBench, interactHandlers } from './context'
 import { Pcb, Chip, PinHeader, Resistor, Connector, LabelPlane } from './primitives'
 import { MAT } from './materials'
 import {
-  makeClusterFace, makeKeyRing, makeKeyBadge, makeTabletScreen, makePsuDisplay, makePerfboard,
+  makeClusterFace, makeTabletScreen, makePsuDisplay, makePerfboard,
   IPC_FACE, IPC_GAUGES, gaugeAngle,
 } from './textures'
 import {
-  POS, KEY_ANGLES, TABLET_TILT, TABLET_SCREEN_Y, MCP_HEADER, MCP_TERMINAL,
+  POS, TABLET_TILT, TABLET_SCREEN_Y, MCP_HEADER, MCP_TERMINAL,
   BP_LEFT, BP_RIGHT, CP_HEADER, GTB_X, BOX, DB9, TABLET_PORT_LOCAL,
 } from './data'
 
@@ -21,12 +21,9 @@ function useTexture(factory) {
   return tex
 }
 
-function Selectable({ id, children, onClickOverride, ...props }) {
+function Selectable({ id, children, ...props }) {
   const bench = useBench()
   const h = interactHandlers(bench, id)
-  if (onClickOverride) {
-    h.onClick = (e) => { e.stopPropagation(); onClickOverride() }
-  }
   return <group {...h} {...props}>{children}</group>
 }
 
@@ -90,97 +87,6 @@ export function PowerSupply() {
   )
 }
 
-// ── Ford Ranger ignition lock cylinder + key ───────────────────────────────
-function keyHeadGeometry() {
-  const s = new THREE.Shape()
-  s.moveTo(0, -0.07)
-  s.lineTo(0.1, -0.17)
-  s.quadraticCurveTo(0.6, -0.27, 0.6, 0)
-  s.quadraticCurveTo(0.6, 0.27, 0.1, 0.17)
-  s.lineTo(0, 0.07)
-  s.closePath()
-  const g = new THREE.ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 3, curveSegments: 16 })
-  g.translate(0, 0, -0.05)
-  return g
-}
-
-export function Ignition({ onCycle }) {
-  const bench = useBench()
-  const ring = useTexture(makeKeyRing)
-  const badge = useTexture(makeKeyBadge)
-  const head = useMemo(() => keyHeadGeometry(), [])
-  useEffect(() => () => head.dispose(), [head])
-  const keyRef = useRef()
-  const target = KEY_ANGLES[bench.keyPos]
-  useFrame(({ invalidate }, dt) => {
-    const k = keyRef.current
-    if (!k) return
-    const d = target - k.rotation.z
-    if (Math.abs(d) > 0.002) {
-      k.rotation.z += d * Math.min(1, dt * 10)
-      invalidate()
-    }
-  })
-  // Lock assembly sits INSIDE the model box; only the bezel + key show through
-  // the round hole in the front face (owner's description, 2026-12-15).
-  return (
-    <Selectable id="ignition" onClickOverride={onCycle} position={POS.ignition}>
-      {/* lock body + switch inside the box */}
-      <mesh position={[0, 0, -0.55]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-        <cylinderGeometry args={[0.22, 0.22, 1.0, 28]} />
-        <meshStandardMaterial color="#3f444c" metalness={0.7} roughness={0.35} />
-      </mesh>
-      <Connector color="#111827" size={[0.38, 0.22, 0.26]} position={[0, -0.05, -1.12]} />
-      {/* round hole rim in the front wall */}
-      <mesh position={[0, 0, 0.012]}>
-        <ringGeometry args={[0.3, 0.37, 48]} />
-        <meshStandardMaterial color="#0b0c0e" roughness={0.6} side={THREE.DoubleSide} />
-      </mesh>
-      {/* bezel + position ring */}
-      <group position={[0, 0, 0.02]}>
-        <mesh position={[0, 0, -0.005]}>
-          <circleGeometry args={[0.3, 48]} />
-          <meshStandardMaterial map={ring} roughness={0.5} />
-        </mesh>
-        <mesh>
-          <torusGeometry args={[0.16, 0.035, 16, 48]} />
-          <meshStandardMaterial {...MAT.chrome} />
-        </mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.005]}>
-          <cylinderGeometry args={[0.14, 0.14, 0.04, 32]} />
-          <meshStandardMaterial color="#9ca3af" metalness={0.9} roughness={0.25} />
-        </mesh>
-        {/* key (rotates about the lock axis) */}
-        <group ref={keyRef}>
-          <mesh position={[0, 0, 0.05]}>
-            <boxGeometry args={[0.03, 0.12, 0.06]} />
-            <meshStandardMaterial {...MAT.chrome} />
-          </mesh>
-          <mesh position={[0, 0, 0.12]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.06, 0.07, 0.1, 20]} />
-            <meshStandardMaterial color="#16181c" roughness={0.6} />
-          </mesh>
-          <mesh geometry={head} position={[0, 0, 0.15]} rotation={[0, -Math.PI / 2, 0]} castShadow>
-            <meshStandardMaterial color="#16181c" roughness={0.55} />
-          </mesh>
-          {[1, -1].map((s) => (
-            <mesh key={s} position={[s * 0.079, 0, 0.5]} rotation={[0, s * Math.PI / 2, 0]}>
-              <planeGeometry args={[0.24, 0.24]} />
-              <meshStandardMaterial map={badge} roughness={0.4} />
-            </mesh>
-          ))}
-          {[0.3, 0.4].map((z) => (
-            <mesh key={z} position={[0.08, 0.1, z]} rotation={[0, 0, Math.PI / 2]}>
-              <cylinderGeometry args={[0.035, 0.035, 0.02, 16]} />
-              <meshStandardMaterial color="#2a2d33" roughness={0.7} />
-            </mesh>
-          ))}
-        </group>
-      </group>
-    </Selectable>
-  )
-}
-
 // ── Ford Ranger instrument cluster (IPC) ───────────────────────────────────
 export function Cluster() {
   const bench = useBench()
@@ -188,24 +94,18 @@ export function Cluster() {
   const faceMat = useRef()
   const tach = useRef()
   const speed = useRef()
-  const state = useRef({ light: 0.03, tach: 0, speed: 0, sweepT: -1, lastKey: 'LOCK' })
+  const state = useRef({ light: 0.03, tach: 0, speed: 0, sweepT: 0 }) // needles sweep once when the scene opens
 
   useFrame(({ clock, invalidate }, dt) => {
     const s = state.current
-    const key = bench.keyPos
-    const on = key === 'RUN' || key === 'START'
-    if (on && !(s.lastKey === 'RUN' || s.lastKey === 'START')) s.sweepT = 0 // needle sweep on wake-up
-    s.lastKey = key
-    const lightTarget = on ? 1.15 : key === 'ACC' ? 0.3 : 0.03
+    const lightTarget = 1.15
     let tachT = 0, speedT = 0
     if (s.sweepT >= 0) {
       s.sweepT += dt
       const p = Math.min(1, s.sweepT / 1.8)
       tachT = speedT = Math.sin(p * Math.PI)
       if (p >= 1) s.sweepT = -1
-    } else if (key === 'START') {
-      tachT = (250 + Math.sin(clock.elapsedTime * 40) * 40) / 7000
-    } else if (key === 'RUN' && bench.flowOn) {
+    } else if (bench.flowOn) {
       tachT = (3000 + Math.sin(clock.elapsedTime * 0.9) * 500) / 7000
       speedT = (60 + Math.sin(clock.elapsedTime * 0.5) * 10) / 220
     }
@@ -264,39 +164,9 @@ export function Cluster() {
   )
 }
 
-// ── Ford BCM (black module with coloured plugs) ────────────────────────────
-export function Bcm() {
-  return (
-    <Selectable id="bcm" position={POS.bcm}>
-      <RoundedBox args={[2.8, 0.62, 2.0]} radius={0.06} smoothness={3} position={[0, 0.4, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color="#1a1c20" roughness={0.65} />
-      </RoundedBox>
-      {Array.from({ length: 7 }, (_, i) => (
-        <mesh key={i} position={[-1.0 + i * 0.22, 0.74, -0.45]} castShadow>
-          <boxGeometry args={[0.06, 0.06, 0.9]} />
-          <meshStandardMaterial color="#202328" roughness={0.6} />
-        </mesh>
-      ))}
-      <LabelPlane lines={['BCM', 'Body Control Module']} size={[1.0, 0.5]} opts={{ w: 512, h: 256, bg: '#e5e7eb', fg: '#111827', size: 110 }} position={[0.75, 0.712, 0.35]} rotation={[-Math.PI / 2, 0, 0]} />
-      {[[-1.55, 0], [1.55, 0]].map(([x, z]) => (
-        <mesh key={x} position={[x, 0.12, z]} castShadow>
-          <boxGeometry args={[0.35, 0.06, 0.5]} />
-          <meshStandardMaterial color="#1f2124" roughness={0.6} />
-        </mesh>
-      ))}
-      <Connector color="#9ca3af" size={[0.5, 0.3, 0.24]} position={[-0.75, 0.36, 1.08]} />
-      <Connector color="#111827" size={[0.55, 0.3, 0.24]} position={[-0.05, 0.36, 1.08]} wires={['#16a34a', '#facc15', '#2563eb', '#f97316', '#e5e7eb']} />
-      <Connector color="#2563eb" size={[0.45, 0.3, 0.24]} position={[0.7, 0.36, 1.08]} />
-      <Connector color="#e5e7eb" size={[0.3, 0.26, 0.24]} position={[1.2, 0.36, 1.08]} wires={['#a855f7', '#0ea5e9']} />
-    </Selectable>
-  )
-}
-
-// ── R1 120 Ω: built into the model box (IPC/BCM end of the bus) ───────────
-//  Drawn as the resistor on a terminal block inside a translucent box shell, so it
-//  reads as "already inside the box" rather than a part the student adds.
+// ── R1 120 Ω: inside the instrument cluster (bench end of the bus) ─────────
+//  Drawn hanging under the cluster so it reads as part of it, not a part the student adds.
 export function Terminator({ id, position }) {
-  // R1 sits inside the model box (the box itself is the shell)
   return (
     <Selectable id={id} position={position}>
       <RoundedBox args={[0.35, 0.22, 0.5]} radius={0.03} position={[0, 0.11, 0]} castShadow>
@@ -320,7 +190,7 @@ function setupPhotoTexture(tex) {
 
 // ── Model box (owner's photo): top panel = photo texture, smoked walls show the inside ──
 export function ModelBox() {
-  const top = useImageTexture('/wiring3d/box_top.jpg', setupPhotoTexture)
+  const top = useImageTexture('/wiring3d/box_top_ipc.jpg', setupPhotoTexture)
   const { W, D, H } = BOX
   const black = { color: '#141518', roughness: 0.6, metalness: 0.1 }
   const smoke = { color: '#1e2530', transparent: true, opacity: 0.32, roughness: 0.15, metalness: 0.1, depthWrite: false }
@@ -342,7 +212,7 @@ export function ModelBox() {
           <boxGeometry args={[W, 0.06, D]} />
           <meshStandardMaterial {...black} />
         </mesh>
-        {/* side walls — drawn see-through so the BCM and the lock inside stay visible */}
+        {/* side walls — drawn see-through so the wiring inside stays visible */}
         {[[0, -D / 2, W, 0.05], [0, D / 2, W, 0.05], [-W / 2, 0, 0.05, D], [W / 2, 0, 0.05, D]].map(([x, z, w, d], i) => (
           <mesh key={i} position={[x, H / 2, z]}>
             <boxGeometry args={[w, H - 0.12, d]} />

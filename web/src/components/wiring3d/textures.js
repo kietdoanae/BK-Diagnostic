@@ -1,6 +1,5 @@
 // Procedural CanvasTextures (no external images / fonts → no network requests).
 import * as THREE from 'three'
-import { KEY_ANGLES, KEY_POSITIONS } from './data'
 
 const FONT = '"Segoe UI", "Helvetica Neue", Arial, sans-serif'
 
@@ -141,53 +140,6 @@ export function makeClusterFace() {
   })
 }
 
-// ── Ignition lock bezel ring with LOCK / ACC / RUN / START ─────────────────
-export function makeKeyRing() {
-  return canvasTexture(512, 512, (ctx, W) => {
-    const c = W / 2
-    const g = ctx.createRadialGradient(c, c, 60, c, c, 250)
-    g.addColorStop(0, '#2b2f36')
-    g.addColorStop(1, '#0d0f12')
-    ctx.fillStyle = g
-    ctx.beginPath(); ctx.arc(c, c, 250, 0, Math.PI * 2); ctx.fill()
-    ctx.fillStyle = '#f8fafc'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    KEY_POSITIONS.forEach((p) => {
-      // key angle is about +z (CCW positive); texture faces +z so screen angle matches
-      const a = Math.PI / 2 + KEY_ANGLES[p]
-      const r = 190
-      ctx.save()
-      ctx.translate(c + r * Math.cos(a), c - r * Math.sin(a))
-      ctx.rotate(-(a - Math.PI / 2))
-      ctx.font = `700 ${p === 'START' ? 38 : 42}px ${FONT}`
-      ctx.fillStyle = p === 'START' ? '#fca5a5' : '#f8fafc'
-      ctx.fillText(p, 0, 0)
-      ctx.restore()
-      ctx.fillStyle = '#e2e8f0'
-      ctx.beginPath(); ctx.arc(c + 140 * Math.cos(a), c - 140 * Math.sin(a), 7, 0, Math.PI * 2); ctx.fill()
-    })
-  })
-}
-
-// ── Ford-style key head badge (blue oval) ──────────────────────────────────
-export function makeKeyBadge() {
-  return canvasTexture(256, 256, (ctx, W, H) => {
-    ctx.fillStyle = '#111316'
-    ctx.fillRect(0, 0, W, H)
-    const g = ctx.createLinearGradient(0, 70, 0, 186)
-    g.addColorStop(0, '#2b5fb4')
-    g.addColorStop(1, '#0b2a6b')
-    ctx.fillStyle = g
-    ctx.beginPath(); ctx.ellipse(W / 2, H / 2, 104, 52, 0, 0, Math.PI * 2); ctx.fill()
-    ctx.strokeStyle = '#dbe4f5'; ctx.lineWidth = 6; ctx.stroke()
-    ctx.fillStyle = '#ffffff'
-    ctx.font = `italic 700 58px Georgia, "Times New Roman", serif`
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-    ctx.fillText('Ford', W / 2, H / 2 + 4)
-  })
-}
-
 // ── Android tablet screen (BKDiagnostic app) ───────────────────────────────
 export function makeTabletScreen() {
   return canvasTexture(1024, 660, (ctx, W, H) => {
@@ -214,8 +166,8 @@ export function makeTabletScreen() {
     // raw monitor list
     card(492, 100, 504, 300)
     ctx.textAlign = 'left'; ctx.fillStyle = '#cbd5e1'; ctx.font = `600 26px ${FONT}`
-    ctx.fillText('Raw Monitor · CAN 500k', 516, 134)
-    const rows = [['0x204', '00 00 00 05 DC 00 00 00'], ['0x7A0', '03 22 D0 xx 00 00 00 00'], ['0x7A8', '05 62 D0 xx .. .. 00 00'], ['0x202', '00 00 00 00 F0 00 1F 40']]
+    ctx.fillText('CAN Monitor · 500 kbps', 516, 134)
+    const rows = [['0x204', '00 00 00 05 DC 00 00 00'], ['0x202', '00 00 00 00 F0 00 1F 40']]
     ctx.font = `500 24px Consolas, "Courier New", monospace`
     rows.forEach(([id, data], i) => {
       ctx.fillStyle = '#facc15'; ctx.fillText(id, 516, 186 + i * 52)

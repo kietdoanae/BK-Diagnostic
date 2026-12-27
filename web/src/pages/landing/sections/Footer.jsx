@@ -2,13 +2,14 @@ import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useInViewAnimation, fadeUpStagger, fadeUpItem } from '../shared/useInViewAnimation'
+import { LAB_ENABLED } from '../../../features'
 import logoSvg from '../../../assets/svg/bk-diagnostic-logo.svg'
 
 export default function Footer() {
   const { t } = useTranslation()
   const { ref, inView } = useInViewAnimation(0.1)
 
-  const NAV_LINKS = t('landing.footer.navLinks', { returnObjects: true })
+  const NAV_LINKS = t('landing.footer.navLinks', { returnObjects: true }).filter((l) => LAB_ENABLED || l.href !== '#web')
   const descriptionParts = t('landing.footer.description').split('\n')
 
   return (
@@ -99,7 +100,7 @@ export default function Footer() {
               {[
                 { to: '/login', label: t('landing.footer.linkLogin') },
                 { href: '#lab', label: t('landing.footer.linkLabs') },
-                { href: '#quy-trinh', label: t('landing.footer.linkWorkflow') },
+                ...(LAB_ENABLED ? [{ href: '#quy-trinh', label: t('landing.footer.linkWorkflow') }] : []),
               ].map((item, i) => (
                 <li key={i}>
                   {item.to ? (

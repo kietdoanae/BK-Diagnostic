@@ -5,8 +5,9 @@ import Context from './sections/Context'
 import Architecture from './sections/Architecture'
 import HardwarePillar from './sections/HardwarePillar'
 import MobilePillar from './sections/MobilePillar'
-import WebPillar from './sections/WebPillar'
 import LabCatalog from './sections/LabCatalog'
+import { LAB_ENABLED } from '../../features'
+import WebPillar from './sections/WebPillar'
 import UseCase from './sections/UseCase'
 import Team from './sections/Team'
 import Footer from './sections/Footer'
@@ -22,9 +23,9 @@ export default function LandingPage() {
         <Architecture />
         <HardwarePillar />
         <MobilePillar />
-        <WebPillar />
+        {LAB_ENABLED && <WebPillar />}
         <LabCatalog />
-        <UseCase />
+        {LAB_ENABLED && <UseCase />}
         <Team />
         <Footer />
       </div>

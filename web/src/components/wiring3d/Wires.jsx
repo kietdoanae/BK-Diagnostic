@@ -68,9 +68,7 @@ function Wire({ w }) {
   const isSel = bench.selected === w.id
   const isHover = bench.hovered === w.id
   const layerSel = bench.selected == null && bench.hoveredLayer === w.layer
-  const off = w.ign && !bench.ignOn
   let glow = isSel ? 1.3 : isHover ? 0.75 : layerSel ? 0.6 : (w.inner || w.layer === 'spi' || w.layer === 'uart') ? 0.18 : 0.06
-  if (w.ign && bench.ignOn && !isSel && !isHover) glow = 0.55
   const dim = bench.focusLayer != null && bench.focusLayer !== w.layer && !isSel
   const handlers = interactHandlers(bench, w.id)
   const dupont = w.kind !== 'cable' && !w.harness && (w.inner || w.layer === 'spi' || w.layer === 'uart' || ['v33', 'gnd_spi', 'gnd_uart'].includes(w.id))
@@ -91,7 +89,7 @@ function Wire({ w }) {
       ) : (
         <mesh geometry={geo.main} castShadow raycast={noRaycast}>
           {/* inside the VCI the real box uses white ribbon wires; the signal colour glows on hover/select */}
-          <WireMaterial color={off ? '#9f4b57' : dupont ? '#eef2f7' : w.color} glow={glow} dim={dim} glowColor={w.glowColor || w.color} />
+          <WireMaterial color={dupont ? '#eef2f7' : w.color} glow={glow} dim={dim} glowColor={w.glowColor || w.color} />
         </mesh>
       )}
       {dupont && [w.pts[0], w.pts[w.pts.length - 1]].map((p, i) => (

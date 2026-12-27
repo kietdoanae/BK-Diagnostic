@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 
-// Shared scene state: selection / hover / toggles / ignition key position.
+// Shared scene state: selection / hover / toggles.
 export const BenchContext = createContext(null)
 export const useBench = () => useContext(BenchContext)
 

@@ -5,7 +5,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, Environment, Lightformer, RoundedBox, Grid, Html, Line } from '@react-three/drei'
 import { useTranslation } from 'react-i18next'
 import { useBench } from './context'
-import { PowerSupply, Ignition, Cluster, Bcm, Terminator, VciBox, Tablet, Cloud, ModelBox, Dlc, PowerJacks } from './models'
+import { PowerSupply, Cluster, Terminator, VciBox, Tablet, Cloud, ModelBox, Dlc, PowerJacks } from './models'
 import Wires from './Wires'
 import SignalFlow from './SignalFlow'
 import { POS, BOX, HALOS, PROTOCOL_LABELS, CLOUD_LINK, CAMERA_PRESETS, COLORS } from './data'
@@ -73,9 +73,7 @@ const PART_LABEL_POS = {
   box: [POS.box[0] - BOX.W / 2 + 0.2, BOX.H + 0.35, POS.box[2] + BOX.D / 2 + 0.2],
   ipc: [POS.ipc[0], BOX.H + 0.6, POS.ipc[2] - 0.9],
   dlc: [POS.dlc[0] - 0.5, BOX.H + 0.75, POS.dlc[2] + 0.2],
-  bcm: [POS.bcm[0], 1.25, POS.bcm[2]],
-  ignition: [POS.ignition[0], 1.45, POS.ignition[2] + 0.5],
-  term1: [POS.term1[0], 0.85, POS.term1[2]],
+  term1: [POS.term1[0] + 0.5, BOX.H + 0.6, POS.term1[2]],
   term2: [POS.term2[0] - 0.55, 1.15, POS.term2[2] + 1.05],
   mcp2515: [POS.mcp2515[0] - 0.3, 1.45, POS.mcp2515[2] - 1.1],
   stm32: [POS.stm32[0], 1.45, POS.stm32[2] - 1.4],
@@ -135,7 +133,7 @@ function CloudLink() {
 }
 
 // ── Scene root ─────────────────────────────────────────────────────────────
-export default function Scene({ preset, onCycleKey }) {
+export default function Scene({ preset }) {
   const bench = useBench()
   const halos = [...new Set([bench.selected, bench.hovered].filter((id) => id && HALOS[id]))]
   return (
@@ -168,12 +166,10 @@ export default function Scene({ preset, onCycleKey }) {
       <Grid position={[-0.8, 0.008, -0.3]} args={[20.5, 10.5]} cellSize={0.5} cellThickness={0.5} cellColor="#2f5d74" sectionSize={2.5} sectionThickness={1} sectionColor="#3f7d99" fadeDistance={60} infiniteGrid={false} />
 
       <PowerSupply />
-      <Ignition onCycle={onCycleKey} />
       <ModelBox />
       <Cluster />
       <Dlc />
       <PowerJacks />
-      <Bcm />
       <Terminator id="term1" position={POS.term1} />
       <VciBox />
       <Tablet />

@@ -26,6 +26,7 @@ import { logActivity } from '../services/api'
 import LanguageSwitcher from './LanguageSwitcher'
 import { TEACH_PLUS, ADMIN_PLUS, avatarColor, roleMeta } from './shell/shellUtils'
 import { APP_THEME } from '../theme/appTheme'
+import { LAB_ENABLED } from '../features'
 import '../styles/app-shell.css'
 
 const { Sider, Header, Content } = Layout
@@ -48,7 +49,7 @@ function readCollapsePref() {
 
 /** Navigation model — `show` decides visibility by role. Keys are routes (one page per item, no tabs). */
 function buildNav(role, t) {
-  const teach = TEACH_PLUS.includes(role)
+  const teach = LAB_ENABLED && TEACH_PLUS.includes(role)
   const admin = ADMIN_PLUS.includes(role)
   return [
     {
@@ -77,7 +78,7 @@ function buildNav(role, t) {
       items: [
         { key: '/debug/logs', Icon: ProfileOutlined, label: t('nav.activityLog'), show: admin },
         { key: '/debug/exports', Icon: FolderOpenOutlined, label: t('nav.canExports'), show: admin },
-        { key: '/debug/sessions', Icon: PlayCircleOutlined, label: t('nav.benchSessions'), show: admin },
+        { key: '/debug/sessions', Icon: PlayCircleOutlined, label: t('nav.benchSessions'), show: LAB_ENABLED && admin },
       ],
     },
   ]

@@ -17,6 +17,7 @@ import ClassesPage from './pages/ClassesPage'
 import ClassDetailPage from './pages/ClassDetailPage'
 import RouteTracker from './components/RouteTracker'
 import { APP_THEME } from './theme/appTheme'
+import { LAB_ENABLED } from './features'
 
 const theme = {
   token: {
@@ -29,6 +30,9 @@ const theme = {
 
 /** Login / register / password pages use the same look as the app shell. */
 const Auth = ({ children }) => <ConfigProvider theme={APP_THEME}>{children}</ConfigProvider>
+
+/** Teaching pages: back to the dashboard while LAB is switched off. */
+const Teach = ({ children }) => (LAB_ENABLED ? <TeachRoute>{children}</TeachRoute> : <Navigate to="/dashboard" replace />)
 
 /** Old /admin?tab=x links: teaching tabs → /teach/x, logs/exports → /debug/x, rest → users. */
 function AdminRedirect() {
@@ -53,10 +57,10 @@ export default function App() {
           <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
           <Route path="/wiring" element={<ProtectedRoute><WiringPage /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><DashboardPage view="profile" /></ProtectedRoute>} />
-          <Route path="/classes" element={<TeachRoute><ClassesPage /></TeachRoute>} />
-          <Route path="/classes/:id" element={<TeachRoute><ClassDetailPage /></TeachRoute>} />
-          <Route path="/teach" element={<TeachRoute><TeachPage /></TeachRoute>} />
-          <Route path="/teach/:section" element={<TeachRoute><TeachPage /></TeachRoute>} />
+          <Route path="/classes" element={<Teach><ClassesPage /></Teach>} />
+          <Route path="/classes/:id" element={<Teach><ClassDetailPage /></Teach>} />
+          <Route path="/teach" element={<Teach><TeachPage /></Teach>} />
+          <Route path="/teach/:section" element={<Teach><TeachPage /></Teach>} />
           <Route path="/admin" element={<AdminRedirect />} />
           <Route path="/admin/users" element={<AdminRoute><AdminPage /></AdminRoute>} />
           <Route path="/debug" element={<Navigate to="/debug/logs" replace />} />

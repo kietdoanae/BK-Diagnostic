@@ -234,7 +234,7 @@
     "profileComplete": "Complete",
     "profileIncomplete": "{{count}} missing",
     "completeProfile": "Complete your profile",
-    "completeProfileDesc": "Add your full name and student ID so instructors can match you to the class roster.",
+    "completeProfileDesc": "Add your full name and student ID so the instructor can recognise your account.",
     "completeProfileBtn": "Update now",
     "openSessions": "Open sessions",
     "noOpenSessions": "No open sessions right now",
@@ -253,11 +253,11 @@
     "noExports": "No exports yet: export a CAN log from the app",
     "app": {
       "title": "Get started with the Android app",
-      "desc": "Lab practice runs on the BK Diagnostic tablet app, connected to the vehicle through the USB-CAN adapter.",
+      "desc": "BK Diagnostic runs on the tablet and connects to the bench through the CAN interface box.",
       "step1": "Install BK Diagnostic on the lab tablet (ask your instructor for the APK)",
       "step2": "Sign in with this same account",
-      "step3": "Plug in the USB-CAN adapter and pick the vehicle brand and model",
-      "step4": "Read live data, run active tests and export CAN logs; your exports show up here"
+      "step3": "Plug the CAN interface box into the tablet and open Automatic Mode or Manual Mode",
+      "step4": "Watch frames in CAN Monitor and export CAN logs; your exports show up here"
     }
   },
   "dashboardPage": {
@@ -657,28 +657,28 @@
       "architecture": "Architecture",
       "mobile": "Tablet App",
       "web": "Web Portal",
-      "lab": "Labs",
+      "lab": "Lab session",
       "team": "Author",
       "openMenu": "Open navigation menu"
     },
     "hero": {
       "badge": "Graduation project · Dept. of Automotive Engineering, HCMUT · 2026",
       "title": "Design of a Teaching Model for\nthe CAN Network on the Ford Ranger",
-      "desc": "The project consists of a CAN interface box, an Android tablet app and a class-management website. All three work with a Ford Ranger 2019 body-electronics bench, so Automotive Engineering students can practise on the CAN network and diagnostic procedures.",
+      "desc": "The model has a Ford Ranger instrument-cluster bench and a BCM simulator: a CAN interface box connected to an Android tablet app. Automotive Engineering students use it to measure the signals on the two CAN wires, read frames and send their own frames to drive the cluster.",
       "btnExplore": "See the architecture",
-      "btnLab": "See the labs",
+      "btnLab": "See the lab session",
       "imgAlt": "Ford Ranger 2019 body-electronics bench next to a tablet on the Active Test screen, with the VCI online",
-      "imgCaption": ""
+      "imgCaption": "Photo taken while the BCM and ignition key were still on the bench"
     },
     "context": {
       "title": "Why this project",
       "p1": "Commercial scan tools such as Autel, Launch or Bosch ESI are expensive and closed. Students using them only see decoded results, never the raw CAN frames, and cannot do the decoding themselves.",
-      "p2": "The project builds on the lab's Ford Ranger cluster bench, which came from an earlier graduation project, and turns it into an open practice station: a CAN interface box made from common modules, an app that shows every raw CAN frame, a class-management website and documents for 4 labs.",
-      "p3": "The bench holds the instrument cluster, BCM and ignition key of a Ford Ranger 2019 (PX III). From 124,608 logged CAN frames, 75 CAN IDs were identified and collected in a CAN database. The app also has OBD-II diagnostics per SAE J1979, but the bench has no engine ECU, so this part runs against a simulated ECU."
+      "p2": "The project takes the Ford Ranger cluster bench from an earlier graduation project and turns it into a tool for teaching the CAN network: a CAN interface box made from common modules, an app that shows every raw CAN frame, and a 4-hour lab session with a printed worksheet.",
+      "p3": "The bench keeps only the instrument cluster; the app takes over the role of the BCM. From 124,608 CAN frames logged while the BCM and ignition key were still on the bench, 75 CAN IDs were identified and collected in a CAN database. The app also has OBD-II diagnostics per SAE J1979."
     },
     "architecture": {
       "title": "System architecture",
-      "sub": "The interface box links the bench to the tablet over USB. The tablet app is used for practice and the website for managing classes. The diagram below shows how data flows."
+      "sub": "The interface box links the bench to the tablet over USB. The diagram below shows how data flows."
     },
     "hardware": {
       "title": "CAN interface box (VCI)",
@@ -690,7 +690,7 @@
         "STM32F103 (Blue Pill): gateway MCU, reads the MCP2515 over SPI",
         "MCP2515 + TJA1050 module: CAN controller and transceiver, 8.000 MHz crystal",
         "CP2102: USB-to-UART bridge, plugged into the tablet's USB OTG port",
-        "Ford Ranger bench: instrument cluster (IPC), BCM and ignition key on one panel"
+        "Ford Ranger bench: instrument cluster (IPC), 12 V supply and diagnostic connector"
       ],
       "specsTitle": "Specifications",
       "specs": {
@@ -703,7 +703,7 @@
         "power": "Power",
         "powerVal": "5 V from the tablet's USB OTG port",
         "termination": "Termination",
-        "terminationVal": "2 × 120 Ω (one in the bench box, one on the MCP2515 module)"
+        "terminationVal": "2 × 120 Ω (one inside the cluster, one on the MCP2515 module)"
       },
       "protocolsTitle": "Protocols",
       "protocols": [
@@ -718,32 +718,28 @@
       "featuresTitle": "Features",
       "features": [
         {
-          "title": "Active Test",
-          "desc": "Tap a warning lamp on the cluster picture and the real lamp on the bench lights up. Drag a slider to set RPM and speed, and the real cluster on the bench follows."
+          "title": "Automatic Mode",
+          "desc": "The app sends the frames the BCM would send. Tap a warning lamp or drag the RPM and speed sliders: the real cluster on the bench follows, and the matching frame is shown next to it."
         },
         {
-          "title": "CAN Monitor (Raw Monitor)",
+          "title": "Manual Mode",
+          "desc": "Students work out the ID and each byte themselves, then send the frame once or repeat it at a set period."
+        },
+        {
+          "title": "CAN Monitor",
           "desc": "Shows each CAN frame with its time, direction, ID and data. Filter, pause and export to CSV."
         },
         {
-          "title": "Frame Composer",
-          "desc": "Type an ID and data and send it on the bus to test a decoding idea."
-        },
-        {
-          "title": "OBD-II diagnostics",
-          "desc": "Reads ECU information, live data and trouble codes per SAE J1979, against a simulated ECU."
-        },
-        {
-          "title": "LAB station",
-          "desc": "The group shares one tablet: each student picks their name, takes the quizzes and records evidence for each step."
+          "title": "OBD-II Diagnostics",
+          "desc": "Reads ECU information, live data and trouble codes per SAE J1979; a simulated ECU is available when no vehicle is connected."
         }
       ],
       "screens": [
         {
-          "title": "Active Test"
+          "title": "Cluster and warning lamps"
         },
         {
-          "title": "GAUGE CONTROL"
+          "title": "RPM and speed sliders"
         },
         {
           "title": "LAB station"
@@ -821,28 +817,28 @@
       ]
     },
     "labCatalog": {
-      "title": "Four labs",
-      "sub": "Written for TR4021, Automotive Diagnostics and Maintenance. Each lab takes 3–4 hours and has a pre-lab quiz, practice, a post-lab quiz and a group report.",
+      "title": "One lab session, four parts",
+      "sub": "Written for TR4021, Automotive Diagnostics and Maintenance. The session takes 4 hours; each group fills in a printed worksheet and hands it to the instructor.",
       "items": [
         {
-          "code": "LAB-01",
-          "title": "Diagnostic tools and the CAN network",
-          "desc": "Electrical safety, VCI connection, bus speed, frame period and ID count; telling TX from RX frames in Raw Monitor."
+          "code": "Part 1",
+          "title": "Physical layer of the bus",
+          "desc": "Find the CAN-H and CAN-L pins on the diagnostic connector; measure the termination before and after connecting the interface box."
         },
         {
-          "code": "LAB-02",
-          "title": "Warning lamps and body signals",
-          "desc": "Toggle warning lamps with Active Test, decode door, gear and navigation bits; measure turn-signal blink period; combined frames."
+          "code": "Part 2",
+          "title": "Observing the bus",
+          "desc": "Measure the CAN-H and CAN-L waveforms with an oscilloscope, work out the bit rate, read a frame and measure its period."
         },
         {
-          "code": "LAB-03",
-          "title": "Gauge testing and calibration",
-          "desc": "Engine speed, vehicle speed and temperature transfer functions, calibration tables and error analysis against UN ECE R39."
+          "code": "Part 3",
+          "title": "Automatic mode",
+          "desc": "Drive warning lamps and gauges and write down the matching frames; see how the cluster reacts when frames stop."
         },
         {
-          "code": "LAB-04",
-          "title": "Diagnostic procedure and fault finding",
-          "desc": "5-step diagnostic procedure, 3 guided faults and 2 randomly drawn cases set by the instructor; diagnostic flowchart and baseline comparison."
+          "code": "Part 4",
+          "title": "Manual mode",
+          "desc": "Work out the bytes for a given speed, engine speed and the ABS lamp, send the frames and check the real cluster."
         }
       ]
     },
@@ -890,7 +886,7 @@
           "name": "Đoàn Anh Kiệt",
           "mssv": "2211716",
           "role": "Author",
-          "work": "CAN decoding · Android app · Web portal · Lab content"
+          "work": "CAN decoding · Android app · Lab content · Website"
         }
       ],
       "mssvLabel": "Student ID",
@@ -904,16 +900,16 @@
     },
     "pipeline": {
       "caption": "",
-      "ariaLabel": "System data path: bench CAN bus, MCP2515, STM32, CP2102, Android app, cloud",
+      "ariaLabel": "System data path: bench CAN bus, MCP2515, STM32, CP2102, Android app, account server",
       "legendRx": "RX · bus → cloud",
       "legendTx": "TX · app → bus",
       "board": "BK interface board",
       "frameLabel": "UART frame:",
       "nodes": {
         "vehicle": {
-          "name": "Bench ECUs",
+          "name": "Bench cluster",
           "role": "Ford Ranger 2019",
-          "desc": "The IPC and BCM exchange broadcast frames on the 500 kbps CAN bus; diagnostic addresses: IPC 0x720, BCM 0x7A0."
+          "desc": "The instrument cluster receives frames on the 500 kbps CAN bus and sends its own status frames; it has a 120 Ω terminator inside."
         },
         "can": {
           "name": "MCP2515",
@@ -933,12 +929,12 @@
         "app": {
           "name": "Tablet app",
           "role": "Android · USB OTG",
-          "desc": "Decodes frames in real time: live dashboard, DTC reading (DEMO ECU), raw frame monitor, and sending test frames back onto the bus."
+          "desc": "Sends frames in place of the BCM, lets students compose their own frames, shows raw frames and reads OBD-II."
         },
         "cloud": {
-          "name": "Cloud & Web",
-          "role": "Supabase · web portal",
-          "desc": "Auth and Postgres store classes, lab runs and evidence; instructors review results on the web portal over HTTPS."
+          "name": "Account server",
+          "role": "Supabase",
+          "desc": "Stores accounts, user settings and exported CAN logs."
         }
       },
       "eyebrow": "System data path"
@@ -965,7 +961,7 @@
         },
         {
           "href": "#lab",
-          "label": "Labs"
+          "label": "Lab session"
         },
         {
           "href": "#team",
@@ -979,7 +975,7 @@
       "facultyName": "Faculty of Transportation Engineering",
       "deptName": "Dept. of Automotive Engineering",
       "copyright": "© 2026 BK Diagnostic · Graduation Project · HCMUT, VNU-HCM · Faculty of Transportation Engineering",
-      "linkLabs": "Lab catalog",
+      "linkLabs": "Lab session",
       "linkWorkflow": "Class workflow"
     },
     "imagePending": "Image coming soon"
@@ -1238,7 +1234,7 @@
   "wiring3d": {
     "mode3d": "3D interactive",
     "mode2d": "2D diagram",
-    "subtitle3d": "Model box (IPC on top, BCM + ignition key inside, DLC socket) → DLC–DB9 cable → VCI (MCP2515 · STM32 · CP2102) → Android tablet → Supabase",
+    "subtitle3d": "Bench (IPC cluster, DLC socket, 12 V supply) → DLC–DB9 cable → VCI (MCP2515 · STM32 · CP2102) → Android tablet",
     "subtitle2d": "Original schematic (OBD-II · MCP2515 · STM32 · CP2102 · Android)",
     "loading": "Loading 3D scene…",
     "noWebgl": "3D view needs WebGL",
@@ -1248,7 +1244,7 @@
     "view": "View",
     "views": {
       "overview": "Overview",
-      "ipc": "Model box",
+      "ipc": "Bench",
       "can": "CAN bus",
       "vci": "VCI box",
       "tablet": "Tablet"
@@ -1265,31 +1261,26 @@
       "usb": "USB"
     },
     "layerDesc": {
-      "power": "12 V bench supply into the red/black 4 mm jacks on the box top; inside the box it feeds the IPC, BCM and ignition switch. The VCI takes USB 5 V from the tablet through the CP2102; the MCP2515 module runs on 5 V and the STM32 logic at 3.3 V.",
-      "can": "CAN bus (500 kbps, CAN_H yellow / CAN_L orange). Inside the box IPC and BCM share the bus with the DLC socket (pins 6/14); a DLC–DB9 cable takes it to the VCI. Only two 120 Ω terminators, both built in: R1 inside the model box, R2 on the MCP2515 module in the VCI.",
+      "power": "12 V bench supply into the red/black 4 mm jacks on the bench, feeding the instrument cluster. The VCI takes USB 5 V from the tablet through the CP2102; the MCP2515 module runs at 5 V and the STM32 logic at 3.3 V.",
+      "can": "CAN bus (500 kbps, CAN-H yellow / CAN-L orange). The cluster is wired to DLC pins 6 and 14; a DLC–DB9 cable takes the bus to the VCI. The bus has two 120 Ω resistors, both built in: R1 inside the cluster, R2 on the MCP2515 module in the VCI.",
       "spi": "STM32 SPI1 to the MCP2515 CAN controller. The INT pin is not wired; the firmware polls the MCP2515 in its main loop.",
       "uart": "USART1 between STM32 and CP2102. TX and RX are crossed.",
       "usb": "USB cable from the CP2102 through an OTG adapter into the Android tablet (virtual COM port)."
     },
     "cableNote": "DLC–DB9 cable: OBD-II plug on the box top, DB9 plug on the left side of the VCI under the tablet.",
-    "ignNote": "Ignition switch → BCM as printed on the box panel (C2280G/2 · C2280B/J1).",
     "component": "Component",
     "close": "Close",
-    "keyPosition": "Key",
-    "keyHint": "Click the key in the scene to turn it. RUN wakes the cluster (backlight + needle sweep); START springs back to RUN.",
     "hint": "Drag to rotate · scroll to zoom · right-drag to pan · click a part or wire",
     "rows": {
       "output": "Output",
       "feeds": "Feeds",
       "note": "Note",
-      "positions": "Positions",
       "pins": "Pins",
       "bus": "Bus",
       "ids": "CAN IDs",
       "formula": "Formula",
       "timing": "Timing",
       "power": "Power",
-      "dids": "DIDs",
       "value": "Value",
       "placement": "Placement",
       "contents": "Contents",
@@ -1322,7 +1313,6 @@
       "size": "Size",
       "top": "Top face",
       "inside": "Inside",
-      "key": "Key",
       "connector": "Connector",
       "cable": "Cable"
     },
@@ -1330,27 +1320,17 @@
       "psu": {
         "short": "12V supply",
         "name": "Bench power supply 12 V",
-        "role": "Powers the model box through the 4 mm jacks on its top."
-      },
-      "ignition": {
-        "short": "Ignition key",
-        "name": "Ford Ranger ignition lock & key",
-        "role": "Ignition lock inside the box; the key sticks out through the round hole in the front face. LOCK / ACC / RUN / START. Switched ignition wakes the BCM."
+        "role": "Powers the instrument cluster through the two 4 mm jacks on the bench."
       },
       "ipc": {
         "short": "IPC cluster",
         "name": "Ford Ranger instrument cluster (IPC)",
-        "role": "Cluster mounted face-up on the box top. Listens on CAN: tablet frames move the speed needle and change the RPM reading on its screen."
-      },
-      "bcm": {
-        "short": "BCM",
-        "name": "Ford Ranger Body Control Module (BCM)",
-        "role": "Body module inside the model box. Answers UDS requests (Active Test / DID reads) from the app."
+        "role": "Cluster mounted face-up on the bench. It takes CAN frames from the tablet to change RPM, speed and warning lamps; it has a 120 Ω terminator inside."
       },
       "term1": {
-        "short": "R1 120 Ω (in box)",
-        "name": "Termination R1 120 Ω (built into the model box)",
-        "role": "Terminates the IPC/BCM end of the bus. Already fitted inside the model box; students do not add a resistor."
+        "short": "R1 120 Ω (in the IPC)",
+        "name": "Termination R1 120 Ω (built into the cluster)",
+        "role": "Terminates the bench end of the bus. Already inside the cluster; no resistor needs to be added."
       },
       "term2": {
         "short": "R2 120 Ω (on MCP2515)",
@@ -1380,17 +1360,17 @@
       "tablet": {
         "short": "Android tablet",
         "name": "Android tablet: BKDiagnostic app",
-        "role": "USB OTG host that runs the labs (raw monitor, active tests, dashboard) and syncs results to the cloud."
+        "role": "Sends frames in place of the BCM, monitors CAN frames and reads OBD-II."
       },
       "cloud": {
         "short": "Supabase",
         "name": "Supabase cloud",
-        "role": "Stores accounts, lab data and activity logs from the app, which this web portal shows."
+        "role": "Stores accounts, user settings and exported CAN logs."
       },
       "box": {
-        "short": "Model box",
-        "name": "Model box (Ford Ranger IPC + BCM)",
-        "role": "Rectangular box about 12 cm tall. Top panel: IPC, printed wiring, DLC socket and 12 V jacks. Inside: BCM, ignition lock and R1. The key comes out through a round hole in the front face."
+        "short": "Bench",
+        "name": "Ford Ranger cluster bench",
+        "role": "The top carries the instrument cluster, the DLC socket and two 12 V jacks. The tablet app takes over the role of the BCM."
       },
       "dlc": {
         "short": "DLC (OBD-II)",
@@ -1400,11 +1380,11 @@
     },
     "termLegend": {
       "title": "CAN termination: only two resistors, both built in",
-      "boxTitle": "Model box",
-      "boxSub": "R1 fitted inside",
+      "boxTitle": "Instrument cluster (IPC)",
+      "boxSub": "R1 built in",
       "vciTitle": "VCI box",
       "vciSub": "R2 on MCP2515 module",
-      "total": "R1 // R2 = 60 Ω between CAN_H and CAN_L. IPC and BCM only tap into the bus and carry no resistor of their own.",
+      "total": "R1 // R2 = 60 Ω between CAN-H and CAN-L once the VCI is connected.",
       "note": "Do not add any other 120 Ω resistor. Click R1 or R2 to see where it sits in the 3D scene."
     }
   },

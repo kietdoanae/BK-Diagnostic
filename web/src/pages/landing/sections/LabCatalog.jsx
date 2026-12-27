@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import SectionHeader from '../shared/SectionHeader'
 
-// Bốn bài thí nghiệm của học phần TR4021.
+// Bốn phần của buổi thí nghiệm 4 giờ, học phần TR4021.
 export default function LabCatalog() {
   const { t } = useTranslation()
   const items = t('landing.labCatalog.items', { returnObjects: true })
